@@ -277,3 +277,8 @@ Decision: FFU's own market values, built from trades in our users' leagues, repl
 - One source for everything: `node tools/brand.js` writes `brand/logo.svg` (depth), `brand/logo-flat.svg`, `brand/logo-mono.svg`, `favicon.svg` (tuned for 16–32 px), the PNG app icons, and the in-page symbols (`#ffu-lite`, `#ffu-tiny`) in `src/head.html`.
 - In the app: beside the hologram wordmark in the header, on the side-menu home button, on the welcome, loading and account screens. It turns slowly while leagues load and gives one quick turn when a move lands in Sleeper (off with reduced motion).
 - Home-screen install name is now "Fantasy Football Universe" (short name "FFU").
+
+## FFU Connect (Nov 28, 2026)
+- Sleeper now requires a human check (captcha) at sign-in, and it only runs on Sleeper's own site, so password sign-in from FFU stopped working ("unable to confirm human").
+- New Connect flow: sign in at sleeper.com (finish Sleeper's check there), then tap the one-time **FFU Connect** bookmark. It finds the sign-in in that page's storage, asks Sleeper's `/graphql` who it belongs to, and hands it to the FFU tab with `postMessage` (to this site's origin only). If the tab can't be reached it shows an `ffu1.` code to paste. Nothing about Sleeper's check is bypassed.
+- The relay is unchanged; the session still lives on the device only. Test: `node tools/slpconnect.js` (simulated sleeper.com).
