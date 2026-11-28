@@ -138,7 +138,7 @@ function renderSlp(){
     const plans = SLP.plan || [], kind = plans[0] && plans[0].kind, many = plans.length > 1;
     const how = kind === "trade" ? `Open the league in Sleeper, go to <b>${esc(plans[0].themName || "their")}</b>'s team and tap <b>Trade</b>, then add these players.`
       : kind === "waiver" ? `Open the league in Sleeper, tap <b>Players</b>, search for the player and tap <b>+</b>.`
-      : `Make these changes on your <b>Team</b> page in Sleeper. When you come back, FFU checks Sleeper and marks ${many ? "each lineup" : "it"} done.`;
+      : `Make these changes on your <b>Team</b> page in Sleeper${LINK.mode() === "web" ? " (sign in to sleeper.com once if it asks)" : ""}. When you come back, FFU checks Sleeper and marks ${many ? "each lineup" : "it"} done.`;
     h += `<div class="slphead"><h2 id="slpTitle" class="h2" style="font-size:24px">${kind === "trade" ? "Send this offer in Sleeper" : kind === "waiver" ? "Claim in Sleeper" : many ? `Finish ${plans.length} lineups in Sleeper` : "Finish in Sleeper"}</h2>
       <p class="sub">${how}</p></div>${msg}
       <div class="slplist">${plans.map(p => `<div class="slpitem fin"><div class="t"><b>${esc(p.name)}</b>${p.lines.map(l => `<small>${esc(l)}</small>`).join("")}</div>${many ? `<a class="ghost tint sm" href="${leagueLink(p.lid)}" target="_blank" rel="noopener">Open ${ICON.ext}</a>` : ""}</div>`).join("")}</div>

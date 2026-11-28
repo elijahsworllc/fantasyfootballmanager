@@ -9,10 +9,45 @@
    So: phones and tablets get the league's channel link, which opens the league inside the Sleeper app
    (the Team tab is one tap away); computers get the website team page. Settings can override. */
 const IS_PHONE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+/* Nov 28: on Elijah's iPhone the channel link opened the Sleeper app to a blank screen, so Automatic now
+   means the website team page on every device (always the right league). Which link opens the right
+   league inside the app is found with the link test (open the site with #linktest); the pick is saved
+   per device, and the one that works becomes everyone's app link. */
 const LINK = { pref(){ return store.get("sleeperLinks", "auto"); },
-  mode(){ const p = this.pref(); return p === "auto" ? (IS_PHONE ? "app" : "web") : p; } };
-function leagueLink(id, page){ return LINK.mode() === "app" ? `https://sleeper.com/channels/${id}` : `https://sleeper.com/leagues/${id}/${page || "team"}`; }
-function linkTestHTML(){ return ""; }   // the old "try both links" card: replaced by automatic links
+  mode(){ const p = this.pref(); return p === "auto" ? "web" : p; },
+  app(){ return store.get("sleeperAppLink", "https://sleeper.com/leagues/{id}/team"); } };
+function leagueLink(id, page){ return LINK.mode() === "app" ? LINK.app().replace("{id}", id) : `https://sleeper.com/leagues/${id}/${page || "team"}`; }
+function linkTestHTML(){ return ""; }
+const LINK_TRIES = [
+  ["Website team page", "https://sleeper.com/leagues/{id}/team"],
+  ["Website league page", "https://sleeper.com/leagues/{id}"],
+  ["sleeper.app team page", "https://sleeper.app/leagues/{id}/team"],
+  ["League chat (the old link)", "https://sleeper.com/channels/{id}"],
+  ["App link · leagues", "sleeper://leagues/{id}"],
+  ["App link · league", "sleeper://league/{id}"],
+  ["Just open the Sleeper app", "sleeper://"],
+];
+function linkTestOpen(){
+  const el = $("sheet"); if(!el) return;
+  const r = (S.results || []).find(x=>x.league && x.roster);
+  if(!r){ if(!S.userId) return; setTimeout(linkTestOpen, 1000); return; }
+  const id = r.league.league_id, cur = LINK.mode() === "app" ? LINK.app() : "web";
+  el.innerHTML = `<div class="sheet-bg" data-ltx="1"></div><section class="sheet-card slpcard" role="dialog" aria-modal="true" aria-labelledby="ltTitle"><button class="sheet-x" data-ltx="1" aria-label="Close">✕</button>
+    <div class="slphead"><h2 id="ltTitle" class="h2" style="font-size:24px">Sleeper link test</h2>
+    <p class="sub">Tap each link, see where it lands, then come back. When one opens <b>${esc(r.league.name)}</b> in the Sleeper app, tap <b>Use this</b> next to it.</p></div>
+    <div class="slplist">${LINK_TRIES.map(([l, u], i)=>`<div class="slpitem fin"><div class="t"><b>${i+1}. ${esc(l)}</b><small style="word-break:break-all">${esc(u.replace("{id}", id))}</small></div>
+      <a class="ghost tint sm" href="${esc(u.replace("{id}", id))}" target="_blank" rel="noopener" data-nolog="1">Try</a><button class="ghost sm" data-ltuse="${esc(u)}">${cur === u ? "In use ✓" : "Use this"}</button></div>`).join("")}</div>
+    <button class="ghost wide" data-ltuse="web">${cur === "web" ? "Website team page (in use ✓)" : "None worked: keep the website team page"}</button></section>`;
+  el.dataset.who = "lt"; el.hidden = false;
+}
+addEventListener("hashchange", ()=>{ if(location.hash === "#linktest") linkTestOpen(); });
+if(location.hash === "#linktest") setTimeout(linkTestOpen, 1500);
+document.addEventListener("click", e=>{ const el = e.target.closest("[data-ltx],[data-ltuse]"); if(!el) return;
+  if(el.dataset.ltuse){ const u = el.dataset.ltuse;
+    if(u === "web") store.set("sleeperLinks", "auto"); else { store.set("sleeperAppLink", u); store.set("sleeperLinks", "app"); }
+    showToast(u === "web" ? "Open in Sleeper goes to the website team page" : "Open in Sleeper uses that link on this device"); linkTestOpen(); return; }
+  const sh = $("sheet"); if(sh){ sh.hidden = true; sh.innerHTML = ""; sh.dataset.who = ""; } try{ history.replaceState(null, "", location.pathname + location.search); }catch(_){}
+});
 
 /* ---------- the exact moves for one league, slot by slot ---------- */
 function movesFor(r){
@@ -34,8 +69,8 @@ function movesText(r){ return `${r.league.name}: ` + movesFor(r).map(m=>`${m.slo
 
 /* ---------- coming back from Sleeper: was it done? ---------- */
 const BACK = {lid:null, ts:0};
-document.addEventListener("click", e=>{ const a = e.target.closest('a[href*="sleeper.com/"]'); if(!a || a.dataset.nolog) return;
-  const m = a.href.match(/(?:leagues|channels)\/(\d+)/); if(m){ BACK.lid = m[1]; BACK.ts = Date.now(); } }, true);
+document.addEventListener("click", e=>{ const a = e.target.closest('a[href*="sleeper"]'); if(!a || a.dataset.nolog) return;
+  const m = a.href.match(/(?:leagues|league|channels)\/(\d+)/); if(m){ BACK.lid = m[1]; BACK.ts = Date.now(); } }, true);
 document.addEventListener("visibilitychange", async ()=>{ if(document.visibilityState !== "visible" || !BACK.lid) return;
   if(Date.now() - BACK.ts > 30*6e4){ BACK.lid = null; return; }
   const lid = BACK.lid;
@@ -107,7 +142,7 @@ function renderRun(){
     <div class="ractions">
       ${RUN.back ? `<div class="backq">Back from Sleeper. Is this one set?</div>` : ""}
       ${slpOn() && mv.length ? `<button class="primary open" data-slplineup="${id}">Make these moves in Sleeper</button><a class="ghost wide" href="${leagueLink(id)}" target="_blank" rel="noopener">Open in Sleeper instead ${ICON.ext}</a>` : `<a class="primary open" href="${leagueLink(id)}" target="_blank" rel="noopener">Open in Sleeper ${ICON.ext}</a>`}
-      ${!slpOn() && LINK.mode() === "app" ? `<div class="sub openhint">Opens this league in the Sleeper app. Tap <b>Team</b>, make the moves above, then come back.</div>` : ""}
+      ${!slpOn() ? `<div class="sub openhint">${LINK.mode() === "app" ? "Opens this league in the Sleeper app." : "Opens your team in Sleeper (sign in to sleeper.com once if it asks)."} Make the moves above, then come back: FFU checks it for you.</div>` : ""}
       <div class="row"><button class="ghost tint${RUN.back ? " pulse2" : ""}" data-rundone="1">Done ✓ · next</button><button class="ghost" data-runskip="1">Skip</button>${mv.length ? `<button class="ghost" data-copy="${esc(movesText(r))}" data-label="Copy moves">Copy moves</button>` : ""}</div>
     </div>
     <p class="src">Moves use this league's scoring and each player's injury status. Questionable counts at 85%.</p></div>`;
