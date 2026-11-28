@@ -280,6 +280,7 @@ Decision: FFU's own market values, built from trades in our users' leagues, repl
 
 ## FFU Connect (Nov 28, 2026)
 - Sleeper now requires a human check (captcha) at sign-in, and it only runs on Sleeper's own site, so password sign-in from FFU stopped working ("unable to confirm human").
+- **Reworked the same day: no setup by default.** Every move (lineup, claim, trade) opens **Finish in Sleeper**: the exact changes, an Open in Sleeper button and Copy. Coming back, FFU reads the lineup from Sleeper's public matchups API and marks the league done when the suggested players are in (no question asked); otherwise the old "Back from Sleeper" bar asks. One-tap moves are an optional, per-device setup offered from that sheet and Settings (3 steps on a computer; on a phone, tucked under "Set it up on this phone anyway"). The helper waits for FFU to confirm, then closes the Sleeper tab, and FFU continues with the move that sent you there. Password sign-in removed (Sleeper's human check only runs on its own site).
 - New Connect flow: sign in at sleeper.com (finish Sleeper's check there), then tap the one-time **FFU Connect** bookmark. It finds the sign-in in that page's storage, asks Sleeper's `/graphql` who it belongs to, and hands it to the FFU tab with `postMessage` (to this site's origin only). If the tab can't be reached it shows an `ffu1.` code to paste. Nothing about Sleeper's check is bypassed.
 - The relay is unchanged; the session still lives on the device only. Test: `node tools/slpconnect.js` (simulated sleeper.com).
 

@@ -1,6 +1,10 @@
 /* =====================================================================
-   Sign in with Sleeper (beta, Nov 25, 2026)
-   Make lineup, waiver and trade moves from the Command Center. Requests go through /api/sleeper, a
+   Sleeper moves (beta, Nov 25, 2026 · reworked Nov 28)
+   Every move has two ways out, and nobody has to set anything up for the first:
+   - Finish in Sleeper (default): FFU lists the exact changes and opens that league in Sleeper. Coming
+     back, FFU reads the lineup from Sleeper's public API and marks it done when the changes are there.
+   - One-tap moves (optional, set up once per device): FFU sends the move to Sleeper itself.
+   One-tap moves go through /api/sleeper. Requests go through /api/sleeper, a
    pass-through to Sleeper's own GraphQL (the same calls sleeper.com makes). The Sleeper session stays
    on this device only (localStorage "ffu:slp*", never synced to an FFU account). Every move:
    preview → confirm → send → read back from Sleeper → marked done only when the read-back matches.
@@ -45,9 +49,9 @@ function waiverPlan(lid, add, drop, bid){
 function tradePlan(){
   const b = (S.bp || []).find(z => z.lg.league_id === TR.lid); if(!b || TR.partner == null) return null;
   const them = b.teams.find(t => t.rid === TR.partner); if(!them) return null;
-  if(TR.give.concat(TR.get).some(a => a.pk)) return {kind:"trade", blocked:"Trades with draft picks can't be sent from here yet. Open the league in Sleeper to send this one.", lid:TR.lid, name:b.lg.name, lines:[]};
-  return {kind:"trade", lid:TR.lid, name:b.lg.name, rid:b.me.rid, them:TR.partner, themName:them.name, give:TR.give.map(a => String(a.id)), get:TR.get.map(a => String(a.id)),
-    lines:[`You send: ${TR.give.map(a => a.name).join(", ")}`, `You get: ${TR.get.map(a => a.name).join(", ")}`, `To: ${them.name}`]};
+  const lines = [`Trade with ${them.name}`, `You send: ${TR.give.map(a => a.name).join(", ")}`, `You get: ${TR.get.map(a => a.name).join(", ")}`];
+  if(TR.give.concat(TR.get).some(a => a.pk)) return {kind:"trade", blocked:"Trades with draft picks can't be sent from here yet.", lid:TR.lid, name:b.lg.name, themName:them.name, lines};
+  return {kind:"trade", lid:TR.lid, name:b.lg.name, rid:b.me.rid, them:TR.partner, themName:them.name, give:TR.give.map(a => String(a.id)), get:TR.get.map(a => String(a.id)), lines};
 }
 function planVars(p){
   if(p.kind === "waiver"){ const v = {league_id:p.lid, k_adds:[p.add], v_adds:[p.rid]};
@@ -96,7 +100,7 @@ async function confirmPlans(){
 }
 
 /* ---------- the sheet: connect, preview, results ---------- */
-function openSlp(mode, plans){ SLP.sheet = mode; SLP.msg = null; SLP.plan = plans || null; SLP.results = null; renderSlp(); }
+function openSlp(mode, plans){ SLP.sheet = mode; SLP.msg = null; if(mode !== "connect"){ SLP.plan = plans || null; SLP.results = null; } renderSlp(); }
 function closeSlp(){ if(SLP.busy) return; SLP.sheet = null; renderSlp(); }
 function renderSlp(){
   const el = $("sheet"); if(!el) return;
@@ -105,37 +109,42 @@ function renderSlp(){
   const msg = SLP.msg ? `<div class="acmsg ${SLP.msgKind}" role="${SLP.msgKind === "err" ? "alert" : "status"}">${esc(SLP.msg)}</div>` : "";
   let h = `<div class="sheet-bg" data-slpx="1"></div><section class="sheet-card slpcard" role="dialog" aria-modal="true" aria-labelledby="slpTitle"><button class="sheet-x" data-slpx="1" aria-label="Close">✕</button>`;
   if(SLP.sheet === "connect"){
-    const phone = typeof IS_PHONE !== "undefined" && IS_PHONE, added = store.get("slpHelperAdded", false);
-    const desk = `<p class="slpstep-t">Drag this button to your bookmarks bar:</p><a class="slphelper" href="${slpHelperHref()}" data-slphelpdrag="1" draggable="true">${FFU_MARK(18)} FFU Connect</a>`;
-    const mob = `<button class="ghost tint sm" type="button" data-slpcopyhelper="1">${SLP.copied ? "Copied ✓" : "Copy the helper"}</button>
-        <ol class="slpmini"><li>Bookmark this page (Share → Add Bookmark, or the ☆ in Chrome) and name it <b>FFU Connect</b>.</li><li>Edit that bookmark and replace its address with what you copied.</li></ol>`;
-    h += `<div class="slphead"><span class="slpbeta">Beta</span><h2 id="slpTitle" class="h2" style="font-size:24px">Connect your Sleeper account</h2>
-        <p class="sub">Sleeper asks for a quick human check when you sign in, and that check only works on Sleeper's own site. So you sign in there, and a small FFU helper hands that sign-in back to this screen.</p></div>
+    const phone = typeof IS_PHONE !== "undefined" && IS_PHONE, after = SLP.plan && SLP.plan.length;
+    const desk = `<ol class="slpsteps">
+        <li><b>Drag this button to your bookmarks bar</b><a class="slphelper" href="${slpHelperHref()}" data-slphelpdrag="1" draggable="true">${FFU_MARK(18)} FFU Connect</a><small>No bookmarks bar? Press ${/Mac/.test(navigator.platform) ? "⌘ Shift B" : "Ctrl Shift B"} to show it.</small></li>
+        <li><b>Open Sleeper, and sign in if it asks</b><button class="cbtn" type="button" data-slpopen="1">Open Sleeper ↗</button></li>
+        <li><b>Click FFU Connect in your bookmarks</b><small>That's it. The Sleeper tab closes and you're back here, connected.</small></li>
+      </ol>`;
+    const mob = `<ol class="slpsteps">
+        <li><b>Copy the setup link</b><button class="cbtn" type="button" data-slpcopyhelper="1">${SLP.copied ? "Copied ✓" : "Copy setup link"}</button></li>
+        <li><b>Bookmark this page and name it FFU Connect</b><small>Then edit the bookmark and paste the setup link as its address.</small></li>
+        <li><b>Open Sleeper, and sign in if it asks</b><button class="cbtn" type="button" data-slpopen="1">Open Sleeper ↗</button></li>
+        <li><b>Open your bookmarks and tap FFU Connect</b><small>On Android, type FFU Connect in the address bar and tap the bookmark.</small></li>
+      </ol>`;
+    h += `<div class="slphead"><span class="slpbeta">Optional</span><h2 id="slpTitle" class="h2" style="font-size:24px">Let FFU make moves for you</h2>
+        <p class="sub">${phone ? "Set up once per device" : "One time, about 30 seconds"}. After that, lineups, claims and trades go to Sleeper with one tap${after ? ", starting with this one" : ""}.</p></div>
       ${msg}
       ${SLP.busy ? `<div class="acmsg ok" role="status">Checking your sign-in with Sleeper…</div>` : ""}
-      <ol class="slpsteps">
-        <li><b>Add the FFU Connect helper</b> <small>${added ? "Done once, works from now on." : "One time only."}</small>
-          ${phone ? mob + `<details class="slpalt"><summary>On a computer?</summary>${desk}</details>` : desk + `<details class="slpalt"><summary>On a phone?</summary>${mob}</details>`}</li>
-        <li><b>Sign in at sleeper.com</b> <small>Use the website, not the app, and finish Sleeper's human check there.</small>
-          <button class="cbtn" type="button" data-slpopen="1">Open sleeper.com ↗</button></li>
-        <li><b>Tap FFU Connect while you're on sleeper.com</b> <small>${phone ? "Open your bookmarks and tap it. On Android, type FFU Connect in the address bar and pick the bookmark." : "Click it in your bookmarks bar."} It finds your sign-in, checks it with Sleeper and sends it here. If this screen doesn't connect by itself, it shows a code to paste below.</small></li>
-      </ol>
-      <form id="slpCodeForm" class="slpform">
-        <label class="lab" for="slpCode">Connect code (only if asked)</label>
-        <div class="slpcode"><input class="acin" id="slpCode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ffu1.…"><button class="cbtn" type="submit" ${SLP.busy ? "disabled" : ""}>Connect</button></div>
-      </form>
+      ${phone ? `<p class="sub slpphone">On a phone, <b>Finish in Sleeper</b> is quicker: FFU lists the changes and opens Sleeper for you. One-tap moves are easiest to set up on a computer.</p>
+        <details class="slpalt" id="slpPhoneAlt"><summary>Set it up on this phone anyway</summary>${mob}</details>` : desk}
+      <details class="slpalt" id="slpCodeAlt"><summary>Have a connect code?</summary>
+        <form id="slpCodeForm" class="slpform"><div class="slpcode"><input class="acin" id="slpCode" aria-label="Connect code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ffu1.…"><button class="cbtn" type="submit" ${SLP.busy ? "disabled" : ""}>Connect</button></div></form></details>
       <ul class="acperks slpfine">
-        <li>The helper runs only when you tap it, only on sleeper.com, and only talks to Sleeper and this screen.</li>
-        <li>Your Sleeper sign-in stays on this device. FFU's server passes your moves to Sleeper and never stores it. Disconnect any time in Settings.</li>
-        <li>Sleeper doesn't officially support outside apps making moves, so this can stop working without notice. The Open in Sleeper buttons always work.</li>
+        <li>Your Sleeper sign-in stays on this device. FFU passes your moves to Sleeper and never stores it. Turn it off any time in Settings.</li>
+        <li>Sleeper doesn't officially support outside apps making moves, so this could stop working. Finish in Sleeper always works.</li>
       </ul>
-      <details class="slpalt" id="slpPwAlt"><summary>Sign in with your password instead</summary>
-        <p class="sub" style="font-size:13px">Sleeper usually asks for its human check here too, which only works on its own site, so this rarely gets through.</p>
-        <form id="slpForm" class="slpform" autocomplete="on">
-          <label class="lab" for="slpWho">Sleeper username, email or phone</label><input class="acin" id="slpWho" name="username" autocomplete="username" value="${esc(keepWho)}" required>
-          <label class="lab" for="slpPw">Sleeper password</label><input class="acin" id="slpPw" name="password" type="password" autocomplete="current-password" required>
-          <button class="ghost wide" type="submit" ${SLP.busy ? "disabled" : ""}>${SLP.busy ? "Connecting…" : "Sign in"}</button>
-        </form></details>`;
+      ${after ? `<button class="ghost wide" data-slpback="1">Back to Finish in Sleeper</button>` : ""}`;
+  } else if(SLP.sheet === "finish"){
+    const plans = SLP.plan || [], kind = plans[0] && plans[0].kind, many = plans.length > 1;
+    const how = kind === "trade" ? `Open the league in Sleeper, go to <b>${esc(plans[0].themName || "their")}</b>'s team and tap <b>Trade</b>, then add these players.`
+      : kind === "waiver" ? `Open the league in Sleeper, tap <b>Players</b>, search for the player and tap <b>+</b>.`
+      : `Make these changes on your <b>Team</b> page in Sleeper. When you come back, FFU checks Sleeper and marks ${many ? "each lineup" : "it"} done.`;
+    h += `<div class="slphead"><h2 id="slpTitle" class="h2" style="font-size:24px">${kind === "trade" ? "Send this offer in Sleeper" : kind === "waiver" ? "Claim in Sleeper" : many ? `Finish ${plans.length} lineups in Sleeper` : "Finish in Sleeper"}</h2>
+      <p class="sub">${how}</p></div>${msg}
+      <div class="slplist">${plans.map(p => `<div class="slpitem fin"><div class="t"><b>${esc(p.name)}</b>${p.lines.map(l => `<small>${esc(l)}</small>`).join("")}</div>${many ? `<a class="ghost tint sm" href="${leagueLink(p.lid)}" target="_blank" rel="noopener">Open ${ICON.ext}</a>` : ""}</div>`).join("")}</div>
+      ${many ? "" : `<a class="cbtn wide" href="${leagueLink(plans[0] ? plans[0].lid : "")}" target="_blank" rel="noopener" data-slpfin="1">Open in Sleeper ${ICON.ext}</a>`}
+      <button class="ghost wide" type="button" data-slpcopy="1">${SLP.copied ? "Copied ✓" : "Copy the changes"}</button>
+      ${plans.some(p => p.blocked) ? "" : `<button class="linkbtn slpup" type="button" data-slpconnect="1">${FFU_MARK(16)} Let FFU make moves for you <span>one-time setup</span></button>`}`;
   } else if(SLP.sheet === "plan"){
     const plans = SLP.plan || [], R = SLP.results, done = R && !SLP.busy;
     const kinds = new Set(plans.map(p => p.kind)), trade = kinds.has("trade");
@@ -149,50 +158,46 @@ function renderSlp(){
       <button class="ghost wide" data-slpx="1" ${SLP.busy ? "disabled" : ""}>Cancel</button>`}`;
   }
   h += `</section>`;
+  // keep open sections open across redraws (a copy, an error, the busy state)
+  const open = [...el.querySelectorAll("details[open][id]")].map(d => d.id);
   el.dataset.who = "slp"; el.innerHTML = h; el.hidden = false;
+  open.forEach(id => { const d = document.getElementById(id); if(d) d.open = true; });
 }
-async function slpConnect(who, pw){
-  SLP.busy = true; SLP.msg = null; renderSlp();
-  try{
-    const u = await slp("login", {who:who.trim(), password:pw});
-    if(!u || !u.token){ SLP.msg = u && u.verification ? "Sleeper wants extra verification for this sign-in (a code or a captcha). Sign in once in the Sleeper app or at sleeper.com, then try again here." : "Sleeper didn't accept that sign-in. Check the username and password."; SLP.msgKind = "err"; return; }
-    if(S.userId && String(u.user_id) !== String(S.userId)){ SLP.msg = `That's @${u.username || u.display_name}, but this screen shows @${S.username}. Sign in with the account whose leagues you're looking at.`; SLP.msgKind = "err"; return; }
-    SLP.save(u.token, {user_id:String(u.user_id), username:u.username, display_name:u.display_name});
-    SLP.sheet = null; showToast(`Connected to Sleeper as @${u.username || u.display_name}`); render();
-  }catch(e){ SLP.msg = /human|captcha|verif/i.test(e.message || "") ? "Sleeper wants its human check for this sign-in, and that only works on sleeper.com. Use the three steps above instead: sign in on Sleeper's site, then tap FFU Connect." : e.message; SLP.msgKind = "err"; }
-  finally{ SLP.busy = false; renderSlp(); }
-}
-document.addEventListener("submit", e => { if(e.target.id !== "slpForm") return; e.preventDefault(); slpConnect($("slpWho").value, $("slpPw").value); });
-
 /* ---------- entry points ---------- */
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-slpx],[data-slpgo],[data-slpconnect],[data-slpout],[data-slplineup],[data-slpall],[data-slpclaim],[data-slptrade],[data-slphide]"); if(!el) return;
+  const el = e.target.closest("[data-slpx],[data-slpgo],[data-slpconnect],[data-slpout],[data-slplineup],[data-slpall],[data-slpclaim],[data-slptrade],[data-slpback],[data-slpcopy],[data-slpfin]"); if(!el) return;
   const d = el.dataset;
   if(d.slpx){ closeSlp(); return; }
   if(d.slpgo){ confirmPlans(); return; }
   if(d.slpconnect){ openSlp("connect"); return; }
-  if(d.slpout){ SLP.clear(); showToast("Disconnected from Sleeper"); render(); return; }
-  if(d.slphide){ store.set("slpNudge", false); render(); return; }
-  if(!slpOn()){ openSlp("connect"); return; }
-  if(d.slplineup){ const p = lineupPlan(S.results.find(r => r.league && r.league.league_id === d.slplineup)); if(p) openSlp("plan", [p]); else showToast("Nothing to change in this lineup"); return; }
-  if(d.slpall){ const plans = slpLineupQueue().map(lineupPlan).filter(Boolean); if(plans.length) openSlp("plan", plans); return; }
-  if(d.slpclaim){ const [lid, add, drop, bid] = d.slpclaim.split("|"); const p = waiverPlan(lid, add, drop || null, bid === "" ? null : bid); if(p) openSlp("plan", [p]); return; }
-  if(d.slptrade){ const p = tradePlan(); if(!p) return; if(p.blocked){ showToast(p.blocked); return; } openSlp("plan", [p]); return; }
+  if(d.slpback){ openSlp("finish", SLP.plan); return; }
+  if(d.slpfin){ setTimeout(() => { SLP.sheet = null; renderSlp(); }, 400); return; }   // the link opens Sleeper; the sheet steps aside
+  if(d.slpcopy){ const t = (SLP.plan || []).map(p => [p.name].concat(p.lines).join("\n")).join("\n\n");
+    const ok = () => { SLP.copied = true; renderSlp(); setTimeout(() => { SLP.copied = false; if(SLP.sheet) renderSlp(); }, 2500); };
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(ok, () => showToast("Couldn't copy here")); return; }
+  if(d.slpout){ SLP.clear(); showToast("One-tap moves turned off"); render(); return; }
+  let plans = null;
+  if(d.slplineup){ const p = lineupPlan(S.results.find(r => r.league && r.league.league_id === d.slplineup)); if(!p){ showToast("Nothing to change in this lineup"); return; } plans = [p]; }
+  else if(d.slpall) plans = slpLineupQueue().map(lineupPlan).filter(Boolean);
+  else if(d.slpclaim){ const [lid, add, drop, bid] = d.slpclaim.split("|"); const p = waiverPlan(lid, add, drop || null, bid === "" ? null : bid); if(p) plans = [p]; }
+  else if(d.slptrade){ const p = tradePlan(); if(p) plans = [p]; }
+  if(!plans || !plans.length) return;
+  // one-tap moves when this device is set up; otherwise the exact changes and a link into Sleeper
+  openSlp(slpOn() && !plans.some(p => p.blocked) ? "plan" : "finish", plans);
 });
 // leagues whose lineup still has a real change to make, most urgent first
 function slpLineupQueue(){ return S.results.filter(r => r.league && r.moves && movesFor(r).length && !isDone(r.league.league_id) && (r.sev === "crit" || r.sev === "up")).sort((a, b) => (a.sev === "crit" ? 0 : 1) - (b.sev === "crit" ? 0 : 1)); }
 function slpBar(){
   if(slpOn()){ const q = slpLineupQueue(); return q.length ? `<section class="slpbar glass"><div class="t"><b>Set ${q.length === 1 ? "this lineup" : `all ${q.length} lineups`} from here</b><small>Preview every change, then confirm once. Sleeper confirms each one.</small></div><button class="primary sm" data-slpall="1">Review ${q.length} →</button></section>` : ""; }
-  if(store.get("slpNudge", true) === false) return "";
-  return `<section class="slpbar glass"><div class="t"><b>Skip the trip to Sleeper</b><small>Connect your Sleeper account (beta) to set lineups, claim players and send trades right here.</small></div><button class="ghost tint sm" data-slpconnect="1">Connect</button><button class="iconbtn sm" data-slphide="1" aria-label="Hide this">✕</button></section>`;
+  return "";   // without one-tap moves the game-day run below does the job; no setup prompt in anyone's way
 }
 function slpSettingsRow(){
   const u = SLP.user();
-  return `<div class="srow"><span>Sleeper moves <small class="slpbeta">Beta</small><small style="display:block;color:var(--ink-3)">${slpOn() ? `Connected as @${esc(u.username || u.display_name || "")} on this device` : "Set lineups, claim players and send trades from here"}</small></span>${slpOn() ? `<button class="ghost sm" data-slpout="1">Disconnect</button>` : `<button class="ghost tint sm" data-slpconnect="1">Connect</button>`}</div>`;
+  return `<div class="srow"><span>One-tap Sleeper moves <small class="slpbeta">Optional</small><small style="display:block;color:var(--ink-3)">${slpOn() ? `On for @${esc(u.username || u.display_name || "")} on this device` : "Without it, FFU lists each change and opens Sleeper for you"}</small></span>${slpOn() ? `<button class="ghost sm" data-slpout="1">Turn off</button>` : `<button class="ghost tint sm" data-slpconnect="1">Set up</button>`}</div>`;
 }
 { const _rs = renderSettings; renderSettings = function(){ return _rs().replace('<div class="srow"><label for="homeSel">', slpSettingsRow() + '<div class="srow"><label for="homeSel">'); }; }
 function slpClaimBtn(lid, add, drop, bid, faab){
-  if(!slpOn() || !add) return "";
+  if(!add) return "";
   return ` <button class="ghost tint sm slpclaim" data-slpclaim="${esc(lid)}|${esc(add)}|${esc(drop || "")}|${faab && bid != null ? Math.round(bid) : ""}">Claim${faab && bid != null ? ` $${Math.round(bid)}` : ""}</button>`;
 }
 
@@ -246,18 +251,28 @@ function slpHelperFn(FFU){
       var t = found[i++];
       who(t).then(function(me){
         if(!me) return tryNext();
-        var sent = false;
-        try{ if(window.opener && !window.opener.closed){ window.opener.postMessage({ffuSlp:{tok:t, me:me}}, FFU); sent = true; } }catch(e){}
-        var code = "ffu1." + t;
-        say('Found <b>@' + esc(me.username || me.display_name) + '</b>. '
-          + (sent ? 'Switch back to the FFU tab: it should already say <b>Connected</b>.' : 'Copy this code, switch back to FFU, and paste it into the Connect screen.')
-          + (sent ? '<details style="margin-top:10px"><summary style="cursor:pointer;color:#B7C1E3;font-size:13px">FFU didn\u2019t connect? Show the code</summary>' : '<div>')
-          + '<textarea id="ffu-code" readonly rows="3" style="display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:8px;border-radius:8px;border:0;background:#050714;color:#BFF6FF;font:12px ui-monospace,monospace;word-break:break-all">' + esc(code) + '</textarea>'
-          + '<button id="ffu-copy" style="' + btn + 'background:linear-gradient(120deg,#46E6F5,#9B7BFF);color:#06111C">Copy code</button>'
-          + '<div style="margin-top:8px;font-size:12px;color:#8C95B8">This code works like your Sleeper sign-in. Paste it only into FFU, and don\u2019t share it.</div>'
-          + (sent ? '</details>' : '</div>'));
-        document.getElementById("ffu-copy").onclick = function(){ var b = this, ta = document.getElementById("ffu-code");
-          (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(function(){ b.textContent = "Copied \u2713"; }, function(){ ta.focus(); ta.select(); try{ document.execCommand("copy"); b.textContent = "Copied \u2713"; }catch(e){ b.textContent = "Select the code and copy it"; } }); };
+        var code = "ffu1." + t, name = esc(me.username || me.display_name), op = null;
+        var showCode = function(lead){
+          say(lead + ' Copy this code, switch back to FFU, and paste it under <b>Have a connect code?</b>'
+            + '<textarea id="ffu-code" readonly rows="3" style="display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:8px;border-radius:8px;border:0;background:#050714;color:#BFF6FF;font:12px ui-monospace,monospace;word-break:break-all">' + esc(code) + '</textarea>'
+            + '<button id="ffu-copy" style="' + btn + 'background:linear-gradient(120deg,#46E6F5,#9B7BFF);color:#06111C">Copy code</button>'
+            + '<div style="margin-top:8px;font-size:12px;color:#8C95B8">This code works like your Sleeper sign-in. Paste it only into FFU, and don\u2019t share it.</div>');
+          document.getElementById("ffu-copy").onclick = function(){ var b = this, ta = document.getElementById("ffu-code");
+            (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(function(){ b.textContent = "Copied \u2713"; }, function(){ ta.focus(); ta.select(); try{ document.execCommand("copy"); b.textContent = "Copied \u2713"; }catch(e){ b.textContent = "Select the code and copy it"; } }); };
+        };
+        try{ if(window.opener && !window.opener.closed) op = window.opener; }catch(e){}
+        if(!op) return showCode('Found <b>@' + name + '</b>.');
+        say('Found <b>@' + name + '</b>. Connecting to FFU\u2026');
+        var answered = false;
+        window.addEventListener("message", function(ev){
+          if(ev.origin !== FFU || ev.source !== op || !ev.data || !ev.data.ffuSlpAck) return;
+          answered = true; var a = ev.data.ffuSlpAck;
+          if(!a.ok){ say(esc(a.msg || "FFU couldn\u2019t use that sign-in.")); return; }
+          say('<span style="color:#7BE0A2">\u2713</span> Connected as <b>@' + name + '</b>. Taking you back to FFU\u2026');
+          setTimeout(function(){ try{ op.focus(); }catch(e){} window.close(); setTimeout(function(){ say('<span style="color:#7BE0A2">\u2713</span> Connected as <b>@' + name + '</b>. You can close this tab and go back to FFU.'); }, 400); }, 1100);
+        });
+        try{ op.postMessage({ffuSlp:{tok:t, me:me}}, FFU); }catch(e){}
+        setTimeout(function(){ if(!answered) showCode('Found <b>@' + name + '</b>, but the FFU tab didn\u2019t answer.'); }, 8000);
       });
     })();
   });
@@ -267,20 +282,25 @@ const SLP_ORIGINS = ["https://sleeper.com", "https://www.sleeper.com", "https://
 window.addEventListener("message", e => {
   if(!SLP_ORIGINS.includes(e.origin)) return;
   const d = e.data && e.data.ffuSlp; if(!d || typeof d.tok !== "string") return;
-  slpUseToken(d.tok);
+  const src = e.source, origin = e.origin;
+  slpUseToken(d.tok, ack => { try{ src && src.postMessage({ffuSlpAck:ack}, origin); }catch(_){} });
 });
 const slpParseCode = v => { const t = String(v || "").trim().replace(/\s+/g, "").replace(/^ffu1\./, ""); return /^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(t) ? t : ""; };
-async function slpUseToken(tok){
-  if(SLP.busy || !tok) return;
+async function slpUseToken(tok, reply){
+  if(SLP.busy || !tok){ if(reply) reply({ok:false, msg:"FFU is already connecting. Try again in a moment."}); return; }
   SLP.busy = true; SLP.msg = null; if(SLP.sheet) renderSlp();
   try{
     const d = await slp("me", {}, tok), u = d && d.me;
     if(!u || !u.user_id){ SLP.msg = "Sleeper didn't recognize that sign-in. Sign in again at sleeper.com and tap FFU Connect again."; SLP.msgKind = "err"; return; }
     if(S.userId && String(u.user_id) !== String(S.userId)){ SLP.msg = `That's @${u.username || u.display_name}, but this screen shows @${S.username}. Sign in on sleeper.com with the account whose leagues you're looking at.`; SLP.msgKind = "err"; return; }
     SLP.save(tok, {user_id:String(u.user_id), username:u.username, display_name:u.display_name}); store.set("slpHelperAdded", true);
-    SLP.sheet = null; showToast(`Connected to Sleeper as @${u.username || u.display_name}`); render(); if(typeof ffuLand === "function") ffuLand();
+    showToast(`One-tap moves on for @${u.username || u.display_name}`); if(typeof ffuLand === "function") ffuLand();
+    // pick up where they were: the move that sent them to set this up
+    const next = (SLP.plan || []).filter(p => !p.blocked);
+    SLP.sheet = next.length ? "plan" : null; SLP.plan = next.length ? next : null; SLP.results = null; render();
   }catch(e){ SLP.msg = e.status === 401 ? "That sign-in has expired. Sign in again at sleeper.com and tap FFU Connect again." : e.message; SLP.msgKind = "err"; }
-  finally{ SLP.busy = false; if(SLP.msg && !SLP.sheet) SLP.sheet = "connect"; renderSlp(); }
+  finally{ SLP.busy = false; if(SLP.msg && !SLP.sheet) SLP.sheet = "connect"; renderSlp();
+    if(reply) reply(SLP.msg ? {ok:false, msg:SLP.msg} : {ok:true}); }
 }
 document.addEventListener("submit", e => {
   if(e.target.id !== "slpCodeForm") return; e.preventDefault();
@@ -291,7 +311,7 @@ document.addEventListener("submit", e => {
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-slpopen],[data-slpcopyhelper],[data-slphelpdrag]"); if(!el) return;
   if(el.dataset.slpopen){ e.preventDefault(); window.open("https://sleeper.com/login", "_blank"); return; }   // keep the opener so the helper can answer this tab
-  if(el.dataset.slphelpdrag){ e.preventDefault(); showToast("Drag FFU Connect to your bookmarks bar, then use it on sleeper.com"); return; }
+  if(el.dataset.slphelpdrag){ e.preventDefault(); showToast("Drag FFU Connect up to your bookmarks bar"); return; }
   if(el.dataset.slpcopyhelper){ const v = slpHelperHref();
     const ok = () => { SLP.copied = true; renderSlp(); setTimeout(() => { SLP.copied = false; if(SLP.sheet === "connect") renderSlp(); }, 4000); };
     (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(ok, () => { try{ const ta = document.createElement("textarea"); ta.value = v; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); ok(); }catch(_){ showToast("Couldn't copy. Try on a computer instead."); } }); }

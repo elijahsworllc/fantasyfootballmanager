@@ -36,10 +36,32 @@ function movesText(r){ return `${r.league.name}: ` + movesFor(r).map(m=>`${m.slo
 const BACK = {lid:null, ts:0};
 document.addEventListener("click", e=>{ const a = e.target.closest('a[href*="sleeper.com/"]'); if(!a || a.dataset.nolog) return;
   const m = a.href.match(/(?:leagues|channels)\/(\d+)/); if(m){ BACK.lid = m[1]; BACK.ts = Date.now(); } }, true);
-document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState !== "visible" || !BACK.lid) return;
+document.addEventListener("visibilitychange", async ()=>{ if(document.visibilityState !== "visible" || !BACK.lid) return;
   if(Date.now() - BACK.ts > 30*6e4){ BACK.lid = null; return; }
+  const lid = BACK.lid;
+  if(isDone(lid)){ BACK.lid = null; return; }
+  // read the lineup straight from Sleeper: if the changes are there, it's done, no question asked
+  const ok = await lineupSetInSleeper(lid);
+  if(ok){ store.set(doneKey(lid), true); BACK.lid = null; hideBackBar(); const r = S.results.find(x=>x.league && x.league.league_id === lid);
+    showToast(`✓ ${r ? r.league.name : "Lineup"} is set in Sleeper`); haptic();
+    if(RUN.on && RUN.ids[RUN.i] === lid){ RUN.done++; RUN.i++; RUN.back = false; renderRun(); const w = $("runner"); if(w) w.scrollTop = 0; }
+    else render();
+    return; }
   if(RUN.on){ RUN.back = true; renderRun(); return; }
-  if(!isDone(BACK.lid)) showBackBar(BACK.lid); });
+  showBackBar(lid); });
+// true when Sleeper's lineup has every suggested player in and every benched one out; null if it couldn't check
+async function lineupSetInSleeper(lid){
+  const r = S.results.find(x=>x.league && x.league.league_id === lid); if(!r || !r.moves || !r.roster) return null;
+  try{
+    const ms = await getJSON(`/v1/league/${lid}/matchups/${S.week}`, {cache:"network"});
+    const me = (ms || []).find(m=>m.roster_id === r.roster.roster_id); if(!me || !Array.isArray(me.starters)) return null;
+    const st = new Set(me.starters.map(String)), ins = (r.moves.ins || []).map(x=>String(x.pid)), outs = (r.moves.outs || []).filter(Boolean).map(x=>String(x.pid));
+    if(!ins.length && !outs.length) return null;
+    const set = ins.every(p=>st.has(p)) && outs.every(p=>!st.has(p));
+    if(set) r.current = me.starters.slice();
+    return set;
+  }catch(e){ return null; }
+}
 function showBackBar(lid){
   const r = S.results.find(x=>x.league && x.league.league_id === lid); if(!r) return;
   let bar = $("backbar"); if(!bar){ bar = document.createElement("div"); bar.id = "backbar"; bar.className = "backbar glass"; bar.setAttribute("role", "status"); document.body.appendChild(bar); }
