@@ -1404,6 +1404,26 @@ body.cc .top.scrolled::after{background:linear-gradient(90deg,transparent,rgba(9
 .slpalt[open]{display:grid;gap:8px}
 .slpcode{display:flex;gap:8px}
 .slpcode .acin{flex:1;min-width:0;font-family:var(--mono,ui-monospace,monospace);font-size:13px}
+
+/* Trade deadlines (Nov 28) */
+.twchip{flex:none;font:700 11px/1 var(--body,Inter);letter-spacing:.03em;padding:5px 8px;border-radius:999px;white-space:nowrap;color:var(--ink-2);background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.twchip.soon{color:#FFC46B;background:rgba(255,180,80,.12);box-shadow:inset 0 0 0 1px rgba(255,180,80,.35)}
+.twchip.now{color:#FF8A9E;background:rgba(255,77,109,.14);box-shadow:inset 0 0 0 1px rgba(255,77,109,.45)}
+.trow .twchip{margin-right:6px}
+.twbar{display:grid;gap:10px;padding:14px 16px;border-radius:18px}
+.twbar.now{box-shadow:inset 0 0 0 1px rgba(255,77,109,.45),0 12px 30px -18px rgba(255,77,109,.6)}
+.twbar.soon{box-shadow:inset 0 0 0 1px rgba(255,180,80,.38)}
+.twbar.closed{opacity:.9}
+.twbar .t{display:grid;gap:3px}.twbar .t b{font-size:15px}.twbar .t small{color:var(--ink-3);font-size:12.5px;line-height:1.4}
+.twlist{display:grid;gap:6px}
+.twrow{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;border:0;border-radius:12px;background:rgba(0,0,0,.25);color:var(--ink);text-align:left;cursor:pointer}
+.twrow .nm{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.twrow .when{margin-left:auto;font-size:12px;color:var(--ink-3);white-space:nowrap}
+.twrow .chev{color:var(--ink-3)}
+@media (max-width:480px){.twrow{flex-wrap:wrap}.twrow .when{margin-left:0;order:3;flex-basis:100%}}
+.twclosed{font-size:13px;color:var(--ink-3)}
+.twclosed > summary{cursor:pointer;padding:6px 0;color:var(--ink-2)}
+.twclosed > div{display:grid;gap:4px;padding:4px 0 2px}
 </style>
 </head>
 <body>
@@ -4040,10 +4060,10 @@ function trPick(team, list){
 }
 function tradeValue(list){ return pmOf(list.map(a=>({v:Math.max(a.v||0, 0)}))); }
 function tradeHTML(){
-  const lgs = cbLeagues();
+  const lgs = typeof tradeLeagues === "function" ? tradeLeagues() : cbLeagues();
   if(!TR.lid && lgs.length) TR.lid = (lgs.find(y=>y.lg.settings && y.lg.settings.type === 2) || lgs[0]).lg.league_id;
   const b = trBp();
-  let h = (TR.inbox ? `<div class="inboxnote glass"><b>Logging an offer you received.</b> Pick the league and who sent it. <i>You send</i> is what they asked for, <i>You get</i> is what they're offering. Then save it.</div>` : "") + `<div class="cbbox"><label for="trLeague">League</label><select id="trLeague">${lgs.map(y=>`<option value="${y.lg.league_id}" ${TR.lid===y.lg.league_id?"selected":""}>${esc(y.lg.name)}</option>`).join("")}</select></div>`;
+  let h = (TR.inbox ? `<div class="inboxnote glass"><b>Logging an offer you received.</b> Pick the league and who sent it. <i>You send</i> is what they asked for, <i>You get</i> is what they're offering. Then save it.</div>` : "") + `<div class="cbbox"><label for="trLeague">League</label><select id="trLeague">${lgs.map(y=>{ const w = typeof tradeWin === "function" ? tradeWin(y.lg) : {}; return `<option value="${y.lg.league_id}" ${TR.lid===y.lg.league_id?"selected":""}>${esc(y.lg.name)}${w.urg && w.left != null ? ` · closes in ${twLeft(w.left)}` : ""}</option>`; }).join("")}</select></div>`;
   if(!b || !TR.fc){ if(TR.lid) setTimeout(trEnsure, 0); return h + `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>Loading rosters and values for this league…</div>`; }
   const me = b.me, partner = TR.partner != null ? b.teams.find(t=>t.rid === TR.partner) : null;
   h += `<div class="cselrow">${chipSelect("Trading with", "partner", [["", "Pick a team…"]].concat(b.teams.filter(t=>t.rid !== me.rid).map(t=>[t.rid, `${t.name} · ${t.rec} · ${ARCH[t.arch].short}`])), TR.partner ?? "")}</div>`;
@@ -5006,18 +5026,22 @@ function viewTrades(){
   const tl = teamList(), o = offerStats();
   const L = S.dir && S.dir.leagues;
   const pri = x => { const z = L && L[x.id] && L[x.id].me; if(z) return LIMBO.has(z.dir) ? 0 : x.dir === "none" ? 1 : 2; return x.dir === "none" ? 1 : 2; };
-  const list = tl.filter(x=>x.b).sort((a,b)=>pri(a) - pri(b) || a.name.localeCompare(b.name));
+  const tw = {}; for(const x of tl) tw[x.id] = tradeWin(lgOf(x.id));
+  const all = tl.filter(x=>x.b), closed = all.filter(x=>!tw[x.id].open).map(x=>({name:x.name, w:tw[x.id]}));
+  const list = all.filter(x=>tw[x.id].open).sort((a,b)=>twCmp(tw[a.id], tw[b.id]) || pri(a) - pri(b) || a.name.localeCompare(b.name));
   let h = `<section class="pagehead"><h1 class="h1">Trades</h1><div class="sub">Pick a team for recs built around its direction, check any offer, or see what a player actually cost.</div></section>
     <button class="optcta glass" data-go="optimizer">${svgI("trades",24)}<span class="t"><b>Trade optimizer</b><small>The best value-backed offers in every league, matched to each league-mate's direction</small></span><span class="chev" aria-hidden="true">›</span></button>
+    ${twBanner()}
     <section class="hub3">
       <button class="ttile glass" data-opentool="trade">${svgI("trades",24)}<b>Trade check</b><small>Build any offer and grade it</small></button>
       <button class="ttile glass" data-opentool="compare">${svgI("compare",24)}<b>Compare</b><small>Two players, long term</small></button>
       <button class="ttile glass" data-go="offers">${svgI("offers",24)}<b>Offers${o.waiting ? ` <span class="ct up">${o.waiting}</span>` : ""}</b><small>${o.all.length ? `${o.waiting} waiting` : "Track what you send"}</small></button>
     </section>
-    <section style="display:flex;flex-direction:column;gap:10px"><div class="sec"><h2 class="h2">Trade finder</h2><span class="sub">${L ? "Limbo teams first" : "Undecided teams first"}</span></div>
+    <section style="display:flex;flex-direction:column;gap:10px"><div class="sec"><h2 class="h2">Trade finder</h2><span class="sub">${list.some(x=>tw[x.id].urg) ? "Closing soonest first" : L ? "Limbo teams first" : "Undecided teams first"}</span></div>
       <div class="teamrow-list">${list.map(x=>{ const z = L && L[x.id] && L[x.id].me;
         const tag = z ? `<span class="dtag d-${DIR[z.dir].mode === "buy" ? "contend" : "rebuild"}">${DIR[z.dir].short}</span>` : `<span class="dtag d-${x.dir}">${DIR3[x.dir]}</span>`;
-        return `<button class="trow" data-team="${x.id}" data-anchor="trades" data-from="trades"><span class="t"><span class="nm">${esc(x.name)}</span><span class="mt">${esc(x.rec)}${z ? ` · ${pct(z.odds.po)} playoff odds` : ""} · ${x.dir === "none" ? "no direction set" : DIR3[x.dir].toLowerCase()}</span></span>${tag}<span class="chev" aria-hidden="true">›</span></button>`; }).join("") || `<div class="empty" style="margin:0">${S.bpLoading ? "Scoring your teams…" : "No dynasty teams with enough data yet."}</div>`}</div>
+        return `<button class="trow" data-team="${x.id}" data-anchor="trades" data-from="trades"><span class="t"><span class="nm">${esc(x.name)}</span><span class="mt">${esc(x.rec)}${z ? ` · ${pct(z.odds.po)} playoff odds` : ""} · ${x.dir === "none" ? "no direction set" : DIR3[x.dir].toLowerCase()}${twNote(tw[x.id])}</span></span>${twChip(tw[x.id])}${tag}<span class="chev" aria-hidden="true">›</span></button>`; }).join("") || `<div class="empty" style="margin:0">${closed.length && all.length === closed.length ? "Trading is closed in every league." : ""}${S.bpLoading ? "Scoring your teams…" : "No dynasty teams with enough data yet."}</div>`}</div>
+      ${twClosedList(closed)}
       ${!L ? `<button class="ghost tint" data-go="direction" style="align-self:flex-start">${svgI("diagnose",16)} Simulate every season to sort by playoff odds</button>` : ""}</section>`;
   h += recentTradesHTML();
   h += marketHTML();
@@ -6239,7 +6263,7 @@ function toolStatus(id){
     case "run": { const q = typeof runQueue === "function" ? runQueue().length : 0; return q ? {t:`${q} league${q > 1 ? "s" : ""}, one at a time`, hot:"warn"} : {t:"Nothing to run"}; }
     case "offers": return inb ? {t:`${inb} waiting on an answer`, hot:"info"} : {t:"Track offers you send"};
     case "waivers": return {t:"Holes to fill, bids that win"};
-    case "trades": return {t:"Trades built for each team"};
+    case "trades": { const tws = typeof twSoon === "function" ? twSoon() : []; return tws.length ? {t:`${tws.length} league${tws.length > 1 ? "s close" : " closes"} to trades soon`, hot:"warn"} : {t:"Trades built for each team"}; }
     case "trade": return {t:"Grade any offer"};
     case "ask": return {t:"Ask anything about your teams"};
     case "start": return {t:"Who to start, side by side"};
@@ -6977,7 +7001,7 @@ function viewOptimizer(){
   if(optMode() === "red" && !nRed) store.set("optMode", "dyn");
   if(nRed){ const red = optMode() === "red";
     h += `<div class="seg sm optmode" style="--n:2;--i:${red ? 1 : 0}" role="tablist" aria-label="League type"><i></i><button role="tab" data-optmode="dyn" aria-selected="${!red}">Dynasty &amp; keeper<span class="ct">${nDyn}</span></button><button role="tab" data-optmode="red" aria-selected="${red}">Redraft<span class="ct">${nRed}</span></button></div>`; }
-  const Ls = optLeagues().sort((a,b)=>a.lg.name.localeCompare(b.lg.name));
+  const Ls = optLeagues().sort((a,b)=>(typeof tradeWin === "function" ? twCmp(tradeWin(a.lg), tradeWin(b.lg)) : 0) || a.lg.name.localeCompare(b.lg.name));
   if(!Ls.length) return h + `<div class="empty">${all.length ? `No ${optMode() === "red" ? "redraft" : "dynasty or keeper"} leagues in season.` : "No in-season leagues with enough roster data yet."}</div>`;
   if(!OPT.lid || !Ls.some(x=>x.lg.league_id === OPT.lid)) OPT.lid = (Ls.find(L=>leagueOpen(L).ok) || Ls[0]).lg.league_id;
   const L = S.dir.leagues[OPT.lid], lid = OPT.lid, r = OPT.res[lid], cfg = optCfg(lid);
@@ -7099,6 +7123,8 @@ function hbFeed(){
       for(const m of (typeof ccMovers === "function" ? ccMovers() : []).slice(0, 4))
         items.push(`<button data-go="rankings"><i class="${m.p > 0 ? "g" : "r"}"></i>${esc(m.name)} <b class="${m.p > 0 ? "up" : "dn"}">${m.p > 0 ? "▲ +" : "▼ "}${Math.round(m.p * 100)}%</b> in 30 days</button>`);
       const open = typeof INBOX !== "undefined" ? INBOX.all().filter(x => x.status === "open").length : 0;
+      const tws = typeof twSoon === "function" ? twSoon() : [];
+      if(tws.length) items.push(`<button data-go="trades"><i class="${tws[0].w.urg === "now" ? "r" : "a"}"></i>Trade deadline · <b>${esc(tws[0].name)}</b> closes in ${tws[0].w.left != null ? twLeft(tws[0].w.left) : "this week"}${tws.length > 1 ? ` · +${tws.length - 1} more` : ""}</button>`);
       if(open) items.push(`<button data-go="offers"><i class="v"></i><b>${open} offer${open > 1 ? "s" : ""}</b> waiting on an answer</button>`);
       const wi = typeof stepInfo === "function" ? stepInfo("waivers") : null;
       if(wi && wi.line) items.push(`<button data-go="waivers"><i class="g"></i>Waivers · <b>${esc(wi.line)}</b></button>`);
@@ -7378,8 +7404,8 @@ function wStatus(id){
     case "waivers": { const w = stepInfo("waivers"); return w && w.badge ? {t: "Claims run tonight", hot:"warn"} : {t: "Before waivers run"}; }
     case "rankings": return {t: "Used across the site"};
     case "exposure": return {t: `Across ${n} league${n === 1 ? "" : "s"}`};
-    case "optimizer": return {t: "Every league at once"};
-    case "trades": return {t: "Pick a team to start"};
+    case "optimizer": { const tws = typeof twSoon === "function" ? twSoon() : []; return tws.length ? {t: `Deadline first: ${tws[0].name}`, hot:"warn"} : {t: "Every league at once"}; }
+    case "trades": { const tws = typeof twSoon === "function" ? twSoon() : []; return tws.length ? {t: `${tws.length} league${tws.length > 1 ? "s close" : " closes"} to trades soon`, hot: tws[0].w.urg === "now" ? "crit" : "warn"} : {t: "Pick a team to start"}; }
     case "trade": return {t: "Build or paste an offer"};
     case "compare": return {t: "Any two players"};
     case "managers": return {t: "Scout every league-mate"};
@@ -7576,6 +7602,90 @@ function viewMatchups(){
       <div class="mpsc"><span><small>${gain > .5 ? "Your best lineup" : "You"}</small><b class="num">${m.meOpt.toFixed(1)}</b></span><span class="mpvs">vs</span><span><small>${esc(mpOpp(r) || "Opponent")}</small><b class="num">${m.opp.toFixed(1)}</b></span></div>
       ${gain > .5 ? `<button class="ghost tint sm mpgo" data-go="fix" data-tab="startsit">Start your best lineup for +${gain.toFixed(1)} pts</button>` : `<span class="mpok">Your best lineup is set</span>`}</article>`; }).join("")}</section>`;
   return h + `<p class="src">Win chance compares your best projected lineup with your opponent's starters. Played games count their real points.</p>`;
+}
+
+/* =====================================================================
+   Trade deadlines (Nov 28, 2026)
+   Sleeper keeps trading open through the games of the deadline week and closes it when that week's
+   last game ends (support.sleeper.com, "When is my trade deadline"). One place decides whether a
+   league is open and when it closes; every trade screen uses it:
+   - Trade Finder, Trade Optimizer and Trade Check list only leagues where trading is open,
+     soonest deadline first.
+   - A Deadline Watch banner on those screens, a header feed item and the Trades tile flag leagues
+     that close within a week.
+   ===================================================================== */
+const TW_H = 36e5, TW_D = 864e5;
+const lgOf = id => { const x = (S.raw || []).find(z => z.lg && z.lg.league_id === id) || (S.bp || []).find(z => z.lg && z.lg.league_id === id); return x ? x.lg : null; };
+function twLastKick(w){ const k = S.kick && S.kick[w]; if(!k || !k.ok || !k.byTeam) return null; let m = 0; for(const v of Object.values(k.byTeam)) if(v && v.ts > m) m = v.ts; return m || null; }
+// when the deadline week's last game ends: exact for a week whose kickoffs we have, projected a week at a time otherwise
+function twClose(dl){
+  for(const w of [S.nflWeek, S.week].filter(Boolean)){ const lk = twLastKick(w); if(lk) return {ts: lk + (dl - w) * 7 * TW_D + 3.5 * TW_H, approx: dl !== w}; }
+  const ds = Object.values(S.sched || {}).map(g => g && g.date).filter(Boolean).sort();
+  if(ds.length && S.week) return {ts: Date.parse(ds[ds.length - 1] + "T20:15:00-05:00") + (dl - S.week) * 7 * TW_D + 3.5 * TW_H, approx: true};
+  return null;
+}
+function tradeWin(lg){
+  if(!lg) return {open:false, why:"League not loaded."};
+  const set = lg.settings || {}, wk = S.nflWeek || S.week;
+  if(set.disable_trades) return {open:false, why:"Trades are turned off in this league."};
+  if(lg.status && lg.status !== "in_season") return {open:false, why: lg.status === "complete" ? "This season is over." : "The season isn't underway."};
+  const dl = set.trade_deadline;
+  if(!dl || dl >= 99) return {open:true, dl:null};
+  if(wk && wk > dl) return {open:false, why:`Trade deadline passed (week ${dl}).`, dl};
+  const c = twClose(dl), left = c ? c.ts - Date.now() : null;
+  if(left != null && left <= 0) return {open:false, why:`Trade deadline passed (week ${dl}).`, dl};
+  const urg = left != null ? (left <= 2 * TW_D ? "now" : left <= 7 * TW_D ? "soon" : null) : (dl === wk ? "now" : dl === wk + 1 ? "soon" : null);
+  return {open:true, dl, closes: c ? c.ts : null, approx: !!(c && c.approx), left, urg};
+}
+const twLeft = ms => { const d = Math.floor(ms / TW_D), h = Math.floor(ms % TW_D / TW_H), m = Math.floor(ms % TW_H / 6e4); return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${Math.max(1, m)}m`; };
+function twWhen(w){
+  if(!w.closes) return `week ${w.dl}`;
+  const d = new Date(w.closes);
+  return w.approx ? `${d.toLocaleDateString([], {weekday:"short", month:"short", day:"numeric"})}, after the last game` : d.toLocaleString([], {weekday:"short", hour:"numeric", minute:"2-digit"});
+}
+// sort key: closing soon first, then by closing time, leagues with no deadline last
+const twKey = w => !w.open ? 9 : w.urg === "now" ? 0 : w.urg === "soon" ? 1 : w.closes ? 2 : 3;
+const twCmp = (a, b) => twKey(a) - twKey(b) || (a.closes || Infinity) - (b.closes || Infinity);
+// a tag only when it matters (closing within a week); otherwise the deadline lives in the row's small print
+const twChip = w => !w.open || !w.urg ? "" : `<span class="twchip ${w.urg}" title="Trading closes ${esc(twWhen(w))}">Closes in ${w.left != null ? twLeft(w.left) : "this week"}</span>`;
+const twNote = w => w.open && w.dl && !w.urg ? ` · deadline wk ${w.dl}` : "";
+
+// every league you're in, with its trade window
+function twAll(){
+  const out = [];
+  for(const r of S.results || []){ if(!r.league || !r.roster) continue; out.push({id: r.league.league_id, name: r.league.name, w: tradeWin(r.league)}); }
+  return out;
+}
+function twSoon(){ return twAll().filter(x => x.w.open && x.w.urg).sort((a, b) => twCmp(a.w, b.w)); }
+
+function twBanner(){
+  const soon = twSoon(), all = twAll(), open = all.filter(x => x.w.open);
+  if(all.length && !open.length) return `<section class="twbar glass closed"><div class="t"><b>Trading is closed in all ${all.length} of your leagues</b><small>Every trade deadline has passed or trades are turned off. Offers you already sent are still in Offers.</small></div></section>`;
+  if(!soon.length) return "";
+  const now = soon.filter(x => x.w.urg === "now").length;
+  return `<section class="twbar glass ${now ? "now" : "soon"}" aria-label="Trade deadlines">
+    <div class="t"><b>${soon.length === 1 ? "1 league closes to trades" : `${soon.length} leagues close to trades`} ${now ? "within 2 days" : "this week"}</b><small>Get deals done here first. Trading stays open through that week's games and closes when the last one ends.</small></div>
+    <div class="twlist">${soon.slice(0, 6).map(x => `<button class="twrow" data-team="${esc(x.id)}" data-anchor="trades" data-from="trades"><span class="nm">${esc(x.name)}</span><span class="when">${esc(twWhen(x.w))}</span>${twChip(x.w)}<span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>
+  </section>`;
+}
+const twClosedList = closed => !closed.length ? "" : `<details class="twclosed"><summary>${closed.length} league${closed.length > 1 ? "s" : ""} closed to trades</summary><div>${closed.map(x => `<span><b>${esc(x.name)}</b> · ${esc(x.w.why)}</span>`).join("")}</div></details>`;
+
+/* ---------- Trade Optimizer: open leagues only, soonest deadline first, banner on top ---------- */
+leagueOpen = function(L){ const w = tradeWin(L.lg); return w.open ? {ok:true, deadline:w.dl, win:w} : {ok:false, why:w.why}; };
+{ const base = optLeagues;
+  optLeagues = function(){ return base().filter(L => tradeWin(L.lg).open).sort((a, b) => twCmp(tradeWin(a.lg), tradeWin(b.lg))); }; }
+{ const base = viewOptimizer;
+  viewOptimizer = function(){
+    const h = base(), i = h.indexOf("</section>"), closed = twAll().filter(x => !x.w.open);
+    const add = twBanner() + twClosedList(closed);
+    return i < 0 ? add + h : h.slice(0, i + 10) + add + h.slice(i + 10);
+  }; }
+
+/* ---------- Trade Check: the league picker lists open leagues, soonest deadline first ---------- */
+function tradeLeagues(){
+  const a = cbLeagues(), open = a.filter(y => tradeWin(y.lg).open).sort((x, y) => twCmp(tradeWin(x.lg), tradeWin(y.lg)));
+  if(TR.lid && open.length && !open.some(y => y.lg.league_id === TR.lid)) TR.lid = null;
+  return open.length ? open : a;
 }
 
 SPACE.init();

@@ -33,6 +33,8 @@ function hbFeed(){
       for(const m of (typeof ccMovers === "function" ? ccMovers() : []).slice(0, 4))
         items.push(`<button data-go="rankings"><i class="${m.p > 0 ? "g" : "r"}"></i>${esc(m.name)} <b class="${m.p > 0 ? "up" : "dn"}">${m.p > 0 ? "▲ +" : "▼ "}${Math.round(m.p * 100)}%</b> in 30 days</button>`);
       const open = typeof INBOX !== "undefined" ? INBOX.all().filter(x => x.status === "open").length : 0;
+      const tws = typeof twSoon === "function" ? twSoon() : [];
+      if(tws.length) items.push(`<button data-go="trades"><i class="${tws[0].w.urg === "now" ? "r" : "a"}"></i>Trade deadline · <b>${esc(tws[0].name)}</b> closes in ${tws[0].w.left != null ? twLeft(tws[0].w.left) : "this week"}${tws.length > 1 ? ` · +${tws.length - 1} more` : ""}</button>`);
       if(open) items.push(`<button data-go="offers"><i class="v"></i><b>${open} offer${open > 1 ? "s" : ""}</b> waiting on an answer</button>`);
       const wi = typeof stepInfo === "function" ? stepInfo("waivers") : null;
       if(wi && wi.line) items.push(`<button data-go="waivers"><i class="g"></i>Waivers · <b>${esc(wi.line)}</b></button>`);

@@ -272,7 +272,7 @@ function viewOptimizer(){
   if(optMode() === "red" && !nRed) store.set("optMode", "dyn");
   if(nRed){ const red = optMode() === "red";
     h += `<div class="seg sm optmode" style="--n:2;--i:${red ? 1 : 0}" role="tablist" aria-label="League type"><i></i><button role="tab" data-optmode="dyn" aria-selected="${!red}">Dynasty &amp; keeper<span class="ct">${nDyn}</span></button><button role="tab" data-optmode="red" aria-selected="${red}">Redraft<span class="ct">${nRed}</span></button></div>`; }
-  const Ls = optLeagues().sort((a,b)=>a.lg.name.localeCompare(b.lg.name));
+  const Ls = optLeagues().sort((a,b)=>(typeof tradeWin === "function" ? twCmp(tradeWin(a.lg), tradeWin(b.lg)) : 0) || a.lg.name.localeCompare(b.lg.name));
   if(!Ls.length) return h + `<div class="empty">${all.length ? `No ${optMode() === "red" ? "redraft" : "dynasty or keeper"} leagues in season.` : "No in-season leagues with enough roster data yet."}</div>`;
   if(!OPT.lid || !Ls.some(x=>x.lg.league_id === OPT.lid)) OPT.lid = (Ls.find(L=>leagueOpen(L).ok) || Ls[0]).lg.league_id;
   const L = S.dir.leagues[OPT.lid], lid = OPT.lid, r = OPT.res[lid], cfg = optCfg(lid);

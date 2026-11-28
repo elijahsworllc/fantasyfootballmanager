@@ -181,10 +181,10 @@ function trPick(team, list){
 }
 function tradeValue(list){ return pmOf(list.map(a=>({v:Math.max(a.v||0, 0)}))); }
 function tradeHTML(){
-  const lgs = cbLeagues();
+  const lgs = typeof tradeLeagues === "function" ? tradeLeagues() : cbLeagues();
   if(!TR.lid && lgs.length) TR.lid = (lgs.find(y=>y.lg.settings && y.lg.settings.type === 2) || lgs[0]).lg.league_id;
   const b = trBp();
-  let h = (TR.inbox ? `<div class="inboxnote glass"><b>Logging an offer you received.</b> Pick the league and who sent it. <i>You send</i> is what they asked for, <i>You get</i> is what they're offering. Then save it.</div>` : "") + `<div class="cbbox"><label for="trLeague">League</label><select id="trLeague">${lgs.map(y=>`<option value="${y.lg.league_id}" ${TR.lid===y.lg.league_id?"selected":""}>${esc(y.lg.name)}</option>`).join("")}</select></div>`;
+  let h = (TR.inbox ? `<div class="inboxnote glass"><b>Logging an offer you received.</b> Pick the league and who sent it. <i>You send</i> is what they asked for, <i>You get</i> is what they're offering. Then save it.</div>` : "") + `<div class="cbbox"><label for="trLeague">League</label><select id="trLeague">${lgs.map(y=>{ const w = typeof tradeWin === "function" ? tradeWin(y.lg) : {}; return `<option value="${y.lg.league_id}" ${TR.lid===y.lg.league_id?"selected":""}>${esc(y.lg.name)}${w.urg && w.left != null ? ` · closes in ${twLeft(w.left)}` : ""}</option>`; }).join("")}</select></div>`;
   if(!b || !TR.fc){ if(TR.lid) setTimeout(trEnsure, 0); return h + `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>Loading rosters and values for this league…</div>`; }
   const me = b.me, partner = TR.partner != null ? b.teams.find(t=>t.rid === TR.partner) : null;
   h += `<div class="cselrow">${chipSelect("Trading with", "partner", [["", "Pick a team…"]].concat(b.teams.filter(t=>t.rid !== me.rid).map(t=>[t.rid, `${t.name} · ${t.rec} · ${ARCH[t.arch].short}`])), TR.partner ?? "")}</div>`;

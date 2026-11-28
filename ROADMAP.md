@@ -282,3 +282,8 @@ Decision: FFU's own market values, built from trades in our users' leagues, repl
 - Sleeper now requires a human check (captcha) at sign-in, and it only runs on Sleeper's own site, so password sign-in from FFU stopped working ("unable to confirm human").
 - New Connect flow: sign in at sleeper.com (finish Sleeper's check there), then tap the one-time **FFU Connect** bookmark. It finds the sign-in in that page's storage, asks Sleeper's `/graphql` who it belongs to, and hands it to the FFU tab with `postMessage` (to this site's origin only). If the tab can't be reached it shows an `ffu1.` code to paste. Nothing about Sleeper's check is bypassed.
 - The relay is unchanged; the session still lives on the device only. Test: `node tools/slpconnect.js` (simulated sleeper.com).
+
+## Trade deadlines (Nov 28, 2026)
+- `src/ui16.js` decides, for every league, whether trading is open and when it closes. Sleeper keeps trading open through the deadline week's games and closes it when that week's last game ends; the closing time is exact for weeks with ESPN kickoffs loaded and projected a week at a time otherwise. Trades off (`disable_trades`) and finished seasons count as closed. Uses the real NFL week, not the planning week.
+- Trade Finder, Trade Optimizer and the Trade Check league picker list only open leagues, soonest deadline first. Leagues closing within a week get a "Closes in 1d 9h" tag (red within 2 days, amber within 7); the rest show "deadline wk N" in small print; closed leagues sit in a collapsed "closed to trades" list with the reason.
+- Deadline Watch banner on Trades and the Optimizer, a header feed item, and the Trades / Optimizer tiles flag leagues closing soon.
