@@ -1424,6 +1424,36 @@ body.cc .top.scrolled::after{background:linear-gradient(90deg,transparent,rgba(9
 .twclosed{font-size:13px;color:var(--ink-3)}
 .twclosed > summary{cursor:pointer;padding:6px 0;color:var(--ink-2)}
 .twclosed > div{display:grid;gap:4px;padding:4px 0 2px}
+
+/* ===== Smooth pass (Nov 28): animate only opacity and transform, so nothing repaints every frame =====
+   Entrances no longer animate a blur filter; ever-running effects (sheens, rings, pings, glows) move a layer
+   instead of repainting it; the wordmark shimmer plays twice when the header appears and again on tap. */
+@keyframes enter{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+@keyframes reveal{from{opacity:0;transform:translate3d(0,16px,0) scale(.98)}to{opacity:1;transform:none}}
+@keyframes arrive{from{transform:scale(2.6);opacity:.55}to{transform:none;opacity:1}}
+main.flow > *{animation-duration:.55s}
+.primary::after,.askbtn::after,.askbar::after{background-size:100% 100%;transform:translate3d(-120%,0,0);animation-name:sheenX;will-change:transform}
+@keyframes sheenX{0%{transform:translate3d(-120%,0,0)}55%,100%{transform:translate3d(120%,0,0)}}
+.top .askbar{animation:none}
+.top .askbar:focus-within{animation:hring 7s linear infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.cbtn:not(:disabled){animation:none}
+@keyframes tick{0%,100%{opacity:1}50%{opacity:.72}}
+.hpod.hot .hp,.lvlive i,.hchip.live i{position:relative;animation:none;box-shadow:none}
+.hpod.hot .hp::after,.lvlive i::after,.hchip.live i::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:pingX 1.5s cubic-bezier(0,0,.2,1) infinite;will-change:transform,opacity}
+@keyframes pingX{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.2);opacity:0}}
+.holo .hl,.holo .hs{animation-iteration-count:2}
+.mark.flick .holo .hl,.mark.flick .holo .hs{animation-name:holo2}
+@keyframes holo2{to{background-position:-220% 0}}
+.wm .a,.wm .b{animation-iteration-count:2}
+.log div{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(22,28,54,.78)}
+@media (prefers-reduced-motion:reduce){.hpod.hot .hp::after,.lvlive i::after,.hchip.live i::after{animation:none}}
+
+/* loading -> command center: the old frame flies past as the new screen settles in (view transitions, where supported) */
+::view-transition-old(root){animation:vtOut .45s cubic-bezier(.4,0,.2,1) both}
+::view-transition-new(root){animation:vtIn .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes vtOut{to{opacity:0;transform:scale(1.06)}}
+@keyframes vtIn{from{opacity:0;transform:scale(.985)}}
 </style>
 </head>
 <body>

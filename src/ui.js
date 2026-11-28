@@ -62,7 +62,9 @@ const SPACE = {
     c.setTransform(dpr,0,0,dpr,0,0); c.globalCompositeOperation = "source-over"; c.globalAlpha = 1; c.shadowBlur = 0;
     // command-center look: the photographic sky sits behind; this layer only draws the hyperspace streaks and the odd meteor
     const CCM = document.body.classList.contains("cc");
-    if(CCM) c.clearRect(0,0,W,H);
+    if(CCM){ const busy = this.warp > .01 || this.warpTarget > 0 || this.shots.length || this.items.length || this.nextShot <= dt;
+      if(!busy && this.clean){ if(!this.reduce){ this.nextShot -= dt; } return; }
+      c.clearRect(0,0,W,H); this.clean = !busy; if(!busy) return; }
     else { const bg = c.createLinearGradient(0,0,W*0.3,H); bg.addColorStop(0,"#060818"); bg.addColorStop(.45,"#0A0C22"); bg.addColorStop(1,"#04060D");
     c.fillStyle = bg; c.fillRect(0,0,W,H); }
     c.globalCompositeOperation = "lighter";
@@ -75,7 +77,7 @@ const SPACE = {
     c.globalAlpha = 1;
     // hyperspace: streaks rushing out of the crystal ball
     if(Wp > .01 && !this.reduce){
-      if(!this.ws){ this.ws = []; for(let i = 0; i < 420; i++) this.ws.push({a:Math.random()*6.283, r:Math.random()*Math.hypot(W,H)*.6, s:.5+Math.random()*1.3, c:["#FFFFFF","#C9B8FF","#8FEAF5","#FFFFFF"][i%4]}); }
+      if(!this.ws){ this.ws = []; for(let i = 0, n = W < 700 ? 260 : 420; i < n; i++) this.ws.push({a:Math.random()*6.283, r:Math.random()*Math.hypot(W,H)*.6, s:.5+Math.random()*1.3, c:["#FFFFFF","#C9B8FF","#8FEAF5","#FFFFFF"][i%4]}); }
       const f = this.warpFrom || {x:W/2, y:H/2}, m = Math.min(1, Wp*1.3), cx = f.x + (W/2 - f.x)*m, cy = f.y + (H/2 - f.y)*m, maxR = Math.hypot(W,H)*.62;
       const tg = c.createRadialGradient(cx,cy,0,cx,cy,maxR*.7); tg.addColorStop(0,`rgba(160,140,255,${(.32*Wp).toFixed(3)})`); tg.addColorStop(.4,`rgba(60,196,214,${(.1*Wp).toFixed(3)})`); tg.addColorStop(1,"rgba(0,0,0,0)");
       c.globalAlpha = 1; c.fillStyle = tg; c.fillRect(0,0,W,H);
@@ -643,8 +645,12 @@ function render(){
   if(S.warping || S.dragging){ renderStatus(); return; }
   const v = currentView(), main = $("main");
   const key = v + (v === "team" ? ":" + S.teamLid : "");
-  const changed = key !== S.lastKey; S.lastKey = key;
+  const changed = key !== S.lastKey;
   const ready = !!S.results.length && v !== "loading";
+  // the hand-off from loading to the command center: hold the last loading frame while the new screen is built, then crossfade
+  if(changed && ready && S.lastView === "loading" && !S.vtGo && document.startViewTransition && !reduceMotion()){
+    S.vtGo = true; try{ document.startViewTransition(() => { try{ render(); } finally{ S.vtGo = false; } }); }catch(e){ S.vtGo = false; render(); } return; }
+  S.lastKey = key; S.lastView = v;
   $("top").hidden = !ready; $("dock").hidden = !ready;
   $("refresh").classList.toggle("spin", !!(S.loading || S.refreshing));
   { const hm = document.querySelector("#markBtn .hm"); if(hm && !hm.classList.contains("land")) hm.classList.toggle("spin", !!(S.loading || S.refreshing)); }
@@ -666,8 +672,9 @@ function render(){
     if(S.error) body += `<div class="err">${esc(S.error)}</div>`;
     body += {home:viewHome, fix:viewFix, team:viewTeam, ask:viewAsk, brief:viewBrief, waivers:viewWaivers, players:viewPlayers, rankings:viewRankings, direction:viewDirection, trades:viewTrades, offers:viewOffers, edges:viewEdges, managers:viewManagers, live:viewLive, optimizer:viewOptimizer, weather:viewWeather, matchups:viewMatchups}[v]();
   }
-  main.className = (changed ? "flow " : "") + (ready ? "" : "bare");
-  main.innerHTML = body;
+  if(changed) S.flowUntil = performance.now() + 1100;
+  main.className = (performance.now() < (S.flowUntil || 0) ? "flow " : "") + (ready ? "" : "bare");
+  if(changed || !main.firstElementChild) main.innerHTML = body; else morphMain(main, body);
   if(v === "ask") renderCB();
   renderStatus();
   if(ready) renderChrome();
@@ -682,7 +689,24 @@ function render(){
   // background work the home screen needs
   if(S.results.length && S.week && !S.kick[S.week]) loadKick();
   if(S.results.length && S.kick[S.week] && S.kick[S.week].ok) loadWeekWx();
-  if(S.results.length && !S.loading && !S.bp && !S.bpLoading && !S.bpError) setTimeout(loadBlueprints, 60);
+  if(S.results.length && !S.loading && !S.bp && !S.bpLoading && !S.bpError && !S.bpQueued){ S.bpQueued = true;
+    const go = () => { S.bpQueued = false; if(!S.bp && !S.bpLoading) loadBlueprints(); }, wait = Math.max(60, (S.flowUntil || 0) - performance.now());
+    setTimeout(() => window.requestIdleCallback ? requestIdleCallback(go, {timeout: 900}) : go(), wait); }
+}
+// swap only the top-level sections whose markup changed; the rest stay on screen untouched
+function morphMain(main, html){
+  const tpl = document.createElement("template"); tpl.innerHTML = html;
+  const next = [...tpl.content.childNodes].filter(n => n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim()));
+  const cur = [...main.childNodes].filter(n => n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim()));
+  if(Math.abs(next.length - cur.length) > 3){ main.innerHTML = html; return; }
+  for(let i = 0; i < next.length; i++){
+    const a = cur[i], b = next[i];
+    if(!a){ main.appendChild(b); continue; }
+    if(a.nodeType === b.nodeType && (a.nodeType === 3 ? a.textContent === b.textContent : a.outerHTML === b.outerHTML)) continue;
+    if(a.nodeType === 1 && a.querySelector && a.querySelector("canvas") && b.nodeType === 1 && a.className === b.className && a.tagName === b.tagName && b.querySelector("canvas")){ a.innerHTML = b.innerHTML; continue; }
+    main.replaceChild(b, a);
+  }
+  for(let i = next.length; i < cur.length; i++) cur[i].remove();
 }
 
 /* ---------- events: one listener for every screen ---------- */

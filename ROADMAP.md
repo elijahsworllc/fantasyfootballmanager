@@ -287,3 +287,13 @@ Decision: FFU's own market values, built from trades in our users' leagues, repl
 - `src/ui16.js` decides, for every league, whether trading is open and when it closes. Sleeper keeps trading open through the deadline week's games and closes it when that week's last game ends; the closing time is exact for weeks with ESPN kickoffs loaded and projected a week at a time otherwise. Trades off (`disable_trades`) and finished seasons count as closed. Uses the real NFL week, not the planning week.
 - Trade Finder, Trade Optimizer and the Trade Check league picker list only open leagues, soonest deadline first. Leagues closing within a week get a "Closes in 1d 9h" tag (red within 2 days, amber within 7); the rest show "deadline wk N" in small print; closed leagues sit in a collapsed "closed to trades" list with the reason.
 - Deadline Watch banner on Trades and the Optimizer, a header feed item, and the Trades / Optimizer tiles flag leagues closing soon.
+
+## Smooth pass (Nov 28, 2026)
+- Measured the login with a CPU profile and frame timing: almost no time was JavaScript; frames were spent repainting effects. At 3x phone resolution the login went from 137 frames (114 slow) to 269 frames (31 slow); at 1x the hand-off to home went from five 50–117 ms frames to one, now hidden behind a crossfade.
+- Entrances (`enter`, `reveal`, `arrive`) no longer animate a blur filter; they fade and rise only.
+- Data arriving after a screen opens updates only the sections that changed (`morphMain` in `src/ui.js`), so entrance animations finish instead of snapping.
+- Team scoring waits until the screen has arrived (idle callback).
+- Loading → command center uses a view transition: the last frame is held while the new screen builds, then crossfades.
+- Background: the star layer no longer clears and re-uploads an empty full-screen canvas every frame; the WebGL sky redraws only when it has visibly moved (it drifts ~2 px/s) and renders at 1.5x on phones; fewer warp streaks on phones.
+- Ever-running effects move a layer instead of repainting: button sheens, live and High priority pings, crystal ball breathe; the ask-bar ring turns only while you type; the wordmark shimmer plays twice when the header appears and again on tap.
+- The header fits its wordmark on the next frame instead of forcing a second layout of the new screen.

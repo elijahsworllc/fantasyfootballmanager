@@ -1424,6 +1424,36 @@ body.cc .top.scrolled::after{background:linear-gradient(90deg,transparent,rgba(9
 .twclosed{font-size:13px;color:var(--ink-3)}
 .twclosed > summary{cursor:pointer;padding:6px 0;color:var(--ink-2)}
 .twclosed > div{display:grid;gap:4px;padding:4px 0 2px}
+
+/* ===== Smooth pass (Nov 28): animate only opacity and transform, so nothing repaints every frame =====
+   Entrances no longer animate a blur filter; ever-running effects (sheens, rings, pings, glows) move a layer
+   instead of repainting it; the wordmark shimmer plays twice when the header appears and again on tap. */
+@keyframes enter{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+@keyframes reveal{from{opacity:0;transform:translate3d(0,16px,0) scale(.98)}to{opacity:1;transform:none}}
+@keyframes arrive{from{transform:scale(2.6);opacity:.55}to{transform:none;opacity:1}}
+main.flow > *{animation-duration:.55s}
+.primary::after,.askbtn::after,.askbar::after{background-size:100% 100%;transform:translate3d(-120%,0,0);animation-name:sheenX;will-change:transform}
+@keyframes sheenX{0%{transform:translate3d(-120%,0,0)}55%,100%{transform:translate3d(120%,0,0)}}
+.top .askbar{animation:none}
+.top .askbar:focus-within{animation:hring 7s linear infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.cbtn:not(:disabled){animation:none}
+@keyframes tick{0%,100%{opacity:1}50%{opacity:.72}}
+.hpod.hot .hp,.lvlive i,.hchip.live i{position:relative;animation:none;box-shadow:none}
+.hpod.hot .hp::after,.lvlive i::after,.hchip.live i::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:pingX 1.5s cubic-bezier(0,0,.2,1) infinite;will-change:transform,opacity}
+@keyframes pingX{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.2);opacity:0}}
+.holo .hl,.holo .hs{animation-iteration-count:2}
+.mark.flick .holo .hl,.mark.flick .holo .hs{animation-name:holo2}
+@keyframes holo2{to{background-position:-220% 0}}
+.wm .a,.wm .b{animation-iteration-count:2}
+.log div{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(22,28,54,.78)}
+@media (prefers-reduced-motion:reduce){.hpod.hot .hp::after,.lvlive i::after,.hchip.live i::after{animation:none}}
+
+/* loading -> command center: the old frame flies past as the new screen settles in (view transitions, where supported) */
+::view-transition-old(root){animation:vtOut .45s cubic-bezier(.4,0,.2,1) both}
+::view-transition-new(root){animation:vtIn .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes vtOut{to{opacity:0;transform:scale(1.06)}}
+@keyframes vtIn{from{opacity:0;transform:scale(.985)}}
 </style>
 </head>
 <body>
@@ -3041,7 +3071,9 @@ const SPACE = {
     c.setTransform(dpr,0,0,dpr,0,0); c.globalCompositeOperation = "source-over"; c.globalAlpha = 1; c.shadowBlur = 0;
     // command-center look: the photographic sky sits behind; this layer only draws the hyperspace streaks and the odd meteor
     const CCM = document.body.classList.contains("cc");
-    if(CCM) c.clearRect(0,0,W,H);
+    if(CCM){ const busy = this.warp > .01 || this.warpTarget > 0 || this.shots.length || this.items.length || this.nextShot <= dt;
+      if(!busy && this.clean){ if(!this.reduce){ this.nextShot -= dt; } return; }
+      c.clearRect(0,0,W,H); this.clean = !busy; if(!busy) return; }
     else { const bg = c.createLinearGradient(0,0,W*0.3,H); bg.addColorStop(0,"#060818"); bg.addColorStop(.45,"#0A0C22"); bg.addColorStop(1,"#04060D");
     c.fillStyle = bg; c.fillRect(0,0,W,H); }
     c.globalCompositeOperation = "lighter";
@@ -3054,7 +3086,7 @@ const SPACE = {
     c.globalAlpha = 1;
     // hyperspace: streaks rushing out of the crystal ball
     if(Wp > .01 && !this.reduce){
-      if(!this.ws){ this.ws = []; for(let i = 0; i < 420; i++) this.ws.push({a:Math.random()*6.283, r:Math.random()*Math.hypot(W,H)*.6, s:.5+Math.random()*1.3, c:["#FFFFFF","#C9B8FF","#8FEAF5","#FFFFFF"][i%4]}); }
+      if(!this.ws){ this.ws = []; for(let i = 0, n = W < 700 ? 260 : 420; i < n; i++) this.ws.push({a:Math.random()*6.283, r:Math.random()*Math.hypot(W,H)*.6, s:.5+Math.random()*1.3, c:["#FFFFFF","#C9B8FF","#8FEAF5","#FFFFFF"][i%4]}); }
       const f = this.warpFrom || {x:W/2, y:H/2}, m = Math.min(1, Wp*1.3), cx = f.x + (W/2 - f.x)*m, cy = f.y + (H/2 - f.y)*m, maxR = Math.hypot(W,H)*.62;
       const tg = c.createRadialGradient(cx,cy,0,cx,cy,maxR*.7); tg.addColorStop(0,`rgba(160,140,255,${(.32*Wp).toFixed(3)})`); tg.addColorStop(.4,`rgba(60,196,214,${(.1*Wp).toFixed(3)})`); tg.addColorStop(1,"rgba(0,0,0,0)");
       c.globalAlpha = 1; c.fillStyle = tg; c.fillRect(0,0,W,H);
@@ -3622,8 +3654,12 @@ function render(){
   if(S.warping || S.dragging){ renderStatus(); return; }
   const v = currentView(), main = $("main");
   const key = v + (v === "team" ? ":" + S.teamLid : "");
-  const changed = key !== S.lastKey; S.lastKey = key;
+  const changed = key !== S.lastKey;
   const ready = !!S.results.length && v !== "loading";
+  // the hand-off from loading to the command center: hold the last loading frame while the new screen is built, then crossfade
+  if(changed && ready && S.lastView === "loading" && !S.vtGo && document.startViewTransition && !reduceMotion()){
+    S.vtGo = true; try{ document.startViewTransition(() => { try{ render(); } finally{ S.vtGo = false; } }); }catch(e){ S.vtGo = false; render(); } return; }
+  S.lastKey = key; S.lastView = v;
   $("top").hidden = !ready; $("dock").hidden = !ready;
   $("refresh").classList.toggle("spin", !!(S.loading || S.refreshing));
   { const hm = document.querySelector("#markBtn .hm"); if(hm && !hm.classList.contains("land")) hm.classList.toggle("spin", !!(S.loading || S.refreshing)); }
@@ -3645,8 +3681,9 @@ function render(){
     if(S.error) body += `<div class="err">${esc(S.error)}</div>`;
     body += {home:viewHome, fix:viewFix, team:viewTeam, ask:viewAsk, brief:viewBrief, waivers:viewWaivers, players:viewPlayers, rankings:viewRankings, direction:viewDirection, trades:viewTrades, offers:viewOffers, edges:viewEdges, managers:viewManagers, live:viewLive, optimizer:viewOptimizer, weather:viewWeather, matchups:viewMatchups}[v]();
   }
-  main.className = (changed ? "flow " : "") + (ready ? "" : "bare");
-  main.innerHTML = body;
+  if(changed) S.flowUntil = performance.now() + 1100;
+  main.className = (performance.now() < (S.flowUntil || 0) ? "flow " : "") + (ready ? "" : "bare");
+  if(changed || !main.firstElementChild) main.innerHTML = body; else morphMain(main, body);
   if(v === "ask") renderCB();
   renderStatus();
   if(ready) renderChrome();
@@ -3661,7 +3698,24 @@ function render(){
   // background work the home screen needs
   if(S.results.length && S.week && !S.kick[S.week]) loadKick();
   if(S.results.length && S.kick[S.week] && S.kick[S.week].ok) loadWeekWx();
-  if(S.results.length && !S.loading && !S.bp && !S.bpLoading && !S.bpError) setTimeout(loadBlueprints, 60);
+  if(S.results.length && !S.loading && !S.bp && !S.bpLoading && !S.bpError && !S.bpQueued){ S.bpQueued = true;
+    const go = () => { S.bpQueued = false; if(!S.bp && !S.bpLoading) loadBlueprints(); }, wait = Math.max(60, (S.flowUntil || 0) - performance.now());
+    setTimeout(() => window.requestIdleCallback ? requestIdleCallback(go, {timeout: 900}) : go(), wait); }
+}
+// swap only the top-level sections whose markup changed; the rest stay on screen untouched
+function morphMain(main, html){
+  const tpl = document.createElement("template"); tpl.innerHTML = html;
+  const next = [...tpl.content.childNodes].filter(n => n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim()));
+  const cur = [...main.childNodes].filter(n => n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim()));
+  if(Math.abs(next.length - cur.length) > 3){ main.innerHTML = html; return; }
+  for(let i = 0; i < next.length; i++){
+    const a = cur[i], b = next[i];
+    if(!a){ main.appendChild(b); continue; }
+    if(a.nodeType === b.nodeType && (a.nodeType === 3 ? a.textContent === b.textContent : a.outerHTML === b.outerHTML)) continue;
+    if(a.nodeType === 1 && a.querySelector && a.querySelector("canvas") && b.nodeType === 1 && a.className === b.className && a.tagName === b.tagName && b.querySelector("canvas")){ a.innerHTML = b.innerHTML; continue; }
+    main.replaceChild(b, a);
+  }
+  for(let i = next.length; i < cur.length; i++) cur[i].remove();
 }
 
 /* ---------- events: one listener for every screen ---------- */
@@ -5882,7 +5936,8 @@ function skyInit(){
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([3, 5, 15]));
   const aniso = gl.getExtension("EXT_texture_filter_anisotropic") || gl.getExtension("WEBKIT_EXT_texture_filter_anisotropic");
   let level = 0;
-  const upload = (img, lv) => { if(lv < level) return; level = lv;
+  let drawn = null, drawnAt = 0;   // the sky drifts about 2 px a second: redraw only when it has visibly moved
+  const upload = (img, lv) => { if(lv < level) return; level = lv; drawn = null;
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -5892,7 +5947,7 @@ function skyInit(){
   load("sky-4k.jpg", 1, big ? () => load("sky-8k.jpg", 2) : null);
   let W = 0, H = 0, fov = 58, dim = 1; const look = {x:0, y:0, tx:0, ty:0};
   const baseFov = () => innerWidth/innerHeight < .9 ? 74 : 58;
-  const resize = () => { const dpr = Math.min(window.devicePixelRatio || 1, 2); W = Math.round(innerWidth*dpr); H = Math.round(innerHeight*dpr); cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); };
+  const resize = () => { const dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 700 ? 1.5 : 2); drawn = null; W = Math.round(innerWidth*dpr); H = Math.round(innerHeight*dpr); cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); };
   addEventListener("resize", resize); resize();
   addEventListener("pointermove", e => { if(e.pointerType === "touch") return; look.tx = e.clientX/innerWidth - .5; look.ty = e.clientY/innerHeight - .5; }, {passive:true});
   // phones: the sky leans with the device (where tilt is available without a permission prompt) and drifts as you scroll
@@ -5909,7 +5964,11 @@ function skyInit(){
     SKY.flare = Math.max(0, SKY.flare - dt*.45);
     const fovT = baseFov() - (SKY.dimT < 1 ? 3 : 0); fov += (fovT - fov)*Math.min(1, dt*2.5); dim += (SKY.dimT - dim)*Math.min(1, dt*2.5);
     const warp = typeof SPACE !== "undefined" ? SPACE.warp || 0 : 0;
-    gl.uniformMatrix3fv(U.M, false, new Float32Array(mat(.06 + Math.sin(t*2*Math.PI/600)*.3 - look.x*.03 - scroll*.00006, -.13 + Math.sin(t*2*Math.PI/420)*.025 + look.y*.02 + scroll*.000025, -.27 + Math.sin(t*2*Math.PI/900)*.02)));
+    const yaw = .06 + Math.sin(t*2*Math.PI/600)*.3 - look.x*.03 - scroll*.00006, pitch = -.13 + Math.sin(t*2*Math.PI/420)*.025 + look.y*.02 + scroll*.000025, roll = -.27 + Math.sin(t*2*Math.PI/900)*.02;
+    const st = [yaw, pitch, roll, fov - warp*14, dim*(1 + SKY.flare), tint[0], tint[1], tint[2]];
+    if(drawn && now - drawnAt < 1000 && st.every((v, i) => Math.abs(v - drawn[i]) < (i < 3 ? .0004 : i === 3 ? .02 : .003))) return;
+    drawn = st; drawnAt = now;
+    gl.uniformMatrix3fv(U.M, false, new Float32Array(mat(yaw, pitch, roll)));
     gl.uniform1f(U.tanH, Math.tan((fov - warp*14)*Math.PI/360)); gl.uniform1f(U.asp, W/H); gl.uniform1f(U.dim, dim*(1 + SKY.flare)); gl.uniform3f(U.tint, tint[0], tint[1], tint[2]);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
   requestAnimationFrame(frame);
@@ -7184,7 +7243,7 @@ try{ document.fonts.ready.then(hbFit); }catch(e){}
 // the hologram flickers on when the header first appears, and again when you tap it
 function hbFlicker(){ const m = $("markBtn"); if(!m || reduceMotion()) return; m.classList.remove("flick"); void m.offsetWidth; m.classList.add("flick"); }
 document.addEventListener("click", e => { if(e.target.closest("#markBtn")) hbFlicker(); }, true);
-{ const top = $("top"); if(top){ let seen = !top.hidden; new MutationObserver(() => { if(!top.hidden && !seen){ seen = true; hbFit(); hbFlicker(); headerStatus(); hbTuck(); } else if(top.hidden) seen = false; }).observe(top, {attributes: true, attributeFilter: ["hidden"]}); } }
+{ const top = $("top"); if(top){ let seen = !top.hidden; new MutationObserver(() => { if(!top.hidden && !seen){ seen = true; requestAnimationFrame(() => { hbFit(); hbFlicker(); headerStatus(); hbTuck(); }); } else if(top.hidden) seen = false; }).observe(top, {attributes: true, attributeFilter: ["hidden"]}); } }
 
 /* ---------- game weather: National Weather Service hourly forecast for each outdoor game, applied to this week's projections ----------
    Same forecast source mysportsweather.com uses (NWS). US games: api.weather.gov (public domain, CORS open).

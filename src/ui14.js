@@ -94,4 +94,4 @@ try{ document.fonts.ready.then(hbFit); }catch(e){}
 // the hologram flickers on when the header first appears, and again when you tap it
 function hbFlicker(){ const m = $("markBtn"); if(!m || reduceMotion()) return; m.classList.remove("flick"); void m.offsetWidth; m.classList.add("flick"); }
 document.addEventListener("click", e => { if(e.target.closest("#markBtn")) hbFlicker(); }, true);
-{ const top = $("top"); if(top){ let seen = !top.hidden; new MutationObserver(() => { if(!top.hidden && !seen){ seen = true; hbFit(); hbFlicker(); headerStatus(); hbTuck(); } else if(top.hidden) seen = false; }).observe(top, {attributes: true, attributeFilter: ["hidden"]}); } }
+{ const top = $("top"); if(top){ let seen = !top.hidden; new MutationObserver(() => { if(!top.hidden && !seen){ seen = true; requestAnimationFrame(() => { hbFit(); hbFlicker(); headerStatus(); hbTuck(); }); } else if(top.hidden) seen = false; }).observe(top, {attributes: true, attributeFilter: ["hidden"]}); } }
