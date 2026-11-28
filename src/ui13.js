@@ -272,20 +272,20 @@ function viewOptimizer(){
   if(optMode() === "red" && !nRed) store.set("optMode", "dyn");
   if(nRed){ const red = optMode() === "red";
     h += `<div class="seg sm optmode" style="--n:2;--i:${red ? 1 : 0}" role="tablist" aria-label="League type"><i></i><button role="tab" data-optmode="dyn" aria-selected="${!red}">Dynasty &amp; keeper<span class="ct">${nDyn}</span></button><button role="tab" data-optmode="red" aria-selected="${red}">Redraft<span class="ct">${nRed}</span></button></div>`; }
-  const Ls = optLeagues().sort((a,b)=>(typeof tradeWin === "function" ? twCmp(tradeWin(a.lg), tradeWin(b.lg)) : 0) || a.lg.name.localeCompare(b.lg.name));
+  const Ls = optLeagues();
   if(!Ls.length) return h + `<div class="empty">${all.length ? `No ${optMode() === "red" ? "redraft" : "dynasty or keeper"} leagues in season.` : "No in-season leagues with enough roster data yet."}</div>`;
   if(!OPT.lid || !Ls.some(x=>x.lg.league_id === OPT.lid)) OPT.lid = (Ls.find(L=>leagueOpen(L).ok) || Ls[0]).lg.league_id;
   const L = S.dir.leagues[OPT.lid], lid = OPT.lid, r = OPT.res[lid], cfg = optCfg(lid);
   // every league at a glance
   h += `<section class="optlgs" aria-label="Your leagues">${Ls.map(x=>{ const o = leagueOpen(x), rr = OPT.res[x.lg.league_id], n = rr && rr.partners ? rr.partners.reduce((s,p)=>s + p.opts.length, 0) : null;
-    return `<button class="optlg glass${x.lg.league_id === lid ? " on" : ""}${o.ok ? "" : " off"}" data-optlg="${x.lg.league_id}"><b>${esc(x.lg.name)}</b><small>${esc(x.me.bp.rec)} · ${o.ok ? esc(DIR[x.me.dir].short) : "Locked"}</small><span class="optn">${!o.ok ? "—" : n == null ? "Not run" : `${n} offer${n === 1 ? "" : "s"}`}</span></button>`; }).join("")}</section>
+    return `<button class="optlg glass${x.lg.league_id === lid ? " on" : ""}${o.ok ? "" : " off"}" data-optlg="${x.lg.league_id}"><b>${esc(x.lg.name)}</b><small>${esc(x.me.bp.rec)} · ${o.ok ? esc(DIR[x.me.dir].short) : "Locked"}</small><span class="optn">${!o.ok ? "—" : n == null ? "Not run" : `${n} offer${n === 1 ? "" : "s"}`}</span>${o.win && typeof twRefTag === "function" ? twRefTag(o.win) : ""}</button>`; }).join("")}</section>
     <div class="optbar"><button class="primary" data-optrun="all" ${OPT.busy ? "disabled" : ""}>Optimize all ${Ls.filter(x=>leagueOpen(x).ok).length} ${optMode() === "red" ? "redraft " : ""}leagues</button><span id="optStatus" class="statusline" ${OPT.busy ? "" : "hidden"}>${OPT.busy ? optStatusHTML() : ""}</span></div>`;
   const open = leagueOpen(L), me = L.me, b = me.bp, set = optDirSet(lid), w = optWeight(L, me);
   const weak = ["QB","RB","WR","TE"].slice().sort((x,y)=>b.posRank[y] - b.posRank[x]), strong = weak.slice().reverse();
   h += `<section class="glass optcard"><div class="opthd"><div><b class="h2">${esc(L.lg.name)}</b><div class="sub">${esc(b.name)} · ${esc(b.rec)} · ${pct(me.odds.po)} playoff odds${optRedraft(L) ? " · redraft" : ` · future value ${ord(b.futRank)} of ${L.N}`}</div></div>
       ${optRedraft(L) ? "" : chipSelect("Optimize for", "optdir", [["", `Auto: ${DIR[me.dir].label}`], ["contend","Contend"], ["rebuild","Rebuild"]], set || "")}</div>
     <div class="optgoal"><span style="--w:${Math.round(w*100)}%"><i></i></span><small>${optRedraft(L) ? "Redraft: every offer is priced on rest-of-season value and judged on this season only" : `${Math.round(w*100)}% win now · ${Math.round((1-w)*100)}% future`}</small></div>
-    <div class="sub">Needs: <b>${weak[0]}</b> (${ord(b.posRank[weak[0]])}) and ${weak[1]} (${ord(b.posRank[weak[1]])}) · Deepest: ${strong[0]} (${ord(b.posRank[strong[0]])})${open.deadline ? ` · Trade deadline week ${open.deadline}` : ""}</div></section>`;
+    <div class="sub">Needs: <b>${weak[0]}</b> (${ord(b.posRank[weak[0]])}) and ${weak[1]} (${ord(b.posRank[weak[1]])}) · Deepest: ${strong[0]} (${ord(b.posRank[strong[0]])})${open.win && typeof twRef === "function" ? ` · ${open.win.urg ? `Trading closes ${esc(twWhen(open.win))}` : open.deadline ? `Trade deadline week ${open.deadline}` : "No trade deadline"}` : open.deadline ? ` · Trade deadline week ${open.deadline}` : ""}</div></section>`;
   if(!open.ok) return h + `<div class="empty">${esc(open.why)}</div>`;
   h += tagsHTML(L, cfg);
   if(!r){ h += `<button class="askbtn" data-optrun="one" ${OPT.busy ? "disabled" : ""}>${OPT.busy ? "Working…" : `Find the best offers in ${esc(L.lg.name)}`}</button>`; return h; }

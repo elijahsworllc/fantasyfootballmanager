@@ -3,8 +3,8 @@
    Sleeper keeps trading open through the games of the deadline week and closes it when that week's
    last game ends (support.sleeper.com, "When is my trade deadline"). One place decides whether a
    league is open and when it closes; every trade screen uses it:
-   - Trade Finder, Trade Optimizer and Trade Check list only leagues where trading is open,
-     soonest deadline first.
+   - Trade Finder, Trade Optimizer and Trade Check list only leagues where trading is open, in the
+     same order as the Sleeper app, with a small deadline note on each league.
    - A Deadline Watch banner on those screens, a header feed item and the Trades tile flag leagues
      that close within a week.
    ===================================================================== */
@@ -37,12 +37,15 @@ function twWhen(w){
   const d = new Date(w.closes);
   return w.approx ? `${d.toLocaleDateString([], {weekday:"short", month:"short", day:"numeric"})}, after the last game` : d.toLocaleString([], {weekday:"short", hour:"numeric", minute:"2-digit"});
 }
-// sort key: closing soon first, then by closing time, leagues with no deadline last
-const twKey = w => !w.open ? 9 : w.urg === "now" ? 0 : w.urg === "soon" ? 1 : w.closes ? 2 : 3;
-const twCmp = (a, b) => twKey(a) - twKey(b) || (a.closes || Infinity) - (b.closes || Infinity);
+// leagues keep the order Sleeper lists them in (the user's own order), never re-sorted by deadline
+const slpIdx = id => { const m = S._slpIdx && S._slpIdx.raw === S.raw ? S._slpIdx : (S._slpIdx = {raw: S.raw, at: new Map((S.raw || []).map((x, i) => [x && x.lg && x.lg.league_id, i]))}); const i = m.at.get(id); return i == null ? 1e6 : i; };
+const slpCmp = (a, b) => slpIdx(a) - slpIdx(b);
 // a tag only when it matters (closing within a week); otherwise the deadline lives in the row's small print
 const twChip = w => !w.open || !w.urg ? "" : `<span class="twchip ${w.urg}" title="Trading closes ${esc(twWhen(w))}">Closes in ${w.left != null ? twLeft(w.left) : "this week"}</span>`;
 const twNote = w => w.open && w.dl && !w.urg ? ` · deadline wk ${w.dl}` : "";
+// one short line for any league: "Closes in 1d 6h", "Deadline wk 11" or "No trade deadline"
+const twRef = w => !w || !w.open ? "" : w.urg ? `Closes in ${w.left != null ? twLeft(w.left) : "this week"}` : w.dl ? `Deadline wk ${w.dl}` : "No trade deadline";
+const twRefTag = w => { const t = twRef(w); return t ? `<span class="twref${w.urg ? " " + w.urg : ""}"${w.closes ? ` title="Trading closes ${esc(twWhen(w))}"` : ""}>${esc(t)}</span>` : ""; };
 
 // every league you're in, with its trade window
 function twAll(){
@@ -50,10 +53,11 @@ function twAll(){
   for(const r of S.results || []){ if(!r.league || !r.roster) continue; out.push({id: r.league.league_id, name: r.league.name, w: tradeWin(r.league)}); }
   return out;
 }
-function twSoon(){ return twAll().filter(x => x.w.open && x.w.urg).sort((a, b) => twCmp(a.w, b.w)); }
+// leagues closing within a week; alerts (feed, tiles) name the one closing first, lists keep Sleeper order
+function twSoon(){ return twAll().filter(x => x.w.open && x.w.urg).sort((a, b) => (a.w.closes || Infinity) - (b.w.closes || Infinity)); }
 
 function twBanner(){
-  const soon = twSoon(), all = twAll(), open = all.filter(x => x.w.open);
+  const soon = twSoon().sort((a, b) => slpCmp(a.id, b.id)), all = twAll(), open = all.filter(x => x.w.open);
   if(all.length && !open.length) return `<section class="twbar glass closed"><div class="t"><b>Trading is closed in all ${all.length} of your leagues</b><small>Every trade deadline has passed or trades are turned off. Offers you already sent are still in Offers.</small></div></section>`;
   if(!soon.length) return "";
   const now = soon.filter(x => x.w.urg === "now").length;
@@ -64,10 +68,10 @@ function twBanner(){
 }
 const twClosedList = closed => !closed.length ? "" : `<details class="twclosed"><summary>${closed.length} league${closed.length > 1 ? "s" : ""} closed to trades</summary><div>${closed.map(x => `<span><b>${esc(x.name)}</b> · ${esc(x.w.why)}</span>`).join("")}</div></details>`;
 
-/* ---------- Trade Optimizer: open leagues only, soonest deadline first, banner on top ---------- */
+/* ---------- Trade Optimizer: open leagues only, in Sleeper order, banner on top ---------- */
 leagueOpen = function(L){ const w = tradeWin(L.lg); return w.open ? {ok:true, deadline:w.dl, win:w} : {ok:false, why:w.why}; };
 { const base = optLeagues;
-  optLeagues = function(){ return base().filter(L => tradeWin(L.lg).open).sort((a, b) => twCmp(tradeWin(a.lg), tradeWin(b.lg))); }; }
+  optLeagues = function(){ return base().filter(L => tradeWin(L.lg).open).sort((a, b) => slpCmp(a.lg.league_id, b.lg.league_id)); }; }
 { const base = viewOptimizer;
   viewOptimizer = function(){
     const h = base(), i = h.indexOf("</section>"), closed = twAll().filter(x => !x.w.open);
@@ -75,9 +79,9 @@ leagueOpen = function(L){ const w = tradeWin(L.lg); return w.open ? {ok:true, de
     return i < 0 ? add + h : h.slice(0, i + 10) + add + h.slice(i + 10);
   }; }
 
-/* ---------- Trade Check: the league picker lists open leagues, soonest deadline first ---------- */
+/* ---------- Trade Check: the league picker lists open leagues, in Sleeper order ---------- */
 function tradeLeagues(){
-  const a = cbLeagues(), open = a.filter(y => tradeWin(y.lg).open).sort((x, y) => twCmp(tradeWin(x.lg), tradeWin(y.lg)));
+  const a = cbLeagues(), open = a.filter(y => tradeWin(y.lg).open);
   if(TR.lid && open.length && !open.some(y => y.lg.league_id === TR.lid)) TR.lid = null;
   return open.length ? open : a;
 }

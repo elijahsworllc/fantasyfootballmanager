@@ -72,7 +72,7 @@ function wStatus(id){
     case "waivers": { const w = stepInfo("waivers"); return w && w.badge ? {t: "Claims run tonight", hot:"warn"} : {t: "Before waivers run"}; }
     case "rankings": return {t: "Used across the site"};
     case "exposure": return {t: `Across ${n} league${n === 1 ? "" : "s"}`};
-    case "optimizer": { const tws = typeof twSoon === "function" ? twSoon() : []; return tws.length ? {t: `Deadline first: ${tws[0].name}`, hot:"warn"} : {t: "Every league at once"}; }
+    case "optimizer": { const tws = typeof twSoon === "function" ? twSoon() : []; return tws.length ? {t: `${tws[0].name} ${twRef(tws[0].w).toLowerCase()}`, hot:"warn"} : {t: "Every league at once"}; }
     case "trades": { const tws = typeof twSoon === "function" ? twSoon() : []; return tws.length ? {t: `${tws.length} league${tws.length > 1 ? "s close" : " closes"} to trades soon`, hot: tws[0].w.urg === "now" ? "crit" : "warn"} : {t: "Pick a team to start"}; }
     case "trade": return {t: "Build or paste an offer"};
     case "compare": return {t: "Any two players"};
