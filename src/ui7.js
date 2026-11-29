@@ -18,14 +18,12 @@ const LINK = { pref(){ return store.get("sleeperLinks", "auto"); },
   app(){ return store.get("sleeperAppLink", "https://sleeper.com/leagues/{id}/team"); } };
 function leagueLink(id, page){ return LINK.mode() === "app" ? LINK.app().replace("{id}", id) : `https://sleeper.com/leagues/${id}/${page || "team"}`; }
 function linkTestHTML(){ return ""; }
-const LINK_TRIES = [
-  ["Website team page", "https://sleeper.com/leagues/{id}/team"],
-  ["Website league page", "https://sleeper.com/leagues/{id}"],
-  ["sleeper.app team page", "https://sleeper.app/leagues/{id}/team"],
-  ["League chat (the old link)", "https://sleeper.com/channels/{id}"],
-  ["App link · leagues", "sleeper://leagues/{id}"],
-  ["App link · league", "sleeper://league/{id}"],
-  ["Just open the Sleeper app", "sleeper://"],
+const LINK_TRIES = [   // round 2 (Nov 28): round 1's seven all opened the app's league list, not the league
+  ["App link · team", "sleeper://leagues/{id}/team"],
+  ["Android-style app link", "sleeperbot://leagues/{id}"],
+  ["Android-style app link · team", "sleeperbot://leagues/{id}/team"],
+  ["Android-style app link · league", "sleeperbot://league/{id}"],
+  ["Website team page (current)", "https://sleeper.com/leagues/{id}/team"],
 ];
 function linkTestOpen(){
   const el = $("sheet"); if(!el) return;
@@ -142,7 +140,7 @@ function renderRun(){
     <div class="ractions">
       ${RUN.back ? `<div class="backq">Back from Sleeper. Is this one set?</div>` : ""}
       ${slpOn() && mv.length ? `<button class="primary open" data-slplineup="${id}">Make these moves in Sleeper</button><a class="ghost wide" href="${leagueLink(id)}" target="_blank" rel="noopener">Open in Sleeper instead ${ICON.ext}</a>` : `<a class="primary open" href="${leagueLink(id)}" target="_blank" rel="noopener">Open in Sleeper ${ICON.ext}</a>`}
-      ${!slpOn() ? `<div class="sub openhint">${LINK.mode() === "app" ? "Opens this league in the Sleeper app." : "Opens your team in Sleeper (sign in to sleeper.com once if it asks)."} Make the moves above, then come back: FFU checks it for you.</div>` : ""}
+      ${!slpOn() ? `<div class="sub openhint">${IS_PHONE ? `Sleeper opens to your league list: tap <b>${esc(r.league.name)}</b>, then <b>Team</b>.` : "Opens your team page on sleeper.com."} Make the moves above, then come back: FFU checks it for you.</div>` : ""}
       <div class="row"><button class="ghost tint${RUN.back ? " pulse2" : ""}" data-rundone="1">Done ✓ · next</button><button class="ghost" data-runskip="1">Skip</button>${mv.length ? `<button class="ghost" data-copy="${esc(movesText(r))}" data-label="Copy moves">Copy moves</button>` : ""}</div>
     </div>
     <p class="src">Moves use this league's scoring and each player's injury status. Questionable counts at 85%.</p></div>`;

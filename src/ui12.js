@@ -136,9 +136,11 @@ function renderSlp(){
       ${after ? `<button class="ghost wide" data-slpback="1">Back to Finish in Sleeper</button>` : ""}`;
   } else if(SLP.sheet === "finish"){
     const plans = SLP.plan || [], kind = plans[0] && plans[0].kind, many = plans.length > 1;
-    const how = kind === "trade" ? `Open the league in Sleeper, go to <b>${esc(plans[0].themName || "their")}</b>'s team and tap <b>Trade</b>, then add these players.`
-      : kind === "waiver" ? `Open the league in Sleeper, tap <b>Players</b>, search for the player and tap <b>+</b>.`
-      : `Make these changes on your <b>Team</b> page in Sleeper${LINK.mode() === "web" ? " (sign in to sleeper.com once if it asks)" : ""}. When you come back, FFU checks Sleeper and marks ${many ? "each lineup" : "it"} done.`;
+    // the Sleeper app opens to its league list (it doesn't open a league from an outside link), so phones get the extra tap spelled out
+    const ph = typeof IS_PHONE !== "undefined" && IS_PHONE, nm = esc(plans[0] ? plans[0].name : ""), pick = ph ? (many ? `Sleeper opens to your league list: tap each league, then ` : `Sleeper opens to your league list: tap <b>${nm}</b>, then `) : "";
+    const how = kind === "trade" ? `${pick || "In Sleeper, "}go to <b>${esc(plans[0].themName || "their")}</b>'s team and tap <b>Trade</b>, then add these players.`
+      : kind === "waiver" ? `${pick || "In Sleeper, "}tap <b>Players</b>, search for the player and tap <b>+</b>.`
+      : `${pick ? pick + "<b>Team</b>, and make these changes" : "Make these changes on your <b>Team</b> page in Sleeper"}. When you come back, FFU checks Sleeper and marks ${many ? "each lineup" : "it"} done.`;
     h += `<div class="slphead"><h2 id="slpTitle" class="h2" style="font-size:24px">${kind === "trade" ? "Send this offer in Sleeper" : kind === "waiver" ? "Claim in Sleeper" : many ? `Finish ${plans.length} lineups in Sleeper` : "Finish in Sleeper"}</h2>
       <p class="sub">${how}</p></div>${msg}
       <div class="slplist">${plans.map(p => `<div class="slpitem fin"><div class="t"><b>${esc(p.name)}</b>${p.lines.map(l => `<small>${esc(l)}</small>`).join("")}</div>${many ? `<a class="ghost tint sm" href="${leagueLink(p.lid)}" target="_blank" rel="noopener">Open ${ICON.ext}</a>` : ""}</div>`).join("")}</div>
