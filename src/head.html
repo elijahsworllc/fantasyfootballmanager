@@ -1470,6 +1470,17 @@ html.vt-back::view-transition-new(ffu-main){animation-name:vtBackIn}
 .tsides .tchip .why{grid-column:3;grid-row:1/3;margin-left:0}
 .tsides .tchip::after{grid-column:4;grid-row:1/3}
 .tsides .tchip .ttag{margin-left:5px}
+/* Game-day alerts card + week label (ui20.js) */
+.pushcard{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;margin:6px 0 10px}
+.pushcard .pc-t{flex:1;min-width:0}.pushcard .pc-t b{display:block;font-size:15px}.pushcard .pc-t small{display:block;color:var(--ink-3);font-size:12.5px;line-height:1.45;margin-top:3px}
+.pushcard .pc-err{color:#FF9A9D!important}.pushcard .pc-b{display:flex;flex-direction:column;gap:6px;flex:none}
+.pushcard.on{box-shadow:inset 0 0 0 1px rgba(123,224,162,.35)}.pushcard.on .pc-t b{color:#7BE0A2}
+@media (max-width:420px){.pushcard{flex-direction:column;align-items:stretch}.pushcard .pc-b{flex-direction:row}}
+.wk.wkmini:not(.open) button{display:none}
+.wk.wkmini #wklabel{padding:0 12px;cursor:pointer;user-select:none;-webkit-user-select:none;font-size:13px;letter-spacing:.08em;color:var(--ink-2)}
+.wk.wkmini:not(.open){height:30px}
+.wk.wkmini.open #wklabel{padding:0 2px}
+.wk.wkmini.open{box-shadow:inset 0 0 0 1px rgba(95,214,230,.45)}
 /* Injury Watch */
 .injlive{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-3);margin:2px 2px 4px}.injlive span:nth-child(2){flex:1}
 .injall{margin:6px 0 4px}
