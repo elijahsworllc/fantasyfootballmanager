@@ -1155,7 +1155,7 @@ body.cc .top.scrolled::after{background:linear-gradient(90deg,transparent,rgba(9
 .top .hstat{order:2;flex:1;min-width:0;display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 85%,transparent);mask:linear-gradient(90deg,#000 85%,transparent)}
 .top .hstat::-webkit-scrollbar{display:none}
 .top #wkctl{order:3}.top #acslot{order:4}.top #refresh{order:5}
-@media (max-width:520px){.top #refresh{display:none}}
+@media (max-width:520px){.top #refresh{width:34px;height:34px;min-width:34px;padding:0}.top #refresh svg{width:17px;height:17px}}
 /* the wordmark: its own full-width line under the controls */
 .top .mark{order:9;flex:1 0 100%;justify-content:center;overflow:visible;position:relative;padding:4px 0 11px;min-height:0}
 .holo{position:relative;display:block;line-height:.95;max-width:100%}
@@ -1412,6 +1412,20 @@ a.cbtn.wide{display:flex;align-items:center;justify-content:center;gap:6px;text-
 .slpcode .acin{flex:1;min-width:0;font-family:var(--mono,ui-monospace,monospace);font-size:13px}
 
 /* Trade deadlines (Nov 28) */
+/* Player check */
+.pcentry{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 4px;padding:12px 14px;border:0;border-radius:16px;color:var(--ink);text-align:left}
+.pcentry .t{flex:1;min-width:0}.pcentry small{display:block;color:var(--ink-3);font-size:12.5px;margin-top:2px}.pcentry .chev{color:var(--ink-3);font-size:20px}
+.pcsearch .acin{width:100%;font-size:16px}
+.pclist{margin-top:8px;max-height:52vh;overflow:auto}.pclist .drow small{display:block;color:var(--ink-3)}.pclist .chev{margin-left:auto;color:var(--ink-3)}
+.pchint{padding:14px 4px;color:var(--ink-3);font-size:14px}
+.pcst{display:inline-block;margin-left:6px;font:700 11px/1 var(--body,Inter);padding:4px 8px;border-radius:999px;vertical-align:1px}
+.pcst.out{color:#FF8A9E;background:rgba(255,92,122,.14)}.pcst.q{color:#FFC46B;background:rgba(255,184,77,.14)}.pcst.ok{color:var(--ink-3);background:rgba(255,255,255,.06)}
+.pcback{font-size:13px;color:var(--ink-3);padding:0 0 6px}
+.pcout{margin-top:6px}.pcnote{font-size:12.5px;margin:6px 2px 4px}
+.pcmark{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 14px;border-radius:14px;background:rgba(255,92,122,.1);box-shadow:inset 0 0 0 1px rgba(255,92,122,.3);font-size:14px}
+.pcrow{align-items:center}.pcrow .t{flex:1;min-width:0}.pcrow small b{color:var(--ink)}.pcrow .ghost{flex:none;text-decoration:none}.pcrow.done{opacity:.6}.pcrow.dim{opacity:.55}
+.pccard .lab{margin:14px 2px 6px}
+.pcrest{display:flex;flex-direction:column;gap:6px;padding:8px 2px;font-size:13.5px;color:var(--ink-2)}
 .twchip{flex:none;font:700 11px/1 var(--body,Inter);letter-spacing:.03em;padding:5px 8px;border-radius:999px;white-space:nowrap;color:var(--ink-2);background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
 .twchip.soon{color:#FFC46B;background:rgba(255,180,80,.12);box-shadow:inset 0 0 0 1px rgba(255,180,80,.35)}
 .twchip.now{color:#FF8A9E;background:rgba(255,77,109,.14);box-shadow:inset 0 0 0 1px rgba(255,77,109,.45)}
