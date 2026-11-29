@@ -299,3 +299,10 @@ Decision: FFU's own market values, built from trades in our users' leagues, repl
 - Background: the star layer no longer clears and re-uploads an empty full-screen canvas every frame; the WebGL sky redraws only when it has visibly moved (it drifts ~2 px/s) and renders at 1.5x on phones; fewer warp streaks on phones.
 - Ever-running effects move a layer instead of repainting: button sheens, live and High priority pings, crystal ball breathe; the ask-bar ring turns only while you type; the wordmark shimmer plays twice when the header appears and again on tap.
 - The header fits its wordmark on the next frame instead of forcing a second layout of the new screen.
+
+## Nov 29, 2026: Player check and polish pass
+- **Player check (`src/ui17.js`):** type a player in the ask bar ("Tee Higgins out"), on Lineups or via Jump: every league where he's on your roster, starting slot first. "He's out: bench him everywhere" marks him out for the week on this device (for news that beats Sleeper's injury tag); each league gets its best bench swap and Fix all opens Finish in Sleeper (or one-tap moves). No healthy sub → Waivers.
+- **Refresh** shows in the phone header again; **pull to refresh** on touch screens.
+- **Deadlines quieter:** no per-league notes; one small line that opens to the leagues closing soon.
+- **Trade builder fixes:** IR shown once, short injury tags, chips stack name over value, no stray zeros, per-side hints, quieter value info button.
+- **Feel layer (`src/ui18.js`):** success/error haptic patterns, screen crossfades with Back returning to your scroll position, rolling trade totals, players popping into trade sides, sheet lists building in. One loading-placeholder look with a transform-only sheen.
