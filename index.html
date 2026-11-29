@@ -5500,7 +5500,10 @@ const LINK = { pref(){ return store.get("sleeperLinks", "auto"); },
   app(){ return store.get("sleeperAppLink", "https://sleeper.com/leagues/{id}/team"); } };
 function leagueLink(id, page){ return LINK.mode() === "app" ? LINK.app().replace("{id}", id) : `https://sleeper.com/leagues/${id}/${page || "team"}`; }
 function linkTestHTML(){ return ""; }
-const LINK_TRIES = [   // round 2 (Nov 28): round 1's seven all opened the app's league list, not the league
+// Tested on an iPhone, Nov 28: none of these open a league. Every link that opens the app lands on its league
+// list (round 1: sleeper.com and sleeper.app league/team/channel pages, sleeper://leagues|league/{id}, sleeper://;
+// round 2: the four below). So phones get "tap <league>, then Team" spelled out. Kept for re-testing app updates.
+const LINK_TRIES = [
   ["App link · team", "sleeper://leagues/{id}/team"],
   ["Android-style app link", "sleeperbot://leagues/{id}"],
   ["Android-style app link · team", "sleeperbot://leagues/{id}/team"],
