@@ -132,6 +132,7 @@ function renderMenu(){
       <button class="mtile" data-go="rankings">${svgI("rankings",18)}Rankings</button>
       <button class="mtile" data-nav="players:exposure">${svgI("exposure",18)}Player exposure</button>
       <button class="mtile" data-nav="teams:value">${svgI("reviews",18)}Now vs future</button>
+      <button class="mtile" data-go="injuries">${svgI("injury",18)}Injury Watch</button>
       <button class="mtile" data-go="live">${svgI("live",18)}Live scores</button>
       <button class="mtile" data-go="weather">${svgI("weather",18)}Weather Watch</button>
       <button class="mtile" data-go="edges">${svgI("edges",18)}Scoring edges</button>
@@ -241,7 +242,7 @@ function weekItems(){
   const rcv = INBOX.all().filter(x=>x.status === "open");
   if(rcv.length) items.push({go:"offers", icon:"offers", tone:"warn", title:`Answer ${rcv.length} trade offer${rcv.length>1?"s":""}`, line:`${rcv.filter(x=>x.rev && x.rev.band === "smash").length} smash · ${rcv.filter(x=>x.rev && x.rev.band === "close").length} close · ${rcv.filter(x=>x.rev && x.rev.band === "lowball").length} lowball`, badge:rcv.length});
   if(o.waiting) items.push({go:"offers", icon:"offers", tone: o.nudge ? "warn" : "up", title:`${o.waiting} sent offer${o.waiting>1?"s":""} waiting`, line: o.nudge ? `${o.nudge} sent 2+ days ago: time for a nudge` : "Mark the answer when it comes back", badge:o.waiting});
-  items.push({go:"brief", icon:"brief", calm:true, title:`Week ${S.week} brief`, line:"Your whole week in a two-minute read", cta: S.brief[S.week] ? "Open" : "Generate"});
+  items.push({go:"brief", icon:"brief", calm:true, title:`Week ${S.week} brief`, line:"Injuries, matchups and moves in one read", cta: S.brief[S.week] ? "Open" : "Generate"});
   return items;
 }
 function planHTML(){
@@ -431,7 +432,7 @@ const JUMPS = [
   {k:"offers", icon:"offers", label:"Offers", detail:"Trades you sent and their answers", words:"offers offer pending sent nudge", run:()=>go("offers")},
   {k:"market", icon:"market", label:"Trade market", detail:"What players actually cost in your leagues", words:"market cost price paid traded", run:()=>go("trades", {anchor:"market"})},
   {k:"exposure", icon:"exposure", label:"Exposure", detail:"Who you own across every league", words:"exposure shares own rostered players", run:()=>{ S.ptab = "exposure"; S.query = ""; go("players"); }},
-  {k:"brief", icon:"brief", label:`Week brief`, detail:"Your whole week in a two-minute read", words:"brief summary recap week overview", run:()=>go("brief")}
+  {k:"brief", icon:"brief", label:`Week brief`, detail:"Injuries, matchups and moves in one read", words:"brief summary recap week overview", run:()=>go("brief")}
 ];
 function jumpMatches(text){
   const ws = text.toLowerCase().split(/\s+/).filter(w=>w.length >= 2);

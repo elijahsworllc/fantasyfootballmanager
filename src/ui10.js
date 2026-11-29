@@ -48,7 +48,7 @@ function toolStatus(id){
     case "edges": return {t:"Players your scoring rewards"};
     case "exposure": return {t:"Every player across leagues"};
     case "compare": return {t:"Two players, long term"};
-    case "brief": return {t:"Your week in two minutes"};
+    case "brief": return {t:`Week ${S.week} brief`};
     case "weather": { const n = typeof wxStarters === "function" ? wxStarters().filter(e=>e.m < 1).length : 0; return n ? {t:`${n} starter${n > 1 ? "s" : ""} in rough weather`, hot:"warn"} : {t:"Kickoff forecasts for every game"}; }
   }
   return {t:""};

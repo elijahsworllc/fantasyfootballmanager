@@ -119,7 +119,7 @@ document.addEventListener("click", e => {
 { const base = interpret;
   interpret = function(raw){ const I = base(raw), P = I.players || [];
     if(P.length === 1 && ownedIn(P[0].id).length){
-      const low = raw.toLowerCase(), urgent = /\b(out|injur\w*|hurt|ruled|inactive|where|starting|lineups?|which|scratch\w*|doubtful|questionable)\b/.test(low);
+      const low = raw.toLowerCase(), urgent = /\b(out|injur\w*|hurt|ruled|inactive|where|starting|lineups?|which|scratch\w*|doubtful|questionable|bench|sit)\b/.test(low);
       const it = {icon:"lineups", label:`Where is ${P[0].name} starting?`, detail:"Every lineup he's in, with a swap if he's out", run:() => openPcheck(P[0].id), score: 999};
       if(urgent || raw.trim().split(/\s+/).length <= 3) I.list.unshift(it); else I.list.splice(1, 0, it);
     }

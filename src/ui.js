@@ -565,7 +565,7 @@ function viewBrief(){
   const B = S.brief[S.week];
   let h = backBtn("home","Home");
   if(S.briefPhase === "loading") return h + `<section class="skel" aria-hidden="true"><i style="height:16px;width:40%"></i><i style="height:40px;width:85%"></i><i style="height:80px"></i><i style="height:110px"></i><i style="height:90px"></i></section><p class="sub">Reading ${S.results.filter(r=>r.sev!=="off").length} lineups and this week's injury report…</p>`;
-  if(!B) return h + `<section class="brief-hero"><h1 class="h1" style="font-size:44px">Your week,<br>in two minutes.</h1><p class="sub" style="font-size:15px">One read before kickoff: the story of your week across every team, the problems that matter, and what to do about each.</p>
+  if(!B) return h + `<section class="brief-hero"><h1 class="h1" style="font-size:44px">Week ${S.week} brief</h1><p class="sub" style="font-size:15px">One read before kickoff: the story of your week across every team, the problems that matter, and what to do about each.</p>
     <button class="primary" data-brief="1">Generate my week ${S.week} brief</button><p class="note">Built from your rosters, this week's projections and injury news. Regenerate any time news breaks.</p></section>`;
   h += `<section style="display:flex;flex-direction:column;gap:6px"><div class="sub">Week ${S.week} · generated ${B.at.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}</div><h1 class="h1" style="font-size:42px">${esc(B.title)}</h1></section>
     <p style="margin:0;color:#C9D2DB">${esc(B.story)}</p>
@@ -670,7 +670,7 @@ function render(){
   else if(v === "loading") body = viewLoading();
   else {
     if(S.error) body += `<div class="err">${esc(S.error)}</div>`;
-    body += {home:viewHome, fix:viewFix, team:viewTeam, ask:viewAsk, brief:viewBrief, waivers:viewWaivers, players:viewPlayers, rankings:viewRankings, direction:viewDirection, trades:viewTrades, offers:viewOffers, edges:viewEdges, managers:viewManagers, live:viewLive, optimizer:viewOptimizer, weather:viewWeather, matchups:viewMatchups}[v]();
+    body += {home:viewHome, injuries:(typeof viewInjuries === "function" ? viewInjuries : viewHome), fix:viewFix, team:viewTeam, ask:viewAsk, brief:viewBrief, waivers:viewWaivers, players:viewPlayers, rankings:viewRankings, direction:viewDirection, trades:viewTrades, offers:viewOffers, edges:viewEdges, managers:viewManagers, live:viewLive, optimizer:viewOptimizer, weather:viewWeather, matchups:viewMatchups}[v]();
   }
   if(changed) S.flowUntil = performance.now() + 1100;
   main.className = (performance.now() < (S.flowUntil || 0) ? "flow " : "") + (ready ? "" : "bare");

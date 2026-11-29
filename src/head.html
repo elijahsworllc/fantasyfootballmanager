@@ -1435,6 +1435,8 @@ a.cbtn.wide{display:flex;align-items:center;justify-content:center;gap:6px;text-
 .pccard .lab{margin:14px 2px 6px}
 .pcrest{display:flex;flex-direction:column;gap:6px;padding:8px 2px;font-size:13.5px;color:var(--ink-2)}
 /* Feel layer (ui18.js) */
+/* no rubber-band bounce at the top or bottom of the page (pull to refresh is our own) */
+html,body{overscroll-behavior-y:none}
 html.vt-nav::view-transition-old(root),html.vt-nav::view-transition-new(root){animation:none}
 html.vt-nav main#main{view-transition-name:ffu-main}
 ::view-transition-group(ffu-main){animation-duration:.22s}
@@ -1468,6 +1470,23 @@ html.vt-back::view-transition-new(ffu-main){animation-name:vtBackIn}
 .tsides .tchip .why{grid-column:3;grid-row:1/3;margin-left:0}
 .tsides .tchip::after{grid-column:4;grid-row:1/3}
 .tsides .tchip .ttag{margin-left:5px}
+/* Injury Watch */
+.injlive{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-3);margin:2px 2px 4px}.injlive span:nth-child(2){flex:1}
+.injall{margin:6px 0 4px}
+.injslot{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.injhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 4px}.injhead b{font-family:var(--display);font-size:17px}.injhead small{color:var(--ink-3);font-size:12px;text-align:right}
+.injrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-radius:16px;background:rgba(14,18,38,.62);box-shadow:inset 0 0 0 1px var(--hair-2);color:var(--ink);text-align:left;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.injrow.bad{box-shadow:inset 3px 0 0 #FF5C7A,inset 0 0 0 1px rgba(255,92,122,.28)}.injrow.q{box-shadow:inset 3px 0 0 #FFB84D,inset 0 0 0 1px var(--hair-2)}
+.injrow .t{flex:1;min-width:0}.injrow .t b{display:block;font-size:15px}.injrow .t small{display:block;color:var(--ink-3);font-size:12.5px;margin-top:2px}
+.injtag{flex:none;min-width:38px;text-align:center;font:800 11px/1 var(--body,Inter);letter-spacing:.04em;padding:6px 7px;border-radius:9px}
+.injtag.bad{color:#FF8A9E;background:rgba(255,92,122,.16)}.injtag.q{color:#FFC46B;background:rgba(255,184,77,.16)}
+.injfix em{font-style:normal;font-size:11.5px;font-weight:700;color:#7BE0A2;white-space:nowrap}.injfix em.w{color:#FF9A9D}.injfix em.q{color:#FFC46B}
+.injrow .chev{color:var(--ink-3);font-size:20px}
+.injnote{font-size:12.5px;margin:12px 4px 0}
+.injlog{margin-top:22px;display:flex;flex-direction:column;gap:2px}.injlog .lab{margin:0 4px 6px}
+.injch{display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--ink);text-align:left;padding:8px 4px;border-radius:12px}
+.injch .tm{flex:none;width:92px;font-family:var(--mono);font-size:11.5px;color:var(--ink-3)}.injch .t{flex:1;min-width:0}.injch small{display:block;color:var(--ink-3);font-size:12.5px}
+.injch .bad{color:#FF8A9E;font-weight:700}.injch .q{color:#FFC46B;font-weight:700}.injch .ok{color:#7BE0A2;font-weight:700}
 .twquiet{margin:2px 2px 8px;font-size:12.5px;color:var(--ink-3)}
 .twquiet summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:7px}.twquiet summary::-webkit-details-marker{display:none}
 .twquiet summary i{width:6px;height:6px;border-radius:50%;background:#FFC46B;box-shadow:0 0 8px rgba(255,196,107,.6)}.twquiet.now summary i{background:#FF8A9E;box-shadow:0 0 8px rgba(255,138,158,.6)}

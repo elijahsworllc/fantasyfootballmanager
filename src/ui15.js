@@ -149,7 +149,7 @@ function wTile(id, defs, hue){
 function viewHomeWeek(){
   const defs = toolDefs(), now = weekStage(), c = fixCounts();
   let h = homeHead() + todayHTML();
-  if(WLEARN.get()) h += `<section class="wlearn"><div class="wlt"><b>New here? Learn FFU in a minute</b><small>A quick tour of the five stages and where each tool lives.</small></div><button class="wlb" data-wtour-start="1">Start tour</button><button class="wlx" data-wlearn-x="1" aria-label="Hide">×</button></section>`;
+  if(WLEARN.get()) h += `<section class="wlearn"><div class="wlt"><b>New here? Take the tour</b><small>A quick tour of the five stages and where each tool lives.</small></div><button class="wlb" data-wtour-start="1">Start tour</button><button class="wlx" data-wlearn-x="1" aria-label="Hide">×</button></section>`;
   h += `<nav class="wpath" data-wtour="path" aria-label="Your week">${WSTAGES.map((s, k) => `<button class="wpn${k === now ? " now" : ""}" style="--h:${s.hue}" data-wstage="${k}"${k === now ? ' data-wtour="now"' : ""}>${k === now ? `<span class="wnow">NOW</span>` : ""}<span class="wdot">${k + 1}${s.id === "set" && c.fix ? `<span class="wred">${c.fix}</span>` : ""}</span><span class="wnm">${s.name}</span><span class="wwh">${s.when}</span></button>`).join("")}</nav>`;
   h += WSTAGES.map((s, k) => `<section class="wsec${k === now ? " now" : ""}" id="wsec-${k}" style="--h:${s.hue}"><div class="wsh"><span class="wn">${k + 1}</span><h2>${s.name}</h2>${k === now ? `<span class="wnowt">NOW</span>` : ""}<span class="wbl">${s.blurb}</span><span class="wln"></span></div>
     <div class="wgrid">${s.tools.map(id => wTile(id, defs, s.hue)).join("")}</div></section>`).join("");
