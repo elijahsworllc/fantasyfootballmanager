@@ -278,7 +278,7 @@ function viewOptimizer(){
   const L = S.dir.leagues[OPT.lid], lid = OPT.lid, r = OPT.res[lid], cfg = optCfg(lid);
   // every league at a glance
   h += `<section class="optlgs" aria-label="Your leagues">${Ls.map(x=>{ const o = leagueOpen(x), rr = OPT.res[x.lg.league_id], n = rr && rr.partners ? rr.partners.reduce((s,p)=>s + p.opts.length, 0) : null;
-    return `<button class="optlg glass${x.lg.league_id === lid ? " on" : ""}${o.ok ? "" : " off"}" data-optlg="${x.lg.league_id}"><b>${esc(x.lg.name)}</b><small>${esc(x.me.bp.rec)} · ${o.ok ? esc(DIR[x.me.dir].short) : "Locked"}</small><span class="optn">${!o.ok ? "—" : n == null ? "Not run" : `${n} offer${n === 1 ? "" : "s"}`}</span>${o.win && typeof twRefTag === "function" ? twRefTag(o.win) : ""}</button>`; }).join("")}</section>
+    return `<button class="optlg glass${x.lg.league_id === lid ? " on" : ""}${o.ok ? "" : " off"}" data-optlg="${x.lg.league_id}"><b>${esc(x.lg.name)}</b><small>${esc(x.me.bp.rec)} · ${o.ok ? esc(DIR[x.me.dir].short) : "Locked"}</small><span class="optn">${!o.ok ? "—" : n == null ? "Not run" : `${n} offer${n === 1 ? "" : "s"}`}</span></button>`; }).join("")}</section>
     <div class="optbar"><button class="primary" data-optrun="all" ${OPT.busy ? "disabled" : ""}>Optimize all ${Ls.filter(x=>leagueOpen(x).ok).length} ${optMode() === "red" ? "redraft " : ""}leagues</button><span id="optStatus" class="statusline" ${OPT.busy ? "" : "hidden"}>${OPT.busy ? optStatusHTML() : ""}</span></div>`;
   const open = leagueOpen(L), me = L.me, b = me.bp, set = optDirSet(lid), w = optWeight(L, me);
   const weak = ["QB","RB","WR","TE"].slice().sort((x,y)=>b.posRank[y] - b.posRank[x]), strong = weak.slice().reverse();
@@ -288,7 +288,7 @@ function viewOptimizer(){
     <div class="sub">Needs: <b>${weak[0]}</b> (${ord(b.posRank[weak[0]])}) and ${weak[1]} (${ord(b.posRank[weak[1]])}) · Deepest: ${strong[0]} (${ord(b.posRank[strong[0]])})${open.win && typeof twRef === "function" ? ` · ${open.win.urg ? `Trading closes ${esc(twWhen(open.win))}` : open.deadline ? `Trade deadline week ${open.deadline}` : "No trade deadline"}` : open.deadline ? ` · Trade deadline week ${open.deadline}` : ""}</div></section>`;
   if(!open.ok) return h + `<div class="empty">${esc(open.why)}</div>`;
   h += tagsHTML(L, cfg);
-  if(!r){ h += `<button class="askbtn" data-optrun="one" ${OPT.busy ? "disabled" : ""}>${OPT.busy ? "Working…" : `Find the best offers in ${esc(L.lg.name)}`}</button>`; return h; }
+  if(!r){ h += `<button class="askbtn" data-optrun="one" ${OPT.busy ? "disabled" : ""}>${OPT.busy ? "Working…" : `Find the best offers`}</button>`; return h; }
   if(r.error) return h + `<div class="err">${esc(r.error)}</div>`;
   const stale = r.cfgKey !== JSON.stringify(cfg) + optDirSet(lid);
   const nOffers = r.partners.reduce((s,p)=>s + p.opts.length, 0);

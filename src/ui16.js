@@ -56,15 +56,14 @@ function twAll(){
 // leagues closing within a week; alerts (feed, tiles) name the one closing first, lists keep Sleeper order
 function twSoon(){ return twAll().filter(x => x.w.open && x.w.urg).sort((a, b) => (a.w.closes || Infinity) - (b.w.closes || Infinity)); }
 
+// deadlines stay out of the way: one small line that opens to the list (closing soonest first)
 function twBanner(){
-  const soon = twSoon().sort((a, b) => slpCmp(a.id, b.id)), all = twAll(), open = all.filter(x => x.w.open);
-  if(all.length && !open.length) return `<section class="twbar glass closed"><div class="t"><b>Trading is closed in all ${all.length} of your leagues</b><small>Every trade deadline has passed or trades are turned off. Offers you already sent are still in Offers.</small></div></section>`;
+  const soon = twSoon(), all = twAll(), open = all.filter(x => x.w.open);
+  if(all.length && !open.length) return `<p class="twquiet">Trading is closed in all ${all.length} of your leagues.</p>`;
   if(!soon.length) return "";
-  const now = soon.filter(x => x.w.urg === "now").length;
-  return `<section class="twbar glass ${now ? "now" : "soon"}" aria-label="Trade deadlines">
-    <div class="t"><b>${soon.length === 1 ? "1 league closes to trades" : `${soon.length} leagues close to trades`} ${now ? "within 2 days" : "this week"}</b><small>Get deals done here first. Trading stays open through that week's games and closes when the last one ends.</small></div>
-    <div class="twlist">${soon.slice(0, 6).map(x => `<button class="twrow" data-team="${esc(x.id)}" data-anchor="trades" data-from="trades"><span class="nm">${esc(x.name)}</span><span class="when">${esc(twWhen(x.w))}</span>${twChip(x.w)}<span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>
-  </section>`;
+  const now = soon.some(x => x.w.urg === "now");
+  return `<details class="twquiet${now ? " now" : ""}"><summary><i aria-hidden="true"></i>${soon.length === 1 ? `${esc(soon[0].name)} closes to trades in ${soon[0].w.left != null ? twLeft(soon[0].w.left) : "this week"}` : `${soon.length} leagues close to trades ${now ? "within 2 days" : "this week"}`}</summary>
+    <div>${soon.map(x => `<button class="twq" data-team="${esc(x.id)}" data-anchor="trades" data-from="trades"><b>${esc(x.name)}</b><span>${x.w.left != null ? twLeft(x.w.left) : "this week"}</span></button>`).join("")}</div></details>`;
 }
 const twClosedList = closed => !closed.length ? "" : `<details class="twclosed"><summary>${closed.length} league${closed.length > 1 ? "s" : ""} closed to trades</summary><div>${closed.map(x => `<span><b>${esc(x.name)}</b> · ${esc(x.w.why)}</span>`).join("")}</div></details>`;
 

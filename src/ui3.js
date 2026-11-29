@@ -171,7 +171,9 @@ function trAssets(team, fcIn){
   const list = pl.concat(picks).sort((a,b)=>b.v-a.v || (a.pk ? 1 : 0) - (b.pk ? 1 : 0));
   team._tra = {fc, list}; return list;
 }
-const trTag = a => a.pk ? "" : [a.slot, a.inj && a.inj !== "Healthy" ? a.inj : ""].filter(Boolean).map(x=>`<em class="ttag${x === "Taxi" ? " tx" : ""}">${esc(x === "Questionable" ? "Q" : x === "Doubtful" ? "D" : x)}</em>`).join("")
+// one tag per fact: a player in an IR slot who is also tagged IR (or Out) shows IR once
+const TR_INJ = {Questionable:"Q", Doubtful:"D", Out:"OUT", IR:"IR", PUP:"PUP", Sus:"SUS", NA:"NA", DNR:"DNR", COV:"COV"};
+const trTag = a => a.pk ? "" : [...new Set([a.slot, a.inj && a.inj !== "Healthy" ? (TR_INJ[a.inj] || a.inj) : ""].filter(Boolean))].filter((x, i, arr) => !(x === "OUT" && arr.includes("IR"))).map(x=>`<em class="ttag${x === "Taxi" ? " tx" : x === "Q" ? " q" : ""}">${esc(x)}</em>`).join("")
   + (a.src === "dp" ? `<em class="ttag xp" title="No market price yet: valued by expert consensus (DynastyProcess)">expert value</em>` : "")
   + (a.adj && Math.abs(a.adj.rel - 1) >= 0.05 ? `<em class="ttag ${a.adj.rel > 1 ? "eup" : "edn"}" title="Scores this much more or less in this league's rules than the market assumes">${a.adj.rel > 1 ? "+" : ""}${Math.round((a.adj.rel - 1)*100)}% here</em>` : "");
 function trPick(team, list){
@@ -184,8 +186,8 @@ function tradeHTML(){
   const lgs = typeof tradeLeagues === "function" ? tradeLeagues() : cbLeagues();
   if(!TR.lid && lgs.length) TR.lid = (lgs.find(y=>y.lg.settings && y.lg.settings.type === 2) || lgs[0]).lg.league_id;
   const b = trBp();
-  let h = (TR.inbox ? `<div class="inboxnote glass"><b>Logging an offer you received.</b> Pick the league and who sent it. <i>You send</i> is what they asked for, <i>You get</i> is what they're offering. Then save it.</div>` : "") + `<div class="cbbox"><label for="trLeague">League</label><select id="trLeague">${lgs.map(y=>{ const w = typeof tradeWin === "function" ? tradeWin(y.lg) : {}; return `<option value="${y.lg.league_id}" ${TR.lid===y.lg.league_id?"selected":""}>${esc(y.lg.name)}${w.open && typeof twRef === "function" ? ` · ${twRef(w).toLowerCase()}` : ""}</option>`; }).join("")}</select></div>`;
-  if(!b || !TR.fc){ if(TR.lid) setTimeout(trEnsure, 0); return h + `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>Loading rosters and values for this league…</div>`; }
+  let h = (TR.inbox ? `<div class="inboxnote glass"><b>Logging an offer you received.</b> Pick the league and who sent it. <i>You send</i> is what they asked for, <i>You get</i> is what they're offering. Then save it.</div>` : "") + `<div class="cbbox"><label for="trLeague">League</label><select id="trLeague">${lgs.map(y=>{ const w = typeof tradeWin === "function" ? tradeWin(y.lg) : {}; return `<option value="${y.lg.league_id}" ${TR.lid===y.lg.league_id?"selected":""}>${esc(y.lg.name)}</option>`; }).join("")}</select></div>`;
+  if(!b || !TR.fc){ if(TR.lid) setTimeout(trEnsure, 0); return h + `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>Loading rosters and values for this league…</div><div class="skel" aria-hidden="true"><i style="height:132px"></i><i style="height:300px"></i></div>`; }
   const me = b.me, partner = TR.partner != null ? b.teams.find(t=>t.rid === TR.partner) : null;
   h += `<div class="cselrow">${chipSelect("Trading with", "partner", [["", "Pick a team…"]].concat(b.teams.filter(t=>t.rid !== me.rid).map(t=>[t.rid, `${t.name} · ${t.rec} · ${ARCH[t.arch].short}`])), TR.partner ?? "")}</div>`;
   if(!partner) return h + `<div class="empty">Pick who you're trading with. Their roster and picks load as side 2.</div>`;
@@ -194,10 +196,10 @@ function tradeHTML(){
   const ctx = TR.give.length && TR.get.length ? `Closer to even than ${Math.round(fairerThan(Math.abs(diff))*100)}% of the ${CAL.n} trades made in your leagues this season` : "";
   const side = (key, title, team) => { const list = TR[key];
     return `<button class="tside${TR.side===key?" act":""}" data-tside="${key}"><span class="lab">${title}</span><span class="tn">${esc(team.name)}</span>
-      ${list.length ? list.map(a=>`<span class="tchip" data-trrm="${key}:${esc(a.uid || a.id)}">${a.pk ? "" : headshot(a.id,"mini")}<span>${esc(a.name)}${trTag(a)}</span><i>${Math.round(a.v).toLocaleString()}</i><b class="why" data-trwhy="${key}|${esc(a.uid || a.id)}" role="button" aria-label="How ${esc(a.name)}'s value is built">?</b></span>`).join("") : `<span class="hint">Tap to add from their roster</span>`}
-      <span class="tsum">${Math.round(TR[key].reduce((s,a)=>s+a.v,0)).toLocaleString()}</span></button>`; };
+      ${list.length ? list.map(a=>`<span class="tchip" data-trrm="${key}:${esc(a.uid || a.id)}">${a.pk ? "" : headshot(a.id,"mini")}<span>${esc(a.name)}${trTag(a)}</span><i>${Math.round(a.v).toLocaleString()}</i><b class="why" data-trwhy="${key}|${esc(a.uid || a.id)}" role="button" aria-label="How ${esc(a.name)}'s value is built">i</b></span>`).join("") : `<span class="hint">${TR.side === key ? "Pick from the list below" : `Tap to add from ${key === "give" ? "your" : "their"} roster`}</span>`}
+      ${list.length > 1 ? `<span class="tsum" data-roll="tsum-${key}">${Math.round(TR[key].reduce((s,a)=>s+a.v,0)).toLocaleString()}</span>` : ""}</button>`; };
   h += `<div class="tsides">${side("give","You send", me)}${side("get","You get", partner)}</div>
-    <div class="tbar"><div class="tb"><i style="width:${sv/tot*100}%"></i><b style="width:${gv/tot*100}%"></b></div><div class="tv"><span>${Math.round(sv).toLocaleString()}</span><strong class="${!TR.give.length||!TR.get.length?"":Math.abs(diff)<.05?"even":diff>0?"good":"bad"}">${verdict}</strong><span>${Math.round(gv).toLocaleString()}</span></div>${ctx ? `<div class="tctx">${ctx}</div>` : ""}${TR.give.length || TR.get.length ? `<button class="linkbtn" data-trwhy="pkg|">Show the math</button>` : ""}</div>`;
+    <div class="tbar"><div class="tb"><i style="width:${sv/tot*100}%"></i><b style="width:${gv/tot*100}%"></b></div><div class="tv"><span data-roll="tv-give">${TR.give.length ? Math.round(sv).toLocaleString() : ""}</span><strong class="${!TR.give.length||!TR.get.length?"":Math.abs(diff)<.05?"even":diff>0?"good":"bad"}">${verdict}</strong><span data-roll="tv-get">${TR.get.length ? Math.round(gv).toLocaleString() : ""}</span></div>${ctx ? `<div class="tctx">${ctx}</div>` : ""}${TR.give.length || TR.get.length ? `<button class="linkbtn" data-trwhy="pkg|">Show the math</button>` : ""}</div>`;
   // roster picker for the active side
   const team = TR.side === "give" ? me : partner, chosen = new Set(TR[TR.side].map(a=>a.uid || a.id)), q = TR.q.trim().toLowerCase();
   let assets = trAssets(team).filter(a=>!chosen.has(a.uid));
@@ -206,7 +208,7 @@ function tradeHTML(){
   h += `<section class="picker glass"><div class="sec"><b class="h2" style="font-size:16px">${TR.side === "give" ? "Your roster" : esc(partner.name) + "'s roster"}</b><span class="sub">tap to add</span></div>
     <div class="cselrow">${chipSelect("Show", "trpos", ["ALL","QB","RB","WR","TE","PICK","STASH"].map(p=>[p, p === "PICK" ? "Picks" : p === "ALL" ? "All positions" : p === "STASH" ? "IR / Taxi" : p]), TR.pos)}</div>
     ${playerSearch("trq", TR.q, "Search this roster")}
-    <div class="plist2">${assets.map(a=>`<button class="prow-btn" data-tradd="${esc(a.uid)}">${a.pk ? `<span class="mini pk">PK</span>` : headshot(a.id,"mini")}<span class="t"><b>${esc(a.name)}${trTag(a)}</b><small>${a.pk ? "Draft pick" : `${a.pos}${a.age ? " · " + Math.floor(a.age) : ""}${a.v ? "" : " · no market value"}`}</small></span><span class="v">${Math.round(a.v).toLocaleString()}</span><b class="why" data-trwhy="pool|${esc(a.uid)}" role="button" aria-label="How ${esc(a.name)}'s value is built">?</b></button>`).join("") || `<p class="note">Nothing left to add here.</p>`}</div></section>
+    <div class="plist2">${assets.map(a=>`<button class="prow-btn" data-tradd="${esc(a.uid)}">${a.pk ? `<span class="mini pk">PK</span>` : headshot(a.id,"mini")}<span class="t"><b>${esc(a.name)}${trTag(a)}</b><small>${a.pk ? "Draft pick" : `${a.pos}${a.age ? " · " + Math.floor(a.age) : ""}${a.v ? "" : " · no market value"}`}</small></span><span class="v">${Math.round(a.v).toLocaleString()}</span><b class="why" data-trwhy="pool|${esc(a.uid)}" role="button" aria-label="How ${esc(a.name)}'s value is built">i</b></button>`).join("") || `<p class="note">Nothing left to add here.</p>`}</div></section>
     <button class="askbtn" id="trCheck" ${TR.give.length && TR.get.length && !TR.busy ? "" : "disabled"}>${TR.busy ? "Reading the league…" : "Run the full trade check"}</button>
     ${TR.answer ? answerHTML(TR.answer) : ""}
     ${TR.give.length && TR.get.length && TR.partner != null ? `<button class="primary slpsend" data-slptrade="1">Send in Sleeper</button>` : ""}
