@@ -2,6 +2,7 @@
 // today: every dynasty/keeper trade in the last 24 hours (newest first, max 60) with its league shape;
 // vol: how many times each player was traded in the last 7 days, per league shape ("sf" or "oneqb").
 // Players and picks only: no league names, no user ids.
+// Each cache miss reads up to 15,000 rows from Supabase, so the edge keeps it an hour (free tier: 5 GB of downloads a month).
 const { appEndpoint, sb, sbAll } = require("../ffu.js");
 const shapeOf = l => (l && l.qbs === 2 ? "sf" : "oneqb");
 module.exports = appEndpoint(async (req, out) => {
@@ -22,5 +23,5 @@ module.exports = appEndpoint(async (req, out) => {
     if (!A.length || !B.length || ts < now - 864e5) continue;
     n24++; if (today.length < 60) today.push({ ts, sh, teams: lg.teams || null, tep: lg.tep || 0, A, B });
   }
-  out(200, { built: now, n24, n7: rows.length, today, vol }, { "Cache-Control": "public, max-age=600, s-maxage=1200, stale-while-revalidate=7200" });
+  out(200, { built: now, n24, n7: rows.length, today, vol }, { "Cache-Control": "public, max-age=600, s-maxage=3600, stale-while-revalidate=21600" });
 });
