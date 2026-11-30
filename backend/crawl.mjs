@@ -10,6 +10,7 @@ import path from "node:path";
 import { getJSON, pool } from "./sleeper.mjs";
 import { upsert, remove, safely, dbOn, readJSON, writeGz } from "./db.mjs";
 import { decide } from "./clean.mjs";
+import { trim, tradeCutoff } from "./db-trim.mjs";
 
 const OUT = process.env.OUT_DIR || "out";
 const SEEDS = (process.env.SEED_USERS || process.env.SLEEPER_USERNAME || "jahswor").split(",").map(s => s.trim()).filter(Boolean);
@@ -104,7 +105,9 @@ await safely("database", async () => {
   const lgRows = Object.entries(state.leagues).filter(([lid, l]) => tradeLids.has(lid) && (full || (l.ownAt || 0) > since || (l.ref || 0) > since))
     .map(([lid, l]) => ({ league_id: lid, season: +season, type: l.shape.type ?? null, teams: l.shape.teams ?? null, qbs: l.shape.qbs ?? null, ppr: l.shape.ppr ?? null, tep: l.shape.tep ?? null, pass_td: l.shape.passTd ?? null,
       owners: l.own || null, owners_at: l.ownAt ? new Date(l.ownAt).toISOString() : null, updated_at: new Date().toISOString() }));
-  const trRows = db.trades.filter(t => full || newIds.has(t.id) || (state.leagues[t.lid] && (state.leagues[t.lid].ownAt || 0) > since))
+  // only trades inside the database's window (db-trim.mjs); older ones live in the store files only
+  const keepFrom = tradeCutoff();
+  const trRows = db.trades.filter(t => t.ts >= keepFrom && (full || newIds.has(t.id) || (state.leagues[t.lid] && (state.leagues[t.lid].ownAt || 0) > since)))
     .map(t => { const own = (state.leagues[t.lid] || {}).own || {}; return { id: t.id, league_id: t.lid, season: +season, ts: new Date(t.ts).toISOString(), rids: t.rids, owners: t.rids.map(r => own[r] || null), adds: t.adds, picks: t.picks }; });
   const a = await upsert("ffu_leagues", lgRows, { onConflict: "league_id" }), b = await upsert("ffu_trades", trRows, { onConflict: "id" });
   // anything already stored from an account excluded since: delete it (owners overlap the excluded list)
@@ -112,5 +115,7 @@ await safely("database", async () => {
   state.dbSync = Date.now(); writeGz(OUT, "crawl-state.json", state);
   return `${a} leagues, ${b} trades upserted${full ? " (first full load)" : ""}${purge.length ? `; trades of ${purge.length} newly excluded accounts deleted` : ""}`;
 });
+// 7) keep the database inside the free tier: newest trades only (the store files keep everything)
+await safely("database trim", () => trim());
 const users = Object.keys(state.users).length, crawled = Object.values(state.users).filter(u => u.at).length;
 console.log(`crawl: ${calls} API calls${late() ? " (time budget reached)" : ""}; ${Object.keys(state.leagues).length} leagues known; ${crawled}/${users} users crawled; trades-db ${db.trades.length} trades from ${Object.keys(db.leagues).length} leagues; owners for ${Object.keys(db.owners).length} leagues`);
