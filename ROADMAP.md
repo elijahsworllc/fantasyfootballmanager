@@ -255,6 +255,12 @@ Decision: FFU's own market values, built from trades in our users' leagues, repl
 - **Your choices** (synced `opt:<league>`): tag players Trade (the only pieces offered) or Core (never offered); add targets from other rosters (every offer must include one).
 - **Leagues**: "Optimize all" runs every league in one pass. Redraft leagues are a separate tab (FantasyCalc redraft prices, win-now only, no FFU Index). Inactive league-mates (no trades or moves this season, or none in 45 days) stay in, marked "zZ". Two-team trades only.
 
+## Faster trade crawl (Nov 30, 2026)
+- Before: 1,200 leagues per run at ~600 Sleeper calls/minute, about 28 minutes, and GitHub ran the 6-hourly schedule only 2–3 times a day. 201,977 trades from 21,680 leagues on Nov 29, with ~57,000 known leagues not yet read.
+- Now: ~800 calls/minute (still under Sleeper's ~1,000), a 38-minute time budget instead of a fixed league count (up to 3,000 leagues), every 4 hours at an off-peak minute (02:11, 06:11 … 22:11 UTC, clear of the nightly job). Unread leagues go dynasty first, then keeper, then redraft. A league only moves to the back of the line once all its weeks are read.
+- Store downloads: `store.mjs pull` skips files already on disk with the manifest's checksum, and the crawl keeps its files in the Actions cache between runs, so it stops re-downloading the whole trade file each time (Supabase free tier: 5 GB of downloads a month). The cache is encrypted with the store secret because pull requests from forks can read a public repo's main-branch caches.
+- Expect roughly 2× the calls per run and more runs landing. Watch the Supabase database size (free tier 500 MB) as `ffu_trades` grows.
+
 ## Next up (proposed order)
 1. **Payout spots per league** — read payouts from the league's early chat/description, or a per-league override, so bubble risk means "one spot out of the money."
 2. **Market data beyond your leagues** — FantasyCalc trade database (needs permission for commercial use) or our own crawl of public Sleeper dynasty leagues for comps.
