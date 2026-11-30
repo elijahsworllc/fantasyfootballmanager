@@ -49,7 +49,7 @@ jobs:
           SEED_USERS: jahswor
           OUT_DIR: data-branch
           CRAWL_MINUTES: "38"
-          CRAWL_GAP_MS: "75"
+          CRAWL_GAP_MS: "90"
         run: node backend/crawl.mjs
       - name: Save data to the private FFU store
         if: ${{ !cancelled() }}   # keep what earlier steps produced (market prices, values) even if a later step failed
