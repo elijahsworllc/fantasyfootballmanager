@@ -78,15 +78,18 @@ export async function pull(dir, { only = null, skip = [] } = {}) {
     return `seeded ${files.length} files from the git data branch`;
   }
   const want = Object.keys(m.files).filter(p => (!only || matches(p, only)) && !matches(p, skip));
-  let bytes = 0; const pulled = {};
+  let bytes = 0, kept = 0; const pulled = {};
   await pool(want, 6, async p => {
+    // a file already on disk with the manifest's checksum (e.g. restored from a job's cache) is not downloaded again
+    const f0 = path.join(dir, p);
+    if (fs.existsSync(f0) && sha(fs.readFileSync(f0)) === m.files[p].sha) { pulled[p] = m.files[p].sha; kept++; return; }
     const b = await getObj(p); if (!b) throw new Error(`${p} is in the manifest but missing from the store`);
     if (sha(b) !== m.files[p].sha) throw new Error(`${p}: checksum mismatch`);
     const f = path.join(dir, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, b);
     pulled[p] = m.files[p].sha; bytes += b.length;
   });
   fs.writeFileSync(path.join(dir, LOCAL), JSON.stringify({ pulled }));
-  return `pulled ${want.length} files (${(bytes / 1e6).toFixed(1)} MB)`;
+  return `pulled ${want.length - kept} files (${(bytes / 1e6).toFixed(1)} MB)${kept ? `, ${kept} already up to date` : ""}`;
 }
 
 export async function push(dir) {
