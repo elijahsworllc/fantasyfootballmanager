@@ -95,11 +95,9 @@ if(require.main === module){
       await p.waitForTimeout(150);
       await p.screenshot({ path: out(file), omitBackground: !!rounded });
     };
-    await icon("icon-512.png", 512, 0.86);            // maskable: the mark stays inside the 80% safe circle
-    await icon("icon-192.png", 192, 0.86);
-    await icon("apple-touch-icon.png", 180, 0.94);
+    // Home Screen icons (apple-touch-icon, icon-192/512) come from tools/brand-icon.js since Nov 30 (white icon)
     await icon("brand/app-icon-1024.png", 1024, 0.92);
     await b.close();
-    console.log("brand: wrote brand/*.svg, favicon.svg, icon-192/512, apple-touch-icon, symbols in src/head.html");
+    console.log("brand: wrote brand/*.svg, favicon.svg, brand/app-icon-1024.png, symbols in src/head.html");
   })();
 }
