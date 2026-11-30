@@ -99,6 +99,13 @@ language sql stable security definer set search_path = ''
 as $$ select * from public.ffu_trades where adds ? p_id order by ts desc limit least(greatest(p_limit, 1), 200) $$;
 revoke all on function public.ffu_trades_with_player(text, int) from public, anon, authenticated;
 
+-- Database size, for the trim step's log (backend/db-trim.mjs). Server-only like everything else.
+create or replace function public.ffu_db_bytes()
+returns bigint
+language sql stable security definer set search_path = ''
+as $$ select pg_database_size(current_database()) $$;
+revoke all on function public.ffu_db_bytes() from public, anon, authenticated;
+
 alter table public.ffu_leagues  enable row level security;
 alter table public.ffu_trades   enable row level security;
 alter table public.ffu_values   enable row level security;
