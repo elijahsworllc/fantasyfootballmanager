@@ -38,6 +38,11 @@ export async function remove(table, filter) {
   return 1;
 }
 
+// Raw REST call (PostgREST), for counts, ranged reads and filtered deletes
+export async function rest(pathq, { method = "GET", body, prefer } = {}) {
+  return fetch(`${SB_URL}/rest/v1/${pathq}`, { method, headers: { ...headers(), ...(prefer ? { Prefer: prefer } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
+}
+
 // Run a database step without ever failing the nightly job: files stay the source of truth until cutover.
 export async function safely(label, fn) {
   if (!dbOn) { console.log(`${label}: skipped (no SUPABASE_SECRET_KEY)`); return; }

@@ -38,7 +38,7 @@ function toolStatus(id){
     case "run": { const q = typeof runQueue === "function" ? runQueue().length : 0; return q ? {t:`${q} league${q > 1 ? "s" : ""}, one at a time`, hot:"warn"} : {t:"Nothing to run"}; }
     case "offers": return inb ? {t:`${inb} waiting on an answer`, hot:"info"} : {t:"Track offers you send"};
     case "waivers": return {t:"Holes to fill, bids that win"};
-    case "trades": return {t:"Trades built for each team"};
+    case "trades": { const tws = typeof twSoon === "function" ? twSoon() : []; return tws.length ? {t:`${tws.length} league${tws.length > 1 ? "s close" : " closes"} to trades soon`, hot:"warn"} : {t:"Trades built for each team"}; }
     case "trade": return {t:"Grade any offer"};
     case "ask": return {t:"Ask anything about your teams"};
     case "start": return {t:"Who to start, side by side"};
@@ -48,7 +48,7 @@ function toolStatus(id){
     case "edges": return {t:"Players your scoring rewards"};
     case "exposure": return {t:"Every player across leagues"};
     case "compare": return {t:"Two players, long term"};
-    case "brief": return {t:"Your week in two minutes"};
+    case "brief": return {t:`Week ${S.week} brief`};
     case "weather": { const n = typeof wxStarters === "function" ? wxStarters().filter(e=>e.m < 1).length : 0; return n ? {t:`${n} starter${n > 1 ? "s" : ""} in rough weather`, hot:"warn"} : {t:"Kickoff forecasts for every game"}; }
   }
   return {t:""};

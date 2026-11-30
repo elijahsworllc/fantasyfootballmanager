@@ -43,7 +43,8 @@ function skyInit(){
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([3, 5, 15]));
   const aniso = gl.getExtension("EXT_texture_filter_anisotropic") || gl.getExtension("WEBKIT_EXT_texture_filter_anisotropic");
   let level = 0;
-  const upload = (img, lv) => { if(lv < level) return; level = lv;
+  let drawn = null, drawnAt = 0;   // the sky drifts about 2 px a second: redraw only when it has visibly moved
+  const upload = (img, lv) => { if(lv < level) return; level = lv; drawn = null;
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -53,7 +54,7 @@ function skyInit(){
   load("sky-4k.jpg", 1, big ? () => load("sky-8k.jpg", 2) : null);
   let W = 0, H = 0, fov = 58, dim = 1; const look = {x:0, y:0, tx:0, ty:0};
   const baseFov = () => innerWidth/innerHeight < .9 ? 74 : 58;
-  const resize = () => { const dpr = Math.min(window.devicePixelRatio || 1, 2); W = Math.round(innerWidth*dpr); H = Math.round(innerHeight*dpr); cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); };
+  const resize = () => { const dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 700 ? 1.5 : 2); drawn = null; W = Math.round(innerWidth*dpr); H = Math.round(innerHeight*dpr); cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); };
   addEventListener("resize", resize); resize();
   addEventListener("pointermove", e => { if(e.pointerType === "touch") return; look.tx = e.clientX/innerWidth - .5; look.ty = e.clientY/innerHeight - .5; }, {passive:true});
   // phones: the sky leans with the device (where tilt is available without a permission prompt) and drifts as you scroll
@@ -70,7 +71,11 @@ function skyInit(){
     SKY.flare = Math.max(0, SKY.flare - dt*.45);
     const fovT = baseFov() - (SKY.dimT < 1 ? 3 : 0); fov += (fovT - fov)*Math.min(1, dt*2.5); dim += (SKY.dimT - dim)*Math.min(1, dt*2.5);
     const warp = typeof SPACE !== "undefined" ? SPACE.warp || 0 : 0;
-    gl.uniformMatrix3fv(U.M, false, new Float32Array(mat(.06 + Math.sin(t*2*Math.PI/600)*.3 - look.x*.03 - scroll*.00006, -.13 + Math.sin(t*2*Math.PI/420)*.025 + look.y*.02 + scroll*.000025, -.27 + Math.sin(t*2*Math.PI/900)*.02)));
+    const yaw = .06 + Math.sin(t*2*Math.PI/600)*.3 - look.x*.03 - scroll*.00006, pitch = -.13 + Math.sin(t*2*Math.PI/420)*.025 + look.y*.02 + scroll*.000025, roll = -.27 + Math.sin(t*2*Math.PI/900)*.02;
+    const st = [yaw, pitch, roll, fov - warp*14, dim*(1 + SKY.flare), tint[0], tint[1], tint[2]];
+    if(drawn && now - drawnAt < 1000 && st.every((v, i) => Math.abs(v - drawn[i]) < (i < 3 ? .0004 : i === 3 ? .02 : .003))) return;
+    drawn = st; drawnAt = now;
+    gl.uniformMatrix3fv(U.M, false, new Float32Array(mat(yaw, pitch, roll)));
     gl.uniform1f(U.tanH, Math.tan((fov - warp*14)*Math.PI/360)); gl.uniform1f(U.asp, W/H); gl.uniform1f(U.dim, dim*(1 + SKY.flare)); gl.uniform3f(U.tint, tint[0], tint[1], tint[2]);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
   requestAnimationFrame(frame);

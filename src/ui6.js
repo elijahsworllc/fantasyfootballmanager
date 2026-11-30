@@ -132,6 +132,7 @@ function renderMenu(){
       <button class="mtile" data-go="rankings">${svgI("rankings",18)}Rankings</button>
       <button class="mtile" data-nav="players:exposure">${svgI("exposure",18)}Player exposure</button>
       <button class="mtile" data-nav="teams:value">${svgI("reviews",18)}Now vs future</button>
+      <button class="mtile" data-go="injuries">${svgI("injury",18)}Injury Watch</button>
       <button class="mtile" data-go="live">${svgI("live",18)}Live scores</button>
       <button class="mtile" data-go="weather">${svgI("weather",18)}Weather Watch</button>
       <button class="mtile" data-go="edges">${svgI("edges",18)}Scoring edges</button>
@@ -186,20 +187,23 @@ function viewDirection(){
 function viewTrades(){
   const tl = teamList(), o = offerStats();
   const L = S.dir && S.dir.leagues;
-  const pri = x => { const z = L && L[x.id] && L[x.id].me; if(z) return LIMBO.has(z.dir) ? 0 : x.dir === "none" ? 1 : 2; return x.dir === "none" ? 1 : 2; };
-  const list = tl.filter(x=>x.b).sort((a,b)=>pri(a) - pri(b) || a.name.localeCompare(b.name));
+  const tw = {}; for(const x of tl) tw[x.id] = tradeWin(lgOf(x.id));
+  const all = tl.filter(x=>x.b), closed = all.filter(x=>!tw[x.id].open).map(x=>({name:x.name, w:tw[x.id]}));
+  const list = all.filter(x=>tw[x.id].open).sort((a,b)=>slpCmp(a.id, b.id));
   let h = `<section class="pagehead"><h1 class="h1">Trades</h1><div class="sub">Pick a team for recs built around its direction, check any offer, or see what a player actually cost.</div></section>
     <button class="optcta glass" data-go="optimizer">${svgI("trades",24)}<span class="t"><b>Trade optimizer</b><small>The best value-backed offers in every league, matched to each league-mate's direction</small></span><span class="chev" aria-hidden="true">›</span></button>
+    ${twBanner()}
     <section class="hub3">
       <button class="ttile glass" data-opentool="trade">${svgI("trades",24)}<b>Trade check</b><small>Build any offer and grade it</small></button>
       <button class="ttile glass" data-opentool="compare">${svgI("compare",24)}<b>Compare</b><small>Two players, long term</small></button>
       <button class="ttile glass" data-go="offers">${svgI("offers",24)}<b>Offers${o.waiting ? ` <span class="ct up">${o.waiting}</span>` : ""}</b><small>${o.all.length ? `${o.waiting} waiting` : "Track what you send"}</small></button>
     </section>
-    <section style="display:flex;flex-direction:column;gap:10px"><div class="sec"><h2 class="h2">Trade finder</h2><span class="sub">${L ? "Limbo teams first" : "Undecided teams first"}</span></div>
+    <section style="display:flex;flex-direction:column;gap:10px"><div class="sec"><h2 class="h2">Trade finder</h2><span class="sub">In your Sleeper order</span></div>
       <div class="teamrow-list">${list.map(x=>{ const z = L && L[x.id] && L[x.id].me;
         const tag = z ? `<span class="dtag d-${DIR[z.dir].mode === "buy" ? "contend" : "rebuild"}">${DIR[z.dir].short}</span>` : `<span class="dtag d-${x.dir}">${DIR3[x.dir]}</span>`;
-        return `<button class="trow" data-team="${x.id}" data-anchor="trades" data-from="trades"><span class="t"><span class="nm">${esc(x.name)}</span><span class="mt">${esc(x.rec)}${z ? ` · ${pct(z.odds.po)} playoff odds` : ""} · ${x.dir === "none" ? "no direction set" : DIR3[x.dir].toLowerCase()}</span></span>${tag}<span class="chev" aria-hidden="true">›</span></button>`; }).join("") || `<div class="empty" style="margin:0">${S.bpLoading ? "Scoring your teams…" : "No dynasty teams with enough data yet."}</div>`}</div>
-      ${!L ? `<button class="ghost tint" data-go="direction" style="align-self:flex-start">${svgI("diagnose",16)} Simulate every season to sort by playoff odds</button>` : ""}</section>`;
+        return `<button class="trow" data-team="${x.id}" data-anchor="trades" data-from="trades"><span class="t"><span class="nm">${esc(x.name)}</span><span class="mt">${esc(x.rec)}${z ? ` · ${pct(z.odds.po)} playoff odds` : ""} · ${x.dir === "none" ? "no direction set" : DIR3[x.dir].toLowerCase()}</span></span>${tag}<span class="chev" aria-hidden="true">›</span></button>`; }).join("") || `<div class="empty" style="margin:0">${closed.length && all.length === closed.length ? "Trading is closed in every league." : ""}${S.bpLoading ? "Scoring your teams…" : "No dynasty teams with enough data yet."}</div>`}</div>
+      ${twClosedList(closed)}
+      ${!L ? `<button class="ghost tint" data-go="direction" style="align-self:flex-start">${svgI("diagnose",16)} Simulate every season for playoff odds</button>` : ""}</section>`;
   h += recentTradesHTML();
   h += marketHTML();
   return h;
@@ -238,7 +242,7 @@ function weekItems(){
   const rcv = INBOX.all().filter(x=>x.status === "open");
   if(rcv.length) items.push({go:"offers", icon:"offers", tone:"warn", title:`Answer ${rcv.length} trade offer${rcv.length>1?"s":""}`, line:`${rcv.filter(x=>x.rev && x.rev.band === "smash").length} smash · ${rcv.filter(x=>x.rev && x.rev.band === "close").length} close · ${rcv.filter(x=>x.rev && x.rev.band === "lowball").length} lowball`, badge:rcv.length});
   if(o.waiting) items.push({go:"offers", icon:"offers", tone: o.nudge ? "warn" : "up", title:`${o.waiting} sent offer${o.waiting>1?"s":""} waiting`, line: o.nudge ? `${o.nudge} sent 2+ days ago: time for a nudge` : "Mark the answer when it comes back", badge:o.waiting});
-  items.push({go:"brief", icon:"brief", calm:true, title:`Week ${S.week} brief`, line:"Your whole week in a two-minute read", cta: S.brief[S.week] ? "Open" : "Generate"});
+  items.push({go:"brief", icon:"brief", calm:true, title:`Week ${S.week} brief`, line:"Injuries, matchups and moves in one read", cta: S.brief[S.week] ? "Open" : "Generate"});
   return items;
 }
 function planHTML(){
@@ -428,7 +432,7 @@ const JUMPS = [
   {k:"offers", icon:"offers", label:"Offers", detail:"Trades you sent and their answers", words:"offers offer pending sent nudge", run:()=>go("offers")},
   {k:"market", icon:"market", label:"Trade market", detail:"What players actually cost in your leagues", words:"market cost price paid traded", run:()=>go("trades", {anchor:"market"})},
   {k:"exposure", icon:"exposure", label:"Exposure", detail:"Who you own across every league", words:"exposure shares own rostered players", run:()=>{ S.ptab = "exposure"; S.query = ""; go("players"); }},
-  {k:"brief", icon:"brief", label:`Week brief`, detail:"Your whole week in a two-minute read", words:"brief summary recap week overview", run:()=>go("brief")}
+  {k:"brief", icon:"brief", label:`Week brief`, detail:"Injuries, matchups and moves in one read", words:"brief summary recap week overview", run:()=>go("brief")}
 ];
 function jumpMatches(text){
   const ws = text.toLowerCase().split(/\s+/).filter(w=>w.length >= 2);

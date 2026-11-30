@@ -1,7 +1,9 @@
 name: Grow the FFU trade database
 on:
   schedule:
-    - cron: "40 */6 * * *"   # every 6 hours
+    # every 4 hours at an off-peak minute (GitHub drops more scheduled runs near the top of the hour);
+    # 02/06/10/14/18/22 UTC keeps the ~50-minute runs clear of the nightly market job at 09:20
+    - cron: "11 2-22/4 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -14,7 +16,7 @@ concurrency:
 jobs:
   crawl:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 58
     env:
       SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
     steps:
@@ -22,13 +24,42 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      # The last run's files are kept in the Actions cache so the pull below only downloads what changed in the
+      # store since then (Supabase free tier: 5 GB of downloads a month). The cache is encrypted with the store
+      # secret, because on a public repo pull requests from forks can read the main branch's caches.
+      - name: Restore last run's files (encrypted)
+        uses: actions/cache/restore@v4
+        with:
+          path: crawl-cache.bin
+          key: crawl-store-${{ github.run_id }}
+          restore-keys: crawl-store-
+      - name: Decrypt cached files
+        env:
+          CACHE_PASS: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          mkdir -p data-branch
+          if [ -f crawl-cache.bin ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -pass env:CACHE_PASS -in crawl-cache.bin | tar xzf - -C data-branch \
+              || { echo "cache unreadable: starting clean"; rm -rf data-branch && mkdir -p data-branch; }
+          fi
       - name: Pull data from the private FFU store
         run: node backend/store.mjs pull data-branch --only trades-db.json.gz,crawl-state.json.gz,market.json,excluded.json
       - name: Crawl league-mates' leagues, trades and roster owners
         env:
           SEED_USERS: jahswor
           OUT_DIR: data-branch
+          CRAWL_MINUTES: "38"
+          CRAWL_GAP_MS: "90"
         run: node backend/crawl.mjs
       - name: Save data to the private FFU store
         if: ${{ !cancelled() }}   # keep what earlier steps produced (market prices, values) even if a later step failed
         run: node backend/store.mjs push data-branch
+      - name: Encrypt files for the next run
+        env:
+          CACHE_PASS: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: tar czf - -C data-branch . | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:CACHE_PASS -out crawl-cache.bin
+      - name: Cache files for the next run
+        uses: actions/cache/save@v4
+        with:
+          path: crawl-cache.bin
+          key: crawl-store-${{ github.run_id }}

@@ -9,7 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Command Center">
 <title>Command Center</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -88,7 +89,7 @@ main.flow > *:nth-child(5){animation-delay:.24s} main.flow > *:nth-child(6){anim
 .primary,.askbtn{position:relative;overflow:hidden;border:0;border-radius:16px;height:52px;padding:0 22px;background:var(--grad);color:#0A0F1A;font-family:var(--display);font-style:italic;font-weight:800;font-size:19px;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 8px 24px rgba(123,92,255,.38),inset 0 1px 0 rgba(255,255,255,.5);display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .primary::after,.askbtn::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);background-size:220% 100%;animation:sheen 3.8s ease-in-out 1.2s infinite}
 @keyframes sheen{0%{background-position:-160% 0}55%,100%{background-position:260% 0}}
-.askbtn:disabled{opacity:.35;box-shadow:none;filter:grayscale(.4)}
+.askbtn:disabled{opacity:.42;box-shadow:none;filter:saturate(.35);color:#0B1226}
 .askbtn:disabled::after{display:none}
 .ghost{display:inline-flex;align-items:center;gap:6px;background:rgba(170,190,255,.06);border:0;box-shadow:inset 0 0 0 1px var(--hair-2);border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none}
 .ghost.on{background:var(--ok-bg);box-shadow:inset 0 0 0 1px rgba(76,194,122,.35);color:var(--ok)}
@@ -248,7 +249,15 @@ main.flow > *:nth-child(5){animation-delay:.24s} main.flow > *:nth-child(6){anim
 .brief-item .n{font-family:var(--mono);font-size:13px;color:var(--violet-2)}
 .brief-item b{display:block;font-size:14.5px}
 .brief-item p{margin:2px 0 0;font-size:13.5px;color:var(--ink-2)}
-.skel i{display:block;border-radius:14px;margin-bottom:12px;background:linear-gradient(90deg,rgba(40,52,84,.5) 0,rgba(70,84,120,.6) 50%,rgba(40,52,84,.5) 100%);background-size:400px 100%;animation:shimmer 1.1s linear infinite}
+/* loading placeholders: one look everywhere. Each block reads as a card of rows (title line, detail line),
+   and a soft sheen slides across with a transform, so nothing repaints. */
+.skel i{position:relative;display:block;overflow:hidden;border-radius:16px;margin-bottom:12px;background:rgba(34,44,74,.46);box-shadow:inset 0 0 0 1px rgba(255,255,255,.045)}
+.skel i::before{content:"";position:absolute;inset:18px 18px 0;background:linear-gradient(rgba(255,255,255,.075) 0 10px,transparent 10px 58px) 0 0/46% 58px repeat-y,linear-gradient(rgba(255,255,255,.045) 0 7px,transparent 7px 58px) 0 18px/28% 58px repeat-y,linear-gradient(rgba(255,255,255,.06) 0 10px,transparent 10px 58px) 100% 0/14% 58px repeat-y}
+.skel i::after{content:"";position:absolute;inset:0;transform:translate3d(-100%,0,0);background:linear-gradient(100deg,transparent 20%,rgba(140,160,230,.13) 50%,transparent 80%);animation:skx 1.5s cubic-bezier(.4,0,.2,1) infinite;will-change:transform}
+.skel i:nth-child(2)::after{animation-delay:.12s}.skel i:nth-child(3)::after{animation-delay:.24s}.skel i:nth-child(4)::after{animation-delay:.36s}.skel i:nth-child(5)::after{animation-delay:.48s}
+.skel i[style*="height:16px"]::before,.skel i[style*="height:40px"]::before{display:none}
+@keyframes skx{to{transform:translate3d(100%,0,0)}}
+@media (prefers-reduced-motion:reduce){.skel i::after{animation:none;display:none}}
 @keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
 
 /* Ask */
@@ -428,7 +437,7 @@ details.settings summary{cursor:pointer;font-weight:600}
 .hs.big{width:78px;height:78px;font-size:62px;box-shadow:0 0 0 2px var(--hair-3)}
 .hs.mini,.mini.pk{width:34px;height:34px;font-size:30px;border-radius:50%;flex:none;background:rgba(160,140,255,.16)}
 .mini.pk{display:grid;place-items:center;font-size:10px;font-weight:700;color:var(--gold);box-shadow:inset 0 0 0 1px rgba(233,199,122,.4)}
-.plist2{display:flex;flex-direction:column;gap:2px;max-height:360px;overflow-y:auto;margin:0 -4px}
+.plist2{display:flex;flex-direction:column;gap:2px;max-height:360px;overflow-y:auto;margin:0 -4px;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent);padding-bottom:18px}
 .prow-btn{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:8px 6px;border-radius:12px;text-align:left;color:var(--ink)}
 @media (hover:hover){.prow-btn:hover{background:rgba(170,190,255,.07)}}
 .prow-btn .t{flex:1;min-width:0}
@@ -858,8 +867,8 @@ section.dirsum .chips{margin-inline:-14px;padding-inline:14px}
 .rtimp{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--ink-3);font-family:var(--mono)}
 .rtimp .up{color:var(--ok)}.rtimp .down{color:#FF9A9D}.rtimp b{font-weight:600}
 .ttag{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.04em;margin-left:6px;padding:1px 5px;border-radius:5px;background:rgba(242,100,104,.18);color:#FF9A9D;vertical-align:1px}
-.ttag.tx{background:rgba(95,214,230,.16);color:var(--cyan-2)}
-.why{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:800;font-style:normal;margin-left:6px;background:rgba(160,140,255,.18);color:var(--ink-2);cursor:pointer}
+.ttag.tx{background:rgba(95,214,230,.16);color:var(--cyan-2)}.ttag.q{background:rgba(255,184,77,.16);color:#FFC46B}
+.why{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border-radius:50%;font:italic 700 11px/1 Georgia,serif;margin-left:8px;background:none;box-shadow:inset 0 0 0 1px rgba(183,193,227,.28);color:var(--ink-3);cursor:pointer;transition:color .15s,box-shadow .15s}.why:hover{color:var(--ink);box-shadow:inset 0 0 0 1px rgba(183,193,227,.6)}
 .linkbtn{border:0;background:none;color:var(--cyan-2);font-weight:650;font-size:13px;padding:6px 0 0;align-self:center;text-decoration:underline;text-underline-offset:3px}
 .ledger{display:flex;flex-direction:column;border-radius:16px;background:var(--sunk);padding:4px 12px}
 .lrow{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--hair)}
@@ -1200,7 +1209,7 @@ main:has(> .optshell){max-width:1180px}
 .top .hstat{order:2;flex:1;min-width:0;display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 85%,transparent);mask:linear-gradient(90deg,#000 85%,transparent)}
 .top .hstat::-webkit-scrollbar{display:none}
 .top #wkctl{order:3}.top #acslot{order:4}.top #refresh{order:5}
-@media (max-width:520px){.top #refresh{display:none}}
+@media (max-width:520px){.top #refresh{width:34px;height:34px;min-width:34px;padding:0}.top #refresh svg{width:17px;height:17px}}
 /* the wordmark: its own full-width line under the controls */
 .top .mark{order:9;flex:1 0 100%;justify-content:center;overflow:visible;position:relative;padding:4px 0 11px;min-height:0}
 .holo{position:relative;display:block;line-height:.95;max-width:100%}
@@ -1418,9 +1427,184 @@ main:has(> .optshell){max-width:1180px}
 .mpvs{color:var(--ink-3);font-size:12px;padding-bottom:3px}
 .mpgo{justify-self:start}
 .mpok{font-size:12.5px;color:var(--ink-3)}
+
+/* ===== FFU mark (Nov 28): a football whose outline is a planet and its ring. Source: tools/brand.js ===== */
+.ffum{flex:none;overflow:visible;display:block}
+.top .mark{gap:10px}
+.top .mark .hm{width:34px;height:34px;filter:drop-shadow(0 0 10px rgba(70,230,245,.25))}
+@media (max-width:420px){.top .mark .hm{width:28px;height:28px}.top .mark{gap:7px}}
+@media (min-width:1100px){body.cc.cc-ready .top .mark .hm{width:50px;height:50px}}
+.connect .brandrow .ffum{width:46px;height:46px}
+.achead .ffum{width:44px;height:44px}
+/* slow turn while leagues load, one quick turn when a move lands in Sleeper */
+.ffum.spin{animation:ffuspin 5s linear infinite}
+.ffum.land{animation:ffuland .9s cubic-bezier(.2,.75,.25,1) 1}
+@keyframes ffuspin{to{transform:rotate(360deg)}}
+@keyframes ffuland{0%{transform:rotate(0) scale(1)}45%{transform:rotate(220deg) scale(1.16)}100%{transform:rotate(360deg) scale(1)}}
+@media (prefers-reduced-motion:reduce){.ffum.spin,.ffum.land{animation:none}}
+
+/* FFU Connect (Nov 28): sign in on sleeper.com, then the helper hands the session back */
+.slpsteps{margin:0;padding:0;list-style:none;counter-reset:st;display:grid;gap:10px}
+.slpsteps > li{counter-increment:st;position:relative;padding:12px 14px 12px 48px;border-radius:14px;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px var(--hair,rgba(255,255,255,.08));display:grid;gap:6px;justify-items:start}
+.slpsteps > li::before{content:counter(st);position:absolute;left:14px;top:12px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--body,Inter);color:#06111C;background:linear-gradient(120deg,var(--cyan,#5FE3FF),var(--violet,#A08CFF))}
+.slpsteps > li > b{font-size:15px}
+.slpsteps > li > small{color:var(--ink-3);font-size:13px;line-height:1.45}
+.slpsteps .cbtn{margin-top:2px}
+.slpstep-t{margin:2px 0 0;font-size:13px;color:var(--ink-2)}
+.slphelper{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:12px;font-weight:700;font-size:14px;color:var(--ink);text-decoration:none;background:rgba(95,214,230,.12);box-shadow:inset 0 0 0 1px rgba(95,214,230,.5);cursor:grab}
+.slpmini{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--ink-3);display:grid;gap:3px}
+.slpalt{font-size:13px;color:var(--ink-3)}
+.slpalt > summary{cursor:pointer;color:var(--ink-2);padding:4px 0}
+.slpalt[open]{display:grid;gap:8px}
+.slpcode{display:flex;gap:8px}
+.slpitem.fin{align-items:center}.slpitem.fin .t{flex:1}.slpitem.fin .ghost{flex:none;text-decoration:none}
+a.cbtn.wide{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.slpup{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:10px 0 2px;font-size:13.5px;color:var(--ink-2)}
+.slpup span{color:var(--ink-3);font-size:12px}.slpup .ffum{width:16px;height:16px}
+.slpphone{font-size:14px;line-height:1.5;padding:12px 14px;border-radius:14px;background:rgba(95,214,230,.08);box-shadow:inset 0 0 0 1px rgba(95,214,230,.25)}
+.slpsteps > li > .slphelper{margin-top:2px}
+.slpcode .acin{flex:1;min-width:0;font-family:var(--mono,ui-monospace,monospace);font-size:13px}
+
+/* Trade deadlines (Nov 28) */
+/* Player check */
+.pcentry{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 4px;padding:12px 14px;border:0;border-radius:16px;color:var(--ink);text-align:left}
+.pcentry .t{flex:1;min-width:0}.pcentry small{display:block;color:var(--ink-3);font-size:12.5px;margin-top:2px}.pcentry .chev{color:var(--ink-3);font-size:20px}
+.pcsearch .acin{width:100%;font-size:16px}
+.pclist{margin-top:8px;max-height:52vh;overflow:auto}.pclist .drow small{display:block;color:var(--ink-3)}.pclist .chev{margin-left:auto;color:var(--ink-3)}
+.pchint{padding:14px 4px;color:var(--ink-3);font-size:14px}
+.pcst{display:inline-block;margin-left:6px;font:700 11px/1 var(--body,Inter);padding:4px 8px;border-radius:999px;vertical-align:1px}
+.pcst.out{color:#FF8A9E;background:rgba(255,92,122,.14)}.pcst.q{color:#FFC46B;background:rgba(255,184,77,.14)}.pcst.ok{color:var(--ink-3);background:rgba(255,255,255,.06)}
+.pcback{font-size:13px;color:var(--ink-3);padding:0 0 6px}
+.pcout{margin-top:6px}.pcnote{font-size:12.5px;margin:6px 2px 4px}
+.pcmark{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 14px;border-radius:14px;background:rgba(255,92,122,.1);box-shadow:inset 0 0 0 1px rgba(255,92,122,.3);font-size:14px}
+.pcrow{align-items:center}.pcrow .t{flex:1;min-width:0}.pcrow small b{color:var(--ink)}.pcrow .ghost{flex:none;text-decoration:none}.pcrow.done{opacity:.6}.pcrow.dim{opacity:.55}
+.pccard .lab{margin:14px 2px 6px}
+.pcrest{display:flex;flex-direction:column;gap:6px;padding:8px 2px;font-size:13.5px;color:var(--ink-2)}
+/* Feel layer (ui18.js) */
+/* no rubber-band bounce at the top or bottom of the page (pull to refresh is our own) */
+html,body{overscroll-behavior-y:none}
+html.vt-nav::view-transition-old(root),html.vt-nav::view-transition-new(root){animation:none}
+html.vt-nav main#main{view-transition-name:ffu-main}
+::view-transition-group(ffu-main){animation-duration:.22s}
+::view-transition-old(ffu-main){animation:vtNavOut .2s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(ffu-main){animation:vtNavIn .32s cubic-bezier(.22,1,.36,1) both}
+html.vt-back::view-transition-old(ffu-main){animation-name:vtBackOut}
+html.vt-back::view-transition-new(ffu-main){animation-name:vtBackIn}
+@keyframes vtNavOut{to{opacity:0;transform:scale(.985) translate3d(0,-6px,0)}}
+@keyframes vtNavIn{from{opacity:0;transform:translate3d(0,10px,0)}}
+@keyframes vtBackOut{to{opacity:0;transform:translate3d(14px,0,0)}}
+@keyframes vtBackIn{from{opacity:0;transform:translate3d(-14px,0,0)}}
+.tchip.pop{animation:chipPop .5s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes chipPop{from{transform:scale(.55);opacity:0}60%{opacity:1}}
+[data-roll].rolling{color:var(--cyan-2,#9FF3FF);transition:color .3s}
+.ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) - 34px);z-index:60;width:34px;height:34px;padding:6px;border-radius:50%;background:rgba(12,16,34,.86);box-shadow:0 6px 20px rgba(0,0,0,.45),inset 0 0 0 1px rgba(150,170,255,.25);opacity:0;transform:translate3d(-50%,0,0);pointer-events:none;transition:opacity .2s}
+.ptr .ffum{width:22px;height:22px;display:block}
+.ptr.on{transition:none}.ptr.armed{box-shadow:0 6px 24px rgba(70,230,245,.35),inset 0 0 0 1px rgba(70,230,245,.6)}
+.ptr.go{transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .3s .7s;transform:translate3d(-50%,70px,0)!important}.ptr.go .ffum{animation:ffuspin .7s linear infinite}
+@keyframes ffuspin{to{transform:rotate(360deg)}}
+#sheet.opening .slplist > *,#sheet.opening .slpsteps > li{animation:enter .42s cubic-bezier(.22,1,.36,1) both}
+#sheet.opening .slplist > :nth-child(2),#sheet.opening .slpsteps > li:nth-child(2){animation-delay:.04s}
+#sheet.opening .slplist > :nth-child(3),#sheet.opening .slpsteps > li:nth-child(3){animation-delay:.08s}
+#sheet.opening .slplist > :nth-child(4),#sheet.opening .slpsteps > li:nth-child(4){animation-delay:.12s}
+#sheet.opening .slplist > :nth-child(n+5){animation-delay:.16s}
+@media (prefers-reduced-motion:reduce){.tchip.pop,#sheet.opening .slplist > *,#sheet.opening .slpsteps > li{animation:none}}
+/* trade side chips: name on top, value under it, so nothing overlaps in a half-width column */
+.tsides .tchip{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-rows:auto auto;column-gap:7px;row-gap:2px;align-items:center;padding:7px 9px 7px 6px}
+.tsides .tchip .hs.mini{grid-column:1;grid-row:1/3}
+.tsides .tchip > span:not(.hs){grid-column:2;grid-row:1;overflow-wrap:anywhere}
+.tsides .tchip i{grid-column:2;grid-row:2;position:static;transform:none;font-size:11px;line-height:1.2}
+.tsides .tchip .why{grid-column:3;grid-row:1/3;margin-left:0}
+.tsides .tchip::after{grid-column:4;grid-row:1/3}
+.tsides .tchip .ttag{margin-left:5px}
+/* Game-day alerts card + week label (ui20.js) */
+.pushcard{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;margin:6px 0 10px}
+.pushcard .pc-t{flex:1;min-width:0}.pushcard .pc-t b{display:block;font-size:15px}.pushcard .pc-t small{display:block;color:var(--ink-3);font-size:12.5px;line-height:1.45;margin-top:3px}
+.pushcard .pc-err{color:#FF9A9D!important}.pushcard .pc-b{display:flex;flex-direction:column;gap:6px;flex:none}
+.pushcard.on{box-shadow:inset 0 0 0 1px rgba(123,224,162,.35)}.pushcard.on .pc-t b{color:#7BE0A2}
+@media (max-width:420px){.pushcard{flex-direction:column;align-items:stretch}.pushcard .pc-b{flex-direction:row}}
+.wk.wkmini:not(.open) button{display:none}
+.wk.wkmini #wklabel{padding:0 12px;cursor:pointer;user-select:none;-webkit-user-select:none;font-size:13px;letter-spacing:.08em;color:var(--ink-2)}
+.wk.wkmini:not(.open){height:30px}
+.wk.wkmini.open #wklabel{padding:0 2px}
+.wk.wkmini.open{box-shadow:inset 0 0 0 1px rgba(95,214,230,.45)}
+/* Injury Watch */
+.injlive{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-3);margin:2px 2px 4px}.injlive span:nth-child(2){flex:1}
+.injall{margin:6px 0 4px}
+.injslot{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.injhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 4px}.injhead b{font-family:var(--display);font-size:17px}.injhead small{color:var(--ink-3);font-size:12px;text-align:right}
+.injrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-radius:16px;background:rgba(14,18,38,.62);box-shadow:inset 0 0 0 1px var(--hair-2);color:var(--ink);text-align:left;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.injrow.bad{box-shadow:inset 3px 0 0 #FF5C7A,inset 0 0 0 1px rgba(255,92,122,.28)}.injrow.q{box-shadow:inset 3px 0 0 #FFB84D,inset 0 0 0 1px var(--hair-2)}
+.injrow .t{flex:1;min-width:0}.injrow .t b{display:block;font-size:15px}.injrow .t small{display:block;color:var(--ink-3);font-size:12.5px;margin-top:2px}
+.injtag{flex:none;min-width:38px;text-align:center;font:800 11px/1 var(--body,Inter);letter-spacing:.04em;padding:6px 7px;border-radius:9px}
+.injtag.bad{color:#FF8A9E;background:rgba(255,92,122,.16)}.injtag.q{color:#FFC46B;background:rgba(255,184,77,.16)}
+.injfix em{font-style:normal;font-size:11.5px;font-weight:700;color:#7BE0A2;white-space:nowrap}.injfix em.w{color:#FF9A9D}.injfix em.q{color:#FFC46B}
+.injrow .chev{color:var(--ink-3);font-size:20px}
+.injnote{font-size:12.5px;margin:12px 4px 0}
+.injlog{margin-top:22px;display:flex;flex-direction:column;gap:2px}.injlog .lab{margin:0 4px 6px}
+.injch{display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--ink);text-align:left;padding:8px 4px;border-radius:12px}
+.injch .tm{flex:none;width:92px;font-family:var(--mono);font-size:11.5px;color:var(--ink-3)}.injch .t{flex:1;min-width:0}.injch small{display:block;color:var(--ink-3);font-size:12.5px}
+.injch .bad{color:#FF8A9E;font-weight:700}.injch .q{color:#FFC46B;font-weight:700}.injch .ok{color:#7BE0A2;font-weight:700}
+.twquiet{margin:2px 2px 8px;font-size:12.5px;color:var(--ink-3)}
+.twquiet summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:7px}.twquiet summary::-webkit-details-marker{display:none}
+.twquiet summary i{width:6px;height:6px;border-radius:50%;background:#FFC46B;box-shadow:0 0 8px rgba(255,196,107,.6)}.twquiet.now summary i{background:#FF8A9E;box-shadow:0 0 8px rgba(255,138,158,.6)}
+.twquiet[open] summary{color:var(--ink-2)}.twquiet > div{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.twq{display:flex;justify-content:space-between;gap:10px;border:0;background:none;color:var(--ink-2);padding:6px 2px;font-size:13px;text-align:left}.twq span{font-family:var(--mono);color:var(--ink-3)}
+.twchip{flex:none;font:700 11px/1 var(--body,Inter);letter-spacing:.03em;padding:5px 8px;border-radius:999px;white-space:nowrap;color:var(--ink-2);background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.twchip.soon{color:#FFC46B;background:rgba(255,180,80,.12);box-shadow:inset 0 0 0 1px rgba(255,180,80,.35)}
+.twchip.now{color:#FF8A9E;background:rgba(255,77,109,.14);box-shadow:inset 0 0 0 1px rgba(255,77,109,.45)}
+.trow .twchip{margin-right:6px}
+.twref{flex:none;font:600 10.5px/1.2 var(--mono);letter-spacing:.02em;color:var(--ink-3);white-space:nowrap}
+.twref.soon{color:#FFC46B}.twref.now{color:#FF8A9E}
+.trow .twref{margin:0 8px 0 6px}
+.optlg .twref{margin-top:2px}
+.twbar{display:grid;gap:10px;padding:14px 16px;border-radius:18px}
+.twbar.now{box-shadow:inset 0 0 0 1px rgba(255,77,109,.45),0 12px 30px -18px rgba(255,77,109,.6)}
+.twbar.soon{box-shadow:inset 0 0 0 1px rgba(255,180,80,.38)}
+.twbar.closed{opacity:.9}
+.twbar .t{display:grid;gap:3px}.twbar .t b{font-size:15px}.twbar .t small{color:var(--ink-3);font-size:12.5px;line-height:1.4}
+.twlist{display:grid;gap:6px}
+.twrow{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;border:0;border-radius:12px;background:rgba(0,0,0,.25);color:var(--ink);text-align:left;cursor:pointer}
+.twrow .nm{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.twrow .when{margin-left:auto;font-size:12px;color:var(--ink-3);white-space:nowrap}
+.twrow .chev{color:var(--ink-3)}
+@media (max-width:480px){.twrow{flex-wrap:wrap}.twrow .when{margin-left:0;order:3;flex-basis:100%}}
+.twclosed{font-size:13px;color:var(--ink-3)}
+.twclosed > summary{cursor:pointer;padding:6px 0;color:var(--ink-2)}
+.twclosed > div{display:grid;gap:4px;padding:4px 0 2px}
+
+/* ===== Smooth pass (Nov 28): animate only opacity and transform, so nothing repaints every frame =====
+   Entrances no longer animate a blur filter; ever-running effects (sheens, rings, pings, glows) move a layer
+   instead of repainting it; the wordmark shimmer plays twice when the header appears and again on tap. */
+@keyframes enter{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+@keyframes reveal{from{opacity:0;transform:translate3d(0,16px,0) scale(.98)}to{opacity:1;transform:none}}
+@keyframes arrive{from{transform:scale(2.6);opacity:.55}to{transform:none;opacity:1}}
+main.flow > *{animation-duration:.55s}
+.primary::after,.askbtn::after,.askbar::after{background-size:100% 100%;transform:translate3d(-120%,0,0);animation-name:sheenX;will-change:transform}
+@keyframes sheenX{0%{transform:translate3d(-120%,0,0)}55%,100%{transform:translate3d(120%,0,0)}}
+.top .askbar{animation:none}
+.top .askbar:focus-within{animation:hring 7s linear infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.cbtn:not(:disabled){animation:none}
+@keyframes tick{0%,100%{opacity:1}50%{opacity:.72}}
+.hpod.hot .hp,.lvlive i,.hchip.live i{position:relative;animation:none;box-shadow:none}
+.hpod.hot .hp::after,.lvlive i::after,.hchip.live i::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:pingX 1.5s cubic-bezier(0,0,.2,1) infinite;will-change:transform,opacity}
+@keyframes pingX{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.2);opacity:0}}
+.holo .hl,.holo .hs{animation-iteration-count:2}
+.mark.flick .holo .hl,.mark.flick .holo .hs{animation-name:holo2}
+@keyframes holo2{to{background-position:-220% 0}}
+.wm .a,.wm .b{animation-iteration-count:2}
+.log div{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(22,28,54,.78)}
+@media (prefers-reduced-motion:reduce){.hpod.hot .hp::after,.lvlive i::after,.hchip.live i::after{animation:none}}
+
+/* loading -> command center: the old frame flies past as the new screen settles in (view transitions, where supported) */
+::view-transition-old(root){animation:vtOut .45s cubic-bezier(.4,0,.2,1) both}
+::view-transition-new(root){animation:vtIn .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes vtOut{to{opacity:0;transform:scale(1.06)}}
+@keyframes vtIn{from{opacity:0;transform:scale(.985)}}
 </style>
 </head>
 <body>
+<!--FFU-MARK--><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="fmLcF"><path d="M8 60 C 50.64 20.009999999999998, 69.36 20.009999999999998, 112 60 C 69.36 99.99000000000001, 50.64 99.99000000000001, 8 60 Z"/></clipPath><mask id="fmLmP" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160"><rect x="-20" y="-20" width="160" height="160" fill="#fff"/><path d="M8 60 A52 19 0 0 0 112 60 A52 11 0 0 1 8 60 Z" fill="#000" stroke="#000" stroke-width="6.4" stroke-linejoin="round"/><path d="M47 41.5 H73 M51 37.5 V45.5 M56.3 37 V45.8 M63.7 37 V45.8 M69 37.5 V45.5" stroke="#000" stroke-width="2.8"/></mask><mask id="fmLmW" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160"><rect x="-20" y="-20" width="160" height="160" fill="#fff"/><circle cx="60" cy="60" r="33.7" fill="#000"/></mask><clipPath id="fmLcP"><circle cx="60" cy="60" r="30.5"/></clipPath><mask id="fmLmG" maskUnits="userSpaceOnUse" x="-40" y="-40" width="200" height="200"><rect x="-40" y="-40" width="200" height="200" fill="#fff"/><path d="M8 60 C 50.64 20.009999999999998, 69.36 20.009999999999998, 112 60 C 69.36 99.99000000000001, 50.64 99.99000000000001, 8 60 Z" fill="#000"/></mask><radialGradient id="fmLpl" cx="36%" cy="26%" r="78%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.14" stop-color="#C9F7FF"/><stop offset="0.38" stop-color="#46E6F5"/><stop offset="0.7" stop-color="#6A54EE"/><stop offset="1" stop-color="#1A1450"/></radialGradient><linearGradient id="fmLsh" x1="0.2" y1="0.15" x2="0.9" y2="1"><stop offset="0.45" stop-color="#070A1A" stop-opacity="0"/><stop offset="1" stop-color="#070A1A" stop-opacity="0.7"/></linearGradient><linearGradient id="fmLrg" gradientUnits="userSpaceOnUse" x1="10" y1="60" x2="110" y2="60"><stop offset="0" stop-color="#9B7BFF"/><stop offset="0.5" stop-color="#E6FCFF"/><stop offset="1" stop-color="#7B61FF"/></linearGradient><filter id="fmLgl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter><linearGradient id="fmTg" gradientUnits="userSpaceOnUse" x1="20" y1="20" x2="100" y2="100"><stop offset="0" stop-color="#46E6F5"/><stop offset="1" stop-color="#9B7BFF"/></linearGradient><clipPath id="fmTcF"><path d="M8 60 C 50.64 20.009999999999998, 69.36 20.009999999999998, 112 60 C 69.36 99.99000000000001, 50.64 99.99000000000001, 8 60 Z"/></clipPath><mask id="fmTmP" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160"><rect x="-20" y="-20" width="160" height="160" fill="#fff"/><path d="M8 60 A52 21 0 0 0 112 60 A52 10 0 0 1 8 60 Z" fill="#000" stroke="#000" stroke-width="11.2" stroke-linejoin="round"/><path d="M46 41 H74 M51.5 36 V46 M60 35.5 V46.5 M68.5 36 V46" stroke="#000" stroke-width="4.6"/></mask><mask id="fmTmW" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160"><rect x="-20" y="-20" width="160" height="160" fill="#fff"/><circle cx="60" cy="60" r="36.1" fill="#000"/></mask><symbol id="ffu-lite" viewBox="0 0 120 120" overflow="visible"><g transform="rotate(-28 60 60)"><g mask="url(#fmLmG)"><path d="M8 60 C 50.64 20.009999999999998, 69.36 20.009999999999998, 112 60 C 69.36 99.99000000000001, 50.64 99.99000000000001, 8 60 Z" fill="#46E6F5" opacity="0.4" filter="url(#fmLgl)"/></g><g clip-path="url(#fmLcF)"><g mask="url(#fmLmP)"><circle cx="60" cy="60" r="30.5" fill="url(#fmLpl)"/><g fill="none" stroke="#FFFFFF" stroke-width="0.9"><path d="M24 46 A40 9 0 0 0 96 46" opacity="0.2"/><path d="M26 34 A38 7 0 0 0 94 34" opacity="0.13"/><path d="M30 56 A34 6 0 0 0 90 56" opacity="0.09"/></g><circle cx="60" cy="60" r="30.5" fill="url(#fmLsh)"/></g><g mask="url(#fmLmW)"><path d="M8 60 C 50.64 20.009999999999998, 69.36 20.009999999999998, 112 60 C 69.36 99.99000000000001, 50.64 99.99000000000001, 8 60 Z" fill="url(#fmLrg)"/><g fill="none" stroke="#070A1A" stroke-width="0.8" opacity="0.35"><path d="M8 60 A52 8 0 0 0 112 60"/><path d="M8 60 A52 24 0 0 0 112 60"/><path d="M8 60 A52 8 0 0 1 112 60"/><path d="M8 60 A52 24 0 0 1 112 60"/></g></g><path d="M8 60 A52 19 0 0 0 112 60 A52 11 0 0 1 8 60 Z" fill="url(#fmLrg)"/><path d="M8 60 A52 15 0 0 0 112 60 A52 13 0 0 1 8 60 Z" fill="#FFFFFF" opacity="0.55"/></g></g></symbol><symbol id="ffu-tiny" viewBox="10 10 100 100"><g transform="rotate(-28 60 60)"><g clip-path="url(#fmTcF)"><g mask="url(#fmTmP)"><circle cx="60" cy="60" r="30.5" fill="url(#fmTg)"/></g><g mask="url(#fmTmW)"><path d="M8 60 C 50.64 20.009999999999998, 69.36 20.009999999999998, 112 60 C 69.36 99.99000000000001, 50.64 99.99000000000001, 8 60 Z" fill="#9B7BFF"/></g><path d="M8 60 A52 21 0 0 0 112 60 A52 10 0 0 1 8 60 Z" fill="#C9BCFF"/></g></g></symbol></defs></svg><!--/FFU-MARK-->
 <canvas id="space" aria-hidden="true"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="lgO" cx="40%" cy="38%" r="65%"><stop offset="0" stop-color="#E9E3FF"/><stop offset=".35" stop-color="#A08CFF"/><stop offset=".75" stop-color="#4B3FA0"/><stop offset="1" stop-color="#15103A"/></radialGradient><linearGradient id="lgR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5FD6E6"/><stop offset="1" stop-color="#A08CFF"/></linearGradient></defs></svg>
 <div class="grain" id="grain" aria-hidden="true"></div>
@@ -1428,6 +1612,7 @@ main:has(> .optshell){max-width:1180px}
   <div class="toprow">
     <button class="menubtn" id="menuBtn" aria-label="Menu: every tool and team" aria-expanded="false" aria-controls="menu"><span class="mb" aria-hidden="true"><i></i><i></i><i></i></span><span class="mdot" id="menuDot" hidden></span></button>
     <button class="mark" id="markBtn" aria-label="Fantasy Football Universe home">
+    <svg class="ffum hm" viewBox="0 0 120 120" aria-hidden="true"><use href="#ffu-lite"/></svg>
     <span class="holo"><span class="hl">Fantasy Football Universe</span><span class="hs" aria-hidden="true">FFU</span></span>
   </button>
     <span class="hstat" id="hstat"></span>
@@ -3033,7 +3218,9 @@ const SPACE = {
     c.setTransform(dpr,0,0,dpr,0,0); c.globalCompositeOperation = "source-over"; c.globalAlpha = 1; c.shadowBlur = 0;
     // command-center look: the photographic sky sits behind; this layer only draws the hyperspace streaks and the odd meteor
     const CCM = document.body.classList.contains("cc");
-    if(CCM) c.clearRect(0,0,W,H);
+    if(CCM){ const busy = this.warp > .01 || this.warpTarget > 0 || this.shots.length || this.items.length || this.nextShot <= dt;
+      if(!busy && this.clean){ if(!this.reduce){ this.nextShot -= dt; } return; }
+      c.clearRect(0,0,W,H); this.clean = !busy; if(!busy) return; }
     else { const bg = c.createLinearGradient(0,0,W*0.3,H); bg.addColorStop(0,"#060818"); bg.addColorStop(.45,"#0A0C22"); bg.addColorStop(1,"#04060D");
     c.fillStyle = bg; c.fillRect(0,0,W,H); }
     c.globalCompositeOperation = "lighter";
@@ -3046,7 +3233,7 @@ const SPACE = {
     c.globalAlpha = 1;
     // hyperspace: streaks rushing out of the crystal ball
     if(Wp > .01 && !this.reduce){
-      if(!this.ws){ this.ws = []; for(let i = 0; i < 420; i++) this.ws.push({a:Math.random()*6.283, r:Math.random()*Math.hypot(W,H)*.6, s:.5+Math.random()*1.3, c:["#FFFFFF","#C9B8FF","#8FEAF5","#FFFFFF"][i%4]}); }
+      if(!this.ws){ this.ws = []; for(let i = 0, n = W < 700 ? 260 : 420; i < n; i++) this.ws.push({a:Math.random()*6.283, r:Math.random()*Math.hypot(W,H)*.6, s:.5+Math.random()*1.3, c:["#FFFFFF","#C9B8FF","#8FEAF5","#FFFFFF"][i%4]}); }
       const f = this.warpFrom || {x:W/2, y:H/2}, m = Math.min(1, Wp*1.3), cx = f.x + (W/2 - f.x)*m, cy = f.y + (H/2 - f.y)*m, maxR = Math.hypot(W,H)*.62;
       const tg = c.createRadialGradient(cx,cy,0,cx,cy,maxR*.7); tg.addColorStop(0,`rgba(160,140,255,${(.32*Wp).toFixed(3)})`); tg.addColorStop(.4,`rgba(60,196,214,${(.1*Wp).toFixed(3)})`); tg.addColorStop(1,"rgba(0,0,0,0)");
       c.globalAlpha = 1; c.fillStyle = tg; c.fillRect(0,0,W,H);
@@ -3387,8 +3574,8 @@ const ICON = {
   tick:`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>`,
   brief:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" stroke="#C9B8FF" stroke-width="1.7"/><path d="M14 3v5h5" stroke="#C9B8FF" stroke-width="1.7"/><path d="M9 13h7M9 17h5" stroke="#8FEAF5" stroke-width="1.7"/></svg>`
 };
-const LOGO = `<svg width="38" height="38" viewBox="0 0 32 32" aria-hidden="true"><g class="ring-spin"><ellipse cx="16" cy="16" rx="15" ry="5.5" fill="none" stroke="url(#lgR)" stroke-width="1.4" stroke-dasharray="3 2.2" transform="rotate(-24 16 16)"/></g><circle cx="16" cy="16" r="9.5" fill="url(#lgO)"/><path d="M11.2 18.8L20.8 13.2" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M13.6 15.9l1 1.7M15.7 14.7l1 1.7M17.8 13.5l1 1.7" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/><circle cx="12.8" cy="11.8" r="1.6" fill="#fff" opacity=".85"/></svg>`;
-const brandRow = () => `<div class="brandrow">${LOGO}<span class="wm"><span class="a">Command</span> <span class="b">Center</span></span></div>`;
+const LOGO = `<svg class="ffum" width="44" height="44" viewBox="0 0 120 120" aria-hidden="true"><use href="#ffu-lite"/></svg>`;
+const brandRow = spin => `<div class="brandrow">${spin ? LOGO.replace('class="ffum"', 'class="ffum spin"') : LOGO}<span class="wm"><span class="a">Command</span> <span class="b">Center</span></span></div>`;
 
 function viewConnect(){
   return `<section class="connect">${brandRow()}
@@ -3408,7 +3595,7 @@ function viewConnect(){
     </div></div></section>`;
 }
 function viewLoading(){
-  return `<section class="connect scan">${brandRow()}
+  return `<section class="connect scan">${brandRow(true)}
     <div class="orbwrap${S.arrive ? " arrive" : ""}">${orbCanvas(220)}</div>
     <div><div class="sub">Welcome${S.displayName ? ", <b style=\"color:var(--ink)\">"+esc(S.displayName)+"</b>" : ""}</div><h1 class="h1" style="text-align:left;font-size:40px">Building your command center…</h1></div>
     <div style="display:flex;align-items:baseline;gap:10px"><span class="bignum" id="scanN">0</span><span class="sub">of <span id="scanT">your</span> leagues scanned</span></div>
@@ -3534,7 +3721,7 @@ function viewBrief(){
   const B = S.brief[S.week];
   let h = backBtn("home","Home");
   if(S.briefPhase === "loading") return h + `<section class="skel" aria-hidden="true"><i style="height:16px;width:40%"></i><i style="height:40px;width:85%"></i><i style="height:80px"></i><i style="height:110px"></i><i style="height:90px"></i></section><p class="sub">Reading ${S.results.filter(r=>r.sev!=="off").length} lineups and this week's injury report…</p>`;
-  if(!B) return h + `<section class="brief-hero"><h1 class="h1" style="font-size:44px">Your week,<br>in two minutes.</h1><p class="sub" style="font-size:15px">One read before kickoff: the story of your week across every team, the problems that matter, and what to do about each.</p>
+  if(!B) return h + `<section class="brief-hero"><h1 class="h1" style="font-size:44px">Week ${S.week} brief</h1><p class="sub" style="font-size:15px">One read before kickoff: the story of your week across every team, the problems that matter, and what to do about each.</p>
     <button class="primary" data-brief="1">Generate my week ${S.week} brief</button><p class="note">Built from your rosters, this week's projections and injury news. Regenerate any time news breaks.</p></section>`;
   h += `<section style="display:flex;flex-direction:column;gap:6px"><div class="sub">Week ${S.week} · generated ${B.at.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}</div><h1 class="h1" style="font-size:42px">${esc(B.title)}</h1></section>
     <p style="margin:0;color:#C9D2DB">${esc(B.story)}</p>
@@ -3614,10 +3801,15 @@ function render(){
   if(S.warping || S.dragging){ renderStatus(); return; }
   const v = currentView(), main = $("main");
   const key = v + (v === "team" ? ":" + S.teamLid : "");
-  const changed = key !== S.lastKey; S.lastKey = key;
+  const changed = key !== S.lastKey;
   const ready = !!S.results.length && v !== "loading";
+  // the hand-off from loading to the command center: hold the last loading frame while the new screen is built, then crossfade
+  if(changed && ready && S.lastView === "loading" && !S.vtGo && document.startViewTransition && !reduceMotion()){
+    S.vtGo = true; try{ document.startViewTransition(() => { try{ render(); } finally{ S.vtGo = false; } }); }catch(e){ S.vtGo = false; render(); } return; }
+  S.lastKey = key; S.lastView = v;
   $("top").hidden = !ready; $("dock").hidden = !ready;
   $("refresh").classList.toggle("spin", !!(S.loading || S.refreshing));
+  { const hm = document.querySelector("#markBtn .hm"); if(hm && !hm.classList.contains("land")) hm.classList.toggle("spin", !!(S.loading || S.refreshing)); }
   if(S.week) $("wklabel").textContent = "WK " + S.week;
   const acs = $("acslot"); if(acs){ const ah = accountChipHTML(); if(acs.innerHTML !== ah) acs.innerHTML = ah; }
   document.querySelectorAll("[data-go]").forEach(b=>{ if(!b.classList.contains("navb") && b.id !== "orbBtn") return;
@@ -3634,10 +3826,11 @@ function render(){
   else if(v === "loading") body = viewLoading();
   else {
     if(S.error) body += `<div class="err">${esc(S.error)}</div>`;
-    body += {home:viewHome, fix:viewFix, team:viewTeam, ask:viewAsk, brief:viewBrief, waivers:viewWaivers, players:viewPlayers, rankings:viewRankings, direction:viewDirection, trades:viewTrades, offers:viewOffers, edges:viewEdges, managers:viewManagers, live:viewLive, optimizer:viewOptimizer, weather:viewWeather, matchups:viewMatchups}[v]();
+    body += {home:viewHome, injuries:(typeof viewInjuries === "function" ? viewInjuries : viewHome), fix:viewFix, team:viewTeam, ask:viewAsk, brief:viewBrief, waivers:viewWaivers, players:viewPlayers, rankings:viewRankings, direction:viewDirection, trades:viewTrades, offers:viewOffers, edges:viewEdges, managers:viewManagers, live:viewLive, optimizer:viewOptimizer, weather:viewWeather, matchups:viewMatchups}[v]();
   }
-  main.className = (changed ? "flow " : "") + (ready ? "" : "bare");
-  main.innerHTML = body;
+  if(changed) S.flowUntil = performance.now() + 1100;
+  main.className = (performance.now() < (S.flowUntil || 0) ? "flow " : "") + (ready ? "" : "bare");
+  if(changed || !main.firstElementChild) main.innerHTML = body; else morphMain(main, body);
   if(v === "ask") renderCB();
   renderStatus();
   if(ready) renderChrome();
@@ -3652,7 +3845,24 @@ function render(){
   // background work the home screen needs
   if(S.results.length && S.week && !S.kick[S.week]) loadKick();
   if(S.results.length && S.kick[S.week] && S.kick[S.week].ok) loadWeekWx();
-  if(S.results.length && !S.loading && !S.bp && !S.bpLoading && !S.bpError) setTimeout(loadBlueprints, 60);
+  if(S.results.length && !S.loading && !S.bp && !S.bpLoading && !S.bpError && !S.bpQueued){ S.bpQueued = true;
+    const go = () => { S.bpQueued = false; if(!S.bp && !S.bpLoading) loadBlueprints(); }, wait = Math.max(60, (S.flowUntil || 0) - performance.now());
+    setTimeout(() => window.requestIdleCallback ? requestIdleCallback(go, {timeout: 900}) : go(), wait); }
+}
+// swap only the top-level sections whose markup changed; the rest stay on screen untouched
+function morphMain(main, html){
+  const tpl = document.createElement("template"); tpl.innerHTML = html;
+  const next = [...tpl.content.childNodes].filter(n => n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim()));
+  const cur = [...main.childNodes].filter(n => n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim()));
+  if(Math.abs(next.length - cur.length) > 3){ main.innerHTML = html; return; }
+  for(let i = 0; i < next.length; i++){
+    const a = cur[i], b = next[i];
+    if(!a){ main.appendChild(b); continue; }
+    if(a.nodeType === b.nodeType && (a.nodeType === 3 ? a.textContent === b.textContent : a.outerHTML === b.outerHTML)) continue;
+    if(a.nodeType === 1 && a.querySelector && a.querySelector("canvas") && b.nodeType === 1 && a.className === b.className && a.tagName === b.tagName && b.querySelector("canvas")){ a.innerHTML = b.innerHTML; continue; }
+    main.replaceChild(b, a);
+  }
+  for(let i = next.length; i < cur.length; i++) cur[i].remove();
 }
 
 /* ---------- events: one listener for every screen ---------- */
@@ -4041,7 +4251,9 @@ function trAssets(team, fcIn){
   const list = pl.concat(picks).sort((a,b)=>b.v-a.v || (a.pk ? 1 : 0) - (b.pk ? 1 : 0));
   team._tra = {fc, list}; return list;
 }
-const trTag = a => a.pk ? "" : [a.slot, a.inj && a.inj !== "Healthy" ? a.inj : ""].filter(Boolean).map(x=>`<em class="ttag${x === "Taxi" ? " tx" : ""}">${esc(x === "Questionable" ? "Q" : x === "Doubtful" ? "D" : x)}</em>`).join("")
+// one tag per fact: a player in an IR slot who is also tagged IR (or Out) shows IR once
+const TR_INJ = {Questionable:"Q", Doubtful:"D", Out:"OUT", IR:"IR", PUP:"PUP", Sus:"SUS", NA:"NA", DNR:"DNR", COV:"COV"};
+const trTag = a => a.pk ? "" : [...new Set([a.slot, a.inj && a.inj !== "Healthy" ? (TR_INJ[a.inj] || a.inj) : ""].filter(Boolean))].filter((x, i, arr) => !(x === "OUT" && arr.includes("IR"))).map(x=>`<em class="ttag${x === "Taxi" ? " tx" : x === "Q" ? " q" : ""}">${esc(x)}</em>`).join("")
   + (a.src === "dp" ? `<em class="ttag xp" title="No market price yet: valued by expert consensus (DynastyProcess)">expert value</em>` : "")
   + (a.adj && Math.abs(a.adj.rel - 1) >= 0.05 ? `<em class="ttag ${a.adj.rel > 1 ? "eup" : "edn"}" title="Scores this much more or less in this league's rules than the market assumes">${a.adj.rel > 1 ? "+" : ""}${Math.round((a.adj.rel - 1)*100)}% here</em>` : "");
 function trPick(team, list){
@@ -4051,11 +4263,11 @@ function trPick(team, list){
 }
 function tradeValue(list){ return pmOf(list.map(a=>({v:Math.max(a.v||0, 0)}))); }
 function tradeHTML(){
-  const lgs = cbLeagues();
+  const lgs = typeof tradeLeagues === "function" ? tradeLeagues() : cbLeagues();
   if(!TR.lid && lgs.length) TR.lid = (lgs.find(y=>y.lg.settings && y.lg.settings.type === 2) || lgs[0]).lg.league_id;
   const b = trBp();
-  let h = (TR.inbox ? `<div class="inboxnote glass"><b>Logging an offer you received.</b> Pick the league and who sent it. <i>You send</i> is what they asked for, <i>You get</i> is what they're offering. Then save it.</div>` : "") + `<div class="cbbox"><label for="trLeague">League</label><select id="trLeague">${lgs.map(y=>`<option value="${y.lg.league_id}" ${TR.lid===y.lg.league_id?"selected":""}>${esc(y.lg.name)}</option>`).join("")}</select></div>`;
-  if(!b || !TR.fc){ if(TR.lid) setTimeout(trEnsure, 0); return h + `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>Loading rosters and values for this league…</div>`; }
+  let h = (TR.inbox ? `<div class="inboxnote glass"><b>Logging an offer you received.</b> Pick the league and who sent it. <i>You send</i> is what they asked for, <i>You get</i> is what they're offering. Then save it.</div>` : "") + `<div class="cbbox"><label for="trLeague">League</label><select id="trLeague">${lgs.map(y=>{ const w = typeof tradeWin === "function" ? tradeWin(y.lg) : {}; return `<option value="${y.lg.league_id}" ${TR.lid===y.lg.league_id?"selected":""}>${esc(y.lg.name)}</option>`; }).join("")}</select></div>`;
+  if(!b || !TR.fc){ if(TR.lid) setTimeout(trEnsure, 0); return h + `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>Loading rosters and values for this league…</div><div class="skel" aria-hidden="true"><i style="height:132px"></i><i style="height:300px"></i></div>`; }
   const me = b.me, partner = TR.partner != null ? b.teams.find(t=>t.rid === TR.partner) : null;
   h += `<div class="cselrow">${chipSelect("Trading with", "partner", [["", "Pick a team…"]].concat(b.teams.filter(t=>t.rid !== me.rid).map(t=>[t.rid, `${t.name} · ${t.rec} · ${ARCH[t.arch].short}`])), TR.partner ?? "")}</div>`;
   if(!partner) return h + `<div class="empty">Pick who you're trading with. Their roster and picks load as side 2.</div>`;
@@ -4064,10 +4276,10 @@ function tradeHTML(){
   const ctx = TR.give.length && TR.get.length ? `Closer to even than ${Math.round(fairerThan(Math.abs(diff))*100)}% of the ${CAL.n} trades made in your leagues this season` : "";
   const side = (key, title, team) => { const list = TR[key];
     return `<button class="tside${TR.side===key?" act":""}" data-tside="${key}"><span class="lab">${title}</span><span class="tn">${esc(team.name)}</span>
-      ${list.length ? list.map(a=>`<span class="tchip" data-trrm="${key}:${esc(a.uid || a.id)}">${a.pk ? "" : headshot(a.id,"mini")}<span>${esc(a.name)}${trTag(a)}</span><i>${Math.round(a.v).toLocaleString()}</i><b class="why" data-trwhy="${key}|${esc(a.uid || a.id)}" role="button" aria-label="How ${esc(a.name)}'s value is built">?</b></span>`).join("") : `<span class="hint">Tap to add from their roster</span>`}
-      <span class="tsum">${Math.round(TR[key].reduce((s,a)=>s+a.v,0)).toLocaleString()}</span></button>`; };
+      ${list.length ? list.map(a=>`<span class="tchip" data-trrm="${key}:${esc(a.uid || a.id)}">${a.pk ? "" : headshot(a.id,"mini")}<span>${esc(a.name)}${trTag(a)}</span><i>${Math.round(a.v).toLocaleString()}</i><b class="why" data-trwhy="${key}|${esc(a.uid || a.id)}" role="button" aria-label="How ${esc(a.name)}'s value is built">i</b></span>`).join("") : `<span class="hint">${TR.side === key ? "Pick from the list below" : `Tap to add from ${key === "give" ? "your" : "their"} roster`}</span>`}
+      ${list.length > 1 ? `<span class="tsum" data-roll="tsum-${key}">${Math.round(TR[key].reduce((s,a)=>s+a.v,0)).toLocaleString()}</span>` : ""}</button>`; };
   h += `<div class="tsides">${side("give","You send", me)}${side("get","You get", partner)}</div>
-    <div class="tbar"><div class="tb"><i style="width:${sv/tot*100}%"></i><b style="width:${gv/tot*100}%"></b></div><div class="tv"><span>${Math.round(sv).toLocaleString()}</span><strong class="${!TR.give.length||!TR.get.length?"":Math.abs(diff)<.05?"even":diff>0?"good":"bad"}">${verdict}</strong><span>${Math.round(gv).toLocaleString()}</span></div>${ctx ? `<div class="tctx">${ctx}</div>` : ""}${TR.give.length || TR.get.length ? `<button class="linkbtn" data-trwhy="pkg|">Show the math</button>` : ""}</div>`;
+    <div class="tbar"><div class="tb"><i style="width:${sv/tot*100}%"></i><b style="width:${gv/tot*100}%"></b></div><div class="tv"><span data-roll="tv-give">${TR.give.length ? Math.round(sv).toLocaleString() : ""}</span><strong class="${!TR.give.length||!TR.get.length?"":Math.abs(diff)<.05?"even":diff>0?"good":"bad"}">${verdict}</strong><span data-roll="tv-get">${TR.get.length ? Math.round(gv).toLocaleString() : ""}</span></div>${ctx ? `<div class="tctx">${ctx}</div>` : ""}${TR.give.length || TR.get.length ? `<button class="linkbtn" data-trwhy="pkg|">Show the math</button>` : ""}</div>`;
   // roster picker for the active side
   const team = TR.side === "give" ? me : partner, chosen = new Set(TR[TR.side].map(a=>a.uid || a.id)), q = TR.q.trim().toLowerCase();
   let assets = trAssets(team).filter(a=>!chosen.has(a.uid));
@@ -4076,10 +4288,10 @@ function tradeHTML(){
   h += `<section class="picker glass"><div class="sec"><b class="h2" style="font-size:16px">${TR.side === "give" ? "Your roster" : esc(partner.name) + "'s roster"}</b><span class="sub">tap to add</span></div>
     <div class="cselrow">${chipSelect("Show", "trpos", ["ALL","QB","RB","WR","TE","PICK","STASH"].map(p=>[p, p === "PICK" ? "Picks" : p === "ALL" ? "All positions" : p === "STASH" ? "IR / Taxi" : p]), TR.pos)}</div>
     ${playerSearch("trq", TR.q, "Search this roster")}
-    <div class="plist2">${assets.map(a=>`<button class="prow-btn" data-tradd="${esc(a.uid)}">${a.pk ? `<span class="mini pk">PK</span>` : headshot(a.id,"mini")}<span class="t"><b>${esc(a.name)}${trTag(a)}</b><small>${a.pk ? "Draft pick" : `${a.pos}${a.age ? " · " + Math.floor(a.age) : ""}${a.v ? "" : " · no market value"}`}</small></span><span class="v">${Math.round(a.v).toLocaleString()}</span><b class="why" data-trwhy="pool|${esc(a.uid)}" role="button" aria-label="How ${esc(a.name)}'s value is built">?</b></button>`).join("") || `<p class="note">Nothing left to add here.</p>`}</div></section>
+    <div class="plist2">${assets.map(a=>`<button class="prow-btn" data-tradd="${esc(a.uid)}">${a.pk ? `<span class="mini pk">PK</span>` : headshot(a.id,"mini")}<span class="t"><b>${esc(a.name)}${trTag(a)}</b><small>${a.pk ? "Draft pick" : `${a.pos}${a.age ? " · " + Math.floor(a.age) : ""}${a.v ? "" : " · no market value"}`}</small></span><span class="v">${Math.round(a.v).toLocaleString()}</span><b class="why" data-trwhy="pool|${esc(a.uid)}" role="button" aria-label="How ${esc(a.name)}'s value is built">i</b></button>`).join("") || `<p class="note">Nothing left to add here.</p>`}</div></section>
     <button class="askbtn" id="trCheck" ${TR.give.length && TR.get.length && !TR.busy ? "" : "disabled"}>${TR.busy ? "Reading the league…" : "Run the full trade check"}</button>
     ${TR.answer ? answerHTML(TR.answer) : ""}
-    ${TR.give.length && TR.get.length && TR.partner != null ? `<button class="primary slpsend" data-slptrade="1">${slpOn() ? "Send this offer in Sleeper" : "Send in Sleeper (connect first)"}</button>` : ""}
+    ${TR.give.length && TR.get.length && TR.partner != null ? `<button class="primary slpsend" data-slptrade="1">Send in Sleeper</button>` : ""}
     ${TR.give.length && TR.get.length ? `<button class="ghost tint" id="trSave" style="align-self:flex-start"${TR.saving ? " disabled" : ""}>${svgI("offers",16)} ${TR.saving ? "Grading the offer…" : TR.inbox ? "Save to my offers inbox" : "They offered me this: save to Offers"}</button>` : ""}
     <p class="src">Values: FantasyCalc dynasty values matched to this league's QB, size and PPR settings (built from real trades). The bar applies a stud premium so two halves don't equal a whole. The full check adds win-now and future rank changes and position grades for your roster.</p>`;
   return h;
@@ -4822,7 +5034,7 @@ function renderSettings(){
     <div class="srow"><label for="lookSel">Look</label><select id="lookSel"><option value="cc" ${store.get("look","cc")!=="classic"?"selected":""}>Command center (photographic sky)</option><option value="classic" ${store.get("look","cc")==="classic"?"selected":""}>Classic</option></select></div>
     <div class="srow"><label for="valSrc">Trade values</label><select id="valSrc"><option value="ffu" ${store.get("valSrc","ffu")==="ffu"?"selected":""}>FFU in-house (from real trades)</option><option value="market" ${store.get("valSrc","ffu")==="market"?"selected":""}>Market only (FantasyCalc)</option></select></div>
     <div class="srow"><label for="adjOn">Price trades by league scoring <small style="display:block;color:var(--ink-3)">Off is recommended: your leagues trade at market prices</small></label><input type="checkbox" id="adjOn" ${store.get("adjPrice", false) ? "checked" : ""}></div>
-    <div class="srow"><label for="lkm">Open in Sleeper goes to <small style="display:block;color:var(--ink-3)">Automatic: the Sleeper app on phones, the website on computers</small></label><select id="lkm">${[["auto","Automatic"],["app","Sleeper app (league)"],["web","Sleeper website (team page)"]].map(([v,l])=>`<option value="${v}" ${LINK.pref()===v?"selected":""}>${l}</option>`).join("")}</select></div>
+    <div class="srow"><label for="lkm">Open in Sleeper goes to <small style="display:block;color:var(--ink-3)">Automatic: your team page on sleeper.com</small></label><select id="lkm">${[["auto","Automatic"],["app","Sleeper app (from the link test)"],["web","Sleeper website (team page)"]].map(([v,l])=>`<option value="${v}" ${LINK.pref()===v?"selected":""}>${l}</option>`).join("")}</select></div>
     <div class="srow"><span>Sleeper: <b>${esc(S.displayName||S.username)}</b></span><button class="ghost" id="switch">Switch user</button></div>
     ${acct}
     <p class="note">Projections come from Sleeper (Rotowire) and are rescored with each league's settings. Questionable players count at 85% and Doubtful at 20% when comparing options. Sleeper doesn't share whether you've set an auto-sub, so Questionable starters stay flagged until you swap them.</p></details>`;
@@ -4962,6 +5174,7 @@ function renderMenu(){
       <button class="mtile" data-go="rankings">${svgI("rankings",18)}Rankings</button>
       <button class="mtile" data-nav="players:exposure">${svgI("exposure",18)}Player exposure</button>
       <button class="mtile" data-nav="teams:value">${svgI("reviews",18)}Now vs future</button>
+      <button class="mtile" data-go="injuries">${svgI("injury",18)}Injury Watch</button>
       <button class="mtile" data-go="live">${svgI("live",18)}Live scores</button>
       <button class="mtile" data-go="weather">${svgI("weather",18)}Weather Watch</button>
       <button class="mtile" data-go="edges">${svgI("edges",18)}Scoring edges</button>
@@ -5016,20 +5229,23 @@ function viewDirection(){
 function viewTrades(){
   const tl = teamList(), o = offerStats();
   const L = S.dir && S.dir.leagues;
-  const pri = x => { const z = L && L[x.id] && L[x.id].me; if(z) return LIMBO.has(z.dir) ? 0 : x.dir === "none" ? 1 : 2; return x.dir === "none" ? 1 : 2; };
-  const list = tl.filter(x=>x.b).sort((a,b)=>pri(a) - pri(b) || a.name.localeCompare(b.name));
+  const tw = {}; for(const x of tl) tw[x.id] = tradeWin(lgOf(x.id));
+  const all = tl.filter(x=>x.b), closed = all.filter(x=>!tw[x.id].open).map(x=>({name:x.name, w:tw[x.id]}));
+  const list = all.filter(x=>tw[x.id].open).sort((a,b)=>slpCmp(a.id, b.id));
   let h = `<section class="pagehead"><h1 class="h1">Trades</h1><div class="sub">Pick a team for recs built around its direction, check any offer, or see what a player actually cost.</div></section>
     <button class="optcta glass" data-go="optimizer">${svgI("trades",24)}<span class="t"><b>Trade optimizer</b><small>The best value-backed offers in every league, matched to each league-mate's direction</small></span><span class="chev" aria-hidden="true">›</span></button>
+    ${twBanner()}
     <section class="hub3">
       <button class="ttile glass" data-opentool="trade">${svgI("trades",24)}<b>Trade check</b><small>Build any offer and grade it</small></button>
       <button class="ttile glass" data-opentool="compare">${svgI("compare",24)}<b>Compare</b><small>Two players, long term</small></button>
       <button class="ttile glass" data-go="offers">${svgI("offers",24)}<b>Offers${o.waiting ? ` <span class="ct up">${o.waiting}</span>` : ""}</b><small>${o.all.length ? `${o.waiting} waiting` : "Track what you send"}</small></button>
     </section>
-    <section style="display:flex;flex-direction:column;gap:10px"><div class="sec"><h2 class="h2">Trade finder</h2><span class="sub">${L ? "Limbo teams first" : "Undecided teams first"}</span></div>
+    <section style="display:flex;flex-direction:column;gap:10px"><div class="sec"><h2 class="h2">Trade finder</h2><span class="sub">In your Sleeper order</span></div>
       <div class="teamrow-list">${list.map(x=>{ const z = L && L[x.id] && L[x.id].me;
         const tag = z ? `<span class="dtag d-${DIR[z.dir].mode === "buy" ? "contend" : "rebuild"}">${DIR[z.dir].short}</span>` : `<span class="dtag d-${x.dir}">${DIR3[x.dir]}</span>`;
-        return `<button class="trow" data-team="${x.id}" data-anchor="trades" data-from="trades"><span class="t"><span class="nm">${esc(x.name)}</span><span class="mt">${esc(x.rec)}${z ? ` · ${pct(z.odds.po)} playoff odds` : ""} · ${x.dir === "none" ? "no direction set" : DIR3[x.dir].toLowerCase()}</span></span>${tag}<span class="chev" aria-hidden="true">›</span></button>`; }).join("") || `<div class="empty" style="margin:0">${S.bpLoading ? "Scoring your teams…" : "No dynasty teams with enough data yet."}</div>`}</div>
-      ${!L ? `<button class="ghost tint" data-go="direction" style="align-self:flex-start">${svgI("diagnose",16)} Simulate every season to sort by playoff odds</button>` : ""}</section>`;
+        return `<button class="trow" data-team="${x.id}" data-anchor="trades" data-from="trades"><span class="t"><span class="nm">${esc(x.name)}</span><span class="mt">${esc(x.rec)}${z ? ` · ${pct(z.odds.po)} playoff odds` : ""} · ${x.dir === "none" ? "no direction set" : DIR3[x.dir].toLowerCase()}</span></span>${tag}<span class="chev" aria-hidden="true">›</span></button>`; }).join("") || `<div class="empty" style="margin:0">${closed.length && all.length === closed.length ? "Trading is closed in every league." : ""}${S.bpLoading ? "Scoring your teams…" : "No dynasty teams with enough data yet."}</div>`}</div>
+      ${twClosedList(closed)}
+      ${!L ? `<button class="ghost tint" data-go="direction" style="align-self:flex-start">${svgI("diagnose",16)} Simulate every season for playoff odds</button>` : ""}</section>`;
   h += recentTradesHTML();
   h += marketHTML();
   return h;
@@ -5068,7 +5284,7 @@ function weekItems(){
   const rcv = INBOX.all().filter(x=>x.status === "open");
   if(rcv.length) items.push({go:"offers", icon:"offers", tone:"warn", title:`Answer ${rcv.length} trade offer${rcv.length>1?"s":""}`, line:`${rcv.filter(x=>x.rev && x.rev.band === "smash").length} smash · ${rcv.filter(x=>x.rev && x.rev.band === "close").length} close · ${rcv.filter(x=>x.rev && x.rev.band === "lowball").length} lowball`, badge:rcv.length});
   if(o.waiting) items.push({go:"offers", icon:"offers", tone: o.nudge ? "warn" : "up", title:`${o.waiting} sent offer${o.waiting>1?"s":""} waiting`, line: o.nudge ? `${o.nudge} sent 2+ days ago: time for a nudge` : "Mark the answer when it comes back", badge:o.waiting});
-  items.push({go:"brief", icon:"brief", calm:true, title:`Week ${S.week} brief`, line:"Your whole week in a two-minute read", cta: S.brief[S.week] ? "Open" : "Generate"});
+  items.push({go:"brief", icon:"brief", calm:true, title:`Week ${S.week} brief`, line:"Injuries, matchups and moves in one read", cta: S.brief[S.week] ? "Open" : "Generate"});
   return items;
 }
 function planHTML(){
@@ -5258,7 +5474,7 @@ const JUMPS = [
   {k:"offers", icon:"offers", label:"Offers", detail:"Trades you sent and their answers", words:"offers offer pending sent nudge", run:()=>go("offers")},
   {k:"market", icon:"market", label:"Trade market", detail:"What players actually cost in your leagues", words:"market cost price paid traded", run:()=>go("trades", {anchor:"market"})},
   {k:"exposure", icon:"exposure", label:"Exposure", detail:"Who you own across every league", words:"exposure shares own rostered players", run:()=>{ S.ptab = "exposure"; S.query = ""; go("players"); }},
-  {k:"brief", icon:"brief", label:`Week brief`, detail:"Your whole week in a two-minute read", words:"brief summary recap week overview", run:()=>go("brief")}
+  {k:"brief", icon:"brief", label:`Week brief`, detail:"Injuries, matchups and moves in one read", words:"brief summary recap week overview", run:()=>go("brief")}
 ];
 function jumpMatches(text){
   const ws = text.toLowerCase().split(/\s+/).filter(w=>w.length >= 2);
@@ -5415,10 +5631,46 @@ window.addEventListener("popstate", e=>{
    So: phones and tablets get the league's channel link, which opens the league inside the Sleeper app
    (the Team tab is one tap away); computers get the website team page. Settings can override. */
 const IS_PHONE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+/* Nov 28: on Elijah's iPhone the channel link opened the Sleeper app to a blank screen, so Automatic now
+   means the website team page on every device (always the right league). Which link opens the right
+   league inside the app is found with the link test (open the site with #linktest); the pick is saved
+   per device, and the one that works becomes everyone's app link. */
 const LINK = { pref(){ return store.get("sleeperLinks", "auto"); },
-  mode(){ const p = this.pref(); return p === "auto" ? (IS_PHONE ? "app" : "web") : p; } };
-function leagueLink(id, page){ return LINK.mode() === "app" ? `https://sleeper.com/channels/${id}` : `https://sleeper.com/leagues/${id}/${page || "team"}`; }
-function linkTestHTML(){ return ""; }   // the old "try both links" card: replaced by automatic links
+  mode(){ const p = this.pref(); return p === "auto" ? "web" : p; },
+  app(){ return store.get("sleeperAppLink", "https://sleeper.com/leagues/{id}/team"); } };
+function leagueLink(id, page){ return LINK.mode() === "app" ? LINK.app().replace("{id}", id) : `https://sleeper.com/leagues/${id}/${page || "team"}`; }
+function linkTestHTML(){ return ""; }
+// Tested on an iPhone, Nov 28: none of these open a league. Every link that opens the app lands on its league
+// list (round 1: sleeper.com and sleeper.app league/team/channel pages, sleeper://leagues|league/{id}, sleeper://;
+// round 2: the four below). So phones get "tap <league>, then Team" spelled out. Kept for re-testing app updates.
+const LINK_TRIES = [
+  ["App link · team", "sleeper://leagues/{id}/team"],
+  ["Android-style app link", "sleeperbot://leagues/{id}"],
+  ["Android-style app link · team", "sleeperbot://leagues/{id}/team"],
+  ["Android-style app link · league", "sleeperbot://league/{id}"],
+  ["Website team page (current)", "https://sleeper.com/leagues/{id}/team"],
+];
+function linkTestOpen(){
+  const el = $("sheet"); if(!el) return;
+  const r = (S.results || []).find(x=>x.league && x.roster);
+  if(!r){ if(!S.userId) return; setTimeout(linkTestOpen, 1000); return; }
+  const id = r.league.league_id, cur = LINK.mode() === "app" ? LINK.app() : "web";
+  el.innerHTML = `<div class="sheet-bg" data-ltx="1"></div><section class="sheet-card slpcard" role="dialog" aria-modal="true" aria-labelledby="ltTitle"><button class="sheet-x" data-ltx="1" aria-label="Close">✕</button>
+    <div class="slphead"><h2 id="ltTitle" class="h2" style="font-size:24px">Sleeper link test</h2>
+    <p class="sub">Tap each link, see where it lands, then come back. When one opens <b>${esc(r.league.name)}</b> in the Sleeper app, tap <b>Use this</b> next to it.</p></div>
+    <div class="slplist">${LINK_TRIES.map(([l, u], i)=>`<div class="slpitem fin"><div class="t"><b>${i+1}. ${esc(l)}</b><small style="word-break:break-all">${esc(u.replace("{id}", id))}</small></div>
+      <a class="ghost tint sm" href="${esc(u.replace("{id}", id))}" target="_blank" rel="noopener" data-nolog="1">Try</a><button class="ghost sm" data-ltuse="${esc(u)}">${cur === u ? "In use ✓" : "Use this"}</button></div>`).join("")}</div>
+    <button class="ghost wide" data-ltuse="web">${cur === "web" ? "Website team page (in use ✓)" : "None worked: keep the website team page"}</button></section>`;
+  el.dataset.who = "lt"; el.hidden = false;
+}
+addEventListener("hashchange", ()=>{ if(location.hash === "#linktest") linkTestOpen(); });
+if(location.hash === "#linktest") setTimeout(linkTestOpen, 1500);
+document.addEventListener("click", e=>{ const el = e.target.closest("[data-ltx],[data-ltuse]"); if(!el) return;
+  if(el.dataset.ltuse){ const u = el.dataset.ltuse;
+    if(u === "web") store.set("sleeperLinks", "auto"); else { store.set("sleeperAppLink", u); store.set("sleeperLinks", "app"); }
+    showToast(u === "web" ? "Open in Sleeper goes to the website team page" : "Open in Sleeper uses that link on this device"); linkTestOpen(); return; }
+  const sh = $("sheet"); if(sh){ sh.hidden = true; sh.innerHTML = ""; sh.dataset.who = ""; } try{ history.replaceState(null, "", location.pathname + location.search); }catch(_){}
+});
 
 /* ---------- the exact moves for one league, slot by slot ---------- */
 function movesFor(r){
@@ -5440,12 +5692,34 @@ function movesText(r){ return `${r.league.name}: ` + movesFor(r).map(m=>`${m.slo
 
 /* ---------- coming back from Sleeper: was it done? ---------- */
 const BACK = {lid:null, ts:0};
-document.addEventListener("click", e=>{ const a = e.target.closest('a[href*="sleeper.com/"]'); if(!a || a.dataset.nolog) return;
-  const m = a.href.match(/(?:leagues|channels)\/(\d+)/); if(m){ BACK.lid = m[1]; BACK.ts = Date.now(); } }, true);
-document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState !== "visible" || !BACK.lid) return;
+document.addEventListener("click", e=>{ const a = e.target.closest('a[href*="sleeper"]'); if(!a || a.dataset.nolog) return;
+  const m = a.href.match(/(?:leagues|league|channels)\/(\d+)/); if(m){ BACK.lid = m[1]; BACK.ts = Date.now(); } }, true);
+document.addEventListener("visibilitychange", async ()=>{ if(document.visibilityState !== "visible" || !BACK.lid) return;
   if(Date.now() - BACK.ts > 30*6e4){ BACK.lid = null; return; }
+  const lid = BACK.lid;
+  if(isDone(lid)){ BACK.lid = null; return; }
+  // read the lineup straight from Sleeper: if the changes are there, it's done, no question asked
+  const ok = await lineupSetInSleeper(lid);
+  if(ok){ store.set(doneKey(lid), true); BACK.lid = null; hideBackBar(); const r = S.results.find(x=>x.league && x.league.league_id === lid);
+    showToast(`✓ ${r ? r.league.name : "Lineup"} is set in Sleeper`); haptic();
+    if(RUN.on && RUN.ids[RUN.i] === lid){ RUN.done++; RUN.i++; RUN.back = false; renderRun(); const w = $("runner"); if(w) w.scrollTop = 0; }
+    else render();
+    return; }
   if(RUN.on){ RUN.back = true; renderRun(); return; }
-  if(!isDone(BACK.lid)) showBackBar(BACK.lid); });
+  showBackBar(lid); });
+// true when Sleeper's lineup has every suggested player in and every benched one out; null if it couldn't check
+async function lineupSetInSleeper(lid){
+  const r = S.results.find(x=>x.league && x.league.league_id === lid); if(!r || !r.moves || !r.roster) return null;
+  try{
+    const ms = await getJSON(`/v1/league/${lid}/matchups/${S.week}`, {cache:"network"});
+    const me = (ms || []).find(m=>m.roster_id === r.roster.roster_id); if(!me || !Array.isArray(me.starters)) return null;
+    const st = new Set(me.starters.map(String)), ins = (r.moves.ins || []).map(x=>String(x.pid)), outs = (r.moves.outs || []).filter(Boolean).map(x=>String(x.pid));
+    if(!ins.length && !outs.length) return null;
+    const set = ins.every(p=>st.has(p)) && outs.every(p=>!st.has(p));
+    if(set) r.current = me.starters.slice();
+    return set;
+  }catch(e){ return null; }
+}
 function showBackBar(lid){
   const r = S.results.find(x=>x.league && x.league.league_id === lid); if(!r) return;
   let bar = $("backbar"); if(!bar){ bar = document.createElement("div"); bar.id = "backbar"; bar.className = "backbar glass"; bar.setAttribute("role", "status"); document.body.appendChild(bar); }
@@ -5491,7 +5765,7 @@ function renderRun(){
     <div class="ractions">
       ${RUN.back ? `<div class="backq">Back from Sleeper. Is this one set?</div>` : ""}
       ${slpOn() && mv.length ? `<button class="primary open" data-slplineup="${id}">Make these moves in Sleeper</button><a class="ghost wide" href="${leagueLink(id)}" target="_blank" rel="noopener">Open in Sleeper instead ${ICON.ext}</a>` : `<a class="primary open" href="${leagueLink(id)}" target="_blank" rel="noopener">Open in Sleeper ${ICON.ext}</a>`}
-      ${!slpOn() && LINK.mode() === "app" ? `<div class="sub openhint">Opens this league in the Sleeper app. Tap <b>Team</b>, make the moves above, then come back.</div>` : ""}
+      ${!slpOn() ? `<div class="sub openhint">${IS_PHONE ? `Sleeper opens to your league list: tap <b>${esc(r.league.name)}</b>, then <b>Team</b>.` : "Opens your team page on sleeper.com."} Make the moves above, then come back: FFU checks it for you.</div>` : ""}
       <div class="row"><button class="ghost tint${RUN.back ? " pulse2" : ""}" data-rundone="1">Done ✓ · next</button><button class="ghost" data-runskip="1">Skip</button>${mv.length ? `<button class="ghost" data-copy="${esc(movesText(r))}" data-label="Copy moves">Copy moves</button>` : ""}</div>
     </div>
     <p class="src">Moves use this league's scoring and each player's injury status. Questionable counts at 85%.</p></div>`;
@@ -5869,7 +6143,8 @@ function skyInit(){
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([3, 5, 15]));
   const aniso = gl.getExtension("EXT_texture_filter_anisotropic") || gl.getExtension("WEBKIT_EXT_texture_filter_anisotropic");
   let level = 0;
-  const upload = (img, lv) => { if(lv < level) return; level = lv;
+  let drawn = null, drawnAt = 0;   // the sky drifts about 2 px a second: redraw only when it has visibly moved
+  const upload = (img, lv) => { if(lv < level) return; level = lv; drawn = null;
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -5879,7 +6154,7 @@ function skyInit(){
   load("sky-4k.jpg", 1, big ? () => load("sky-8k.jpg", 2) : null);
   let W = 0, H = 0, fov = 58, dim = 1; const look = {x:0, y:0, tx:0, ty:0};
   const baseFov = () => innerWidth/innerHeight < .9 ? 74 : 58;
-  const resize = () => { const dpr = Math.min(window.devicePixelRatio || 1, 2); W = Math.round(innerWidth*dpr); H = Math.round(innerHeight*dpr); cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); };
+  const resize = () => { const dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 700 ? 1.5 : 2); drawn = null; W = Math.round(innerWidth*dpr); H = Math.round(innerHeight*dpr); cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); };
   addEventListener("resize", resize); resize();
   addEventListener("pointermove", e => { if(e.pointerType === "touch") return; look.tx = e.clientX/innerWidth - .5; look.ty = e.clientY/innerHeight - .5; }, {passive:true});
   // phones: the sky leans with the device (where tilt is available without a permission prompt) and drifts as you scroll
@@ -5896,7 +6171,11 @@ function skyInit(){
     SKY.flare = Math.max(0, SKY.flare - dt*.45);
     const fovT = baseFov() - (SKY.dimT < 1 ? 3 : 0); fov += (fovT - fov)*Math.min(1, dt*2.5); dim += (SKY.dimT - dim)*Math.min(1, dt*2.5);
     const warp = typeof SPACE !== "undefined" ? SPACE.warp || 0 : 0;
-    gl.uniformMatrix3fv(U.M, false, new Float32Array(mat(.06 + Math.sin(t*2*Math.PI/600)*.3 - look.x*.03 - scroll*.00006, -.13 + Math.sin(t*2*Math.PI/420)*.025 + look.y*.02 + scroll*.000025, -.27 + Math.sin(t*2*Math.PI/900)*.02)));
+    const yaw = .06 + Math.sin(t*2*Math.PI/600)*.3 - look.x*.03 - scroll*.00006, pitch = -.13 + Math.sin(t*2*Math.PI/420)*.025 + look.y*.02 + scroll*.000025, roll = -.27 + Math.sin(t*2*Math.PI/900)*.02;
+    const st = [yaw, pitch, roll, fov - warp*14, dim*(1 + SKY.flare), tint[0], tint[1], tint[2]];
+    if(drawn && now - drawnAt < 1000 && st.every((v, i) => Math.abs(v - drawn[i]) < (i < 3 ? .0004 : i === 3 ? .02 : .003))) return;
+    drawn = st; drawnAt = now;
+    gl.uniformMatrix3fv(U.M, false, new Float32Array(mat(yaw, pitch, roll)));
     gl.uniform1f(U.tanH, Math.tan((fov - warp*14)*Math.PI/360)); gl.uniform1f(U.asp, W/H); gl.uniform1f(U.dim, dim*(1 + SKY.flare)); gl.uniform3f(U.tint, tint[0], tint[1], tint[2]);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
   requestAnimationFrame(frame);
@@ -6250,7 +6529,7 @@ function toolStatus(id){
     case "run": { const q = typeof runQueue === "function" ? runQueue().length : 0; return q ? {t:`${q} league${q > 1 ? "s" : ""}, one at a time`, hot:"warn"} : {t:"Nothing to run"}; }
     case "offers": return inb ? {t:`${inb} waiting on an answer`, hot:"info"} : {t:"Track offers you send"};
     case "waivers": return {t:"Holes to fill, bids that win"};
-    case "trades": return {t:"Trades built for each team"};
+    case "trades": { const tws = typeof twSoon === "function" ? twSoon() : []; return tws.length ? {t:`${tws.length} league${tws.length > 1 ? "s close" : " closes"} to trades soon`, hot:"warn"} : {t:"Trades built for each team"}; }
     case "trade": return {t:"Grade any offer"};
     case "ask": return {t:"Ask anything about your teams"};
     case "start": return {t:"Who to start, side by side"};
@@ -6260,7 +6539,7 @@ function toolStatus(id){
     case "edges": return {t:"Players your scoring rewards"};
     case "exposure": return {t:"Every player across leagues"};
     case "compare": return {t:"Two players, long term"};
-    case "brief": return {t:"Your week in two minutes"};
+    case "brief": return {t:`Week ${S.week} brief`};
     case "weather": { const n = typeof wxStarters === "function" ? wxStarters().filter(e=>e.m < 1).length : 0; return n ? {t:`${n} starter${n > 1 ? "s" : ""} in rough weather`, hot:"warn"} : {t:"Kickoff forecasts for every game"}; }
   }
   return {t:""};
@@ -6334,7 +6613,7 @@ viewHome = function(){ const v = HOME_V.get(); document.body.classList.toggle("h
      focus and tucks back to icons when you leave it.
    - New header: FFU lockup, the crystal ball inline on desktop, a live status chip, week, account.
    ===================================================================== */
-const FFU_MARK = s => `<svg width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="15" ry="5.5" fill="none" stroke="url(#lgR)" stroke-width="1.4" stroke-dasharray="3 2.2" transform="rotate(-24 16 16)"/><circle cx="16" cy="16" r="9.5" fill="url(#lgO)"/><circle cx="12.6" cy="12.4" r="2.6" fill="#fff" opacity=".55"/></svg>`;
+const FFU_MARK = s => `<svg class="ffum" width="${s}" height="${s}" viewBox="0 0 120 120" aria-hidden="true"><use href="#ffu-lite"/></svg>`;
 HOME_V.get = function(){ return store.get("homeV", "launcher"); };
 Object.assign(NI, {
   jump:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
@@ -6416,8 +6695,12 @@ setInterval(() => { try{ headerStatus(); }catch(e){} }, 60e3);
 { const _side = ccSideHTML; ccSideHTML = function(){ let h = _side(); if(currentView() === "home" && HOME_V.get() !== "classic") h = h.replace(/<section class="glass ccs"><h2>Next lock<\/h2>[\s\S]*?<\/section>/, ""); return h; }; }
 
 /* =====================================================================
-   Sign in with Sleeper (beta, Nov 25, 2026)
-   Make lineup, waiver and trade moves from the Command Center. Requests go through /api/sleeper, a
+   Sleeper moves (beta, Nov 25, 2026 · reworked Nov 28)
+   Every move has two ways out, and nobody has to set anything up for the first:
+   - Finish in Sleeper (default): FFU lists the exact changes and opens that league in Sleeper. Coming
+     back, FFU reads the lineup from Sleeper's public API and marks it done when the changes are there.
+   - One-tap moves (optional, set up once per device): FFU sends the move to Sleeper itself.
+   One-tap moves go through /api/sleeper. Requests go through /api/sleeper, a
    pass-through to Sleeper's own GraphQL (the same calls sleeper.com makes). The Sleeper session stays
    on this device only (localStorage "ffu:slp*", never synced to an FFU account). Every move:
    preview → confirm → send → read back from Sleeper → marked done only when the read-back matches.
@@ -6431,15 +6714,15 @@ const SLP = {
 };
 // moves only go out for the Sleeper account this screen is showing
 function slpOn(){ const u = SLP.user(); return !!(SLP.tok() && u && S.userId && String(u.user_id) === String(S.userId)); }
-async function slp(op, variables){
+async function slp(op, variables, tokOverride){
   const ctl = typeof AbortController === "function" ? new AbortController() : null, tm = ctl && setTimeout(() => ctl.abort(), 25000);
-  const headers = {"Content-Type":"application/json"}; if(SLP.tok()) headers["x-sleeper-token"] = SLP.tok();
+  const headers = {"Content-Type":"application/json"}, tk = tokOverride || SLP.tok(); if(tk) headers["x-sleeper-token"] = tk;
   let r;
   try{ r = await fetch(FFU_API + "/api/sleeper", {method:"POST", headers, body:JSON.stringify({op, variables}), signal: ctl ? ctl.signal : undefined, cache:"no-store"}); }
   catch(e){ throw Object.assign(new Error(e.name === "AbortError" ? "Sleeper didn't answer in time. Try again in a minute." : `Couldn't reach the FFU server (${e.message || e.name}). Check your connection and try again.`), {code:"network"}); }
   finally{ if(tm) clearTimeout(tm); }
   const j = await r.json().catch(()=>({}));
-  if(r.status === 401 && op !== "login"){ SLP.clear(); render(); }
+  if(r.status === 401 && op !== "login" && !tokOverride){ SLP.clear(); render(); }
   if(!r.ok) throw Object.assign(new Error(j.error || `Sleeper request failed (${r.status})`), {code:j.code, status:r.status});
   return j.data;
 }
@@ -6462,9 +6745,9 @@ function waiverPlan(lid, add, drop, bid){
 function tradePlan(){
   const b = (S.bp || []).find(z => z.lg.league_id === TR.lid); if(!b || TR.partner == null) return null;
   const them = b.teams.find(t => t.rid === TR.partner); if(!them) return null;
-  if(TR.give.concat(TR.get).some(a => a.pk)) return {kind:"trade", blocked:"Trades with draft picks can't be sent from here yet. Open the league in Sleeper to send this one.", lid:TR.lid, name:b.lg.name, lines:[]};
-  return {kind:"trade", lid:TR.lid, name:b.lg.name, rid:b.me.rid, them:TR.partner, themName:them.name, give:TR.give.map(a => String(a.id)), get:TR.get.map(a => String(a.id)),
-    lines:[`You send: ${TR.give.map(a => a.name).join(", ")}`, `You get: ${TR.get.map(a => a.name).join(", ")}`, `To: ${them.name}`]};
+  const lines = [`Trade with ${them.name}`, `You send: ${TR.give.map(a => a.name).join(", ")}`, `You get: ${TR.get.map(a => a.name).join(", ")}`];
+  if(TR.give.concat(TR.get).some(a => a.pk)) return {kind:"trade", blocked:"Trades with draft picks can't be sent from here yet.", lid:TR.lid, name:b.lg.name, themName:them.name, lines};
+  return {kind:"trade", lid:TR.lid, name:b.lg.name, rid:b.me.rid, them:TR.partner, themName:them.name, give:TR.give.map(a => String(a.id)), get:TR.get.map(a => String(a.id)), lines};
 }
 function planVars(p){
   if(p.kind === "waiver"){ const v = {league_id:p.lid, k_adds:[p.add], v_adds:[p.rid]};
@@ -6507,13 +6790,13 @@ async function confirmPlans(){
   }
   SLP.busy = false; renderSlp();
   const ok = SLP.results.filter(r => r.state === "ok").length;
-  if(ok){ showToast(ok === plans.length ? (plans.length > 1 ? `All ${ok} done in Sleeper` : "Done in Sleeper") : `${ok} of ${plans.length} done in Sleeper`); SKY.pulse(false);
+  if(ok){ showToast(ok === plans.length ? (plans.length > 1 ? `All ${ok} done in Sleeper` : "Done in Sleeper") : `${ok} of ${plans.length} done in Sleeper`); SKY.pulse(false); ffuLand();
     if(plans.some(p => p.kind === "lineup")) setTimeout(() => { try{ loadAll(S.week, {quiet:true}); }catch(_){} }, 1500); }
   render();
 }
 
 /* ---------- the sheet: connect, preview, results ---------- */
-function openSlp(mode, plans){ SLP.sheet = mode; SLP.msg = null; SLP.plan = plans || null; SLP.results = null; renderSlp(); setTimeout(() => { const f = $("slpWho"); if(f) f.focus(); }, 380); }
+function openSlp(mode, plans){ SLP.sheet = mode; SLP.msg = null; if(mode !== "connect"){ SLP.plan = plans || null; SLP.results = null; } renderSlp(); }
 function closeSlp(){ if(SLP.busy) return; SLP.sheet = null; renderSlp(); }
 function renderSlp(){
   const el = $("sheet"); if(!el) return;
@@ -6522,19 +6805,44 @@ function renderSlp(){
   const msg = SLP.msg ? `<div class="acmsg ${SLP.msgKind}" role="${SLP.msgKind === "err" ? "alert" : "status"}">${esc(SLP.msg)}</div>` : "";
   let h = `<div class="sheet-bg" data-slpx="1"></div><section class="sheet-card slpcard" role="dialog" aria-modal="true" aria-labelledby="slpTitle"><button class="sheet-x" data-slpx="1" aria-label="Close">✕</button>`;
   if(SLP.sheet === "connect"){
-    h += `<div class="slphead"><span class="slpbeta">Beta</span><h2 id="slpTitle" class="h2" style="font-size:24px">Make moves from here</h2>
-        <p class="sub">Connect your Sleeper account to set lineups, claim players and send trades without leaving the Command Center. Every move shows you a preview first.</p></div>
+    const phone = typeof IS_PHONE !== "undefined" && IS_PHONE, after = SLP.plan && SLP.plan.length;
+    const desk = `<ol class="slpsteps">
+        <li><b>Drag this button to your bookmarks bar</b><a class="slphelper" href="${slpHelperHref()}" data-slphelpdrag="1" draggable="true">${FFU_MARK(18)} FFU Connect</a><small>No bookmarks bar? Press ${/Mac/.test(navigator.platform) ? "⌘ Shift B" : "Ctrl Shift B"} to show it.</small></li>
+        <li><b>Open Sleeper, and sign in if it asks</b><button class="cbtn" type="button" data-slpopen="1">Open Sleeper ↗</button></li>
+        <li><b>Click FFU Connect in your bookmarks</b><small>That's it. The Sleeper tab closes and you're back here, connected.</small></li>
+      </ol>`;
+    const mob = `<ol class="slpsteps">
+        <li><b>Copy the setup link</b><button class="cbtn" type="button" data-slpcopyhelper="1">${SLP.copied ? "Copied ✓" : "Copy setup link"}</button></li>
+        <li><b>Bookmark this page and name it FFU Connect</b><small>Then edit the bookmark and paste the setup link as its address.</small></li>
+        <li><b>Open Sleeper, and sign in if it asks</b><button class="cbtn" type="button" data-slpopen="1">Open Sleeper ↗</button></li>
+        <li><b>Open your bookmarks and tap FFU Connect</b><small>On Android, type FFU Connect in the address bar and tap the bookmark.</small></li>
+      </ol>`;
+    h += `<div class="slphead"><span class="slpbeta">Optional</span><h2 id="slpTitle" class="h2" style="font-size:24px">Let FFU make moves for you</h2>
+        <p class="sub">${phone ? "Set up once per device" : "One time, about 30 seconds"}. After that, lineups, claims and trades go to Sleeper with one tap${after ? ", starting with this one" : ""}.</p></div>
       ${msg}
-      <form id="slpForm" class="slpform" autocomplete="on">
-        <label class="lab" for="slpWho">Sleeper username, email or phone</label><input class="acin" id="slpWho" name="username" autocomplete="username" value="${esc(keepWho)}" required>
-        <label class="lab" for="slpPw">Sleeper password</label><input class="acin" id="slpPw" name="password" type="password" autocomplete="current-password" required>
-        <button class="cbtn wide" type="submit" ${SLP.busy ? "disabled" : ""}>${SLP.busy ? "Connecting…" : "Connect Sleeper"}</button>
-      </form>
+      ${SLP.busy ? `<div class="acmsg ok" role="status">Checking your sign-in with Sleeper…</div>` : ""}
+      ${phone ? `<p class="sub slpphone">On a phone, <b>Finish in Sleeper</b> is quicker: FFU lists the changes and opens Sleeper for you. One-tap moves are easiest to set up on a computer.</p>
+        <details class="slpalt" id="slpPhoneAlt"><summary>Set it up on this phone anyway</summary>${mob}</details>` : desk}
+      <details class="slpalt" id="slpCodeAlt"><summary>Have a connect code?</summary>
+        <form id="slpCodeForm" class="slpform"><div class="slpcode"><input class="acin" id="slpCode" aria-label="Connect code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ffu1.…"><button class="cbtn" type="submit" ${SLP.busy ? "disabled" : ""}>Connect</button></div></form></details>
       <ul class="acperks slpfine">
-        <li>Your password goes straight to Sleeper. We never store it.</li>
-        <li>Sleeper's sign-in stays on this device only. Disconnect any time in Settings.</li>
-        <li>Sleeper doesn't officially support outside apps making moves, so this can stop working without notice. If it does, the Open in Sleeper buttons still work.</li>
-      </ul>`;
+        <li>Your Sleeper sign-in stays on this device. FFU passes your moves to Sleeper and never stores it. Turn it off any time in Settings.</li>
+        <li>Sleeper doesn't officially support outside apps making moves, so this could stop working. Finish in Sleeper always works.</li>
+      </ul>
+      ${after ? `<button class="ghost wide" data-slpback="1">Back to Finish in Sleeper</button>` : ""}`;
+  } else if(SLP.sheet === "finish"){
+    const plans = SLP.plan || [], kind = plans[0] && plans[0].kind, many = plans.length > 1;
+    // the Sleeper app opens to its league list (it doesn't open a league from an outside link), so phones get the extra tap spelled out
+    const ph = typeof IS_PHONE !== "undefined" && IS_PHONE, nm = esc(plans[0] ? plans[0].name : ""), pick = ph ? (many ? `Sleeper opens to your league list: tap each league, then ` : `Sleeper opens to your league list: tap <b>${nm}</b>, then `) : "";
+    const how = kind === "trade" ? `${pick || "In Sleeper, "}go to <b>${esc(plans[0].themName || "their")}</b>'s team and tap <b>Trade</b>, then add these players.`
+      : kind === "waiver" ? `${pick || "In Sleeper, "}tap <b>Players</b>, search for the player and tap <b>+</b>.`
+      : `${pick ? pick + "<b>Team</b>, and make these changes" : "Make these changes on your <b>Team</b> page in Sleeper"}. When you come back, FFU checks Sleeper and marks ${many ? "each lineup" : "it"} done.`;
+    h += `<div class="slphead"><h2 id="slpTitle" class="h2" style="font-size:24px">${kind === "trade" ? "Send this offer in Sleeper" : kind === "waiver" ? "Claim in Sleeper" : many ? `Finish ${plans.length} lineups in Sleeper` : "Finish in Sleeper"}</h2>
+      <p class="sub">${how}</p></div>${msg}
+      <div class="slplist">${plans.map(p => `<div class="slpitem fin"><div class="t"><b>${esc(p.name)}</b>${p.lines.map(l => `<small>${esc(l)}</small>`).join("")}</div>${many ? `<a class="ghost tint sm" href="${leagueLink(p.lid)}" target="_blank" rel="noopener">Open ${ICON.ext}</a>` : ""}</div>`).join("")}</div>
+      ${many ? "" : `<a class="cbtn wide" href="${leagueLink(plans[0] ? plans[0].lid : "")}" target="_blank" rel="noopener" data-slpfin="1">Open in Sleeper ${ICON.ext}</a>`}
+      <button class="ghost wide" type="button" data-slpcopy="1">${SLP.copied ? "Copied ✓" : "Copy the changes"}</button>
+      ${plans.some(p => p.blocked) ? "" : `<button class="linkbtn slpup" type="button" data-slpconnect="1">${FFU_MARK(16)} Let FFU make moves for you <span>one-time setup</span></button>`}`;
   } else if(SLP.sheet === "plan"){
     const plans = SLP.plan || [], R = SLP.results, done = R && !SLP.busy;
     const kinds = new Set(plans.map(p => p.kind)), trade = kinds.has("trade");
@@ -6548,52 +6856,164 @@ function renderSlp(){
       <button class="ghost wide" data-slpx="1" ${SLP.busy ? "disabled" : ""}>Cancel</button>`}`;
   }
   h += `</section>`;
+  // keep open sections open across redraws (a copy, an error, the busy state)
+  const open = [...el.querySelectorAll("details[open][id]")].map(d => d.id);
   el.dataset.who = "slp"; el.innerHTML = h; el.hidden = false;
+  open.forEach(id => { const d = document.getElementById(id); if(d) d.open = true; });
 }
-async function slpConnect(who, pw){
-  SLP.busy = true; SLP.msg = null; renderSlp();
-  try{
-    const u = await slp("login", {who:who.trim(), password:pw});
-    if(!u || !u.token){ SLP.msg = u && u.verification ? "Sleeper wants extra verification for this sign-in (a code or a captcha). Sign in once in the Sleeper app or at sleeper.com, then try again here." : "Sleeper didn't accept that sign-in. Check the username and password."; SLP.msgKind = "err"; return; }
-    if(S.userId && String(u.user_id) !== String(S.userId)){ SLP.msg = `That's @${u.username || u.display_name}, but this screen shows @${S.username}. Sign in with the account whose leagues you're looking at.`; SLP.msgKind = "err"; return; }
-    SLP.save(u.token, {user_id:String(u.user_id), username:u.username, display_name:u.display_name});
-    SLP.sheet = null; showToast(`Connected to Sleeper as @${u.username || u.display_name}`); render();
-  }catch(e){ SLP.msg = e.message; SLP.msgKind = "err"; }
-  finally{ SLP.busy = false; renderSlp(); }
-}
-document.addEventListener("submit", e => { if(e.target.id !== "slpForm") return; e.preventDefault(); slpConnect($("slpWho").value, $("slpPw").value); });
-
 /* ---------- entry points ---------- */
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-slpx],[data-slpgo],[data-slpconnect],[data-slpout],[data-slplineup],[data-slpall],[data-slpclaim],[data-slptrade],[data-slphide]"); if(!el) return;
+  const el = e.target.closest("[data-slpx],[data-slpgo],[data-slpconnect],[data-slpout],[data-slplineup],[data-slpall],[data-slpclaim],[data-slptrade],[data-slpback],[data-slpcopy],[data-slpfin]"); if(!el) return;
   const d = el.dataset;
   if(d.slpx){ closeSlp(); return; }
   if(d.slpgo){ confirmPlans(); return; }
   if(d.slpconnect){ openSlp("connect"); return; }
-  if(d.slpout){ SLP.clear(); showToast("Disconnected from Sleeper"); render(); return; }
-  if(d.slphide){ store.set("slpNudge", false); render(); return; }
-  if(!slpOn()){ openSlp("connect"); return; }
-  if(d.slplineup){ const p = lineupPlan(S.results.find(r => r.league && r.league.league_id === d.slplineup)); if(p) openSlp("plan", [p]); else showToast("Nothing to change in this lineup"); return; }
-  if(d.slpall){ const plans = slpLineupQueue().map(lineupPlan).filter(Boolean); if(plans.length) openSlp("plan", plans); return; }
-  if(d.slpclaim){ const [lid, add, drop, bid] = d.slpclaim.split("|"); const p = waiverPlan(lid, add, drop || null, bid === "" ? null : bid); if(p) openSlp("plan", [p]); return; }
-  if(d.slptrade){ const p = tradePlan(); if(!p) return; if(p.blocked){ showToast(p.blocked); return; } openSlp("plan", [p]); return; }
+  if(d.slpback){ openSlp("finish", SLP.plan); return; }
+  if(d.slpfin){ setTimeout(() => { SLP.sheet = null; renderSlp(); }, 400); return; }   // the link opens Sleeper; the sheet steps aside
+  if(d.slpcopy){ const t = (SLP.plan || []).map(p => [p.name].concat(p.lines).join("\n")).join("\n\n");
+    const ok = () => { SLP.copied = true; renderSlp(); setTimeout(() => { SLP.copied = false; if(SLP.sheet) renderSlp(); }, 2500); };
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(ok, () => showToast("Couldn't copy here")); return; }
+  if(d.slpout){ SLP.clear(); showToast("One-tap moves turned off"); render(); return; }
+  let plans = null;
+  if(d.slplineup){ const p = lineupPlan(S.results.find(r => r.league && r.league.league_id === d.slplineup)); if(!p){ showToast("Nothing to change in this lineup"); return; } plans = [p]; }
+  else if(d.slpall) plans = slpLineupQueue().map(lineupPlan).filter(Boolean);
+  else if(d.slpclaim){ const [lid, add, drop, bid] = d.slpclaim.split("|"); const p = waiverPlan(lid, add, drop || null, bid === "" ? null : bid); if(p) plans = [p]; }
+  else if(d.slptrade){ const p = tradePlan(); if(p) plans = [p]; }
+  if(!plans || !plans.length) return;
+  // one-tap moves when this device is set up; otherwise the exact changes and a link into Sleeper
+  openSlp(slpOn() && !plans.some(p => p.blocked) ? "plan" : "finish", plans);
 });
 // leagues whose lineup still has a real change to make, most urgent first
 function slpLineupQueue(){ return S.results.filter(r => r.league && r.moves && movesFor(r).length && !isDone(r.league.league_id) && (r.sev === "crit" || r.sev === "up")).sort((a, b) => (a.sev === "crit" ? 0 : 1) - (b.sev === "crit" ? 0 : 1)); }
 function slpBar(){
   if(slpOn()){ const q = slpLineupQueue(); return q.length ? `<section class="slpbar glass"><div class="t"><b>Set ${q.length === 1 ? "this lineup" : `all ${q.length} lineups`} from here</b><small>Preview every change, then confirm once. Sleeper confirms each one.</small></div><button class="primary sm" data-slpall="1">Review ${q.length} →</button></section>` : ""; }
-  if(store.get("slpNudge", true) === false) return "";
-  return `<section class="slpbar glass"><div class="t"><b>Skip the trip to Sleeper</b><small>Connect your Sleeper account (beta) to set lineups, claim players and send trades right here.</small></div><button class="ghost tint sm" data-slpconnect="1">Connect</button><button class="iconbtn sm" data-slphide="1" aria-label="Hide this">✕</button></section>`;
+  return "";   // without one-tap moves the game-day run below does the job; no setup prompt in anyone's way
 }
 function slpSettingsRow(){
   const u = SLP.user();
-  return `<div class="srow"><span>Sleeper moves <small class="slpbeta">Beta</small><small style="display:block;color:var(--ink-3)">${slpOn() ? `Connected as @${esc(u.username || u.display_name || "")} on this device` : "Set lineups, claim players and send trades from here"}</small></span>${slpOn() ? `<button class="ghost sm" data-slpout="1">Disconnect</button>` : `<button class="ghost tint sm" data-slpconnect="1">Connect</button>`}</div>`;
+  return `<div class="srow"><span>One-tap Sleeper moves <small class="slpbeta">Optional</small><small style="display:block;color:var(--ink-3)">${slpOn() ? `On for @${esc(u.username || u.display_name || "")} on this device` : "Without it, FFU lists each change and opens Sleeper for you"}</small></span>${slpOn() ? `<button class="ghost sm" data-slpout="1">Turn off</button>` : `<button class="ghost tint sm" data-slpconnect="1">Set up</button>`}</div>`;
 }
 { const _rs = renderSettings; renderSettings = function(){ return _rs().replace('<div class="srow"><label for="homeSel">', slpSettingsRow() + '<div class="srow"><label for="homeSel">'); }; }
 function slpClaimBtn(lid, add, drop, bid, faab){
-  if(!slpOn() || !add) return "";
+  if(!add) return "";
   return ` <button class="ghost tint sm slpclaim" data-slpclaim="${esc(lid)}|${esc(add)}|${esc(drop || "")}|${faab && bid != null ? Math.round(bid) : ""}">Claim${faab && bid != null ? ` $${Math.round(bid)}` : ""}</button>`;
 }
+
+// the FFU mark gives one quick turn when a move lands in Sleeper
+function ffuLand(){
+  if(reduceMotion()) return;
+  document.querySelectorAll("#markBtn .hm, .ccrail .jrhome .ffum").forEach(el => {
+    el.classList.remove("spin", "land"); void el.getBoundingClientRect(); el.classList.add("land");
+    setTimeout(() => el.classList.remove("land"), 950);
+  });
+}
+
+/* ---------- FFU Connect: sign in on sleeper.com (where Sleeper's human check runs), then hand the session back ----------
+   The helper is a bookmarklet. When tapped on sleeper.com it looks for Sleeper's sign-in in that page's own storage,
+   asks Sleeper's /graphql who it belongs to, and passes it to this screen with postMessage (only to this site's origin).
+   If this tab can't be reached, it shows a "ffu1." code to paste instead. It never sends anything anywhere else. */
+function slpHelperFn(FFU){
+  var esc = function(x){ return String(x == null ? "" : x).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+  if(!/(^|\.)sleeper\.(com|app)$/.test(location.hostname)){ alert("FFU Connect works on sleeper.com. Open sleeper.com, sign in, then tap FFU Connect again."); return; }
+  var old = document.getElementById("ffu-connect"); if(old) old.remove();
+  var box = document.createElement("div"); box.id = "ffu-connect";
+  box.setAttribute("style", "position:fixed;z-index:2147483647;left:50%;top:14px;transform:translateX(-50%);width:min(92vw,430px);box-sizing:border-box;padding:18px 18px 16px;border-radius:16px;background:#0B1030;color:#EAF0FF;font:15px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;text-align:left;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 0 1px rgba(160,140,255,.45)");
+  var btn = "display:inline-block;margin-top:10px;padding:9px 14px;border-radius:10px;border:0;font:600 14px system-ui,sans-serif;cursor:pointer;";
+  var say = function(html){ box.innerHTML = '<b style="display:block;font-size:16px;margin:0 26px 6px 0">FFU Connect</b>' + html + '<button id="ffu-x" aria-label="Close" style="position:absolute;top:8px;right:10px;background:none;border:0;color:#9AA3C7;font-size:20px;cursor:pointer">\u2715</button>'; document.getElementById("ffu-x").onclick = function(){ box.remove(); }; };
+  document.body.appendChild(box); say("Looking for your Sleeper sign-in\u2026");
+  var re = /eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g, found = [], keys = [];
+  var add = function(v){ if(typeof v !== "string") return; var m = v.match(re); if(m) m.forEach(function(t){ if(found.indexOf(t) < 0) found.push(t); }); };
+  [window.localStorage, window.sessionStorage].forEach(function(st){ try{ for(var i = 0; i < st.length; i++){ var k = st.key(i); keys.push(k); add(st.getItem(k)); } }catch(e){} });
+  try{ add(document.cookie); }catch(e){}
+  var idb = function(){ return new Promise(function(done){ try{ if(!indexedDB.databases) return done(); indexedDB.databases().then(function(list){
+      var i = 0; (function next(){ if(i >= list.length) return done(); var d = list[i++]; if(!d || !d.name) return next(); keys.push("idb:" + d.name);
+        var rq = indexedDB.open(d.name); rq.onerror = next; rq.onblocked = next;
+        rq.onsuccess = function(){ var db = rq.result, names = [].slice.call(db.objectStoreNames); if(!names.length){ db.close(); return next(); }
+          try{ var tx = db.transaction(names, "readonly"), left = names.length;
+            names.forEach(function(n){ var g = tx.objectStore(n).getAll(); g.onsuccess = function(){ try{ add(JSON.stringify(g.result)); }catch(e){} if(--left === 0){ db.close(); next(); } }; g.onerror = function(){ if(--left === 0){ db.close(); next(); } }; });
+          }catch(e){ db.close(); next(); } };
+      })(); }, function(){ done(); }); }catch(e){ done(); } }); };
+  var who = function(t){ return fetch("/graphql", {method:"POST", credentials:"include", headers:{"content-type":"application/json", "authorization":t, "x-sleeper-graphql-op":"me"}, body:JSON.stringify({operationName:"me", variables:{}, query:"query me { me { user_id username display_name } }"})})
+    .then(function(r){ return r.json(); }).then(function(j){ return j && j.data && j.data.me && j.data.me.user_id ? j.data.me : null; }).catch(function(){ return null; }); };
+  idb().then(function(){
+    var i = 0;
+    (function tryNext(){
+      if(i >= found.length){
+        say('Couldn\u2019t find a Sleeper sign-in on this page. Make sure you\u2019re signed in on sleeper.com (you can see your leagues), then tap FFU Connect again.'
+          + '<div style="margin-top:10px;font-size:13px;color:#B7C1E3">Still stuck? Copy these details (storage names only, nothing private) and send them to FFU.</div>'
+          + '<button id="ffu-diag" style="' + btn + 'background:#27305A;color:#EAF0FF">Copy details</button>');
+        var dg = "FFU Connect: no sign-in found on " + location.host + ". Checked " + found.length + " candidates. Storage: " + keys.join(", ");
+        document.getElementById("ffu-diag").onclick = function(){ var b = this; (navigator.clipboard ? navigator.clipboard.writeText(dg) : Promise.reject()).then(function(){ b.textContent = "Copied"; }, function(){ prompt("Copy these details:", dg); }); };
+        return;
+      }
+      var t = found[i++];
+      who(t).then(function(me){
+        if(!me) return tryNext();
+        var code = "ffu1." + t, name = esc(me.username || me.display_name), op = null;
+        var showCode = function(lead){
+          say(lead + ' Copy this code, switch back to FFU, and paste it under <b>Have a connect code?</b>'
+            + '<textarea id="ffu-code" readonly rows="3" style="display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:8px;border-radius:8px;border:0;background:#050714;color:#BFF6FF;font:12px ui-monospace,monospace;word-break:break-all">' + esc(code) + '</textarea>'
+            + '<button id="ffu-copy" style="' + btn + 'background:linear-gradient(120deg,#46E6F5,#9B7BFF);color:#06111C">Copy code</button>'
+            + '<div style="margin-top:8px;font-size:12px;color:#8C95B8">This code works like your Sleeper sign-in. Paste it only into FFU, and don\u2019t share it.</div>');
+          document.getElementById("ffu-copy").onclick = function(){ var b = this, ta = document.getElementById("ffu-code");
+            (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(function(){ b.textContent = "Copied \u2713"; }, function(){ ta.focus(); ta.select(); try{ document.execCommand("copy"); b.textContent = "Copied \u2713"; }catch(e){ b.textContent = "Select the code and copy it"; } }); };
+        };
+        try{ if(window.opener && !window.opener.closed) op = window.opener; }catch(e){}
+        if(!op) return showCode('Found <b>@' + name + '</b>.');
+        say('Found <b>@' + name + '</b>. Connecting to FFU\u2026');
+        var answered = false;
+        window.addEventListener("message", function(ev){
+          if(ev.origin !== FFU || ev.source !== op || !ev.data || !ev.data.ffuSlpAck) return;
+          answered = true; var a = ev.data.ffuSlpAck;
+          if(!a.ok){ say(esc(a.msg || "FFU couldn\u2019t use that sign-in.")); return; }
+          say('<span style="color:#7BE0A2">\u2713</span> Connected as <b>@' + name + '</b>. Taking you back to FFU\u2026');
+          setTimeout(function(){ try{ op.focus(); }catch(e){} window.close(); setTimeout(function(){ say('<span style="color:#7BE0A2">\u2713</span> Connected as <b>@' + name + '</b>. You can close this tab and go back to FFU.'); }, 400); }, 1100);
+        });
+        try{ op.postMessage({ffuSlp:{tok:t, me:me}}, FFU); }catch(e){}
+        setTimeout(function(){ if(!answered) showCode('Found <b>@' + name + '</b>, but the FFU tab didn\u2019t answer.'); }, 8000);
+      });
+    })();
+  });
+}
+const slpHelperHref = () => "javascript:" + encodeURIComponent("(" + slpHelperFn.toString() + ")(" + JSON.stringify(location.origin) + ");void 0");
+const SLP_ORIGINS = ["https://sleeper.com", "https://www.sleeper.com", "https://sleeper.app"];
+window.addEventListener("message", e => {
+  if(!SLP_ORIGINS.includes(e.origin)) return;
+  const d = e.data && e.data.ffuSlp; if(!d || typeof d.tok !== "string") return;
+  const src = e.source, origin = e.origin;
+  slpUseToken(d.tok, ack => { try{ src && src.postMessage({ffuSlpAck:ack}, origin); }catch(_){} });
+});
+const slpParseCode = v => { const t = String(v || "").trim().replace(/\s+/g, "").replace(/^ffu1\./, ""); return /^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(t) ? t : ""; };
+async function slpUseToken(tok, reply){
+  if(SLP.busy || !tok){ if(reply) reply({ok:false, msg:"FFU is already connecting. Try again in a moment."}); return; }
+  SLP.busy = true; SLP.msg = null; if(SLP.sheet) renderSlp();
+  try{
+    const d = await slp("me", {}, tok), u = d && d.me;
+    if(!u || !u.user_id){ SLP.msg = "Sleeper didn't recognize that sign-in. Sign in again at sleeper.com and tap FFU Connect again."; SLP.msgKind = "err"; return; }
+    if(S.userId && String(u.user_id) !== String(S.userId)){ SLP.msg = `That's @${u.username || u.display_name}, but this screen shows @${S.username}. Sign in on sleeper.com with the account whose leagues you're looking at.`; SLP.msgKind = "err"; return; }
+    SLP.save(tok, {user_id:String(u.user_id), username:u.username, display_name:u.display_name}); store.set("slpHelperAdded", true);
+    showToast(`One-tap moves on for @${u.username || u.display_name}`); if(typeof ffuLand === "function") ffuLand();
+    // pick up where they were: the move that sent them to set this up
+    const next = (SLP.plan || []).filter(p => !p.blocked);
+    SLP.sheet = next.length ? "plan" : null; SLP.plan = next.length ? next : null; SLP.results = null; render();
+  }catch(e){ SLP.msg = e.status === 401 ? "That sign-in has expired. Sign in again at sleeper.com and tap FFU Connect again." : e.message; SLP.msgKind = "err"; }
+  finally{ SLP.busy = false; if(SLP.msg && !SLP.sheet) SLP.sheet = "connect"; renderSlp();
+    if(reply) reply(SLP.msg ? {ok:false, msg:SLP.msg} : {ok:true}); }
+}
+document.addEventListener("submit", e => {
+  if(e.target.id !== "slpCodeForm") return; e.preventDefault();
+  const t = slpParseCode($("slpCode").value);
+  if(!t){ SLP.msg = "That doesn't look like an FFU connect code. Copy the whole code the helper showed (it starts with ffu1.)."; SLP.msgKind = "err"; renderSlp(); return; }
+  slpUseToken(t);
+});
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-slpopen],[data-slpcopyhelper],[data-slphelpdrag]"); if(!el) return;
+  if(el.dataset.slpopen){ e.preventDefault(); window.open("https://sleeper.com/login", "_blank"); return; }   // keep the opener so the helper can answer this tab
+  if(el.dataset.slphelpdrag){ e.preventDefault(); showToast("Drag FFU Connect up to your bookmarks bar"); return; }
+  if(el.dataset.slpcopyhelper){ const v = slpHelperHref();
+    const ok = () => { SLP.copied = true; renderSlp(); setTimeout(() => { SLP.copied = false; if(SLP.sheet === "connect") renderSlp(); }, 4000); };
+    (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(ok, () => { try{ const ta = document.createElement("textarea"); ta.value = v; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); ok(); }catch(_){ showToast("Couldn't copy. Try on a computer instead."); } }); }
+});
 
 /* =====================================================================
    Trade Optimizer v3 (Nov 28, 2026)
@@ -7131,7 +7551,7 @@ function viewOptimizer(){
     return h + (S.dirError ? `<div class="err">${esc(S.dirError)}</div>` : `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>${esc(S.dirPhase || "Simulating every season")} · ${Math.round((S.dirProgress || 0)*100)}%</div><div class="skel" aria-hidden="true"><i style="height:120px"></i><i style="height:220px"></i></div>`); }
   const all = optAllLeagues(), nRed = all.filter(optRedraft).length, nDyn = all.length - nRed;
   if(optMode() === "red" && !nRed) store.set("optMode", "dyn");
-  const Ls = optLeagues().sort((a, b)=>a.lg.name.localeCompare(b.lg.name)), openLs = Ls.filter(x=>leagueOpen(x).ok);
+  const Ls = optLeagues(), openLs = Ls.filter(x=>leagueOpen(x).ok);   // Sleeper's league order (ui16.js), open leagues only
   if(!Ls.length) return h + `<div class="empty">${all.length ? `No ${optMode() === "red" ? "redraft" : "dynasty or keeper"} leagues in season.` : "No in-season leagues with enough roster data yet."}</div>`;
   if(!OPT.lid || !Ls.some(x=>x.lg.league_id === OPT.lid)) OPT.lid = (openLs[0] || Ls[0]).lg.league_id;
   const ran = openLs.filter(x=>OPT.res[x.lg.league_id]).length, view = ran >= 2 ? optView() : "league";
@@ -7231,6 +7651,8 @@ function hbFeed(){
       for(const m of (typeof ccMovers === "function" ? ccMovers() : []).slice(0, 4))
         items.push(`<button data-go="rankings"><i class="${m.p > 0 ? "g" : "r"}"></i>${esc(m.name)} <b class="${m.p > 0 ? "up" : "dn"}">${m.p > 0 ? "▲ +" : "▼ "}${Math.round(m.p * 100)}%</b> in 30 days</button>`);
       const open = typeof INBOX !== "undefined" ? INBOX.all().filter(x => x.status === "open").length : 0;
+      const tws = typeof twSoon === "function" ? twSoon() : [];
+      if(tws.length) items.push(`<button data-go="trades"><i class="${tws[0].w.urg === "now" ? "r" : "a"}"></i>Trade deadline · <b>${esc(tws[0].name)}</b> closes in ${tws[0].w.left != null ? twLeft(tws[0].w.left) : "this week"}${tws.length > 1 ? ` · +${tws.length - 1} more` : ""}</button>`);
       if(open) items.push(`<button data-go="offers"><i class="v"></i><b>${open} offer${open > 1 ? "s" : ""}</b> waiting on an answer</button>`);
       const wi = typeof stepInfo === "function" ? stepInfo("waivers") : null;
       if(wi && wi.line) items.push(`<button data-go="waivers"><i class="g"></i>Waivers · <b>${esc(wi.line)}</b></button>`);
@@ -7281,7 +7703,7 @@ setTimeout(hbFly, 6000);
 function hbFit(){
   const m = $("markBtn"), hl = m && m.querySelector(".hl"); if(!hl || !m.clientWidth) return;
   hl.style.fontSize = "";
-  const avail = m.clientWidth - 6, w = hl.scrollWidth;
+  const ic = m.querySelector(".hm"), avail = m.clientWidth - 6 - (ic ? ic.getBoundingClientRect().width + 10 : 0), w = hl.scrollWidth;
   if(w > avail) hl.style.fontSize = Math.max(15, parseFloat(getComputedStyle(hl).fontSize) * avail / w) + "px";
 }
 window.addEventListener("resize", hbFit, {passive: true});
@@ -7290,7 +7712,7 @@ try{ document.fonts.ready.then(hbFit); }catch(e){}
 // the hologram flickers on when the header first appears, and again when you tap it
 function hbFlicker(){ const m = $("markBtn"); if(!m || reduceMotion()) return; m.classList.remove("flick"); void m.offsetWidth; m.classList.add("flick"); }
 document.addEventListener("click", e => { if(e.target.closest("#markBtn")) hbFlicker(); }, true);
-{ const top = $("top"); if(top){ let seen = !top.hidden; new MutationObserver(() => { if(!top.hidden && !seen){ seen = true; hbFit(); hbFlicker(); headerStatus(); hbTuck(); } else if(top.hidden) seen = false; }).observe(top, {attributes: true, attributeFilter: ["hidden"]}); } }
+{ const top = $("top"); if(top){ let seen = !top.hidden; new MutationObserver(() => { if(!top.hidden && !seen){ seen = true; requestAnimationFrame(() => { hbFit(); hbFlicker(); headerStatus(); hbTuck(); }); } else if(top.hidden) seen = false; }).observe(top, {attributes: true, attributeFilter: ["hidden"]}); } }
 
 /* ---------- game weather: National Weather Service hourly forecast for each outdoor game, applied to this week's projections ----------
    Same forecast source mysportsweather.com uses (NWS). US games: api.weather.gov (public domain, CORS open).
@@ -7510,8 +7932,8 @@ function wStatus(id){
     case "waivers": { const w = stepInfo("waivers"); return w && w.badge ? {t: "Claims run tonight", hot:"warn"} : {t: "Before waivers run"}; }
     case "rankings": return {t: "Used across the site"};
     case "exposure": return {t: `Across ${n} league${n === 1 ? "" : "s"}`};
-    case "optimizer": return {t: "Every league at once"};
-    case "trades": return {t: "Pick a team to start"};
+    case "optimizer": { const tws = typeof twSoon === "function" ? twSoon() : []; return tws.length ? {t: `${tws[0].name} ${twRef(tws[0].w).toLowerCase()}`, hot:"warn"} : {t: "Every league at once"}; }
+    case "trades": { const tws = typeof twSoon === "function" ? twSoon() : []; return tws.length ? {t: `${tws.length} league${tws.length > 1 ? "s close" : " closes"} to trades soon`, hot: tws[0].w.urg === "now" ? "crit" : "warn"} : {t: "Pick a team to start"}; }
     case "trade": return {t: "Build or paste an offer"};
     case "compare": return {t: "Any two players"};
     case "managers": return {t: "Scout every league-mate"};
@@ -7587,7 +8009,7 @@ function wTile(id, defs, hue){
 function viewHomeWeek(){
   const defs = toolDefs(), now = weekStage(), c = fixCounts();
   let h = homeHead() + todayHTML();
-  if(WLEARN.get()) h += `<section class="wlearn"><div class="wlt"><b>New here? Learn FFU in a minute</b><small>A quick tour of the five stages and where each tool lives.</small></div><button class="wlb" data-wtour-start="1">Start tour</button><button class="wlx" data-wlearn-x="1" aria-label="Hide">×</button></section>`;
+  if(WLEARN.get()) h += `<section class="wlearn"><div class="wlt"><b>New here? Take the tour</b><small>A quick tour of the five stages and where each tool lives.</small></div><button class="wlb" data-wtour-start="1">Start tour</button><button class="wlx" data-wlearn-x="1" aria-label="Hide">×</button></section>`;
   h += `<nav class="wpath" data-wtour="path" aria-label="Your week">${WSTAGES.map((s, k) => `<button class="wpn${k === now ? " now" : ""}" style="--h:${s.hue}" data-wstage="${k}"${k === now ? ' data-wtour="now"' : ""}>${k === now ? `<span class="wnow">NOW</span>` : ""}<span class="wdot">${k + 1}${s.id === "set" && c.fix ? `<span class="wred">${c.fix}</span>` : ""}</span><span class="wnm">${s.name}</span><span class="wwh">${s.when}</span></button>`).join("")}</nav>`;
   h += WSTAGES.map((s, k) => `<section class="wsec${k === now ? " now" : ""}" id="wsec-${k}" style="--h:${s.hue}"><div class="wsh"><span class="wn">${k + 1}</span><h2>${s.name}</h2>${k === now ? `<span class="wnowt">NOW</span>` : ""}<span class="wbl">${s.blurb}</span><span class="wln"></span></div>
     <div class="wgrid">${s.tools.map(id => wTile(id, defs, s.hue)).join("")}</div></section>`).join("");
@@ -7709,6 +8131,577 @@ function viewMatchups(){
       ${gain > .5 ? `<button class="ghost tint sm mpgo" data-go="fix" data-tab="startsit">Start your best lineup for +${gain.toFixed(1)} pts</button>` : `<span class="mpok">Your best lineup is set</span>`}</article>`; }).join("")}</section>`;
   return h + `<p class="src">Win chance compares your best projected lineup with your opponent's starters. Played games count their real points.</p>`;
 }
+
+/* =====================================================================
+   Trade deadlines (Nov 28, 2026)
+   Sleeper keeps trading open through the games of the deadline week and closes it when that week's
+   last game ends (support.sleeper.com, "When is my trade deadline"). One place decides whether a
+   league is open and when it closes; every trade screen uses it:
+   - Trade Finder, Trade Optimizer and Trade Check list only leagues where trading is open, in the
+     same order as the Sleeper app, with a small deadline note on each league.
+   - A Deadline Watch banner on those screens, a header feed item and the Trades tile flag leagues
+     that close within a week.
+   ===================================================================== */
+const TW_H = 36e5, TW_D = 864e5;
+const lgOf = id => { const x = (S.raw || []).find(z => z.lg && z.lg.league_id === id) || (S.bp || []).find(z => z.lg && z.lg.league_id === id); return x ? x.lg : null; };
+function twLastKick(w){ const k = S.kick && S.kick[w]; if(!k || !k.ok || !k.byTeam) return null; let m = 0; for(const v of Object.values(k.byTeam)) if(v && v.ts > m) m = v.ts; return m || null; }
+// when the deadline week's last game ends: exact for a week whose kickoffs we have, projected a week at a time otherwise
+function twClose(dl){
+  for(const w of [S.nflWeek, S.week].filter(Boolean)){ const lk = twLastKick(w); if(lk) return {ts: lk + (dl - w) * 7 * TW_D + 3.5 * TW_H, approx: dl !== w}; }
+  const ds = Object.values(S.sched || {}).map(g => g && g.date).filter(Boolean).sort();
+  if(ds.length && S.week) return {ts: Date.parse(ds[ds.length - 1] + "T20:15:00-05:00") + (dl - S.week) * 7 * TW_D + 3.5 * TW_H, approx: true};
+  return null;
+}
+function tradeWin(lg){
+  if(!lg) return {open:false, why:"League not loaded."};
+  const set = lg.settings || {}, wk = S.nflWeek || S.week;
+  if(set.disable_trades) return {open:false, why:"Trades are turned off in this league."};
+  if(lg.status && lg.status !== "in_season") return {open:false, why: lg.status === "complete" ? "This season is over." : "The season isn't underway."};
+  const dl = set.trade_deadline;
+  if(!dl || dl >= 99) return {open:true, dl:null};
+  if(wk && wk > dl) return {open:false, why:`Trade deadline passed (week ${dl}).`, dl};
+  const c = twClose(dl), left = c ? c.ts - Date.now() : null;
+  if(left != null && left <= 0) return {open:false, why:`Trade deadline passed (week ${dl}).`, dl};
+  const urg = left != null ? (left <= 2 * TW_D ? "now" : left <= 7 * TW_D ? "soon" : null) : (dl === wk ? "now" : dl === wk + 1 ? "soon" : null);
+  return {open:true, dl, closes: c ? c.ts : null, approx: !!(c && c.approx), left, urg};
+}
+const twLeft = ms => { const d = Math.floor(ms / TW_D), h = Math.floor(ms % TW_D / TW_H), m = Math.floor(ms % TW_H / 6e4); return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${Math.max(1, m)}m`; };
+function twWhen(w){
+  if(!w.closes) return `week ${w.dl}`;
+  const d = new Date(w.closes);
+  return w.approx ? `${d.toLocaleDateString([], {weekday:"short", month:"short", day:"numeric"})}, after the last game` : d.toLocaleString([], {weekday:"short", hour:"numeric", minute:"2-digit"});
+}
+// leagues keep the order Sleeper lists them in (the user's own order), never re-sorted by deadline
+const slpIdx = id => { const m = S._slpIdx && S._slpIdx.raw === S.raw ? S._slpIdx : (S._slpIdx = {raw: S.raw, at: new Map((S.raw || []).map((x, i) => [x && x.lg && x.lg.league_id, i]))}); const i = m.at.get(id); return i == null ? 1e6 : i; };
+const slpCmp = (a, b) => slpIdx(a) - slpIdx(b);
+// a tag only when it matters (closing within a week); otherwise the deadline lives in the row's small print
+const twChip = w => !w.open || !w.urg ? "" : `<span class="twchip ${w.urg}" title="Trading closes ${esc(twWhen(w))}">Closes in ${w.left != null ? twLeft(w.left) : "this week"}</span>`;
+const twNote = w => w.open && w.dl && !w.urg ? ` · deadline wk ${w.dl}` : "";
+// one short line for any league: "Closes in 1d 6h", "Deadline wk 11" or "No trade deadline"
+const twRef = w => !w || !w.open ? "" : w.urg ? `Closes in ${w.left != null ? twLeft(w.left) : "this week"}` : w.dl ? `Deadline wk ${w.dl}` : "No trade deadline";
+const twRefTag = w => { const t = twRef(w); return t ? `<span class="twref${w.urg ? " " + w.urg : ""}"${w.closes ? ` title="Trading closes ${esc(twWhen(w))}"` : ""}>${esc(t)}</span>` : ""; };
+
+// every league you're in, with its trade window
+function twAll(){
+  const out = [];
+  for(const r of S.results || []){ if(!r.league || !r.roster) continue; out.push({id: r.league.league_id, name: r.league.name, w: tradeWin(r.league)}); }
+  return out;
+}
+// leagues closing within a week; alerts (feed, tiles) name the one closing first, lists keep Sleeper order
+function twSoon(){ return twAll().filter(x => x.w.open && x.w.urg).sort((a, b) => (a.w.closes || Infinity) - (b.w.closes || Infinity)); }
+
+// deadlines stay out of the way: one small line that opens to the list (closing soonest first)
+function twBanner(){
+  const soon = twSoon(), all = twAll(), open = all.filter(x => x.w.open);
+  if(all.length && !open.length) return `<p class="twquiet">Trading is closed in all ${all.length} of your leagues.</p>`;
+  if(!soon.length) return "";
+  const now = soon.some(x => x.w.urg === "now");
+  return `<details class="twquiet${now ? " now" : ""}"><summary><i aria-hidden="true"></i>${soon.length === 1 ? `${esc(soon[0].name)} closes to trades in ${soon[0].w.left != null ? twLeft(soon[0].w.left) : "this week"}` : `${soon.length} leagues close to trades ${now ? "within 2 days" : "this week"}`}</summary>
+    <div>${soon.map(x => `<button class="twq" data-team="${esc(x.id)}" data-anchor="trades" data-from="trades"><b>${esc(x.name)}</b><span>${x.w.left != null ? twLeft(x.w.left) : "this week"}</span></button>`).join("")}</div></details>`;
+}
+const twClosedList = closed => !closed.length ? "" : `<details class="twclosed"><summary>${closed.length} league${closed.length > 1 ? "s" : ""} closed to trades</summary><div>${closed.map(x => `<span><b>${esc(x.name)}</b> · ${esc(x.w.why)}</span>`).join("")}</div></details>`;
+
+/* ---------- Trade Optimizer: open leagues only, in Sleeper order, banner on top ---------- */
+leagueOpen = function(L){ const w = tradeWin(L.lg); return w.open ? {ok:true, deadline:w.dl, win:w} : {ok:false, why:w.why}; };
+{ const base = optLeagues;
+  optLeagues = function(){ return base().filter(L => tradeWin(L.lg).open).sort((a, b) => slpCmp(a.lg.league_id, b.lg.league_id)); }; }
+{ const base = viewOptimizer;
+  viewOptimizer = function(){
+    const h = base(), i = h.indexOf("</section>"), closed = twAll().filter(x => !x.w.open);
+    const add = twBanner() + twClosedList(closed);
+    return i < 0 ? add + h : h.slice(0, i + 10) + add + h.slice(i + 10);
+  }; }
+
+/* ---------- Trade Check: the league picker lists open leagues, in Sleeper order ---------- */
+function tradeLeagues(){
+  const a = cbLeagues(), open = a.filter(y => tradeWin(y.lg).open);
+  if(TR.lid && open.length && !open.some(y => y.lg.league_id === TR.lid)) TR.lid = null;
+  return open.length ? open : a;
+}
+
+/* =====================================================================
+   Player check (Nov 29, 2026)
+   "Tee Higgins was just ruled out. Which of my lineups is he in?" Type a name (in the ask bar, on
+   Lineups or in the menu) and see every league where he's on your roster: starting (and at which
+   slot), on the bench, IR or taxi. If he's out, or you mark him out because the news beat Sleeper's
+   injury tag, every lineup he starts in gets its best bench swap, and one button fixes them all
+   (Finish in Sleeper, or one-tap moves when this device has them).
+   Marks are per week and per device, and clear themselves once the week moves on.
+   ===================================================================== */
+const PC = { pid:null, q:"", wk:null, set:null };
+const pcKey = () => `markOut:${S.week}`;
+function pcMarked(){ if(PC.wk !== S.week || !PC.set){ PC.wk = S.week; PC.set = new Set(store.get(pcKey(), [])); } return PC.set; }
+function pcMark(pid, on){
+  const s = pcMarked(); on ? s.add(pid) : s.delete(pid); store.set(pcKey(), [...s]);
+  runAnalysis(); render(); pcRender();
+}
+// a player you marked out counts as Out everywhere until his game starts
+{ const base = pinfo;
+  pinfo = function(pid, league){ const f = base(pid, league);
+    if(f && !f.locked && !f.reason && pcMarked().has(pid) && !OUT_STATUSES.has(f.status)){ f.status = "Out"; f.eff = 0; f.marked = true; }
+    return f; }; }
+
+// every league where this player is on your roster, starters first
+function pcWhere(pid){
+  const out = [];
+  for(const r of S.results || []){
+    if(!r.roster || !r.league) continue;
+    const ro = r.roster; if(!(ro.players || []).includes(pid)) continue;
+    const i = (r.current || []).indexOf(pid), info = r._c && r._c[pid] || pinfo(pid, r.league);
+    const where = i >= 0 ? "start" : (ro.reserve || []).includes(pid) ? "ir" : (ro.taxi || []).includes(pid) ? "taxi" : r.sev === "off" ? "off" : "bench";
+    const slot = i >= 0 && r.slots ? (SLOT_LABEL[r.slots[i]] || r.slots[i]) : null;
+    let sub = null, plan = null;
+    if(where === "start" && r.moves){ const k = r.moves.outs.findIndex(o => o && o.pid === pid); if(k >= 0 && r.moves.ins[k]) sub = r.moves.ins[k]; plan = lineupPlan(r); }
+    out.push({r, lid:r.league.league_id, name:r.league.name, where, slot, locked: !!(info && info.locked), sub, plan, done: typeof isDone === "function" && isDone(r.league.league_id), best: !!r.bestBall});
+  }
+  const rank = {start:0, bench:1, ir:2, taxi:3, off:4};
+  return out.sort((a, b) => rank[a.where] - rank[b.where] || slpIdx(a.lid) - slpIdx(b.lid));
+}
+// players on any of your rosters whose name matches what's typed
+function pcMatches(q){
+  const f = q.toLowerCase().replace(/[.']/g, "").trim(); if(f.length < 2) return [];
+  const mine = new Set(); for(const r of S.results || []) for(const p of (r.roster && r.roster.players) || []) mine.add(p);
+  return playerIdx().filter(p => mine.has(p.id) && (p.fullN.includes(f) || p.last.startsWith(f) || p.first.startsWith(f)))
+    .sort((a, b) => (b.fullN.startsWith(f) - a.fullN.startsWith(f)) || b.pts - a.pts).slice(0, 6);
+}
+function openPcheck(pid){ PC.pid = pid || null; PC.q = ""; pcRender(); setTimeout(() => { const i = $("pcQ"); if(i && !PC.pid) i.focus(); }, 60); }
+function closePcheck(){ const el = $("sheet"); if(!el || el.dataset.who !== "pc") return; el.classList.add("closing"); setTimeout(() => { el.hidden = true; el.classList.remove("closing"); el.innerHTML = ""; el.dataset.who = ""; }, 240); PC.pid = null; }
+
+function pcRender(){
+  const el = $("sheet"); if(!el) return;
+  if(!el.hidden && el.dataset.who && el.dataset.who !== "pc") return;   // another sheet is open
+  let h = `<div class="sheet-bg" data-pcx="1"></div><section class="sheet-card slpcard pccard" role="dialog" aria-modal="true" aria-labelledby="pcTitle"><button class="sheet-x" data-pcx="1" aria-label="Close">✕</button>`;
+  if(!PC.pid){
+    const m = pcMatches(PC.q);
+    h += `<div class="slphead"><h2 id="pcTitle" class="h2" style="font-size:24px">Player check</h2><p class="sub">Type a player to see every lineup he's in. If he's out, FFU lines up the swap in each one.</p></div>
+      <form id="pcForm" class="pcsearch" role="search"><input class="acin" id="pcQ" value="${esc(PC.q)}" placeholder="Tee Higgins, Puka, Bijan…" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" aria-label="Player name"></form>
+      <div class="pclist" id="pcList">${pcListHTML(m)}</div>`;
+  } else {
+    const pid = PC.pid, e = S.proj[pid] && S.proj[pid].player || {}, st = e.injury_status || null, marked = pcMarked().has(pid);
+    const W = pcWhere(pid), starts = W.filter(x => x.where === "start"), open = starts.filter(x => !x.locked && !x.best), rest = W.filter(x => x.where !== "start");
+    const out = marked || OUT_STATUSES.has(st) || st === "Doubtful";
+    const fixable = open.filter(x => x.plan && !x.done && x.sub), noSub = open.filter(x => out && !x.sub);
+    const chip = marked ? `<span class="pcst out">Marked out by you</span>` : st ? `<span class="pcst ${OUT_STATUSES.has(st) || st === "Doubtful" ? "out" : "q"}">${esc(st)}</span>` : `<span class="pcst ok">No injury tag</span>`;
+    h += `<div class="slphead"><button class="linkbtn pcback" data-pcback="1">‹ Another player</button>
+        <h2 id="pcTitle" class="h2" style="font-size:24px">${esc(pname(pid))}</h2>
+        <p class="sub">${esc([e.position, e.team].filter(Boolean).join(" · "))} ${chip}</p>
+        <p class="sub"><b style="color:var(--ink)">Starting in ${starts.length}</b> of the ${W.length} league${W.length === 1 ? "" : "s"} he's in${starts.length - open.length ? ` · ${starts.length - open.length} already locked` : ""}.</p></div>
+      ${!OUT_STATUSES.has(st) ? (marked
+        ? `<div class="pcmark on"><span>FFU treats him as <b>out</b> this week on this device.</span><button class="ghost sm" data-pcmark="0">Undo</button></div>`
+        : open.length ? `<button class="cbtn wide pcout" data-pcmark="1">He's out: bench him everywhere</button><p class="sub pcnote">Use this when the news beats Sleeper's injury tag. Only affects FFU's suggestions; nothing changes in Sleeper until you make the moves.</p>` : "") : ""}
+      ${open.length ? `<div class="lab">Starting</div><div class="slplist">${open.map(x => `<div class="slpitem pcrow${x.done ? " done" : ""}"><div class="t"><b>${esc(x.name)}</b><small>${esc(x.slot || "")}${out ? (x.sub ? ` · start <b>${esc(x.sub.full)}</b> instead` : " · no healthy bench sub: check waivers") : ""}${x.done ? " · ✓ set" : ""}</small></div>
+          ${out && x.sub && x.plan && !x.done ? `<button class="ghost tint sm" data-pcfix="${esc(x.lid)}">Fix</button>` : out && !x.sub ? `<button class="ghost sm" data-pcwaiv="${esc(x.lid)}">Waivers</button>` : `<a class="ghost sm" href="${leagueLink(x.lid)}" target="_blank" rel="noopener">Open ${ICON.ext}</a>`}</div>`).join("")}</div>` : ""}
+      ${out && fixable.length ? `<button class="cbtn wide" data-pcall="1">${fixable.length === 1 ? "Fix this lineup" : `Fix all ${fixable.length} lineups`}</button>` : ""}
+      ${out && noSub.length ? `<p class="sub pcnote">${noSub.length} league${noSub.length > 1 ? "s have" : " has"} no healthy bench player for his slot. Waivers shows the best free agents there.</p>` : ""}
+      ${starts.length - open.length ? `<div class="lab">Locked</div><div class="slplist">${starts.filter(x => x.locked || x.best).map(x => `<div class="slpitem pcrow dim"><div class="t"><b>${esc(x.name)}</b><small>${esc(x.slot || "")} · ${x.best ? "best ball, Sleeper sets it" : "his game has started"}</small></div></div>`).join("")}</div>` : ""}
+      ${rest.length ? `<details class="slpalt"><summary>Not starting in ${rest.length} league${rest.length > 1 ? "s" : ""}</summary><div class="pcrest">${rest.map(x => `<span><b>${esc(x.name)}</b> · ${{bench:"bench", ir:"IR slot", taxi:"taxi squad", off:"league not active"}[x.where]}</span>`).join("")}</div></details>` : ""}
+      ${!W.length ? `<div class="empty">He isn't on any of your rosters.</div>` : ""}`;
+  }
+  h += `</section>`;
+  const keep = PC.pid ? null : { v: PC.q, focus: document.activeElement && document.activeElement.id === "pcQ" };
+  el.dataset.who = "pc"; el.innerHTML = h; el.hidden = false;
+  if(keep && keep.focus){ const i = $("pcQ"); if(i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+}
+function pcListHTML(m){
+  if(PC.q.trim().length < 2){
+    // players already flagged this week, so the usual suspects are one tap away
+    const flagged = []; const seen = new Set();
+    for(const r of S.results || []) for(const pid of r.current || []){ if(seen.has(pid) || !pid || pid === "0") continue; const f = r._c && r._c[pid]; if(f && !f.locked && (OUT_STATUSES.has(f.status) || f.status === "Doubtful" || f.status === "Questionable" || f.marked)){ seen.add(pid); flagged.push(f); } }
+    return flagged.length ? `<div class="lab">Your starters with an injury tag</div>${flagged.slice(0, 8).map(f => pcRow(f.pid, f.status)).join("")}` : `<div class="pchint">Search any player on your rosters.</div>`;
+  }
+  return m.length ? m.map(p => pcRow(p.id)).join("") : `<div class="pchint">No one by that name on your rosters.</div>`;
+}
+function pcRow(pid, st){
+  const e = S.proj[pid] && S.proj[pid].player || {}, W = pcWhere(pid), n = W.filter(x => x.where === "start").length; st = st || e.injury_status;
+  return `<button class="drow" data-pcpick="${esc(pid)}">${svgI("exposure", 18)}<span class="t"><b>${esc(pname(pid))}</b><small>${esc([e.position, e.team].filter(Boolean).join(" "))}${st ? ` · ${esc(st)}` : ""} · starting in ${n} of ${W.length}</small></span><span class="chev" aria-hidden="true">›</span></button>`;
+}
+
+document.addEventListener("input", e => { if(e.target.id !== "pcQ") return; PC.q = e.target.value; const l = $("pcList"); if(l) l.innerHTML = pcListHTML(pcMatches(PC.q)); });
+document.addEventListener("submit", e => { if(e.target.id !== "pcForm") return; e.preventDefault(); const m = pcMatches(PC.q); if(m.length){ PC.pid = m[0].id; pcRender(); } });
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-pcx],[data-pcpick],[data-pcback],[data-pcmark],[data-pcfix],[data-pcall],[data-pcwaiv],[data-pcopen]"); if(!el) return;
+  const d = el.dataset;
+  if(d.pcopen){ openPcheck(); return; }
+  if(d.pcx){ closePcheck(); return; }
+  if(d.pcpick){ PC.pid = d.pcpick; pcRender(); return; }
+  if(d.pcback){ PC.pid = null; pcRender(); setTimeout(() => { const i = $("pcQ"); if(i) i.focus(); }, 30); return; }
+  if(d.pcmark){ haptic(); pcMark(PC.pid, d.pcmark === "1"); if(d.pcmark === "1") showToast(`${pname(PC.pid)} marked out: swaps lined up`); return; }
+  if(d.pcwaiv){ closePcheck(); go("waivers"); return; }
+  if(d.pcfix || d.pcall){
+    const W = pcWhere(PC.pid), plans = W.filter(x => x.where === "start" && !x.locked && x.plan && x.sub && !x.done && (d.pcall || x.lid === d.pcfix)).map(x => x.plan);
+    if(!plans.length) return;
+    const el2 = $("sheet"); if(el2){ el2.dataset.who = ""; el2.hidden = true; }
+    openSlp(slpOn() ? "plan" : "finish", plans);
+  }
+});
+
+/* ---------- entry points ---------- */
+// ask bar: a player's name offers "Where is he starting?" first when the words say out/injured/where
+{ const base = interpret;
+  interpret = function(raw){ const I = base(raw), P = I.players || [];
+    if(P.length === 1 && ownedIn(P[0].id).length){
+      const low = raw.toLowerCase(), urgent = /\b(out|injur\w*|hurt|ruled|inactive|where|starting|lineups?|which|scratch\w*|doubtful|questionable|bench|sit)\b/.test(low);
+      const it = {icon:"lineups", label:`Where is ${P[0].name} starting?`, detail:"Every lineup he's in, with a swap if he's out", run:() => openPcheck(P[0].id), score: 999};
+      if(urgent || raw.trim().split(/\s+/).length <= 3) I.list.unshift(it); else I.list.splice(1, 0, it);
+    }
+    return I; }; }
+JUMPS.push({k:"pcheck", icon:"lineups", label:"Player check", detail:"Which lineups a player is in, and swaps if he's out", words:"player check where starting out injured ruled scratched find lineups which", run:() => openPcheck()});
+// Lineups screen: a find-a-player row under the tabs
+{ const base = viewFix;
+  viewFix = function(){ return base().replace(`<div class="statusline" id="statusline"></div>`, `$&<button class="pcentry glass" data-pcopen="1">${svgI("exposure", 18)}<span class="t"><b>Player check</b><small>Someone just ruled out? See every lineup he's in.</small></span><span class="chev" aria-hidden="true">›</span></button>`); }; }
+
+/* =====================================================================
+   Feel (Nov 29, 2026): small motion and touch feedback that make the app feel alive, using only
+   transforms and opacity so it stays cheap on phones. Every tap already gets a press, a ring and a
+   light haptic (ui2.js); this adds:
+   - success and error haptics on outcomes (a lineup confirmed, a player marked out, a copy, an offer)
+   - pull to refresh on phones, with the FFU mark spinning in
+   - numbers that roll to their new value (trade totals) instead of jumping
+   - players popping into a trade side; sheet lists building in one by one
+   - screen changes that crossfade (old screen fades back, the new one builds in) and Back that
+     returns to where you were scrolled
+   Everything respects Reduce Motion.
+   ===================================================================== */
+const hapticPattern = (() => {
+  const tap = () => { try{ haptic(); }catch(e){} };
+  return kind => {
+    if(navigator.vibrate){ try{ navigator.vibrate(kind === "err" ? [14, 50, 14, 50, 14] : [10, 45, 16]); }catch(e){} return; }
+    tap(); setTimeout(tap, kind === "err" ? 90 : 110); if(kind === "err") setTimeout(tap, 180);   // iOS: two (or three) switch ticks
+  };
+})();
+const hapticOk = () => hapticPattern("ok"), hapticErr = () => hapticPattern("err");
+// outcomes speak through toasts, so the toast decides the feel
+{ const base = showToast;
+  showToast = function(text){ base.apply(this, arguments); const t = String(text || "");
+    if(/^✓|marked out|on for @|copied|sent|saved|is set in sleeper|lineups? set|connected/i.test(t)) hapticOk();
+    else if(/couldn'?t|failed|error|expired|not allowed/i.test(t)) hapticErr(); }; }
+
+/* ---------- numbers that roll ---------- */
+const ROLL = new Map();
+function rollNums(){
+  if(reduceMotion()) { document.querySelectorAll("[data-roll]").forEach(el => ROLL.set(el.dataset.roll, el.textContent)); return; }
+  document.querySelectorAll("[data-roll]").forEach(el => {
+    const k = el.dataset.roll, now = el.textContent, was = ROLL.get(k); ROLL.set(k, now);
+    const a = parseFloat(String(was || "").replace(/[^\d.-]/g, "")), b = parseFloat(now.replace(/[^\d.-]/g, ""));
+    if(was == null || !isFinite(a) || !isFinite(b) || a === b) return;
+    const t0 = performance.now(), dur = 420, fmt = v => Math.round(v).toLocaleString();
+    el.classList.add("rolling");
+    const step = t => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(a + (b - a) * e);
+      if(p < 1) requestAnimationFrame(step); else { el.textContent = now; el.classList.remove("rolling"); } };
+    requestAnimationFrame(step);
+  });
+}
+{ const base = render; render = function(){ const r = base.apply(this, arguments); requestAnimationFrame(rollNums); return r; }; }
+{ const base = renderCB; renderCB = function(){ const r = base.apply(this, arguments); requestAnimationFrame(rollNums); return r; }; }
+
+/* ---------- a player pops into the trade side he was added to ---------- */
+document.addEventListener("click", e => { const a = e.target.closest("[data-tradd]"); if(!a) return; const uid = a.dataset.tradd;
+  requestAnimationFrame(() => requestAnimationFrame(() => { if(reduceMotion()) return; const c = [...document.querySelectorAll(".tchip[data-trrm]")].find(x => x.dataset.trrm.endsWith(":" + uid)); if(c) c.classList.add("pop"); })); }, true);
+
+/* ---------- pull to refresh (touch screens) ---------- */
+(() => {
+  if(!matchMedia("(pointer:coarse)").matches) return;
+  const ind = document.createElement("div"); ind.className = "ptr"; ind.setAttribute("aria-hidden", "true");
+  ind.innerHTML = `<svg class="ffum" viewBox="0 0 120 120"><use href="#ffu-lite"/></svg>`;
+  document.body.appendChild(ind);
+  let y0 = null, armed = false, d = 0;
+  const blocked = t => { const sh = $("sheet"), mn = $("menu"); if((sh && !sh.hidden) || (mn && !mn.hidden) || !S.results.length || S.loading || S.refreshing) return true;
+    for(let n = t; n && n !== document.body; n = n.parentElement) if(n.scrollTop > 0) return true; return false; };
+  const reset = () => { ind.classList.remove("on"); ind.style.transform = ""; ind.style.opacity = ""; armed = false; };
+  addEventListener("touchstart", e => { y0 = (scrollY <= 0 && e.touches.length === 1 && !blocked(e.target)) ? e.touches[0].clientY : null; d = 0; }, {passive:true});
+  addEventListener("touchmove", e => { if(y0 == null) return; const dy = e.touches[0].clientY - y0; if(dy <= 0){ reset(); return; }
+    d = Math.min(120, dy * .5); ind.classList.add("on");
+    ind.style.transform = `translate3d(-50%, ${d}px, 0) rotate(${d * 3}deg) scale(${.6 + Math.min(.4, d / 160)})`; ind.style.opacity = Math.min(1, d / 56);
+    if(d >= 66 && !armed){ armed = true; haptic(); ind.classList.add("armed"); } else if(d < 66 && armed){ armed = false; ind.classList.remove("armed"); } }, {passive:true});
+  addEventListener("touchend", () => { if(y0 == null) return; y0 = null;
+    if(armed){ ind.classList.add("go"); const r = $("refresh"); if(r) r.click();
+      setTimeout(() => { ind.classList.remove("go", "armed"); reset(); }, 1100); }
+    else { ind.classList.remove("armed"); reset(); } }, {passive:true});
+})();
+
+/* ---------- screens crossfade; Back returns to where you were ---------- */
+try{ history.scrollRestoration = "manual"; }catch(e){}
+const SCROLL_AT = {};
+{ const base = go;
+  go = function(view, opts = {}){
+    const prevKey = S.view + (S.view === "team" ? ":" + S.teamLid : "");
+    SCROLL_AT[prevKey] = scrollY;
+    const nextKey = view + (view === "team" ? ":" + (opts.lid || S.teamLid) : "");
+    const run = () => { base(view, opts); if(opts.fromPop && SCROLL_AT[nextKey] != null && !opts.anchor){ const y = SCROLL_AT[nextKey]; scrollTo(0, y); requestAnimationFrame(() => scrollTo(0, y)); } };
+    const can = nextKey !== prevKey && S.results.length && document.startViewTransition && !reduceMotion() && !S.vtGo && S.view !== "loading";
+    if(!can) return run();
+    const de = document.documentElement; de.classList.add("vt-nav"); de.classList.toggle("vt-back", !!opts.fromPop);
+    S.vtGo = true;
+    let vt; try{ vt = document.startViewTransition(() => { try{ run(); } finally{ S.vtGo = false; } }); }catch(e){ S.vtGo = false; de.classList.remove("vt-nav", "vt-back"); return run(); }
+    vt.finished.finally(() => de.classList.remove("vt-nav", "vt-back"));
+  }; }
+
+// sheet lists build in only when a sheet opens, not on every redraw inside it
+{ const sh = $("sheet"); if(sh){ let t = 0; new MutationObserver(() => { if(sh.hidden){ sh.classList.remove("opening"); return; } if(sh.dataset.open === "1") return; sh.dataset.open = "1"; sh.classList.add("opening"); clearTimeout(t); t = setTimeout(() => sh.classList.remove("opening"), 700); })
+  .observe(sh, {attributes:true, attributeFilter:["hidden"]});
+  new MutationObserver(() => { if(sh.hidden) sh.dataset.open = ""; }).observe(sh, {attributes:true, attributeFilter:["hidden"]}); } }
+
+/* =====================================================================
+   Injury Watch (Nov 29, 2026)
+   One place for every injury that touches your lineups this week, built for game-day speed:
+   - Your starters who are Out, Doubtful or Questionable, grouped by kickoff, soonest first, with how
+     many lineups each one is in and whether a healthy bench swap exists.
+   - "Changed today": every status change for a player on your rosters (Q → Out, newly tagged,
+     cleared), newest first, as Sleeper publishes it.
+   - Live: while the app is open, FFU re-reads Sleeper's injury tags every 3 minutes on game days
+     (every 15 otherwise) and on return to the app. A change for one of your starters raises a toast
+     and a haptic, and lines up the swap.
+   - One button fixes every lineup with an Out/Doubtful starter (Finish in Sleeper, or one-tap moves).
+   Status memory is per week and per device; nothing leaves the device.
+   ===================================================================== */
+VIEWS.add("injuries");
+NI.injury = `<path d="M12 21s-7-4.4-7-10.2A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 7 2.8C19 16.6 12 21 12 21z"/><path d="M12 11v4M10 13h4"/>`;
+const INJ = { at:0, busy:false, timer:null, log:null, seen:null, wk:null };
+const INJ_BAD = s => OUT_STATUSES.has(s) || s === "Doubtful";
+const INJ_TAG = {Questionable:"Q", Doubtful:"D", Out:"OUT", IR:"IR", PUP:"PUP", Sus:"SUS", NA:"NA", DNR:"DNR", COV:"COV"};
+function injMem(){
+  if(INJ.wk !== S.week){ INJ.wk = S.week; INJ.seen = store.get(`injSeen:${S.week}`, null); INJ.log = store.get(`injLog:${S.week}`, []); }
+  return INJ;
+}
+function injMine(){ const m = new Set(); for(const r of S.results || []) for(const p of (r.roster && r.roster.players) || []) m.add(p); return m; }
+const injStatus = pid => { const e = S.proj[pid] && S.proj[pid].player; return e && e.injury_status || null; };
+const injKick = pid => { const e = S.proj[pid] && S.proj[pid].player, k = S.kick && S.kick[S.week]; const t = e && e.team && k && k.byTeam && k.byTeam[e.team]; return t && t.ts ? {ts:t.ts} : null; };
+
+// compare today's tags with the last ones this device saw; log the differences
+function injDiff(){
+  const M = injMem(), mine = injMine(), now = {}, changes = [];
+  for(const pid of mine){ const s = injStatus(pid); if(s) now[pid] = s; }
+  if(M.seen){
+    const ids = new Set([...Object.keys(M.seen), ...Object.keys(now)]);
+    for(const pid of ids){ if(!mine.has(pid)) continue; const a = M.seen[pid] || null, b = now[pid] || null; if(a !== b) changes.push({pid, from:a, to:b, at:Date.now()}); }
+  }
+  M.seen = now; store.set(`injSeen:${S.week}`, now);
+  if(changes.length){ M.log = changes.concat(M.log || []).slice(0, 80); store.set(`injLog:${S.week}`, M.log); }
+  return changes;
+}
+// a fresh read of Sleeper's tags (the week's projections carry them) without reloading every league
+async function injCheck(manual){
+  if(INJ.busy || !S.results.length || !S.season || !S.week) return;
+  INJ.busy = true; if(manual) render();
+  try{
+    const pos = ["QB","RB","WR","TE","K","DEF"].map(p => "position%5B%5D=" + p).join("&");
+    const proj = await getJSON(`${API}/projections/nfl/${S.season}/${S.week}?season_type=regular&${pos}`, {cache:"network"});
+    const mine = injMine();
+    for(const e of proj || []){ if(!mine.has(e.player_id) || !e.player) continue; const cur = S.proj[e.player_id];
+      if(cur && cur.player){ cur.player.injury_status = e.player.injury_status || null; cur.player.injury_body_part = e.player.injury_body_part; } }
+    INJ.at = Date.now();
+    const ch = injDiff();
+    if(ch.length){ runAnalysis(); injAnnounce(ch); }
+    render();
+  }catch(e){ if(manual) showToast("Couldn't reach Sleeper. Try again in a moment."); }
+  finally{ INJ.busy = false; if(manual) render(); }
+}
+function injAnnounce(ch){
+  const start = new Set(); for(const r of S.results || []) for(const p of r.current || []) start.add(p);
+  const bad = ch.filter(c => start.has(c.pid) && INJ_BAD(c.to) && !(injKick(c.pid) && injKick(c.pid).ts < Date.now()));
+  if(!bad.length) return;
+  showToast(bad.length === 1 ? `${pname(bad[0].pid)} is now ${bad[0].to}: swaps ready in Injury Watch` : `${bad.length} of your starters just went out: swaps ready in Injury Watch`);
+  try{ hapticErr(); }catch(e){}
+}
+// game day: every 3 minutes while the app is open and visible; otherwise every 15
+function injSchedule(){
+  clearTimeout(INJ.timer);
+  const k = S.kick && S.kick[S.week], soon = k && k.byTeam && Object.values(k.byTeam).some(t => t && t.ts && t.ts - Date.now() < 12 * 36e5 && t.ts - Date.now() > -4 * 36e5);
+  INJ.timer = setTimeout(() => { if(document.visibilityState === "visible") injCheck(false); injSchedule(); }, (soon ? 3 : 15) * 6e4);
+}
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible" && INJ.at && Date.now() - INJ.at > 90e3) injCheck(false); });
+// first full load of the week: set the baseline (or catch what changed since last time), then keep watching
+{ let started = false; const base = render;
+  render = function(){ const r = base.apply(this, arguments);
+    if(!started && S.results.length && S.proj && Object.keys(S.proj).length){ started = true; setTimeout(() => { const ch = injDiff(); if(ch.length) injAnnounce(ch); INJ.at = Date.now(); injSchedule(); }, 1500); }
+    return r; }; }
+
+/* ---------- the screen ---------- */
+function injStarters(){
+  // every starter with a tag, once, with the lineups he's in
+  const by = {};
+  for(const r of S.results || []){
+    if(!r.current || r.sev === "off" || r.bestBall) continue;
+    r.current.forEach((pid, i) => { if(!pid || pid === "0") return; const f = r._c && r._c[pid]; if(!f || !f.status || f.locked) return;
+      const x = by[pid] ||= {pid, f, st:f.status, leagues:[], subs:0, k:injKick(pid)};
+      const k = r.moves ? r.moves.outs.findIndex(o => o && o.pid === pid) : -1, sub = k >= 0 ? r.moves.ins[k] : null;
+      x.leagues.push({r, slot: SLOT_LABEL[r.slots[i]] || r.slots[i], sub, done: isDone(r.league.league_id)}); if(sub) x.subs++; });
+  }
+  return Object.values(by);
+}
+function injRow(x){
+  const tag = INJ_TAG[x.st] || x.st, bad = INJ_BAD(x.st) || x.f.marked, e = S.proj[x.pid] && S.proj[x.pid].player || {};
+  const n = x.leagues.length, todo = x.leagues.filter(l => !l.done).length;
+  return `<button class="injrow ${bad ? "bad" : "q"}" data-pcpick-open="${esc(x.pid)}">
+    <span class="injtag ${bad ? "bad" : "q"}">${esc(x.f.marked ? "OUT" : tag)}</span>
+    <span class="t"><b>${esc(x.f.full)}</b><small>${esc([e.position, e.team].filter(Boolean).join(" · "))}${e.injury_body_part ? ` · ${esc(e.injury_body_part)}` : ""} · starting in ${n}${todo < n ? ` (${n - todo} set)` : ""}</small></span>
+    <span class="injfix">${bad ? (x.subs ? `<em>${x.subs === n ? "Swap ready" : `${x.subs} of ${n} swaps`}</em>` : `<em class="w">No bench sub</em>`) : `<em class="q">Watch</em>`}</span><span class="chev" aria-hidden="true">›</span></button>`;
+}
+function viewInjuries(){
+  const M = injMem(), all = injStarters(), bad = all.filter(x => INJ_BAD(x.st) || x.f.marked), q = all.filter(x => !bad.includes(x));
+  const fixPlans = S.results.filter(r => r.moves && r.current && !isDone(r.league.league_id) && r.moves.outs.some((o, i) => o && r.moves.ins[i] && (INJ_BAD(o.status) || o.marked))).map(lineupPlan).filter(Boolean);
+  const slots = {}; for(const x of all){ const key = x.k ? x.k.ts : 9e15; (slots[key] ||= []).push(x); }
+  const keys = Object.keys(slots).map(Number).sort((a, b) => a - b);
+  const when = ts => ts >= 9e15 ? "Kickoff time unknown" : kickLabel({ts});
+  const inact = ts => ts >= 9e15 ? "" : ` · inactives about ${new Date(ts - 90 * 6e4).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}`;
+  const ago = INJ.at ? Math.max(0, Math.round((Date.now() - INJ.at) / 6e4)) : null;
+  let h = `<section class="pagehead">${backBtn("home", "Home")}<h1 class="h1">Injury Watch</h1>
+    <div class="sub">Every injured or questionable starter in your lineups this week, by kickoff. FFU re-checks Sleeper's injury tags every few minutes on game day while the app is open.</div></section>
+    <div class="injlive"><span class="livedot"></span><span>${INJ.busy ? "Checking Sleeper…" : ago == null ? "Watching for changes" : `Checked ${ago === 0 ? "just now" : `${ago} min ago`}`}</span><button class="ghost sm" data-injcheck="1" ${INJ.busy ? "disabled" : ""}>Check now</button></div>`;
+  if(fixPlans.length) h += `<button class="cbtn wide injall" data-injfixall="1">Fix ${fixPlans.length} lineup${fixPlans.length > 1 ? "s" : ""}</button><p class="sub injnote" style="margin-top:0">Every lineup with an out or doubtful starter and a healthy bench swap.</p>`;
+  if(!all.length) h += `<div class="glass ccempty">No starter in any of your lineups has an injury tag right now.</div>`;
+  for(const k of keys){
+    const list = slots[k].sort((a, b) => (INJ_BAD(b.st) || b.f.marked) - (INJ_BAD(a.st) || a.f.marked) || b.leagues.length - a.leagues.length);
+    h += `<section class="injslot"><div class="injhead"><b>${esc(when(k))}</b><small>${list.length} starter${list.length > 1 ? "s" : ""}${inact(k)}</small></div>${list.map(injRow).join("")}</section>`;
+  }
+  if(q.length && bad.length) h += `<p class="sub injnote">Questionable players usually get a final call when inactives are announced, about 90 minutes before kickoff. Tap one to bench him everywhere if the news is bad.</p>`;
+  const log = (M.log || []).filter(c => injMine().has(c.pid)).slice(0, 25);
+  h += `<section class="injlog"><div class="lab">Changed this week</div>${log.length ? log.map(c => { const to = c.to ? (INJ_TAG[c.to] || c.to) : "Cleared", fr = c.from ? (INJ_TAG[c.from] || c.from) : "No tag";
+      return `<button class="injch" data-pcpick-open="${esc(c.pid)}"><span class="tm">${new Date(c.at).toLocaleTimeString([], {weekday:"short", hour:"numeric", minute:"2-digit"})}</span><span class="t"><b>${esc(pname(c.pid))}</b><small>${esc(fr)} → <span class="${c.to && INJ_BAD(c.to) ? "bad" : c.to ? "q" : "ok"}">${esc(to)}</span></small></span></button>`; }).join("")
+    : `<p class="sub">Nothing yet. Changes to any player on your rosters show up here as Sleeper publishes them.</p>`}</section>`;
+  return h;
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-injcheck],[data-injfixall],[data-pcpick-open]"); if(!el) return;
+  if(el.dataset.injcheck){ injCheck(true); return; }
+  if(el.dataset.pcpickOpen){ openPcheck(el.dataset.pcpickOpen); return; }
+  if(el.dataset.injfixall){
+    const plans = S.results.filter(r => r.moves && r.current && !isDone(r.league.league_id) && r.moves.outs.some((o, i) => o && r.moves.ins[i] && (INJ_BAD(o.status) || o.marked))).map(lineupPlan).filter(Boolean);
+    if(plans.length) openSlp(slpOn() ? "plan" : "finish", plans);
+  }
+});
+
+/* ---------- where it lives ---------- */
+for(const g of CC_TOOLS) if(g[0] === "Game day"){ const i = g[1].findIndex(t => t[0] === "fix"); g[1].splice(i + 1, 0, ["injuries", "Injury Watch", "injury", "#FF8A9E", {go:"injuries"}]); }
+{ const st = WSTAGES.find(s => s.id === "game"); if(st && !st.tools.includes("injuries")) st.tools.unshift("injuries"); }
+WTOOL.injuries = {d:"Injuries, live", what:"Every injured or questionable starter in your lineups, by kickoff, with swaps lined up. Re-checks Sleeper's injury tags every few minutes on game day.", when:"Game-day morning, and whenever news breaks.", steps:["Open it before the first kickoff", "Tap a player to see every lineup he's in", "Fix all lineups with an out starter in one go"]};
+JUMPS.unshift({k:"injuries", icon:"injury", label:"Injury Watch", detail:"Injured and questionable starters, live", words:"injury injuries injured hurt out questionable doubtful inactive inactives status news report watch", run:() => go("injuries")});
+if(typeof RELATED !== "undefined"){ RELATED.injuries = ["fix", "run", "live"]; }
+{ const base = ccBadge; ccBadge = function(id){ if(id === "injuries" && S.results.length){ const n = injStarters().filter(x => INJ_BAD(x.st) || x.f.marked).length; return n ? `<span class="ccb crit">${n}</span>` : ""; } return base(id); }; }
+{ const base = toolStatus; toolStatus = function(id){ if(id !== "injuries") return base(id); const a = injStarters(), b = a.filter(x => INJ_BAD(x.st) || x.f.marked).length, q = a.length - b;
+    return b ? {t:`${b} out · ${q} questionable`, hot:"crit"} : q ? {t:`${q} questionable starter${q > 1 ? "s" : ""}`, hot:"warn"} : {t:"No injured starters"}; }; }
+// Lineups: a row to Injury Watch next to Player check
+{ const base = viewFix; viewFix = function(){ return base().replace(`<button class="pcentry glass" data-pcopen="1">`, `<button class="pcentry glass" data-go="injuries">${svgI("injury", 18)}<span class="t"><b>Injury Watch</b><small>Injured and questionable starters, by kickoff, checked live.</small></span><span class="chev" aria-hidden="true">›</span></button>$&`); }; }
+
+// ask bar tuning (Nov 29), from a test of 35 differently worded questions
+JUMPS.push(
+  {k:"live", icon:"live", label:"Live scores", detail:"Every matchup you're in, live", words:"live scores score scoring now winning losing", run:() => go("live")},
+  {k:"matchups", icon:"diagnose", label:"Matchup preview", detail:"Your chance to win each matchup this week", words:"matchup matchups win odds chance opponent projected", run:() => go("matchups")},
+  {k:"weather", icon:"weather", label:"Weather Watch", detail:"Wind, rain and snow for your starters' games", words:"weather wind rain snow cold forecast", run:() => go("weather")});
+{ const base = interpret;
+  interpret = function(raw){ const low = raw.toLowerCase().replace(/[’‘]/g, "'"), I = base(raw);
+    const item = (j, extra) => Object.assign({icon:j.icon, label:j.label, detail:j.detail, run:j.run, score:999}, extra || {});
+    const J = k => JUMPS.find(j => j.k === k);
+    // "who's hurt / who's out / any injuries": the injury list, never a player whose name looks like the word (Jalen Hurts)
+    const injQ = /\b(injur\w*|questionable|doubtful|inactives?|injury report|ruled out|game[- ]?time decisions?|status updates?)\b/.test(low) || /\b(who'?s|who is|whos|anyone|any(body)?|which)\b.*\b(hurt|out|injured|banged up|limited)\b/.test(low);
+    if(injQ){ const named = (I.players || []).filter(p => !/\b(hurts?|out)\b/i.test(p.name) || !/\b(who'?s|who is|whos|any)\b/.test(low));
+      if(!named.length){ I.players = []; I.list = I.list.filter(x => !/^Where is |^Sell |^Buy /.test(x.label)); I.list.unshift(item(J("injuries"))); } }
+    // "is he playing / active / healthy?": the player check
+    const P = I.players || [];
+    if(P.length === 1 && /\b(playing|play today|active|healthy|available|suit(ing)? up|status|injured|hurt|out)\b/.test(low) && typeof openPcheck === "function"){
+      I.list = I.list.filter(x => !/^Where is /.test(x.label)); I.list.unshift({icon:"lineups", label:`Is ${P[0].name} playing? Where he's starting`, detail:"His injury tag and every lineup he's in", run:() => openPcheck(P[0].id), score:999}); }
+    // offers: "did anyone accept / respond"
+    if(/\b(accept\w*|declin\w*|reject\w*|respond\w*|replied|answer\w*|counter\w*)\b/.test(low) && /\b(trade|offer|deal)s?\b/.test(low)){ const o = JUMPS.find(j => j.k === "offers"); if(o) I.list.unshift(item(o)); }
+    // "how am I doing / will I win": live scores during games, the matchup preview otherwise
+    if(/\b(how am i doing|how'?m i doing|am i winning|will i win|my matchups?|win this week|chance(s)? to win|who am i playing)\b/.test(low)) I.list.unshift(item(J(typeof LIVE !== "undefined" && LIVE.anyLive ? "live" : "matchups")));
+    // the generic fallback gives way to a screen whose words match
+    if(!I.list.length || /^Open the crystal ball$/.test(I.list[0].label)){
+      if(/\b(what'?s (going on|up|new)|anything (i|to) (need|do)|what needs|help|where do i start)\b/.test(low)) I.list.unshift({icon:"brief", label:"What needs you this week", detail:"Your week brief: injuries, matchups and moves", run:() => go("brief"), score:999});
+      else { const j = jumpMatches(raw)[0]; if(j && j.s >= 3) I.list.unshift(item(j)); }
+    }
+    const seen = new Set(); I.list = I.list.filter(x => x && !seen.has(x.label) && seen.add(x.label));
+    return I; }; }
+
+/* =====================================================================
+   Game-day alerts + week label (Nov 29, 2026)
+   Alerts: phone notifications through the installed app (Web Push). A scheduled check (/api/push,
+   every 3 minutes from Supabase) sends one when a starter is newly ruled Out/Doubtful before his game,
+   and a heads-up about 2 hours before each kickoff slot. Turn on in Injury Watch or Settings.
+   On iPhone this needs FFU added to the Home Screen (Apple only allows web notifications there).
+   Week label: the week switcher is a small "Wk 12" label; tap it for the arrows.
+   ===================================================================== */
+const PUSH = {
+  ok: () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window,
+  ios: () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1),
+  installed: () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true,
+  sub: null, busy: false, msg: null,
+};
+async function pushState(){
+  if(!PUSH.ok()) return PUSH.ios() && !PUSH.installed() ? "install" : "unsupported";
+  if(Notification.permission === "denied") return "denied";
+  try{ const reg = await navigator.serviceWorker.ready; PUSH.sub = await reg.pushManager.getSubscription(); }catch(e){ PUSH.sub = null; }
+  return PUSH.sub && store.get("pushOn", false) ? "on" : "off";
+}
+const b64ToU8 = s => { const b = atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+async function pushOn(){
+  if(PUSH.busy) return; PUSH.busy = true; PUSH.msg = null; pushPaint();
+  try{
+    if(!S.userId) throw new Error("Connect your Sleeper username first.");
+    const perm = await Notification.requestPermission();
+    if(perm !== "granted") throw new Error(perm === "denied" ? "Notifications are blocked for FFU. Turn them on in your phone's Settings, then try again." : "Notifications weren't allowed.");
+    const { key } = await (await fetch("/api/push?op=key")).json();
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if(!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(key) });
+    const r = await fetch("/api/push?op=subscribe", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sub: sub.toJSON(), user_id: S.userId, username: S.username || "" }) });
+    if(!r.ok) throw new Error("FFU couldn't save this device. Try again in a moment.");
+    PUSH.sub = sub; store.set("pushOn", true); showToast("✓ Game-day alerts on");
+    fetch("/api/push?op=test", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }) }).catch(() => {});
+  }catch(e){ PUSH.msg = e.message || "Something went wrong."; }
+  finally{ PUSH.busy = false; pushPaint(); }
+}
+async function pushOff(){
+  PUSH.busy = true; pushPaint();
+  try{ const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+    if(sub){ await fetch("/api/push?op=unsubscribe", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }) }).catch(() => {}); await sub.unsubscribe().catch(() => {}); }
+    store.set("pushOn", false); PUSH.sub = null; showToast("Game-day alerts off");
+  }finally{ PUSH.busy = false; pushPaint(); }
+}
+async function pushTest(){
+  if(!PUSH.sub) return;
+  const r = await fetch("/api/push?op=test", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ endpoint: PUSH.sub.endpoint }) }).catch(() => null);
+  showToast(r && r.ok ? "✓ Test sent: it should arrive in a few seconds" : "Couldn't send a test right now");
+}
+// the card (Injury Watch) and the row (Settings) fill themselves in once the state is known
+function pushCard(){ return `<section class="pushcard glass" id="pushCard" aria-live="polite"><div class="pc-t"><b>Game-day alerts</b><small>Checking…</small></div></section>`; }
+function pushRow(){ return `<div class="srow" id="pushRow"><span>Game-day alerts<small style="display:block;color:var(--ink-3)">Checking…</small></span></div>`; }
+async function pushPaint(){
+  const st = await pushState(), card = $("pushCard"), row = $("pushRow");
+  const lead = {
+    on: "On for this device. You'll get a notification when a starter is ruled out, and a heads-up about 2 hours before each kickoff window.",
+    off: "A notification when one of your starters is ruled out before his game, and a heads-up about 2 hours before each kickoff window.",
+    install: "On iPhone, add FFU to your Home Screen first: tap Share, then Add to Home Screen, and open FFU from there.",
+    denied: "Notifications are blocked for FFU. Turn them on in your phone's Settings for FFU, then come back.",
+    unsupported: "This browser can't show notifications from websites. Try FFU in Safari (added to the Home Screen) or Chrome."
+  }[st];
+  const btn = PUSH.busy ? `<button class="ghost sm" disabled>Working…</button>`
+    : st === "on" ? `<button class="ghost sm" data-pushtest="1">Send a test</button><button class="ghost sm" data-pushoff="1">Turn off</button>`
+    : st === "off" ? `<button class="cbtn sm" data-pushon="1">Turn on</button>` : "";
+  if(card){ card.className = `pushcard glass ${st}`; card.innerHTML = `<div class="pc-t"><b>${st === "on" ? "✓ " : ""}Game-day alerts</b><small>${esc(lead)}</small>${PUSH.msg ? `<small class="pc-err">${esc(PUSH.msg)}</small>` : ""}</div><div class="pc-b">${btn}</div>`; }
+  if(row){ row.innerHTML = `<span>Game-day alerts<small style="display:block;color:var(--ink-3)">${st === "on" ? "On for this device" : st === "off" ? "Starters ruled out, and kickoff heads-ups" : esc(lead)}</small>${PUSH.msg ? `<small style="display:block;color:#FF9A9D">${esc(PUSH.msg)}</small>` : ""}</span>${btn}`; }
+}
+document.addEventListener("click", e => { const el = e.target.closest("[data-pushon],[data-pushoff],[data-pushtest]"); if(!el) return;
+  if(el.dataset.pushon) pushOn(); else if(el.dataset.pushoff) pushOff(); else pushTest(); });
+// put the card on Injury Watch and the row in Settings
+{ const base = viewInjuries; viewInjuries = function(){ const h = base(), i = h.indexOf(`<div class="injlive">`); setTimeout(pushPaint, 0); return i < 0 ? h + pushCard() : h.slice(0, i) + pushCard() + h.slice(i); }; }
+if(typeof slpSettingsRow === "function"){ const base = slpSettingsRow; slpSettingsRow = function(){ setTimeout(pushPaint, 0); return pushRow() + base(); }; }
+
+/* ---------- open the right screen from a notification ---------- */
+function ffuGoTo(v){ if(!v || !VIEWS.has(v)) return; const t = () => { if(S.results.length) go(v); else setTimeout(t, 600); }; t(); }
+{ const q = new URLSearchParams(location.search).get("go"); if(q){ ffuGoTo(q); try{ history.replaceState(null, "", location.pathname + location.hash); }catch(e){} } }
+if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if(e.data && e.data.ffuGo) ffuGoTo(e.data.ffuGo); });
+
+/* ---------- week label: small until you need the arrows ---------- */
+(() => {
+  const w = $("wkctl"), lab = $("wklabel"); if(!w || !lab) return;
+  w.classList.add("wkmini"); lab.setAttribute("role", "button"); lab.setAttribute("tabindex", "0"); lab.setAttribute("aria-label", "Change week");
+  let t = 0; const close = () => w.classList.remove("open");
+  const open = () => { w.classList.add("open"); clearTimeout(t); t = setTimeout(close, 5000); };
+  lab.addEventListener("click", () => w.classList.contains("open") ? close() : open());
+  lab.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); open(); } });
+  w.addEventListener("click", e => { if(e.target.closest("button")) open(); });
+  document.addEventListener("click", e => { if(!w.contains(e.target)) close(); });
+})();
 
 SPACE.init();
 ORB.init();

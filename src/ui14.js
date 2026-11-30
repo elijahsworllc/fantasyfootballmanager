@@ -33,6 +33,8 @@ function hbFeed(){
       for(const m of (typeof ccMovers === "function" ? ccMovers() : []).slice(0, 4))
         items.push(`<button data-go="rankings"><i class="${m.p > 0 ? "g" : "r"}"></i>${esc(m.name)} <b class="${m.p > 0 ? "up" : "dn"}">${m.p > 0 ? "▲ +" : "▼ "}${Math.round(m.p * 100)}%</b> in 30 days</button>`);
       const open = typeof INBOX !== "undefined" ? INBOX.all().filter(x => x.status === "open").length : 0;
+      const tws = typeof twSoon === "function" ? twSoon() : [];
+      if(tws.length) items.push(`<button data-go="trades"><i class="${tws[0].w.urg === "now" ? "r" : "a"}"></i>Trade deadline · <b>${esc(tws[0].name)}</b> closes in ${tws[0].w.left != null ? twLeft(tws[0].w.left) : "this week"}${tws.length > 1 ? ` · +${tws.length - 1} more` : ""}</button>`);
       if(open) items.push(`<button data-go="offers"><i class="v"></i><b>${open} offer${open > 1 ? "s" : ""}</b> waiting on an answer</button>`);
       const wi = typeof stepInfo === "function" ? stepInfo("waivers") : null;
       if(wi && wi.line) items.push(`<button data-go="waivers"><i class="g"></i>Waivers · <b>${esc(wi.line)}</b></button>`);
@@ -83,7 +85,7 @@ setTimeout(hbFly, 6000);
 function hbFit(){
   const m = $("markBtn"), hl = m && m.querySelector(".hl"); if(!hl || !m.clientWidth) return;
   hl.style.fontSize = "";
-  const avail = m.clientWidth - 6, w = hl.scrollWidth;
+  const ic = m.querySelector(".hm"), avail = m.clientWidth - 6 - (ic ? ic.getBoundingClientRect().width + 10 : 0), w = hl.scrollWidth;
   if(w > avail) hl.style.fontSize = Math.max(15, parseFloat(getComputedStyle(hl).fontSize) * avail / w) + "px";
 }
 window.addEventListener("resize", hbFit, {passive: true});
@@ -92,4 +94,4 @@ try{ document.fonts.ready.then(hbFit); }catch(e){}
 // the hologram flickers on when the header first appears, and again when you tap it
 function hbFlicker(){ const m = $("markBtn"); if(!m || reduceMotion()) return; m.classList.remove("flick"); void m.offsetWidth; m.classList.add("flick"); }
 document.addEventListener("click", e => { if(e.target.closest("#markBtn")) hbFlicker(); }, true);
-{ const top = $("top"); if(top){ let seen = !top.hidden; new MutationObserver(() => { if(!top.hidden && !seen){ seen = true; hbFit(); hbFlicker(); headerStatus(); hbTuck(); } else if(top.hidden) seen = false; }).observe(top, {attributes: true, attributeFilter: ["hidden"]}); } }
+{ const top = $("top"); if(top){ let seen = !top.hidden; new MutationObserver(() => { if(!top.hidden && !seen){ seen = true; requestAnimationFrame(() => { hbFit(); hbFlicker(); headerStatus(); hbTuck(); }); } else if(top.hidden) seen = false; }).observe(top, {attributes: true, attributeFilter: ["hidden"]}); } }
