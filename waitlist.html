@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fantasy Football Universe · Join the waitlist</title>
+<meta name="description" content="Every league, one screen: lineups, trades and playoff odds for all your fantasy football leagues, with projections from the betting markets next to Sleeper's. Join the waitlist.">
+<meta property="og:title" content="Fantasy Football Universe">
+<meta property="og:description" content="Every league, one screen. Join the waitlist.">
+<meta property="og:image" content="https://fantasyfootballuniverse.com/brand/app-icon-1024.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="legal.css">
+<style>
+.hero{display:grid;gap:14px;justify-items:start;padding:28px 0 8px}
+.mark{width:72px;height:72px}
+.hero h1{font-size:52px;line-height:1.02;margin:0;background:linear-gradient(100deg,#46E6F5,#9B7BFF 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{font-size:18px;color:var(--ink-2);max-width:56ch;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:22px 0}
+.feat{margin:0}.feat b{display:block;font:700 16px "Space Grotesk",Inter,sans-serif;color:var(--ink);margin-bottom:4px}.feat p{font-size:14px;margin:0}
+.join h2{margin:0 0 6px}
+.form{display:grid;gap:12px;margin-top:12px}
+.form label{display:grid;gap:5px;font-size:13px;color:var(--ink-3);font-weight:600}
+.form input[type=email],.form input[type=text]{font:15px Inter,system-ui,sans-serif;color:var(--ink);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%}
+.form input:focus{outline:2px solid var(--cyan);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--ink-2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.chips input{accent-color:#46E6F5}
+.chips label:has(input:checked){border-color:var(--cyan);color:var(--ink);background:rgba(70,230,245,.08)}
+.btn{font:700 16px "Space Grotesk",Inter,sans-serif;color:#04121A;background:linear-gradient(100deg,#46E6F5,#9B7BFF);border:0;border-radius:12px;padding:13px 20px;cursor:pointer;justify-self:start}
+.btn[disabled]{opacity:.6;cursor:wait}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.msg{font-size:14px;margin:0}.msg.ok{color:var(--ok)}.msg.err{color:#FF8A8A}
+.done{display:none}.join.sent .done{display:block}.join.sent .form{display:none}
+.try{margin-top:8px}
+footer{margin-top:32px;font-size:13px;color:var(--ink-3)}footer a{color:var(--ink-2)}
+@media (max-width:560px){.hero h1{font-size:40px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<section class="hero">
+  <img class="mark" src="brand/logo.svg" alt="">
+  <h1>Every league.<br>One screen.</h1>
+  <p class="lead">Fantasy Football Universe checks every lineup, prices every trade and runs your playoff odds across all your leagues at once, with projections from the betting markets next to Sleeper's, scored in each league's own settings.</p>
+</section>
+
+<div class="grid">
+  <article class="card feat"><b>Every lineup problem, caught early</b><p>Inactive starters, bye weeks and better bench options across all your leagues before kickoff, with game-day alerts and the exact moves to make.</p></article>
+  <article class="card feat"><b>Projections from the markets</b><p>Thousands of prediction-market lines turned into expected yards, catches and touchdowns, scored in each league's own rules, with a weekly track record against Sleeper's.</p></article>
+  <article class="card feat"><b>Trades that make sense for both sides</b><p>Values from hundreds of thousands of real trades, every offer re-simulated for your playoff odds and theirs, plus what each league-mate actually pays.</p></article>
+  <article class="card feat"><b>Contend or rebuild, with the numbers</b><p>A thousand simulated seasons per league: playoff and title odds, and a clear direction for every team you run.</p></article>
+</div>
+
+<section class="card join" id="join">
+  <h2>Join the waitlist</h2>
+  <p>We're opening FFU to everyone for the 2027 season. Sleeper leagues work today; tell us where else you play so we know what to connect next.</p>
+  <form class="form" id="wl" novalidate>
+    <label>Email<input type="email" name="email" autocomplete="email" required placeholder="you@example.com"></label>
+    <label>Sleeper username <span style="font-weight:400">(optional)</span><input type="text" name="sleeper" autocomplete="off" placeholder="your_username"></label>
+    <div><div style="font-size:13px;color:var(--ink-3);font-weight:600;margin-bottom:6px">Where do you play?</div>
+      <div class="chips">
+        <label><input type="checkbox" name="platforms" value="sleeper" checked>Sleeper</label>
+        <label><input type="checkbox" name="platforms" value="espn">ESPN</label>
+        <label><input type="checkbox" name="platforms" value="yahoo">Yahoo</label>
+        <label><input type="checkbox" name="platforms" value="mfl">MFL</label>
+        <label><input type="checkbox" name="platforms" value="fantrax">Fantrax</label>
+        <label><input type="checkbox" name="platforms" value="nfl">NFL.com</label>
+        <label><input type="checkbox" name="platforms" value="other">Other</label>
+      </div></div>
+    <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <button class="btn" type="submit">Join the waitlist</button>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    <p class="note">We'll only email you about FFU. <a href="privacy.html">Privacy Policy</a></p>
+  </form>
+  <div class="done">
+    <p class="msg ok"><b>You're on the list.</b> We'll email you when FFU opens.</p>
+    <p class="try">Play on Sleeper? You can try it now: <a href="/">open Fantasy Football Universe</a> and enter your username.</p>
+  </div>
+</section>
+
+<footer><a href="/">App</a> · <a href="developers.html">Data API</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="mailto:hello@fantasyfootballuniverse.com">hello@fantasyfootballuniverse.com</a></footer>
+</main>
+<script>
+const API = /^(localhost|127\.0\.0\.1|(www\.)?fantasyfootballuniverse\.com|.*\.vercel\.app)$/.test(location.hostname) ? "" : "https://fantasyfootballuniverse.com";
+const f = document.getElementById("wl"), msg = document.getElementById("msg"), btn = f.querySelector("button");
+f.addEventListener("submit", async e => {
+  e.preventDefault(); msg.className = "msg"; msg.textContent = "";
+  const d = new FormData(f), email = String(d.get("email") || "").trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) { msg.className = "msg err"; msg.textContent = "Enter a real email address."; return; }
+  btn.disabled = true; btn.textContent = "Joining…";
+  try {
+    const r = await fetch(API + "/api/app/waitlist", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, sleeper: d.get("sleeper"), platforms: d.getAll("platforms"), website: d.get("website"), ref: new URLSearchParams(location.search).get("ref") || document.referrer.slice(0, 40) }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "Something went wrong. Try again in a minute.");
+    document.getElementById("join").classList.add("sent");
+  } catch (err) { msg.className = "msg err"; msg.textContent = err.message; btn.disabled = false; btn.textContent = "Join the waitlist"; }
+});
+</script>
+</body>
+</html>

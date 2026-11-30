@@ -268,6 +268,13 @@ Decision: FFU's own market values, built from trades in our users' leagues, repl
 - The Polymarket filter now also keeps events hung off a game slug (e.g. a separate player-props event); the Nov 15 snapshot had no Polymarket player props, and the run log now counts markets by type to confirm.
 - Next: test market-implied projections against actual scoring.
 
+## Launch groundwork (Nov 30, 2026)
+- **Privacy Policy and Terms** (`privacy.html`, `terms.html`, shared `legal.css`): drafts written against what the code actually does (device storage, optional account / push / one-tap moves, the Sleeper relay that stores nothing, data-API sign-ups, the waitlist, the public-data trade database and manager profiles, the services the browser talks to). Bracketed placeholders (legal name, state, county, dates, refund terms) to fill in and a lawyer's review before launch.
+- **Opt-out** (promised in the policy): Sleeper user ids in the private `ffu_optout` table are treated like excluded accounts by the crawl (trades leave the database and every fit) and get no manager profile (existing profile deleted nightly).
+- **Waitlist** (`waitlist.html`, `/api/app/waitlist`, private `waitlist` table): email, optional Sleeper username, platforms played (to rank which platforms to connect next), referral source (`?ref=`). Honeypot plus 5 sign-ups per IP per day; signing up again updates the entry.
+- Links: the connect screen (Join the waitlist · Privacy · Terms) and the developers page.
+- New SQL in `backend/supabase-ffu.sql` (safe to re-run): `ffu_optout`, `waitlist`.
+
 ## Next up (proposed order)
 1. **Payout spots per league** — read payouts from the league's early chat/description, or a per-league override, so bubble risk means "one spot out of the money."
 2. **Market data beyond your leagues** — FantasyCalc trade database (needs permission for commercial use) or our own crawl of public Sleeper dynasty leagues for comps.

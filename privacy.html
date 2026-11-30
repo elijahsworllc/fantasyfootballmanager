@@ -1,0 +1,87 @@
+<!doctype html>
+<!-- DRAFT (Nov 30, 2026): fill in the bracketed placeholders and have a lawyer review before this goes live. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Privacy Policy · Fantasy Football Universe</title>
+<meta name="description" content="What Fantasy Football Universe collects, why, and the choices you have.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="legal.css">
+</head>
+<body>
+<main class="wrap">
+<p class="top"><a href="/">← Fantasy Football Universe</a></p>
+<h1>Privacy Policy</h1>
+<p class="note">Effective [date]. Fantasy Football Universe ("FFU", "we") is operated by [Company legal name], [State]. Questions: <a href="mailto:hello@fantasyfootballuniverse.com">hello@fantasyfootballuniverse.com</a>.</p>
+
+<section class="card"><h2>The short version</h2>
+<ul>
+<li>You can use FFU with just your Sleeper username. It's stored on your device, and your leagues are read from Sleeper's public data straight from your browser.</li>
+<li>An account, push alerts and one-tap Sleeper moves are optional. Each one stores only what it needs, listed below.</li>
+<li>We never see or store your Sleeper password. For one-tap moves, your Sleeper session stays on your device and passes through our relay without being stored or logged.</li>
+<li>We don't sell your personal information, and there are no advertising trackers.</li>
+<li>Our trade database is built from public Sleeper league data and identifies managers only by Sleeper user ID. You can ask us to leave you out.</li>
+</ul></section>
+
+<h2>What we collect, and why</h2>
+<div class="card wide"><table>
+<thead><tr><th>When</th><th>What</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>You use the app</td><td>Your Sleeper username, settings, rankings, team directions and the trade offers you log, all saved on your device (browser storage).</td><td>To show your leagues and remember your choices. None of this reaches us unless you create an account.</td></tr>
+<tr><td>You create an account (optional)</td><td>Email address and password (handled by Supabase Auth; we never see the password), plus the app data above, synced to your account.</td><td>To keep your setup the same across your devices.</td></tr>
+<tr><td>You turn on push alerts (optional)</td><td>Your browser's push subscription, your Sleeper user ID and username, a copy of your rosters and lineups, and which alerts were sent.</td><td>To warn you about lineup problems (for example an inactive starter) before kickoff, without sending the same alert twice.</td></tr>
+<tr><td>You use one-tap Sleeper moves (optional beta)</td><td>Your Sleeper session token stays on your device. When you make a move, the request passes through our relay to Sleeper. The relay doesn't store or log the token or the request.</td><td>Browsers can't send requests to Sleeper from another site, so the relay forwards them.</td></tr>
+<tr><td>You join the waitlist</td><td>Email address, and optionally your Sleeper username and the platforms you play on.</td><td>To tell you when FFU opens and which platforms to support first.</td></tr>
+<tr><td>You request a data API key</td><td>Email, name, project, website and intended use; a one-way hash of your IP address; your key, stored only as a hash; daily call counts.</td><td>To issue and limit keys and prevent abuse.</td></tr>
+<tr><td>Anyone visits the site</td><td>Standard server logs kept by our host (Vercel), such as IP address, browser type and the pages requested.</td><td>To run and secure the service.</td></tr>
+</tbody></table></div>
+
+<h2>The FFU trade database</h2>
+<div class="card">
+<p>To price players and picks from real trades, we read <strong>public</strong> data from Sleeper's API: league settings, completed trades (players, picks and FAAB moved) and which Sleeper user ID owns each roster. From those trades we build manager trading profiles (how often someone trades, what they buy and sell, how they price deals), keyed by Sleeper user ID. We don't collect names, emails or league chat for this.</p>
+<p>Profiles are shown to your league-mates in the app, and the database (values, trades and profiles) may be licensed to other fantasy platforms through the FFU data API. To have your Sleeper user ID left out of profiles and the database, email us from any address and tell us your Sleeper username. We'll exclude it from the next nightly build.</p>
+</div>
+
+<h2>Services we use</h2>
+<div class="card">
+<p>Your browser talks to these directly when you use the app: Sleeper (your leagues), FantasyCalc and DynastyProcess (player values), ESPN (schedules and game clocks), the National Weather Service and Open-Meteo (game forecasts), and our own API on Vercel. Our servers use Supabase (accounts and private data storage), Vercel (hosting) and GitHub (code and public market-price history), and read public prediction-market prices from Kalshi and Polymarket. Each has its own privacy policy. We send them only what the feature needs.</p>
+</div>
+
+<h2>What we don't do</h2>
+<div class="card"><ul>
+<li>We don't sell or rent your personal information, or share it for advertising.</li>
+<li>We don't use advertising or cross-site tracking cookies. The app keeps your data in your own browser's storage.</li>
+<li>We don't read your Sleeper messages or ask for your Sleeper password.</li>
+</ul></div>
+
+<h2>How long we keep it</h2>
+<div class="card"><ul>
+<li>Account data: until you delete your account.</li>
+<li>Push subscriptions: until you turn alerts off or the subscription stops working.</li>
+<li>Waitlist entries: until launch plus 12 months, or until you ask us to remove yours.</li>
+<li>Trade database: recent trades (about 120 days) in our database; the current season in private storage files.</li>
+<li>API keys: until revoked; daily call counts are kept to show each key's usage.</li>
+<li>Server logs: per our host's standard retention.</li>
+</ul></div>
+
+<h2>Your choices</h2>
+<div class="card">
+<p><strong>Delete your account</strong> in the app: Account → Delete (tap twice). This removes your account and your synced data. To clear what's on your device, clear this site's data in your browser.</p>
+<p><strong>Ask us</strong> to access, correct or delete your information, to remove you from the waitlist, or to leave your Sleeper user ID out of the trade database: <a href="mailto:hello@fantasyfootballuniverse.com">hello@fantasyfootballuniverse.com</a>. Depending on where you live (for example California or the EU/UK), you may have further rights under local law, and we'll honor them.</p>
+</div>
+
+<h2>Children</h2>
+<div class="card"><p>FFU isn't meant for children under 13, and we don't knowingly collect information from them. If you believe a child has given us information, contact us and we'll delete it.</p></div>
+
+<h2>Security</h2>
+<div class="card"><p>Data is sent over HTTPS. Our private tables and storage are locked to our server keys, API keys are stored as hashes, and the Sleeper relay keeps nothing. No system is perfectly secure, so please use a unique password for your account.</p></div>
+
+<h2>Changes</h2>
+<div class="card"><p>If we change this policy, we'll update the date above. For significant changes, we'll also say so in the app.</p></div>
+
+<p class="note">See also the <a href="terms.html">Terms of Service</a>.</p>
+</main>
+</body>
+</html>

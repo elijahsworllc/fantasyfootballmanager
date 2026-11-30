@@ -7,8 +7,8 @@ const VERSION = "1.0";
 const ATTR = "FFU values: market price × FFU in-house factor from real trades. Market prices: FantasyCalc. Not for resale without an FFU data license.";
 
 function sbHeaders(extra) { const h = { apikey: KEY, "Content-Type": "application/json", ...extra }; if (!KEY.startsWith("sb_secret_")) h.Authorization = `Bearer ${KEY}`; return h; }
-async function sb(pathAndQuery, { method = "GET", body, range } = {}) {
-  const r = await fetch(`${SB_URL}${pathAndQuery}`, { method, headers: sbHeaders({ ...(range ? { Range: range, "Range-Unit": "items" } : {}), ...(method === "POST" && !pathAndQuery.includes("/rpc/") ? { Prefer: "return=minimal" } : {}) }), body: body ? JSON.stringify(body) : undefined });
+async function sb(pathAndQuery, { method = "GET", body, range, prefer } = {}) {
+  const r = await fetch(`${SB_URL}${pathAndQuery}`, { method, headers: sbHeaders({ ...(range ? { Range: range, "Range-Unit": "items" } : {}), ...(prefer ? { Prefer: prefer } : method === "POST" && !pathAndQuery.includes("/rpc/") ? { Prefer: "return=minimal" } : {}) }), body: body ? JSON.stringify(body) : undefined });
   if (!r.ok) throw Object.assign(new Error(`database ${r.status}`), { status: 502, detail: (await r.text()).slice(0, 200) });
   const t = await r.text(); return t ? JSON.parse(t) : null;
 }
