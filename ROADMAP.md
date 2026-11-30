@@ -255,6 +255,10 @@ Decision: FFU's own market values, built from trades in our users' leagues, repl
 - **Your choices** (synced `opt:<league>`): tag players Trade (the only pieces offered) or Core (never offered); add targets from other rosters (every offer must include one).
 - **Leagues**: "Optimize all" runs every league in one pass. Redraft leagues are a separate tab (FantasyCalc redraft prices, win-now only, no FFU Index). Inactive league-mates (no trades or moves this season, or none in 45 days) stay in, marked "zZ". Two-team trades only.
 
+## Market price history (Nov 30, 2026)
+- **Price recorder** (`backend/prices.mjs`, `.github/workflows/prices.yml`): every hour, and every half hour on game days, snapshots every open NFL market on Kalshi (371 series: game lines, team totals, player yardage/reception/TD ladders, fantasy-point lines, starter and "will he play" markets, season markets) and the fantasy-relevant Polymarket NFL game markets (lines, team totals, player props; quarter and half markets skipped). Only changed prices are written, gzipped, to the `history` branch; the last-seen prices live in the Actions cache. Public data, no secrets needed. First tested Nov 15 (39,094 Kalshi markets, 3,357 Polymarket markets); weeks 11–12 were missed because the first PR also carried an older crawl and stayed unmerged.
+- Next: map Kalshi/Polymarket player names to Sleeper IDs, then test market-implied projections against actual scoring.
+
 ## Next up (proposed order)
 1. **Payout spots per league** — read payouts from the league's early chat/description, or a per-league override, so bubble risk means "one spot out of the money."
 2. **Market data beyond your leagues** — FantasyCalc trade database (needs permission for commercial use) or our own crawl of public Sleeper dynasty leagues for comps.
