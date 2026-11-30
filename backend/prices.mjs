@@ -7,12 +7,14 @@
 //   kalshi/YYYY-MM-DD/HHMM.meta.ndjson.gz  one object per market seen for the first time (title, strike, game time, ...)
 //   polymarket/YYYY-MM-DD/HHMM.ndjson.gz   first line {"ts":...}, then [marketId, bestBid, bestAsk, last, yesPrice, volume, liquidity]
 //   polymarket/YYYY-MM-DD/HHMM.meta.ndjson.gz
+//   players.json                           market player → Sleeper player id (backend/market-players.mjs)
 // Kalshi prices are in cents (0-100). Polymarket prices are in tenths of a cent (0-1000).
 // STATE_FILE holds the last price seen per market; it is kept in the Actions cache, not in git.
 // If it is missing, the run simply writes a full snapshot.
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
+import { indexSleeper, updateMapping, needsLookup } from "./market-players.mjs";
 
 const KALSHI = "https://api.elections.kalshi.com/trade-api/v2";
 const GAMMA = "https://gamma-api.polymarket.com";
@@ -91,7 +93,8 @@ export function kalshiMeta(m) {
 }
 
 // ---------- Polymarket ----------
-const GAME_SLUG = /^nfl-[a-z]{2,4}-[a-z]{2,4}-\d{4}-\d{2}-\d{2}$/;
+// a game ("nfl-ne-det-2026-11-15"), or an event hung off one (e.g. a separate player-props event "nfl-ne-det-2026-11-15-…")
+const GAME_SLUG = /^nfl-[a-z]{2,4}-[a-z]{2,4}-\d{4}-\d{2}-\d{2}(-|$)/;
 export async function polymarketEvents(nowMs) {
   const keep = [];
   for (let offset = 0, page = 0; page < 40; page++, offset += 10) {
@@ -152,6 +155,7 @@ export async function run({ now = new Date() } = {}) {
   const day = now.toISOString().slice(0, 10), hhmm = now.toISOString().slice(11, 16).replace(":", "");
   const ts = Math.floor(now.getTime() / 1000);
   const summary = {};
+  let freshK = [], freshP = [];
 
   // Kalshi
   try {
@@ -160,6 +164,7 @@ export async function run({ now = new Date() } = {}) {
     const prev = state.kalshi || {};
     const { next, changed } = diff(markets.map(kalshiRow), prev);
     const fresh = markets.filter(m => !(m.ticker in prev)).map(kalshiMeta);
+    freshK = fresh;
     if (changed.length) writeGz(path.join(OUT_DIR, "kalshi", day, `${hhmm}.ndjson.gz`), [{ ts }, ...changed]);
     if (fresh.length) writeGz(path.join(OUT_DIR, "kalshi", day, `${hhmm}.meta.ndjson.gz`), fresh);
     state.kalshi = next;
@@ -173,11 +178,27 @@ export async function run({ now = new Date() } = {}) {
     const prev = state.poly || {};
     const { next, changed } = diff(markets.map(polyRow), prev);
     const fresh = markets.filter(m => !(String(m.id) in prev)).map(polyMeta);
+    freshP = fresh;
     if (changed.length) writeGz(path.join(OUT_DIR, "polymarket", day, `${hhmm}.ndjson.gz`), [{ ts }, ...changed]);
     if (fresh.length) writeGz(path.join(OUT_DIR, "polymarket", day, `${hhmm}.meta.ndjson.gz`), fresh);
     state.poly = next;
-    summary.polymarket = { games: events.length, open: markets.length, changed: changed.length, newMarkets: fresh.length };
+    const types = {}; for (const m of markets) types[m.sportsMarketType] = (types[m.sportsMarketType] || 0) + 1;
+    summary.polymarket = { events: events.length, open: markets.length, changed: changed.length, newMarkets: fresh.length, types };
   } catch (e) { summary.polymarket = { error: String(e.message || e) }; }
+
+  // Match new market players to Sleeper ids (downloads Sleeper's player list only when someone new shows up)
+  try {
+    const file = path.join(OUT_DIR, "players.json");
+    const map = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+    const meta = { kalshiMeta: freshK, polyMeta: freshP };
+    if (needsLookup(map, meta)) {
+      const players = await getJSON("https://api.sleeper.app/v1/players/nfl");
+      const r = updateMapping(map, meta, indexSleeper(players), now.toISOString());
+      fs.mkdirSync(OUT_DIR, { recursive: true });
+      fs.writeFileSync(file, JSON.stringify(map));
+      summary.players = { ...r, kalshi: Object.keys(map.kalshi || {}).length, polymarket: Object.keys(map.poly || {}).length };
+    } else summary.players = { added: 0 };
+  } catch (e) { summary.players = { error: String(e.message || e) }; }
 
   fs.writeFileSync(STATE_FILE, JSON.stringify(state));
   console.log(JSON.stringify(summary));

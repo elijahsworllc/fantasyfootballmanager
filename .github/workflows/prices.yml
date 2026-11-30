@@ -6,7 +6,7 @@ on:
     - cron: "37 * * * 0,1,4,5"    # plus every half hour Sun, Mon, Thu (and Fri UTC, for Thu/Mon night games)
   workflow_dispatch:
   push:
-    paths: ["backend/prices.mjs", ".github/workflows/prices.yml"]
+    paths: ["backend/prices.mjs", "backend/market-players.mjs", ".github/workflows/prices.yml"]
 permissions:
   contents: write
 concurrency:

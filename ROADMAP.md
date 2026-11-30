@@ -257,7 +257,9 @@ Decision: FFU's own market values, built from trades in our users' leagues, repl
 
 ## Market price history (Nov 30, 2026)
 - **Price recorder** (`backend/prices.mjs`, `.github/workflows/prices.yml`): every hour, and every half hour on game days, snapshots every open NFL market on Kalshi (371 series: game lines, team totals, player yardage/reception/TD ladders, fantasy-point lines, starter and "will he play" markets, season markets) and the fantasy-relevant Polymarket NFL game markets (lines, team totals, player props; quarter and half markets skipped). Only changed prices are written, gzipped, to the `history` branch; the last-seen prices live in the Actions cache. Public data, no secrets needed. First tested Nov 15 (39,094 Kalshi markets, 3,357 Polymarket markets); weeks 11–12 were missed because the first PR also carried an older crawl and stayed unmerged.
-- Next: map Kalshi/Polymarket player names to Sleeper IDs, then test market-implied projections against actual scoring.
+- **Player matching** (`backend/market-players.mjs`, run by the recorder): every new market player is matched to a Sleeper id and kept in `players.json` on the `history` branch. Kalshi players are keyed by Kalshi's own player id, matched by name + the team in the ticker; Polymarket props by the name in the market + the two teams in the event slug; D/ST markets map to the team defense id. Sleeper's player list is downloaded only when a new player appears. On the Nov 15 snapshot (with a public ID table standing in for Sleeper's list): 99.5% of weekly Kalshi player markets matched (23,049 of 23,163).
+- The Polymarket filter now also keeps events hung off a game slug (e.g. a separate player-props event); the Nov 15 snapshot had no Polymarket player props, and the run log now counts markets by type to confirm.
+- Next: test market-implied projections against actual scoring.
 
 ## Next up (proposed order)
 1. **Payout spots per league** — read payouts from the league's early chat/description, or a per-league override, so bubble risk means "one spot out of the money."
