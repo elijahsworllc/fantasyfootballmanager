@@ -5,6 +5,8 @@ const SB_URL = process.env.SUPABASE_URL || "https://uxqevvuqibqvypwpccjz.supabas
 const KEY = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_KEY || "";
 const VERSION = "1.0";
 const ATTR = "FFU values: market price × FFU in-house factor from real trades. Market prices: FantasyCalc. Not for resale without an FFU data license.";
+// after the cutover to the FFU Index (backend/values-source.mjs): values fitted only on real trades in the FFU database
+const ATTR_INDEX = "FFU values: the FFU Index, fitted only on real trades in the FFU database. Assets it doesn't price yet use market price × FFU in-house factor (src \"market\"/\"trades\"; market prices: FantasyCalc). Not for resale without an FFU data license.";
 
 function sbHeaders(extra) { const h = { apikey: KEY, "Content-Type": "application/json", ...extra }; if (!KEY.startsWith("sb_secret_")) h.Authorization = `Bearer ${KEY}`; return h; }
 async function sb(pathAndQuery, { method = "GET", body, range } = {}) {
@@ -74,4 +76,4 @@ async function readBody(req) {
   const chunks = []; for await (const c of req) chunks.push(c); try { return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}"); } catch { return {}; }
 }
 const idList = (v, max) => [...new Set(String(v || "").split(",").map(s => s.trim()).filter(okId))].slice(0, max);
-module.exports = { fieldsFor, sb, sbAll, send, endpoint, shapeOf, okId, VERSION, ATTR, configured: () => !!KEY, storeJSON, appEndpoint, readBody, idList };
+module.exports = { fieldsFor, sb, sbAll, send, endpoint, shapeOf, okId, VERSION, ATTR, ATTR_INDEX, configured: () => !!KEY, storeJSON, appEndpoint, readBody, idList };

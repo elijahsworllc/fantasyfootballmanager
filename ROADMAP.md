@@ -268,6 +268,12 @@ Decision: FFU's own market values, built from trades in our users' leagues, repl
 - The Polymarket filter now also keeps events hung off a game slug (e.g. a separate player-props event); the Nov 15 snapshot had no Polymarket player props, and the run log now counts markets by type to confirm.
 - Next: test market-implied projections against actual scoring.
 
+## FFU Index cutover, ready (Nov 30, 2026)
+- `backend/values-source.mjs` decides each night which values the data API publishes: today's (market × in-house factor) or the FFU Index (trades only). Auto mode switches once the Index has beaten today's values on the clean test (trades since Nov 25) for 14+ days and 1,000+ trades and passes the walk-forward gate; once switched it only switches back if the Index falls a full point behind. `FFU_VALUES_SOURCE=index|anchored` (repo variable or workflow env) overrides. Nov 30: clean test day 5, 852 trades, Index ahead (11.8% / 14.5% vs 12.3% / 15.6%); earliest switch ~Dec 9.
+- On the Index, `ffu-values.mjs` rescales it onto the familiar value scale (median market ÷ Index over the top 150 shared assets), keeps the market's early/mid/late spread for tiered picks, adds Index assets the market doesn't price, and keeps market × factor only for assets the Index can't price yet (src "market"/"trades"). The log reports the share of value from the Index.
+- Data API: `src=index` rows are served by default; the attribution switches to the Index wording when most rows come from it. Developers page updated.
+- Not part of this: the app's own trade values still use market × in-house factor; switching those is a separate step once the API has run on the Index.
+
 ## Next up (proposed order)
 1. **Payout spots per league** — read payouts from the league's early chat/description, or a per-league override, so bubble risk means "one spot out of the money."
 2. **Market data beyond your leagues** — FantasyCalc trade database (needs permission for commercial use) or our own crawl of public Sleeper dynasty leagues for comps.
