@@ -39,7 +39,7 @@ export function polyTeams(eventSlug) {
 // the player name in a market: Kalshi's yes label ("Jahmyr Gibbs: 10+" → "Jahmyr Gibbs");
 // Polymarket's groupItemTitle or the question's lead ("Jahmyr Gibbs: Receiving Yards O/U 30.5")
 export const kalshiName = m => String(m.yes || m.title || "").split(":")[0].replace(/\s+(over|under)\s+[\d.]+.*$/i, "").replace(/\s+records\s.*$/i, "").trim();
-export const polyName = m => String(m.item || String(m.question || "").split(/:| - | O\/U /)[0]).trim();
+export const polyName = m => String(m.item || m.question || "").split(/:| - | O\/U /)[0].trim();
 
 // Index Sleeper's player list (GET /v1/players/nfl) by normalized full name
 export function indexSleeper(players) {
@@ -87,12 +87,17 @@ export function matchName(name, teams, idx) {
 export function updateMapping(map, { kalshiMeta = [], polyMeta = [] }, idx, now = new Date().toISOString()) {
   map.kalshi ||= {}; map.poly ||= {}; map.unmatched ||= {};
   let added = 0;
-  for (const m of kalshiMeta) {
+  // game markets first: their tickers name the player's team, which season-long markets don't
+  const kOrder = [...kalshiMeta].sort((a, b) => (kalshiTeam(b) ? 1 : 0) - (kalshiTeam(a) ? 1 : 0));
+  for (const m of kOrder) {
     const kid = m.custom_strike && m.custom_strike.football_player;
-    if (!kid || map.kalshi[kid]) continue;
-    const name = kalshiName(m), team = kalshiTeam(m), teams = team ? [team] : eventTeams(m.event).map(sleeperTeam);
+    if (!kid) continue;
+    const name = kalshiName(m), team = kalshiTeam(m), old = map.kalshi[kid];
+    if (old && (old.team || !team)) continue;          // matched already (re-checked once if it was matched without a team)
+    const teams = team ? [team] : eventTeams(m.event).map(sleeperTeam);
     const hit = matchName(name, teams, idx);
-    if (hit) { map.kalshi[kid] = { ...hit, name, team }; delete map.unmatched[`k:${kid}`]; added++; }
+    if (hit) { map.kalshi[kid] = { ...hit, name, team }; delete map.unmatched[`k:${kid}`]; if (!old) added++; }
+    else if (old) old.team = team;                     // keep the earlier match; don't re-check again
     else map.unmatched[`k:${kid}`] = { name, teams, source: "kalshi", seen: now };
   }
   for (const m of polyMeta) {
@@ -110,7 +115,8 @@ export function updateMapping(map, { kalshiMeta = [], polyMeta = [] }, idx, now 
 // market that can't be matched (e.g. "No Touchdown") doesn't cost a player-list download every run.
 export function needsLookup(map, { kalshiMeta = [], polyMeta = [] }, now = new Date().toISOString()) {
   const waiting = key => { const u = (map.unmatched || {})[key]; return !!u && Date.parse(now) - Date.parse(u.seen) < 864e5; };
-  return kalshiMeta.some(m => { const id = m.custom_strike && m.custom_strike.football_player; return id && !(map.kalshi || {})[id] && !waiting(`k:${id}`); })
+  return kalshiMeta.some(m => { const id = m.custom_strike && m.custom_strike.football_player; if (!id) return false;
+      const old = (map.kalshi || {})[id]; return old ? !old.team && !!kalshiTeam(m) : !waiting(`k:${id}`); })
     || polyMeta.some(m => /touchdowns|passing|rushing|receiving|receptions|longest/.test(m.type || "") && !/^team_/.test(m.type || "")
       && !(map.poly || {})[m.id] && !waiting(`p:${m.id}`));
 }
