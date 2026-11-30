@@ -106,8 +106,11 @@ export function updateMapping(map, { kalshiMeta = [], polyMeta = [] }, idx, now 
   map.updated = now;
   return { added, unmatched: Object.keys(map.unmatched).length };
 }
-// Which new metadata rows need a Sleeper lookup at all (so most runs skip downloading the player list)
-export function needsLookup(map, { kalshiMeta = [], polyMeta = [] }) {
-  return kalshiMeta.some(m => m.custom_strike && m.custom_strike.football_player && !(map.kalshi || {})[m.custom_strike.football_player])
-    || polyMeta.some(m => /touchdowns|passing|rushing|receiving|receptions|longest/.test(m.type || "") && !/^team_/.test(m.type || "") && !(map.poly || {})[m.id]);
+// Does any open market have a player we haven't matched? Names that failed in the last 24 hours wait, so a
+// market that can't be matched (e.g. "No Touchdown") doesn't cost a player-list download every run.
+export function needsLookup(map, { kalshiMeta = [], polyMeta = [] }, now = new Date().toISOString()) {
+  const waiting = key => { const u = (map.unmatched || {})[key]; return !!u && Date.parse(now) - Date.parse(u.seen) < 864e5; };
+  return kalshiMeta.some(m => { const id = m.custom_strike && m.custom_strike.football_player; return id && !(map.kalshi || {})[id] && !waiting(`k:${id}`); })
+    || polyMeta.some(m => /touchdowns|passing|rushing|receiving|receptions|longest/.test(m.type || "") && !/^team_/.test(m.type || "")
+      && !(map.poly || {})[m.id] && !waiting(`p:${m.id}`));
 }

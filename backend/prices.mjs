@@ -155,7 +155,7 @@ export async function run({ now = new Date() } = {}) {
   const day = now.toISOString().slice(0, 10), hhmm = now.toISOString().slice(11, 16).replace(":", "");
   const ts = Math.floor(now.getTime() / 1000);
   const summary = {};
-  let freshK = [], freshP = [];
+  let allK = [], allP = [];
 
   // Kalshi
   try {
@@ -164,7 +164,7 @@ export async function run({ now = new Date() } = {}) {
     const prev = state.kalshi || {};
     const { next, changed } = diff(markets.map(kalshiRow), prev);
     const fresh = markets.filter(m => !(m.ticker in prev)).map(kalshiMeta);
-    freshK = fresh;
+    allK = markets.map(kalshiMeta);
     if (changed.length) writeGz(path.join(OUT_DIR, "kalshi", day, `${hhmm}.ndjson.gz`), [{ ts }, ...changed]);
     if (fresh.length) writeGz(path.join(OUT_DIR, "kalshi", day, `${hhmm}.meta.ndjson.gz`), fresh);
     state.kalshi = next;
@@ -178,7 +178,7 @@ export async function run({ now = new Date() } = {}) {
     const prev = state.poly || {};
     const { next, changed } = diff(markets.map(polyRow), prev);
     const fresh = markets.filter(m => !(String(m.id) in prev)).map(polyMeta);
-    freshP = fresh;
+    allP = markets.map(polyMeta);
     if (changed.length) writeGz(path.join(OUT_DIR, "polymarket", day, `${hhmm}.ndjson.gz`), [{ ts }, ...changed]);
     if (fresh.length) writeGz(path.join(OUT_DIR, "polymarket", day, `${hhmm}.meta.ndjson.gz`), fresh);
     state.poly = next;
@@ -190,8 +190,9 @@ export async function run({ now = new Date() } = {}) {
   try {
     const file = path.join(OUT_DIR, "players.json");
     const map = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
-    const meta = { kalshiMeta: freshK, polyMeta: freshP };
-    if (needsLookup(map, meta)) {
+    // all open markets, not only new ones, so a run whose player-list download failed is retried next time
+    const meta = { kalshiMeta: allK, polyMeta: allP };
+    if (needsLookup(map, meta, now.toISOString())) {
       const players = await getJSON("https://api.sleeper.app/v1/players/nfl");
       const r = updateMapping(map, meta, indexSleeper(players), now.toISOString());
       fs.mkdirSync(OUT_DIR, { recursive: true });
