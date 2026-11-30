@@ -16,7 +16,7 @@ const OUT = process.env.OUT_DIR || "out";
 const SEEDS = (process.env.SEED_USERS || process.env.SLEEPER_USERNAME || "jahswor").split(",").map(s => s.trim()).filter(Boolean);
 const NEW_USERS = +(process.env.CRAWL_USERS || 500);     // new people whose leagues we look up per run
 const MAX_LEAGUES = +(process.env.CRAWL_LEAGUES || 3000);  // leagues whose trades we refresh per run (the time budget usually stops first)
-const GAP_MS = +(process.env.CRAWL_GAP_MS || 75);            // ms between Sleeper calls across all workers: 75 ms ≈ 800/min, under Sleeper's ~1,000/min
+let GAP_MS = +(process.env.CRAWL_GAP_MS || 90);              // ms between Sleeper calls across all workers: 90 ms ≈ 670/min (Sleeper: under ~1,000/min); grows if Sleeper pushes back
 const DEADLINE = Date.now() + +(process.env.CRAWL_MINUTES || 40) * 60e3; // stop starting new calls after this; the rest waits for the next run
 const late = () => Date.now() > DEADLINE;
 const read = (f, d) => readJSON(OUT, f, d);
@@ -27,9 +27,18 @@ if (state.season !== season) { state.season = season; state.leagues = {}; }
 const db = read("trades-db.json", { season, leagues: {}, trades: [] });
 if (db.season !== season) { db.season = season; db.leagues = {}; db.trades = []; }
 const seen = new Set(db.trades.map(t => t.id)), newIds = new Set();
-// stay under Sleeper's ~1,000 calls/minute: one call every GAP_MS across all workers
-let calls = 0, nextAt = 0;
-const get = async p => { const wait = Math.max(0, nextAt - Date.now()); nextAt = Math.max(Date.now(), nextAt) + GAP_MS; if (wait) await new Promise(r => setTimeout(r, wait)); calls++; return getJSON(p); };
+// stay under Sleeper's ~1,000 calls/minute: one call every GAP_MS across all workers. Failed calls are counted
+// (by status) for the log; a 429 or 5xx slows the rest of the run by 25%, up to 400 ms between calls.
+let calls = 0, nextAt = 0, failed = 0; const failBy = {};
+const get = async p => {
+  const wait = Math.max(0, nextAt - Date.now()); nextAt = Math.max(Date.now(), nextAt) + GAP_MS; if (wait) await new Promise(r => setTimeout(r, wait)); calls++;
+  try { return await getJSON(p); }
+  catch (e) {
+    failed++; const code = (/^(\d{3}) for/.exec(e.message || "") || [, "network"])[1]; failBy[code] = (failBy[code] || 0) + 1;
+    if (code === "429" || code[0] === "5") GAP_MS = Math.min(400, Math.round(GAP_MS * 1.25));
+    throw e;
+  }
+};
 
 // 1) seed users and their leagues
 for (const name of SEEDS) {
@@ -54,7 +63,7 @@ await pool(needMates, 8, async ([lid, l]) => {
   l.mates = true;
 });
 // 4) trades: every week once, then keep refreshing the last two weeks
-const jobs = [];
+const jobs = [], foundBy = {}, readBy = {};
 // new leagues first (dynasty, then keeper, then redraft: dynasty leagues trade the most and feed the Index),
 // then the ones refreshed longest ago
 const scanned = l => (Object.keys(l.weeks).length ? 1 : 0);
@@ -67,11 +76,12 @@ await pool(jobs, 10, async j => {
   for (const t of arr || []) {
     if (t.type !== "trade" || t.status !== "complete" || seen.has(t.transaction_id)) continue;
     seen.add(t.transaction_id); newIds.add(t.transaction_id);
+    const ty = (state.leagues[j.lid].shape || {}).type || 0; foundBy[ty] = (foundBy[ty] || 0) + 1;
     db.trades.push({ lid: j.lid, id: t.transaction_id, type: "trade", ts: t.status_updated || t.created || Date.now(), rids: t.roster_ids || [], adds: t.adds || {},
       picks: (t.draft_picks || []).map(p => ({ season: +p.season, round: p.round, orig: p.roster_id, to: p.owner_id, from: p.previous_owner_id })) });
   }
   state.leagues[j.lid].weeks[j.w] = 1;
-  if (j.w === week) state.leagues[j.lid].ref = Date.now();
+  if (j.w === week) { state.leagues[j.lid].ref = Date.now(); const ty = (state.leagues[j.lid].shape || {}).type || 0; readBy[ty] = (readBy[ty] || 0) + 1; }
   db.leagues[j.lid] = state.leagues[j.lid].shape;
 });
 // 5) who owns each roster, so trades can be tied to people across leagues (refreshed every two weeks)
@@ -118,4 +128,6 @@ await safely("database", async () => {
 // 7) keep the database inside the free tier: newest trades only (the store files keep everything)
 await safely("database trim", () => trim());
 const users = Object.keys(state.users).length, crawled = Object.values(state.users).filter(u => u.at).length;
+const kinds = o => ["dynasty", "keeper", "redraft"].map((k, i) => `${k} ${o[[2, 1, 0][i]] || 0}`).join(", ");
+console.log(`crawl: leagues read this run (${kinds(readBy)}); new trades (${kinds(foundBy)}); failed calls ${failed}${failed ? ` ${JSON.stringify(failBy)}` : ""}; final gap ${GAP_MS} ms`);
 console.log(`crawl: ${calls} API calls${late() ? " (time budget reached)" : ""}; ${Object.keys(state.leagues).length} leagues known; ${crawled}/${users} users crawled; trades-db ${db.trades.length} trades from ${Object.keys(db.leagues).length} leagues; owners for ${Object.keys(db.owners).length} leagues`);
