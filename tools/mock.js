@@ -42,6 +42,9 @@ function schedule(){
 const SC = {rec:1, rec_yd:0.1, rush_yd:0.1, pass_yd:0.04, pass_td:4, rec_td:6, rush_td:6, xpm:1, fgm_30_39:3, sack:1, int:2, def_td:6, bonus_rec_te:0.5};
 const ROSTER_POS = ["QB","RB","RB","WR","WR","TE","FLEX","SUPER_FLEX","K","DEF","BN","BN","BN","BN","BN","BN","BN","BN"];
 const NAMES = ["Gridiron Dynasty SF","Devy Dreamers","The Taxi Squad League","Dynasty Degenerates 12T","Superflex Sickos","Best Ball Mania VII"];
+// MOCK_LEAGUES=N (N > 6) adds more dynasty leagues, for screens that list many leagues (home leagues panel)
+{ const extra = ["Fourth and Long","Red Zone Royalty","Waiver Wire Warriors","Dynasty Dads","Bench Mob","Gold Jacket League","Taxi Squad Two","The Commish Cup","Hail Mary League","Rookie Fever","Cap Space","Two Minute Drill","Playoff Push SF","Garbage Time","Sunday Scaries","Trade Bait 14","Moneyball Dynasty","Zero RB Club","Fantasy Fight Club","Endzone Elite","Couch GMs","Mock Draft Legends","Dynasty Den","Hard Count","Prime Time"];
+  const n = +(typeof process !== "undefined" && process.env.MOCK_LEAGUES || 0); for(let i = 6; i < n; i++) NAMES.push(extra[(i - 6) % extra.length] + (i - 6 >= extra.length ? " " + (i - 5) : "")); }
 const leagues = NAMES.map((name, i) => ({league_id: String(900000 + i), name, season:"2026", status:"in_season", total_rosters:12,
   roster_positions: ROSTER_POS, scoring_settings: SC,
   settings: {type: 2, max_subs: i % 2 ? 0 : 2, waiver_type: 2, waiver_budget: 100, waiver_bid_min: 0, playoff_teams: 6, playoff_week_start: 15, start_week: 1, draft_rounds: 4, best_ball: i === 5 ? 1 : 0, trade_deadline: [6, 7, 5, 99, 11, 9][i % 6], disable_trades: i === 7 ? 1 : 0}}));

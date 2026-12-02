@@ -1555,6 +1555,178 @@ main.flow > *{animation-duration:.55s}
 ::view-transition-new(root){animation:vtIn .6s cubic-bezier(.2,.8,.2,1) both}
 @keyframes vtOut{to{opacity:0;transform:scale(1.06)}}
 @keyframes vtIn{from{opacity:0;transform:scale(.985)}}
+/* ===== Your leagues panel on Home (Dec 2, src/leagues.js) ===== */
+.lgpanel{display:flex;flex-direction:column;gap:12px;padding:18px 18px 14px;border-radius:20px;margin:6px 0 4px}
+.lghd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lgtt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-width:0}
+.lgtt .h2{margin:0}
+.lgstatus{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-3)}
+.lgspin{display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid rgba(255,255,255,.18);border-top-color:#5FE3FF;animation:lgspin .9s linear infinite;vertical-align:-1px;margin-right:2px}
+@keyframes lgspin{to{transform:rotate(360deg)}}
+.lgbar{display:flex;gap:3px;height:6px;border-radius:99px;overflow:hidden}
+.lgbar i{display:block;border-radius:99px;opacity:.85}
+.lgsegs{display:flex;gap:8px;flex-wrap:wrap}
+.lgseg{display:inline-flex;align-items:baseline;gap:7px;padding:7px 12px;border:0;border-radius:12px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--hair-2);color:var(--ink-2);font:600 13px var(--body,Inter);cursor:pointer;transition:background .2s,box-shadow .2s,color .2s}
+.lgseg b{font:700 15px var(--display);color:var(--lc)}
+.lgseg:hover{background:rgba(255,255,255,.07);color:#fff}
+.lgseg.on{background:color-mix(in srgb,var(--lc) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lc) 55%,transparent);color:#fff}
+.lgnote{margin:0;font-size:12.5px;color:var(--ink-3);line-height:1.45}
+/* the list: about ten rows tall, the rest scrolls inside it */
+.lgbox{position:relative;display:flex;flex-direction:column;gap:6px;max-height:calc(var(--rows,10) * 66px);overflow-y:auto;overscroll-behavior:contain;padding:2px 6px 2px 2px;margin:0 -6px 0 -2px;scrollbar-width:thin;scrollbar-color:rgba(160,140,255,.45) transparent;border-radius:14px}
+.lgbox.more{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 36px),transparent);padding-bottom:30px}
+.lgbox::-webkit-scrollbar{width:6px}.lgbox::-webkit-scrollbar-thumb{background:rgba(160,140,255,.4);border-radius:9px}
+.lgbox:focus-visible{outline:2px solid rgba(95,227,255,.5);outline-offset:2px}
+.lgfoot{display:flex;justify-content:center;font-size:12px;color:var(--ink-3);margin-top:-4px}
+.lgrow{flex:none;border-radius:14px;background:rgba(255,255,255,.028);box-shadow:inset 0 0 0 1px var(--hair);transition:background .2s,box-shadow .2s}
+.lgrow:hover{background:rgba(255,255,255,.05)}
+.lgrow.l-middle{background:linear-gradient(90deg,rgba(255,193,92,.07),rgba(255,255,255,.02) 55%);box-shadow:inset 0 0 0 1px rgba(255,193,92,.16)}
+.lgrow.open{background:rgba(255,255,255,.055);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lc) 40%,transparent)}
+.lghead{display:grid;grid-template-columns:10px minmax(0,1fr) auto auto 14px;align-items:center;gap:12px;width:100%;min-height:58px;padding:9px 12px;border:0;background:none;color:inherit;text-align:left;cursor:pointer;border-radius:14px}
+.lghead:focus-visible{outline:2px solid rgba(95,227,255,.55);outline-offset:-2px}
+.lgdot{width:9px;height:9px;border-radius:50%;background:var(--lc);box-shadow:0 0 10px var(--lc)}
+.lgt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lgnm{display:flex;align-items:center;gap:8px;font:650 15px var(--display);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lgfix{flex:none;font:700 10px/1 var(--body,Inter);letter-spacing:.08em;text-transform:uppercase;padding:3px 6px;border-radius:6px;background:rgba(255,77,109,.16);color:#FF8FA3}
+.lgmt{font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lglock.k-fix{color:#FF8FA3}.lglock.k-monitor{color:#FFD08A}
+.lgins{display:block;margin-top:3px;font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lgins b{color:#FFD08A;font-weight:650}
+.lgins.mute{color:var(--ink-3)}
+.lgins .lgg{color:#7BE0A2;font-weight:650;margin-right:4px}
+.lgarrow{display:inline-block;width:0;height:0;border-left:6px solid #FFC15C;border-top:4px solid transparent;border-bottom:4px solid transparent;margin-right:6px;vertical-align:1px}
+.lgstats{display:flex;gap:4px}
+.lgst{display:flex;flex-direction:column;align-items:flex-end;min-width:54px;padding:2px 6px;border-radius:8px}
+.lgst b{font:700 15px var(--display);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.lgst small{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.lgst.on{background:rgba(255,255,255,.06)}.lgst.on b{color:#fff}
+.lgpill{justify-self:end;min-width:72px;text-align:center;font:700 11px/1 var(--body,Inter);letter-spacing:.06em;text-transform:uppercase;padding:6px 9px;border-radius:999px;color:var(--lc);background:color-mix(in srgb,var(--lc) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lc) 35%,transparent)}
+.lgchev{width:8px;height:8px;border-right:2px solid var(--ink-3);border-bottom:2px solid var(--ink-3);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+.lgrow.open .lgchev{transform:rotate(225deg) translate(-2px,-2px)}
+.lgx{display:flex;flex-direction:column;gap:12px;padding:2px 14px 14px 34px;animation:lgin .22s ease-out}
+@keyframes lgin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.lgverdict{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink-2)}
+.lgverdict.mute{color:var(--ink-3)}
+.lgmoves{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lgmove{position:relative;display:flex;flex-direction:column;gap:4px;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px var(--hair-2)}
+.lgmove.main{background:linear-gradient(135deg,rgba(255,193,92,.12),rgba(255,193,92,.03));box-shadow:inset 0 0 0 1px rgba(255,193,92,.35)}
+.lgmove b{font:650 14px/1.35 var(--display);color:#fff}
+.lgmm{font-size:12px;color:var(--ink-3);line-height:1.4}
+.lgmove .lgbtn{align-self:flex-start;margin-top:4px}
+.lgml{font:700 10.5px var(--body,Inter);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.lgmove.main .lgml{color:#FFC15C}
+.lgcap{display:flex;flex-direction:column;gap:7px}
+.lgchips{display:flex;flex-wrap:wrap;gap:6px}
+.lgchip{display:inline-flex;align-items:baseline;gap:6px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--hair-2);font-size:13px;cursor:help}
+.lgchip em{font:700 9.5px var(--body,Inter);font-style:normal;letter-spacing:.1em;text-transform:uppercase}
+.lgchip b{font-weight:650;color:#fff}.lgchip small{font-size:11px;color:var(--ink-3)}
+.lgchip.k-decide{background:rgba(255,193,92,.12);box-shadow:inset 0 0 0 1px rgba(255,193,92,.45)}.lgchip.k-decide em{color:#FFC15C}
+.lgchip.k-sell em{color:#FF9A7A}.lgchip.k-spend em{color:#5FE3FF}.lgchip.k-key em{color:#C9BCFF}
+.lgacts{display:flex;flex-wrap:wrap;gap:8px}
+.lgbtn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:10px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--hair-2);color:var(--ink);font:600 12.5px var(--body,Inter);text-decoration:none;cursor:pointer}
+.lgbtn:hover{background:rgba(255,255,255,.1)}
+.lgbtn.pri{background:linear-gradient(100deg,#46E6F5,#9B7BFF);color:#070A1A;box-shadow:none}
+@media (max-width:700px){
+  .lgpanel{padding:14px 12px 12px;border-radius:18px}
+  .lghead{grid-template-columns:8px minmax(0,1fr) auto 12px;gap:10px;padding:9px 10px}
+  .lgstats .lgst:not(.pri){display:none}
+  .lgstats .lgst{min-width:0}
+  .lgpill{display:none}
+  .lgbox{max-height:min(calc(var(--rows,10) * 66px),62vh)}
+  .lgx{padding:2px 10px 12px 12px}
+  .lgmoves{grid-template-columns:1fr}
+  .lgins{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+}
+
+/* ===== Navigation rail V5 (Dec 2, src/nav.js): wide with labels, or slim with flyouts ===== */
+@media (min-width:1100px){
+  body.cc.cc-ready{--nvL:88px;--nvR:32px}
+  body.cc.cc-ready.rail-wide{--nvL:272px}
+  body.cc.cc-ready :is(main,.top){--nvW:min(960px,calc(100vw - var(--nvL) - var(--nvR)));width:var(--nvW);margin-left:calc(var(--nvL) + (100vw - var(--nvL) - var(--nvR) - var(--nvW))/2)}
+  body.cc.cc-ready .ccrail,body.cc.cc-ready .ccrail.open{left:12px;top:12px;bottom:12px;width:64px;padding:10px 8px;gap:1px;overflow-x:hidden;overflow-y:auto;border-radius:20px;box-shadow:0 18px 50px -24px rgba(0,0,0,.8);transition:width .26s cubic-bezier(.2,.8,.2,1);scrollbar-width:none}
+  body.cc.cc-ready .ccrail::-webkit-scrollbar{display:none}
+  body.cc.cc-ready.rail-wide .ccrail{width:248px;padding:12px 10px}
+  body.cc.cc-ready .ccrail .cl{opacity:1;transition:opacity .16s .06s}
+  body.cc.cc-ready.rail-slim .ccrail .cl{display:none}
+}
+@media (min-width:1380px){ body.cc.cc-ready{--nvR:340px} }
+.ccrail > *{flex-shrink:0}
+.nvtop{display:flex;align-items:center;gap:6px;padding:0 0 8px;margin-bottom:4px;border-bottom:1px solid var(--hair)}
+.nvhome{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:4px 6px;border:0;border-radius:12px;background:none;color:var(--ink);cursor:pointer}
+.nvhome .cl{display:flex;flex-direction:column;line-height:1.05;text-align:left}
+.nvhome b{font:700 18px var(--display);letter-spacing:.08em;background:linear-gradient(100deg,#fff,#5FE3FF 70%,#A08CFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nvhome small{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-top:2px}
+.nvhome svg{flex:none}
+.nvtog{flex:none;display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:9px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--hair-2);color:var(--ink-3);cursor:pointer}
+.nvtog:hover{color:#fff;background:rgba(255,255,255,.08)}
+body.rail-slim .nvtop{flex-direction:column;gap:8px}
+body.rail-slim .nvhome{justify-content:center;padding:4px 0}
+.nvjump{display:flex;align-items:center;gap:10px;width:100%;height:38px;padding:0 11px;margin:4px 0 6px;border:0;border-radius:11px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--hair-2);color:var(--ink-3);font:500 13.5px var(--body,Inter);cursor:pointer;text-align:left}
+.nvjump:hover{color:#fff;box-shadow:inset 0 0 0 1px rgba(95,227,255,.4)}
+.nvjump svg{flex:none;stroke:var(--ink-2)}
+.nvjump kbd{margin-left:auto;font:600 10.5px var(--body,Inter);padding:2px 6px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--hair-2)}
+body.rail-slim .nvjump{justify-content:center;padding:0}
+.nvsec{display:flex;align-items:center;justify-content:space-between;margin:12px 10px 4px;font:700 10.5px var(--display);letter-spacing:.14em;text-transform:uppercase;color:#8C95B8}
+body.rail-slim .nvsec{height:1px;margin:9px 12px 7px;background:var(--hair-2)}
+.nvall{border:0;background:none;color:var(--ink-3);font:600 11px var(--body,Inter);letter-spacing:0;text-transform:none;cursor:pointer;padding:2px 4px;border-radius:6px}
+.nvall:hover{color:#fff}
+.nvi{position:relative;display:flex;align-items:center;gap:11px;width:100%;min-height:36px;padding:7px 11px;border:0;border-radius:10px;background:none;color:#D5DBEE;font:550 14px var(--body,Inter);text-align:left;cursor:pointer;transition:background .16s,color .16s}
+.nvi svg{flex:none;stroke:var(--h,#8C95B8);opacity:.95}
+.nvi .cl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nvi:hover{background:rgba(255,255,255,.055);color:#fff}
+.nvi:active{transform:scale(.985)}
+.nvi[aria-current="page"]{background:linear-gradient(90deg,color-mix(in srgb,var(--h) 22%,transparent),color-mix(in srgb,var(--h) 4%,transparent));color:#fff;font-weight:650}
+.nvi[aria-current="page"]::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:3px;background:var(--h);box-shadow:0 0 10px var(--h)}
+body.rail-slim .nvi{justify-content:center;padding:8px 0}
+.nvi .ccb,.nvb{flex:none;min-width:19px;height:19px;padding:0 6px;border-radius:99px;font:700 11px/19px var(--body,Inter);text-align:center}
+.nvb.l-crit,.nvi .ccb.crit{background:#FF4D6D;color:#fff;box-shadow:0 0 10px rgba(255,77,109,.5)}
+.nvb.l-warn{background:#FFC15C;color:#1A1204}
+.nvb.l-info,.nvi .ccb.info{background:#9B7BFF;color:#fff}
+.nvb.l-mid{background:rgba(255,193,92,.2);color:#FFD08A}
+.nvb.l-live,.nvi .ccb.livepill{background:rgba(255,77,109,.18);color:#FF9DB0;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase}
+body.rail-slim .nvi .nvb,body.rail-slim .nvi .ccb,body.rail-slim .nvgh .nvb{position:absolute;right:3px;top:1px;min-width:16px;height:16px;padding:0 4px;font-size:9.5px;line-height:16px}
+.nvnow.l-crit svg{stroke:#FF6B85}.nvnow.l-warn svg{stroke:#FFC15C}.nvnow.l-info svg{stroke:#B9A6FF}.nvnow.l-live svg{stroke:#FF4D6D}
+.nvh svg{stroke:#46E6F5}
+.nvg{display:flex;flex-direction:column;border-radius:12px}
+.nvg.open{background:rgba(255,255,255,.022)}
+.nvgh{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:6px 10px;border:0;border-radius:10px;background:none;color:var(--ink-2);font:650 13.5px var(--display);text-align:left;cursor:pointer}
+.nvgh:hover{background:rgba(255,255,255,.05);color:#fff}
+.nvgn{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font:700 11.5px var(--display);color:var(--h);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--h) 70%,transparent);background:color-mix(in srgb,var(--h) 10%,transparent)}
+.nvg.now .nvgn{background:var(--h);color:#070A1A;box-shadow:0 0 12px color-mix(in srgb,var(--h) 60%,transparent)}
+.nvg.here .nvgh{color:#fff}
+.nvgt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nvgh em{font:800 9px var(--body,Inter);font-style:normal;letter-spacing:.12em;padding:3px 6px;border-radius:6px;color:var(--h);background:color-mix(in srgb,var(--h) 15%,transparent)}
+.nvchev{flex:none;width:7px;height:7px;border-right:1.6px solid var(--ink-3);border-bottom:1.6px solid var(--ink-3);transform:rotate(-45deg);transition:transform .18s;margin-right:3px}
+.nvg.open .nvchev{transform:rotate(45deg)}
+.nvgl{display:none;flex-direction:column;gap:1px;padding:0 0 6px 14px}
+.nvg.open .nvgl{display:flex}
+.nvgl .nvi{min-height:33px;padding:6px 10px;font-size:13.5px}
+body.rail-slim .nvgh{justify-content:center;padding:6px 0}
+body.rail-slim .nvg.open{background:none}
+body.rail-slim .nvg .nvgl{display:none}
+body.rail-slim .nvg.here .nvgn{box-shadow:0 0 0 2px #070A1A,0 0 0 3.5px var(--h)}
+.nvlg{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;min-height:32px;padding:5px 10px;border:0;border-radius:9px;background:none;color:#D5DBEE;font:500 13px var(--body,Inter);text-align:left;cursor:pointer}
+.nvlg:hover{background:rgba(255,255,255,.05);color:#fff}
+.nvlg i{width:7px;height:7px;border-radius:50%;background:var(--lc);box-shadow:0 0 8px var(--lc)}
+.nvlg.l-crit i{background:#FF4D6D;box-shadow:0 0 8px #FF4D6D}
+.nvlg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nvlg em{font:700 9.5px var(--body,Inter);font-style:normal;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:6px;color:#FFD08A;background:rgba(255,193,92,.14)}
+.nvlg.l-crit em{color:#FF8FA3;background:rgba(255,77,109,.16)}
+.nvempty{margin:2px 10px;font-size:12px;color:var(--ink-3);line-height:1.4}
+.nvfill{flex:1 0 8px}
+.nvset{margin-top:6px;border-top:1px solid var(--hair);border-radius:0 0 10px 10px;padding-top:10px}
+.ccrail .cccred{margin:6px 10px 0;font-size:10.5px;opacity:.7;white-space:nowrap}
+/* slim flyouts: a label, or the stage's tools */
+.nvfly{position:fixed;z-index:60;display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:12px;pointer-events:none;opacity:0;transform:translateX(-6px);transition:opacity .14s,transform .14s;box-shadow:0 18px 40px -16px rgba(0,0,0,.85),0 0 0 1px rgba(160,140,255,.22);background:rgba(10,13,32,.94)}
+.nvfly.on{opacity:1;transform:none;pointer-events:auto}
+.nvfly.nvtip b{font:650 13.5px var(--display);color:#fff;white-space:nowrap}
+.nvfly.nvtip small{font-size:12px;color:var(--ink-3);white-space:nowrap}
+.nvfly.nvmenu{min-width:220px;padding:8px}
+.nvft{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;padding:4px 6px 8px;margin-bottom:4px;border-bottom:1px solid var(--hair)}
+.nvft .nvgn{grid-row:span 2}
+.nvft b{font:700 14px var(--display);color:#fff}
+.nvft small{font-size:11.5px;color:var(--ink-3)}
+.nvfly .nvi{min-height:34px}
+@media (prefers-reduced-motion:reduce){body.cc.cc-ready .ccrail{transition:none}.nvfly{transition:none}.lgx{animation:none}.lgspin{animation-duration:3s}}
 </style>
 </head>
 <body>
@@ -6627,11 +6799,7 @@ document.addEventListener("keydown", e => {
   if((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k"){ e.preventDefault(); if(MENU.open) closeMenu(); else openJump(); }
   if(e.key === "/" && !/input|textarea|select/i.test((document.activeElement || {}).tagName || "")){ const q = $("askq"); if(q){ e.preventDefault(); q.focus(); } }
 });
-// the rail tucks away when the pointer leaves, and stays open while it has keyboard focus
-{ let t = null; document.addEventListener("pointerover", e => { const r = e.target.closest("#ccrail"); if(!r) return; clearTimeout(t); r.classList.add("open"); });
-  document.addEventListener("pointerout", e => { const r = $("ccrail"); if(!r || r.contains(e.relatedTarget)) return; clearTimeout(t); t = setTimeout(() => { if(!r.contains(document.activeElement)) r.classList.remove("open"); }, 260); });
-  document.addEventListener("focusin", e => { const r = $("ccrail"); if(r) r.classList.toggle("open", r.contains(e.target)); });
-  document.addEventListener("click", e => { const r = $("ccrail"); if(r && r.contains(e.target) && e.target.closest("button")) setTimeout(() => r.classList.remove("open"), 120); }); }
+// (Dec 2) the rail no longer expands on hover: src/nav.js has a wide / slim rail with a toggle
 
 // header status: games on, or the next lock with a countdown
 function headerStatus(){
@@ -8416,6 +8584,405 @@ if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("messa
   w.addEventListener("click", e => { if(e.target.closest("button")) open(); });
   document.addEventListener("click", e => { if(!w.contains(e.target)) close(); });
 })();
+
+/* =====================================================================
+   Your leagues on Home (Dec 2, 2026)
+   Every league in one panel that never drags the page down: about ten rows show, the rest scroll
+   inside the panel. Sort and filter it any way you like (needs a move, Sleeper order, next lock,
+   playoff odds, win-now, future, record, age, A–Z).
+   Leagues fall into three lanes from the season sims: Contending, In the middle (push / retool / sell)
+   and Rebuilding. The middle is where the decision is hardest and a move matters most, so for those
+   teams the panel answers two questions right on the row:
+   - Which specific move makes sense right now (the first trade: the catalyst that commits a direction),
+     with the other path for comparison.
+   - Which of your players decide it: the trade capital. Sell-high pieces contenders in that league
+     actually need (selling them commits to the future), spend pieces you can move without hurting this
+     week's lineup (spending them commits to now), and the deciding piece between the two.
+   Sims and trade searches run in the background, one league at a time, middle teams first.
+   ===================================================================== */
+const LANE = {
+  contend:{label:"Contending", short:"Contend", col:"#4BE3A0"},
+  middle: {label:"In the middle", short:"Middle", col:"#FFC15C"},
+  rebuild:{label:"Rebuilding", short:"Rebuild", col:"#A08CFF"}
+};
+const LG_SORTS = [["move","Needs a move"],["sleeper","Sleeper order"],["next","Next lock"],["odds","Playoff odds"],["now","Win-now rank"],["fut","Future rank"],["rec","Record"],["age","Youngest"],["az","A–Z"]];
+const LG_NOTE = {
+  move:"Teams stuck in the middle first, the ones where one trade changes the most at the top.",
+  sleeper:"Same order as your league list in the Sleeper app.",
+  next:"Teams with a lineup decision first, by when it locks.",
+  odds:"Playoff odds from 1,000 simulated seasons per league.",
+  now:"Win-now rank: your best lineup's value against the rest of that league.",
+  fut:"Future rank: young talent, age curves and picks against the rest of that league.",
+  rec:"Best record first, ties broken by points scored.",
+  age:"Value-weighted roster age, youngest first.",
+  az:""};
+const LGP = {
+  sort(){ const s = store.get("lgSort", "move"); return LG_SORTS.some(x => x[0] === s) ? s : "move"; },
+  filt: "all", open: new Set(), cache: new Map(), queued: false, kicked: false
+};
+const LG_ROWS = 10;   // rows visible before the panel scrolls
+
+// three lanes from the eight sim directions (or the three-way team direction before the sims finish)
+function laneOf(x, me){
+  if(me) return BUYERS.has(me.dir) && me.dir !== "push" ? "contend" : LIMBO.has(me.dir) ? "middle" : "rebuild";
+  return x.dir === "contend" ? "contend" : x.dir === "rebuild" ? "rebuild" : "middle";
+}
+const lgSim = id => S.dir && S.dir.leagues && S.dir.leagues[id] || null;
+const lgNames = arr => arr.map(a => a.name.replace(" (via trade)", "")).join(" + ");
+
+// the players that decide which way a team goes, priced against what this league's buyers need
+function lgPieces(x){
+  const b = x.b; if(!b || !b.me || !b.me.pl) return null;
+  const L = lgSim(x.id), key = (L ? "s" : "b") + (S.loadedAt ? +S.loadedAt : 0) + ":" + (S.bp ? S.bp.length : 0);
+  const hit = LGP.cache.get(x.id); if(hit && hit.key === key) return hit.val;
+  const me = b.me, lg = b.lg, cache = L ? L.cache : {};
+  const roster = me.roster || {}, ids = L ? L.me.ids : (roster.players || []).filter(p => !(roster.taxi || []).includes(p));
+  const lu = L ? {pts:L.me.proj, starters:L.me.starters} : lineupPts(lg, ids, cache);
+  const buyers = L ? L.teams.filter(t => t !== L.me && (BUYERS.has(t.dir) || t.odds.po >= 0.35)) : [];
+  const byV = me.pl.slice().sort((a, c) => (c.v || 0) - (a.v || 0)), top2 = new Set(byV.slice(0, 2).map(p => p.id));
+  const sell = [], spend = [];
+  for(const p of me.pl){
+    if((p.v || 0) < 150) continue;
+    const st = lu.starters.has(p.id), old = !!isOld(p), young = !!isYoung(p);
+    if((p.r || 0) >= 700 && (old || (p.age && p.age >= 26))){
+      let need = 0, best = null;
+      for(const t of buyers){ const g = lineupPts(lg, t.ids.concat(p.id), cache).pts - t.proj; if(g >= 1){ need++; if(!best || g > best.g) best = {name:t.bp.name, g}; } }
+      if(!L || need) sell.push({id:p.id, name:p.name, pos:p.pos, age:p.age, v:p.v, st, need, best, old,
+        score:(p.v || 0) * (1 + 0.2 * need) * (old ? 1.2 : 1)});
+    }
+    if(!st && !top2.has(p.id) && (p.v || 0) >= 300 && !(old && (p.r || 0) >= 700))
+      spend.push({id:p.id, name:p.name, pos:p.pos, age:p.age, v:p.v, young, score:(p.v || 0) * (young ? 1.1 : 1)});
+  }
+  for(const k of (me.picks || []).filter(k => k.round <= 2 && k.val > 0))
+    spend.push({id:"pk" + k.season + k.round + k.orig, name:pickLabel(k), pos:"PICK", v:k.val, pick:true, score:k.val});
+  sell.sort((a, c) => c.score - a.score); spend.sort((a, c) => c.score - a.score);
+  const key1 = byV[0] ? {id:byV[0].id, name:byV[0].name, pos:byV[0].pos, age:byV[0].age, v:byV[0].v, young:!!isYoung(byV[0]), old:!!isOld(byV[0])} : null;
+  const val = {sell:sell.slice(0, 3), spend:spend.slice(0, 3), key:key1};
+  LGP.cache.set(x.id, {key, val});
+  return val;
+}
+
+// the piece the decision turns on: what you'd spend to push, or what you'd sell to retool
+function lgDecider(lane, me, P, cat){
+  // once the first trade is known, the deciding piece is the main thing you'd move in it
+  if(cat && cat.ev){ const g = cat.ev.give.slice().sort((a, c) => (c.v || 0) - (a.v || 0))[0];
+    if(g){ const m = P && P.sell.concat(P.spend).find(p => p.id === g.id || p.name === g.name) || {};
+      return {...m, id:g.id, name:g.name, pos:g.pos, age:g.age, v:g.v, why:cat.mode === "buy" ? "spend" : "sell"}; } }
+  if(!P) return null;
+  const buy = me ? DIR[me.dir].mode === "buy" : false;
+  if(lane === "middle") return buy ? (P.spend[0] ? {...P.spend[0], why:"spend"} : null) : (P.sell[0] ? {...P.sell[0], why:"sell"} : P.spend[0] ? {...P.spend[0], why:"spend"} : null);
+  if(lane === "contend") return P.spend[0] ? {...P.spend[0], why:"spend"} : null;
+  return P.sell[0] ? {...P.sell[0], why:"sell"} : null;
+}
+
+// the first trade: the best realistic move on the recommended path, and the best on the other path
+function lgCatalyst(L){
+  const D = L && L.detail; if(!D || D.error) return null;
+  const pathFirst = D.primary === "sell" ? D.sell : D.buy, other = D.primary === "sell" ? D.buy : D.sell;
+  const best = list => list.slice().sort((a, c) => c.gainMe * (0.35 + c.acc) - a.gainMe * (0.35 + a.acc))[0] || null;
+  return {mode:D.primary, ev:best(pathFirst), alt:best(other), altMode:D.primary === "sell" ? "buy" : "sell"};
+}
+function lgEvText(ev, mode){
+  if(!ev) return null;
+  if(mode === "buy") return {what:`Get ${lgNames(ev.get)} for ${lgNames(ev.give)}`, gain:`Playoffs ${pct(ev.me.po0)} → ${pct(ev.me.po1)}`, gain2:`Title ${pct(ev.me.t0)} → ${pct(ev.me.t1)}`, who:ev.them.bp.name, acc:ev.acc};
+  return {what:`Sell ${lgNames(ev.give)} for ${lgNames(ev.get)}`, gain:`Future value ${sgn((ev.me.y1 - ev.me.y0) / Math.max(ev.me.y0, 1) * 100, 0)}%`, gain2:`Future rank ${ord(ev.me.f0)} → ${ord(ev.me.f1)}`, who:ev.them.bp.name, acc:ev.acc};
+}
+
+// background work: season sims once, then trade searches one league at a time (middle teams first)
+function lgWork(){
+  if(currentView() !== "home" || !S.results.length) return;
+  if(!S.dir){
+    if(!LGP.kicked && S.bp && !S.bpLoading && !S.dirLoading && !S.dirError){ LGP.kicked = true; setTimeout(() => { if(!S.dir && !S.dirLoading) loadDirection(); }, 1200); }
+    return;
+  }
+  if(LGP.queued) return;
+  const all = Object.values(S.dir.leagues).filter(L => L.me && !L.detail && !L.detailBusy && tradeWin(L.lg).open);
+  const want = id => LGP.open.has(id) ? 0 : LIMBO.has((S.dir.leagues[id].me || {}).dir) ? 1 : 9;
+  const next = all.filter(L => want(L.lg.league_id) < 9).sort((a, c) => want(a.lg.league_id) - want(c.lg.league_id))[0];
+  if(!next) return;
+  LGP.queued = true; next.detailBusy = true;
+  const run = () => { try{ next.detail = buildDetail(next); }catch(e){ next.detail = {error:e.message || String(e)}; }
+    next.detailBusy = false; LGP.queued = false; if(currentView() === "home") render(); };
+  (window.requestIdleCallback || ((f) => setTimeout(f, 60)))(run, {timeout:1500});
+}
+
+function lgRows(){
+  const locks = lockMap();
+  return teamList().map(x => {
+    const L = lgSim(x.id), me = L && L.me, f = teamFacts(x), lane = laneOf(x, me);
+    const tw = typeof tradeWin === "function" ? tradeWin(lgOf(x.id)) : {open:true};
+    const lev = me ? (me.sens != null ? Math.max(0, me.sens - me.odds.po) : 0) + (0.3 - Math.abs(me.odds.po - 0.4)) : (x.dir === "none" ? 0.1 : 0);
+    return {x, L, me, f, lane, tw, lev, lock:locks[x.id] || null};
+  });
+}
+function lgSortRows(rows, s){
+  const nul = (v, big) => v == null ? big : v, byName = (a, c) => a.x.name.localeCompare(c.x.name);
+  const laneW = {middle:0, contend:1, rebuild:2};
+  const sorters = {
+    move:(a, c) => (a.tw.open ? 0 : 1) - (c.tw.open ? 0 : 1) || laneW[a.lane] - laneW[c.lane] || c.lev - a.lev || nul(a.f.now, 99) - nul(c.f.now, 99) || byName(a, c),
+    sleeper:(a, c) => typeof slpCmp === "function" ? slpCmp(a.x.id, c.x.id) : 0,
+    next:(a, c) => ((a.lock || {k:{ts:9e15}}).k.ts - (c.lock || {k:{ts:9e15}}).k.ts) || byName(a, c),
+    odds:(a, c) => nul(c.f.po, -1) - nul(a.f.po, -1) || byName(a, c),
+    now:(a, c) => nul(a.f.now, 99) - nul(c.f.now, 99) || byName(a, c),
+    fut:(a, c) => nul(a.f.fut, 99) - nul(c.f.fut, 99) || byName(a, c),
+    rec:(a, c) => c.f.wp - a.f.wp || c.f.pf - a.f.pf,
+    age:(a, c) => nul(a.f.age, 99) - nul(c.f.age, 99),
+    az:byName};
+  return rows.sort(sorters[s] || sorters.move);
+}
+
+function lgChip(p, kind){
+  const lab = {sell:"Sell high", spend:"Spend", key:"Cornerstone", decide:p.why === "sell" ? "Deciding piece · sell" : "Deciding piece · spend"}[kind];
+  const sub = p.pos === "PICK" ? "pick" : `${p.pos}${p.age ? " · " + Math.floor(p.age) : ""}`;
+  const tip = kind === "sell" ? (p.need ? `${p.need} team${p.need > 1 ? "s" : ""} playing for this season would start him${p.best ? `, ${p.best.name} the most (+${p.best.g.toFixed(1)} pts/wk)` : ""}. Selling him commits this team to the future.` : "An aging starter whose value fades: the main chip if you sell.")
+    : kind === "spend" ? `Not in your best lineup, so moving him costs you nothing this week. Spending him (with others) buys a starter.`
+    : kind === "decide" ? (p.why === "sell" ? "The sale that commits this team to next year. Price it first." : "The piece you'd pay with to push this year. Shop it first.")
+    : p.young ? "Your most valuable player, and young: build around him either way." : "Your most valuable player, and he's aging: the biggest chip if you sell.";
+  return `<span class="lgchip k-${kind}" title="${esc(tip)}"><em>${lab}</em><b>${esc(p.name.replace(" (via trade)", ""))}</b><small>${esc(sub)}</small></span>`;
+}
+
+// one row: always shows lane, the numbers, and (for middle teams) the move and the pieces that decide it
+function lgRowHTML(R, s){
+  const {x, L, me, f, lane, tw} = R, id = x.id, open = LGP.open.has(id), ln = LANE[lane];
+  const P = lgPieces(x), cat = lgCatalyst(L), dec = lgDecider(lane, me, P, tw.open ? cat : null);
+  const dirLab = me ? DIR[me.dir].short : x.dir === "none" ? "Undecided" : DIR3[x.dir];
+  const pri = s === "now" || s === "fut" ? s : "odds";   // the one stat phones show
+  const stat = (k, v, lab) => `<span class="lgst${s === k ? " on" : ""}${pri === k ? " pri" : ""}"><b>${v}</b><small>${lab}</small></span>`;
+  const lockTxt = R.lock ? `<span class="lglock k-${R.lock.kind}">${esc(kickLabel(R.lock.k))}</span>` : "";
+  const meta = [x.r.bestBall ? "Best ball" : x.rec, ({0:"Redraft", 1:"Keeper", 2:"Dynasty"})[(x.r.league.settings || {}).type] || "", (x.r.league.roster_positions || []).includes("SUPER_FLEX") ? "SF" : "1QB"].filter(Boolean).join(" · ");
+  // the insight line: what to do next
+  let ins = "";
+  if(!tw.open) ins = `<span class="lgins mute">Trades closed${tw.why ? ` · ${esc(tw.why.replace(/\.$/, ""))}` : ""}</span>`;
+  else if(lane === "middle"){
+    const ev = cat && cat.ev, t = ev && lgEvText(ev, cat.mode);
+    if(t){ const core = cat.mode === "buy" ? `Buy ${lgNames(ev.get)}` : `Sell ${lgNames(ev.give)}`;
+      ins = `<span class="lgins"><i class="lgarrow" aria-hidden="true"></i><b>First move:</b> <span class="lgg">${esc(t.gain)}</span> ${esc(core)}</span>`; }
+    else if(L && L.detailBusy) ins = `<span class="lgins mute"><i class="lgspin" aria-hidden="true"></i>Testing trades against ${L.N - 1} league-mates…</span>`;
+    else if(L && L.detail && !cat) ins = `<span class="lgins mute">No clean trade at a fair price yet: hold your deciding piece</span>`;
+    else if(dec) ins = `<span class="lgins"><i class="lgarrow" aria-hidden="true"></i><b>Deciding piece:</b> ${esc(dec.name.replace(" (via trade)", ""))} <span class="lgg">${dec.why === "sell" ? "sell to retool" : "spend to push"}</span></span>`;
+    else ins = `<span class="lgins mute">${S.dirLoading ? "Simulating the season…" : "Pick a lane: contend or rebuild"}</span>`;
+  } else if(lane === "contend" && me && x.b){
+    const g = x.b.me.grades || {}, w = ["QB","RB","WR","TE"].slice().sort((a, c) => (x.b.me.posRank[c] || 0) - (x.b.me.posRank[a] || 0))[0];
+    ins = `<span class="lgins mute">Weak spot ${w}${g[w] ? ` (${g[w]})` : ""}${dec ? ` · pay with ${esc(dec.name.replace(" (via trade)", ""))}` : ""}</span>`;
+  } else if(lane === "rebuild" && dec) ins = `<span class="lgins mute">Top sell chip: ${esc(dec.name)}${dec.need ? ` · ${dec.need} contender${dec.need > 1 ? "s" : ""} need him` : ""}</span>`;
+  let h = `<div class="lgrow l-${lane}${open ? " open" : ""}${x.alert ? " al-" + x.alert : ""}" style="--lc:${ln.col}">
+    <button class="lghead" data-lgx="${id}" aria-expanded="${open}" aria-controls="lgx-${id}">
+      <span class="lgdot" aria-hidden="true"></span>
+      <span class="lgt"><span class="lgnm">${esc(x.name)}${x.alert === "crit" ? `<span class="lgfix" title="A starter can't play this week">Fix</span>` : ""}</span><span class="lgmt">${esc(meta)}${lockTxt ? " · " : ""}${lockTxt}</span>${ins}</span>
+      <span class="lgstats">${stat("odds", f.po != null ? pct(f.po) : S.dirLoading ? "…" : "–", "playoffs")}${stat("now", f.now ? ord(f.now) : "…", "now")}${stat("fut", f.fut ? ord(f.fut) : "…", "future")}</span>
+      <span class="lgpill" title="${esc(me ? DIR[me.dir].line : "")}">${esc(dirLab)}</span>
+      <span class="lgchev" aria-hidden="true"></span>
+    </button>`;
+  if(open) h += lgDetailHTML(R, P, dec, cat);
+  return h + `</div>`;
+}
+
+function lgDetailHTML(R, P, dec, cat){
+  const {x, L, me, lane, tw} = R, id = x.id;
+  let h = `<div class="lgx" id="lgx-${id}">`;
+  if(me) h += `<p class="lgverdict"><b style="color:${LANE[lane].col}">${esc(DIR[me.dir].label)}</b> · ${esc(confidence(me))}. ${esc(headline(L, me))}</p>`;
+  else if(S.dirLoading) h += `<p class="lgverdict mute">Simulating the rest of the season for every league…</p>`;
+  else h += `<p class="lgverdict">${x.dir === "none" ? "No lane set yet." : `Lane: ${DIR3[x.dir]}.`} Win-now ${x.b ? ord(x.b.me.nowRank) : "–"}, future ${x.b ? ord(x.b.me.futRank) : "–"} of ${x.b ? x.b.N : "–"}.</p>`;
+  if(tw.open && L){
+    if(cat && (cat.ev || cat.alt)){
+      const row = (ev, mode, main) => { const t = lgEvText(ev, mode); if(!t) return "";
+        const cb = ev.give.concat(ev.get).every(a => a.cb) ? `<button class="lgbtn" data-cbt='${esc(JSON.stringify({lid:id, give:ev.give.map(a => ({id:a.id, name:a.name.replace(" (via trade)", "")})), get:ev.get.map(a => ({id:a.id, name:a.name.replace(" (via trade)", "")}))}))}'>Check it</button>` : "";
+        return `<div class="lgmove${main ? " main" : ""}"><span class="lgml">${main ? "First move" : "Other path"} · ${mode === "buy" ? "buy" : "sell"}</span><b>${esc(t.what)}</b><span class="lgmm">with ${esc(t.who)} · ${esc(t.gain)} · ${esc(t.gain2)} · ${pct(t.acc)} accept odds</span>${cb}</div>`; };
+      h += `<div class="lgmoves">${row(cat.ev, cat.mode, true)}${row(cat.alt, cat.altMode, false)}</div>`;
+    } else if(L.detailBusy || !L.detail) h += `<p class="lgverdict mute"><i class="lgspin" aria-hidden="true"></i>Testing trades against ${L.N - 1} league-mates…</p>`;
+    else if(L.detail && L.detail.error) h += `<p class="lgverdict mute">${esc(L.detail.error)}</p>`;
+    else h += `<p class="lgverdict mute">No clean trade at a fair price in this league right now.</p>`;
+  }
+  if(P){
+    const chips = [];
+    if(dec) chips.push(lgChip(dec, "decide"));
+    for(const p of P.sell) if(!dec || p.id !== dec.id) chips.push(lgChip(p, "sell"));
+    for(const p of P.spend) if(!dec || p.id !== dec.id) chips.push(lgChip(p, "spend"));
+    if(P.key && !chips.some(c => c.includes(esc(P.key.name)))) chips.push(lgChip(P.key, "key"));
+    if(chips.length) h += `<div class="lgcap"><span class="lgml">Trade capital</span><div class="lgchips">${chips.slice(0, 6).join("")}</div></div>`;
+  }
+  h += `<div class="lgacts"><button class="lgbtn pri" data-team="${id}">Full plan and offers</button><button class="lgbtn" data-go="optimizer">Trade optimizer</button><a class="lgbtn" href="${leagueLink(id)}" target="_blank" rel="noopener">Sleeper ↗</a></div>`;
+  return h + `</div>`;
+}
+
+function leaguesHTML(){
+  if(!S.results.length) return "";
+  setTimeout(lgWork, 0);
+  const s = LGP.sort(), all = lgRows();
+  if(!all.length) return "";
+  const n = {all:all.length, contend:0, middle:0, rebuild:0, issues:0};
+  for(const R of all){ n[R.lane]++; if(R.x.alert) n.issues++; }
+  const test = {all:() => true, contend:R => R.lane === "contend", middle:R => R.lane === "middle", rebuild:R => R.lane === "rebuild", issues:R => !!R.x.alert};
+  if(!test[LGP.filt] || (LGP.filt !== "all" && !n[LGP.filt])) LGP.filt = "all";
+  const rows = lgSortRows(all.filter(test[LGP.filt]), s);
+  const seg = (k, lab, col) => k !== "all" && !n[k] ? "" : `<button class="lgseg${LGP.filt === k ? " on" : ""}" data-lgf="${k}" style="--lc:${col}" aria-pressed="${LGP.filt === k}"><b>${n[k]}</b><span>${lab}</span></button>`;
+  const bar = ["contend", "middle", "rebuild"].map(k => n[k] ? `<i style="flex:${n[k]};background:${LANE[k].col}" title="${n[k]} ${LANE[k].label.toLowerCase()}"></i>` : "").join("");
+  const status = S.dirLoading ? `<span class="lgstatus"><i class="lgspin" aria-hidden="true"></i>Simulating seasons ${Math.round((S.dirProgress || 0) * 100)}%</span>`
+    : S.dir ? (() => { const busy = Object.values(S.dir.leagues).some(L => L.detailBusy); return busy ? `<span class="lgstatus"><i class="lgspin" aria-hidden="true"></i>Finding first moves</span>` : ""; })() : "";
+  const more = rows.length > LG_ROWS;
+  return `<section class="lgpanel glass" id="myleagues" aria-label="Your leagues">
+    <div class="lghd"><div class="lgtt"><h2 class="h2">Your leagues</h2><span class="sub">${all.length} league${all.length === 1 ? "" : "s"}${n.middle ? ` · <b style="color:${LANE.middle.col}">${n.middle} in the middle</b>` : ""}</span>${status}</div>
+      ${chipSelect("Sort", "lgsort", LG_SORTS, s)}</div>
+    <div class="lgbar" aria-hidden="true">${bar}</div>
+    <div class="lgsegs" role="group" aria-label="Show">${seg("all", "All", "#DCE2F4")}${seg("contend", "Contending", LANE.contend.col)}${seg("middle", "In the middle", LANE.middle.col)}${seg("rebuild", "Rebuilding", LANE.rebuild.col)}${n.issues ? seg("issues", "Lineup issues", "#FF5C7A") : ""}</div>
+    ${LG_NOTE[s] ? `<p class="lgnote">${esc(LG_NOTE[s])}${LGP.filt === "middle" || (s === "move" && n.middle) ? " Middle = 20–60% playoff odds, where the next trade decides the season." : ""}</p>` : ""}
+    <div class="lgbox${more ? " more" : ""}" id="lgbox" style="--rows:${LG_ROWS}" tabindex="0" aria-label="League list${more ? `, ${rows.length} leagues, scroll for more` : ""}">
+      ${rows.map(R => lgRowHTML(R, s)).join("") || `<div class="empty" style="margin:0">No leagues in this group.</div>`}
+    </div>
+    ${more ? `<div class="lgfoot"><span>${rows.length} leagues · scroll inside the list for the rest</span></div>` : ""}
+  </section>`;
+}
+
+document.addEventListener("click", e => {
+  const x = e.target.closest("[data-lgx]");
+  if(x){ const id = x.dataset.lgx; LGP.open.has(id) ? LGP.open.delete(id) : LGP.open.add(id); render(); if(LGP.open.has(id)) setTimeout(lgWork, 0); return; }
+  const f = e.target.closest("[data-lgf]");
+  if(f){ LGP.filt = f.dataset.lgf; render(); const b = $("lgbox"); if(b) b.scrollTop = 0; return; }
+  const s = e.target.closest("[data-lgsort]");
+  if(s){ store.set("lgSort", s.dataset.lgsort); render(); const b = $("lgbox"); if(b) b.scrollTop = 0; return; }
+});
+// the list keeps its own scroll position when the page re-renders around it
+{ const _render = render; render = function(){ const b = $("lgbox"), st = b ? b.scrollTop : 0; _render(); const n = $("lgbox"); if(n && st && n.scrollTop !== st) n.scrollTop = st; }; }
+
+// on the Week Path home, right after Today's games
+{ const base = viewHomeWeek; viewHomeWeek = function(){ const h = base(), i = h.indexOf('<nav class="wpath"'); const L = leaguesHTML();
+    if(!L) return h; const j = h.indexOf('<section class="wlearn"'), at = j >= 0 && j < i ? j : i; return at >= 0 ? h.slice(0, at) + L + h.slice(at) : h + L; }; }
+// other home layouts get it too, in place of the old long team list
+if(typeof teamsSectionHTML === "function"){ const base = teamsSectionHTML; teamsSectionHTML = function(locks){ return S.results.length ? leaguesHTML() : base(locks); }; }
+
+/* =====================================================================
+   Navigation rail V5 (Dec 2, 2026)
+   The desktop rail is the platform's main way around, so it now always shows where everything is,
+   instead of a hover strip that only held Home, Jump and a badge:
+   - Wide (labels, default from 1280px) or slim (icons, flyout menus). The « button or the [ key
+     switches; the choice is remembered on this device. No more expanding on hover.
+   - Jump to… (⌘K) on top, then Right now: only what needs you (lineups to fix, injured starters, live
+     games, offers waiting, trade deadlines closing).
+   - The tools in the five Week Path stages (Check in, Pick up, Trade, Set lineups, Game day), one hue per
+     stage, today's stage marked Now and open. A simplified Jump to: every tool, grouped the way you
+     work a week.
+   - Your leagues that need a decision (a lineup to fix, or a team stuck in the middle), one tap to the
+     team, and All leagues to the panel on Home.
+   - Settings at the bottom.
+   ===================================================================== */
+Object.assign(NI, {
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
+  collapse:'<path d="M15 6l-6 6 6 6"/><path d="M20 4v16" opacity=".5"/>',
+  expand:'<path d="M9 6l6 6-6 6"/><path d="M4 4v16" opacity=".5"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  leagues:'<path d="M4 6.5h16M4 12h16M4 17.5h10"/><circle cx="19" cy="17.5" r="1.6"/>'
+});
+const RAILX = {
+  pref(){ return store.get("railMode", null); },
+  mode(){ const p = this.pref(); return p === "wide" || p === "slim" ? p : innerWidth >= 1280 ? "wide" : "slim"; },
+  open: null, lastAct: null
+};
+const nvStageOf = id => WSTAGES.findIndex(s => s.tools.includes(id));
+function nvNow(){
+  const out = [], c = fixCounts();
+  if(c.fix) out.push({id:"fix", label:"Lineups to fix", n:c.fix, lvl:"crit", attr:`data-go="fix" data-tab="fix"`, ic:"lineups"});
+  if(typeof injStarters === "function"){ const n = injStarters().filter(x => INJ_BAD(x.st) || x.f.marked).length; if(n) out.push({id:"injuries", label:"Injured starters", n, lvl:"crit", attr:`data-go="injuries"`, ic:"injury"}); }
+  if(typeof LIVE !== "undefined" && LIVE.anyLive) out.push({id:"live", label:"Games live", n:"Live", lvl:"live", attr:`data-go="live"`, ic:"live"});
+  const inb = INBOX.all().filter(x => x.status === "open").length;
+  if(inb) out.push({id:"offers", label:"Offers waiting", n:inb, lvl:"info", attr:`data-go="offers"`, ic:"offers"});
+  const tw = typeof twSoon === "function" ? twSoon() : [];
+  if(tw.length) out.push({id:"deadline", label:"Deadlines closing", n:tw.length, lvl:"warn", attr:`data-go="optimizer"`, ic:"clock"});
+  return out;
+}
+// leagues that need a decision: a starter who can't play first, then teams stuck in the middle
+function nvLeagues(){
+  if(typeof lgRows !== "function") return [];
+  const rows = lgRows(), out = [];
+  const mid = rows.filter(R => R.lane === "middle" && R.tw.open).sort((a, b) => b.lev - a.lev).slice(0, 3);
+  const fix = rows.filter(R => R.x.alert === "crit" && !mid.includes(R)).slice(0, 5 - mid.length);
+  for(const R of fix) out.push({R, tag:"Fix", lvl:"crit"});
+  for(const R of mid) out.push({R, tag:"Middle", lvl:"mid"});
+  return out;
+}
+function nvTool(id, defs, hue, act){
+  const t = defs[id]; if(!t) return "";
+  const st = toolStatus(id), b = ccBadge(id);
+  return `<button class="nvi" style="--h:${hue}" ${toolAttr(t.how)}${act === id ? ' aria-current="page"' : ""} data-nvtip="${esc(t.label)}${st.t ? "|" + esc(st.t) : ""}">${svgI(t.ic, 18)}<span class="cl">${esc(t.label)}</span>${b}</button>`;
+}
+ccRailHTML = function(){
+  const defs = toolDefs(), act = ccActive(), v = currentView(), now = weekStage(), wide = RAILX.mode() === "wide";
+  if(!RAILX.open) RAILX.open = new Set([now]);
+  if(act !== RAILX.lastAct){ RAILX.lastAct = act; const k = nvStageOf(act); if(k >= 0) RAILX.open.add(k); }
+  let h = `<div class="nvtop"><button class="nvhome" data-go="home" aria-label="Home"${v === "home" ? ' aria-current="page"' : ""}>${FFU_MARK(30)}<span class="cl"><b>FFU</b><small>Command Center</small></span></button>
+    <button class="nvtog" data-railtog="1" aria-label="${wide ? "Collapse" : "Expand"} the menu" data-nvtip="${wide ? "Collapse" : "Expand"} menu|Shortcut: [">${svgI(wide ? "collapse" : "expand", 16)}</button></div>`;
+  h += `<button class="nvjump" data-jump="1" aria-label="Jump to any tool, team or league (Command K)" data-nvtip="Jump to…|Any tool, team or league · ⌘K">${svgI("jump", 17)}<span class="cl">Jump to…</span><kbd class="cl">⌘K</kbd></button>`;
+  h += `<button class="nvi nvh" style="--h:#46E6F5" data-go="home"${v === "home" ? ' aria-current="page"' : ""} data-nvtip="Home|Your week and your leagues">${svgI("home", 18)}<span class="cl">Home</span></button>`;
+  // right now: only what needs you
+  const nw = nvNow();
+  if(nw.length) h += `<div class="nvsec"><span class="cl">Right now</span></div>` + nw.map(x => `<button class="nvi nvnow l-${x.lvl}" ${x.attr}${act === x.id ? ' aria-current="page"' : ""} data-nvtip="${esc(x.label)}">${svgI(x.ic, 18)}<span class="cl">${esc(x.label)}</span><span class="nvb l-${x.lvl}">${x.n}</span></button>`).join("");
+  // the week, in order: every tool, grouped by stage
+  h += `<div class="nvsec"><span class="cl">Your week</span></div>`;
+  h += WSTAGES.map((s, k) => {
+    const open = RAILX.open.has(k), here = s.tools.includes(act);
+    const hot = s.tools.reduce((n, id) => n + (id === "fix" ? fixCounts().fix : 0) + (id === "injuries" && nw.some(x => x.id === "injuries") ? nw.find(x => x.id === "injuries").n : 0), 0);
+    return `<div class="nvg${open ? " open" : ""}${k === now ? " now" : ""}${here ? " here" : ""}" style="--h:${s.hue}">
+      <button class="nvgh" data-railg="${k}" aria-expanded="${open}" data-nvfly="${k}"><span class="nvgn">${k + 1}</span><span class="cl nvgt">${esc(s.name)}</span>${k === now ? `<em class="cl">Now</em>` : ""}${hot ? `<span class="nvb l-crit">${hot}</span>` : ""}<i class="nvchev cl" aria-hidden="true"></i></button>
+      <div class="nvgl" role="group" aria-label="${esc(s.name)}">${s.tools.map(id => nvTool(id, defs, s.hue, act)).join("")}</div></div>`;
+  }).join("");
+  // leagues that need a decision
+  const lgs = nvLeagues();
+  h += `<div class="nvsec nvlh"><span class="cl">Leagues</span><button class="cl nvall" data-nvleagues="1">All ${S.results.filter(r => r.roster).length} ↓</button></div>`;
+  if(wide && lgs.length) h += lgs.map(({R, tag, lvl}) => `<button class="nvlg l-${lvl}" data-team="${R.x.id}" style="--lc:${LANE[R.lane].col}" title="${esc(R.x.name)}"><i aria-hidden="true"></i><span>${esc(R.x.name)}</span><em>${tag}</em></button>`).join("");
+  else if(wide) h += `<p class="nvempty">Every lineup is set and no team is stuck in the middle.</p>`;
+  else h += `<button class="nvi" style="--h:#A08CFF" data-nvleagues="1" data-nvtip="Your leagues|${lgs.length ? lgs.length + " need a decision" : "All on track"}">${svgI("leagues", 18)}${lgs.length ? `<span class="nvb l-mid">${lgs.length}</span>` : ""}</button>`;
+  h += `<div class="nvfill"></div>`;
+  h += `<button class="nvi nvset" style="--h:#8C95B8" data-railsettings="1" data-nvtip="Settings|Look, home layout, values">${svgI("gear", 18)}<span class="cl">Settings</span></button>`;
+  return h + `<p class="cccred cl">Sky: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> (CC BY 4.0)</p>`;
+};
+
+// wide or slim, as a class on the page so the content makes room
+function nvApplyMode(){ const w = RAILX.mode() === "wide"; document.body.classList.toggle("rail-wide", w); document.body.classList.toggle("rail-slim", !w); }
+{ const base = ccSync; ccSync = function(){ nvApplyMode(); base(); }; }
+{ let t = null; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { if(RAILX.pref()) return; nvApplyMode(); try{ ccSync(); }catch(e){} }, 150); }); }
+function nvToggle(){ store.set("railMode", RAILX.mode() === "wide" ? "slim" : "wide"); nvFlyHide(true); nvApplyMode(); ccSync(); }
+
+document.addEventListener("click", e => {
+  if(e.target.closest("[data-railtog]")){ nvToggle(); return; }
+  const g = e.target.closest("[data-railg]");
+  if(g && RAILX.mode() === "wide"){ const k = +g.dataset.railg; RAILX.open.has(k) ? RAILX.open.delete(k) : RAILX.open.add(k); ccSync(); return; }
+  if(g){ nvFlyShow(g, true); return; }
+  if(e.target.closest("[data-nvleagues]")){ nvFlyHide(true); const goHome = currentView() !== "home"; if(goHome) go("home");
+    setTimeout(() => { const el = $("myleagues"); if(el) el.scrollIntoView({behavior: reduceMotion() ? "auto" : "smooth", block:"start"}); }, goHome ? 260 : 0); return; }
+  if(e.target.closest("[data-railsettings]")){ nvFlyHide(true); const goHome = currentView() !== "home"; if(goHome) go("home");
+    setTimeout(() => { const d = document.querySelector("main details.settings"); if(d){ d.open = true; d.scrollIntoView({behavior: reduceMotion() ? "auto" : "smooth", block:"start"}); } }, goHome ? 260 : 0); return; }
+  if(e.target.closest("#nvfly button")) nvFlyHide(true);
+});
+document.addEventListener("keydown", e => {
+  if(e.key === "[" && !e.metaKey && !e.ctrlKey && !e.altKey && !/input|textarea|select/i.test((document.activeElement || {}).tagName || "") && document.body.classList.contains("cc-ready")){ e.preventDefault(); nvToggle(); }
+  if(e.key === "Escape") nvFlyHide(true);
+});
+
+/* ---------- slim mode: labels and stage menus fly out beside the icon ---------- */
+const NVF = {el:null, t:null, for:null};
+function nvFlyEl(){ if(!NVF.el){ NVF.el = document.createElement("div"); NVF.el.id = "nvfly"; NVF.el.className = "nvfly"; NVF.el.setAttribute("role", "menu");
+    NVF.el.addEventListener("pointerenter", () => clearTimeout(NVF.t)); NVF.el.addEventListener("pointerleave", () => nvFlyHide()); document.body.appendChild(NVF.el); } return NVF.el; }
+function nvFlyShow(btn, sticky){
+  if(RAILX.mode() === "wide" || !btn) return;
+  clearTimeout(NVF.t);
+  const el = nvFlyEl(), r = btn.getBoundingClientRect();
+  if(btn.dataset.nvfly != null){
+    const k = +btn.dataset.nvfly, s = WSTAGES[k], defs = toolDefs(), act = ccActive();
+    el.innerHTML = `<div class="nvft" style="--h:${s.hue}"><span class="nvgn">${k + 1}</span><b>${esc(s.name)}</b><small>${esc(s.blurb)}</small></div>` + s.tools.map(id => nvTool(id, defs, s.hue, act)).join("");
+    el.className = "nvfly nvmenu";
+  } else {
+    const [a, b] = (btn.dataset.nvtip || "").split("|");
+    el.innerHTML = `<b>${a || ""}</b>${b ? `<small>${b}</small>` : ""}`;
+    el.className = "nvfly nvtip";
+  }
+  el.style.left = Math.round(r.right + 10) + "px";
+  el.style.top = Math.round(Math.max(10, Math.min(r.top - (el.classList.contains("nvmenu") ? 8 : 0), innerHeight - el.offsetHeight - 10))) + "px";
+  el.classList.add("on"); NVF.for = btn; NVF.sticky = !!sticky;
+}
+function nvFlyHide(now){ clearTimeout(NVF.t); const f = () => { if(NVF.el) NVF.el.classList.remove("on"); NVF.for = null; NVF.sticky = false; }; if(now) f(); else NVF.t = setTimeout(f, 220); }
+document.addEventListener("pointerover", e => { const b = e.target.closest("#ccrail [data-nvtip], #ccrail [data-nvfly]"); if(b && b !== NVF.for) nvFlyShow(b); });
+document.addEventListener("pointerout", e => { const r = $("ccrail"); if(!r || !r.contains(e.target)) return; if(e.relatedTarget && (r.contains(e.relatedTarget) || (NVF.el && NVF.el.contains(e.relatedTarget)))) return; if(!NVF.sticky || NVF.el && !NVF.el.classList.contains("nvmenu")) nvFlyHide(); });
+document.addEventListener("focusin", e => { const b = e.target.closest("#ccrail [data-nvtip], #ccrail [data-nvfly]"); if(b) nvFlyShow(b); else if(!(NVF.el && NVF.el.contains(e.target))) nvFlyHide(true); });
+document.addEventListener("pointerdown", e => { if(NVF.el && NVF.el.classList.contains("on") && !NVF.el.contains(e.target) && !e.target.closest("#ccrail")) nvFlyHide(true); });
 
 SPACE.init();
 ORB.init();

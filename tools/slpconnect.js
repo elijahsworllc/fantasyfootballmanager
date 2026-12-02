@@ -31,7 +31,7 @@ const TOK = "eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoiMTIzNDU2Nzg5In0.c2lnbmF0dXJlLX
   page.on("pageerror", e => errs.push("pageerror: " + e.message));
   await page.goto("http://localhost:8765/index.html?home=classic"); await page.waitForTimeout(1200);
   await page.fill("#uname", "jahswor"); await page.click("#connectBtn");
-  await page.waitForSelector(".teamrow-list", { timeout: 25000 }); await page.waitForTimeout(1500);
+  await page.waitForSelector("#lgbox", { timeout: 25000 }); await page.waitForTimeout(1500);
   UID = await page.evaluate(() => String(S.userId));
   // 0) Finish in Sleeper: no setup, the exact changes and a link into Sleeper
   const L = await page.evaluate(() => { const r = S.results.find(x => x.league && x.roster && x.moves && movesFor(x).length && !isDone(x.league.league_id)); return r && {lid: r.league.league_id, rid: r.roster.roster_id, opt: r.opt.slice()}; });
@@ -88,7 +88,7 @@ const TOK = "eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoiMTIzNDU2Nzg5In0.c2lnbmF0dXJlLX
   await phone.route("**/*", async r => { const u = new URL(r.request().url()); if(u.hostname === "localhost" && !u.pathname.startsWith("/api/")) return r.continue(); const data = route(r.request().url()); return data ? r.fulfill({ status: 200, contentType: "application/json", headers: {"access-control-allow-origin":"*"}, body: JSON.stringify(data) }) : r.fulfill({ status: 404, body: "" }); });
   const pp = await phone.newPage(); pp.on("pageerror", e => errs.push("phone pageerror: " + e.message));
   await pp.goto("http://localhost:8765/index.html?home=classic"); await pp.waitForTimeout(1000);
-  await pp.fill("#uname", "jahswor"); await pp.click("#connectBtn"); await pp.waitForSelector(".teamrow-list", { timeout: 25000 }); await pp.waitForTimeout(1200);
+  await pp.fill("#uname", "jahswor"); await pp.click("#connectBtn"); await pp.waitForSelector("#lgbox", { timeout: 25000 }); await pp.waitForTimeout(1200);
   await pp.evaluate(lid => { const b = document.createElement("button"); b.dataset.slplineup = lid; document.body.appendChild(b); b.click(); }, L.lid); await pp.waitForTimeout(500);
   await pp.screenshot({ path: `${OUT}/c05-phone-finish.png` });
   await pp.click(".slpcard [data-slpconnect]"); await pp.waitForTimeout(400);

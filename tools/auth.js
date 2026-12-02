@@ -37,7 +37,7 @@ function sb(url, req){
   await page.goto("http://localhost:8765/index.html?home=classic"); await page.waitForTimeout(1500);
   await page.evaluate(()=>window.scrollTo(0, 400)); await shot("a01-connect-signin");
   await page.fill("#uname", "jahswor"); await page.click("#connectBtn");
-  await page.waitForSelector(".teamrow-list", { timeout: 20000 }); await page.waitForTimeout(2500);
+  await page.waitForSelector("#lgbox", { timeout: 20000 }); await page.waitForTimeout(2500);
   await page.evaluate(()=>document.querySelector(".acline").scrollIntoView({block:"center"})); await shot("a02-home-card");
   await step("open create", async()=>{ await page.click('.acline [data-acopen="create"]'); }); await shot("a03-sheet-create");
   await step("bad id", async()=>{ await page.fill("#acId","notanemail"); await page.fill("#acPw","abc"); await page.click('[data-acgo]'); }); await shot("a04-error");
