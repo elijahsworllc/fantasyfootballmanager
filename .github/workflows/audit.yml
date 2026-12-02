@@ -9,8 +9,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: data-branch          # shared with the crawl and the nightly job: one data job at a time
-  cancel-in-progress: false
+  group: audit                # its own queue: the store push merges manifests, so it can't be held up or bumped by the
+  cancel-in-progress: false   # crawl and nightly jobs (they shared one queue, and a newer job cancels a waiting one)
 jobs:
   audit:
     runs-on: ubuntu-latest
