@@ -343,3 +343,10 @@ Case that started it: Draft Addicts $50 showed "Sell · Clear call" while a buy 
 - **Nightly market signals** (`backend/market-signals.mjs` → `/api/app/signals`): Index value and 30-day trend (now published by `ffu-index.mjs`), trades in the last 30 days, comparable-trade price vs our value, Index vs market; plus the outlier lists.
 - **Weekly audit** (`backend/audit.mjs`, `.github/workflows/audit.yml`, Tuesdays): flags + outliers + review questions → `audit-latest.json/.md` in the store, a phone alert (ntfy), and the report in the app at `#audit` (internal key).
 - Setup: run the `ffu_flags` block at the end of `backend/supabase-ffu.sql` in Supabase once.
+
+## Engine loop: back-end flags, graded calls, private audit link (Dec 2, 2026)
+- Flags are back end only (user decision): managers never see "Flagged for review"; the `#audit` page and `/api/app/audit` are gone.
+- **Engine log** (`src/signals.js` → `POST /api/app/flags` → `ffu_flags`): self-check flags, the first moves shown (`rec-buy` / `rec-sell`, with assets, title equity, accept odds and that day's values) and the market labels earned (`label`). No names. Same table, no new SQL.
+- **Index history**: `market-signals.mjs` keeps a daily copy of Index values (`index-history/<day>.json`, 150 days).
+- **Grading** (`backend/engine-outcomes.mjs`, nightly): first moves made or not within 21 days, value edge at 30/60/90 days, "Sell high" / "Dipped · hold" hit rates, dip/run check hit rates, completion by accept odds, and suggested threshold changes once 20+ calls are graded.
+- **Weekly audit** now includes the grades and is delivered as a private link in the phone alert: `/api/app/report?d=<day>&t=<HMAC>` (needs the same `SUPABASE_SECRET_KEY` in GitHub Actions and Vercel, or `AUDIT_SECRET` in both).

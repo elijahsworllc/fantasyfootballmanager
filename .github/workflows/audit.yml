@@ -22,8 +22,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Pull the market signals from the private FFU store
-        run: node backend/store.mjs pull data-branch --only market-signals.json
+      - name: Pull the market signals and the graded calls from the private FFU store
+        run: node backend/store.mjs pull data-branch --only market-signals.json,engine-outcomes.json
       - name: Build the audit (flags from the app + value and trade outliers)
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
