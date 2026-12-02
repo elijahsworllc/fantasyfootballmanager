@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["backend/market.mjs", "backend/sleeper.mjs", "backend/inhouse.mjs", "backend/dp.mjs", "backend/managers.mjs", "backend/ffu-values.mjs", "backend/ffu-index.mjs", "backend/db.mjs", "backend/clean.mjs", "backend/store.mjs", ".github/workflows/market.yml"]
+    paths: ["backend/market.mjs", "backend/sleeper.mjs", "backend/inhouse.mjs", "backend/dp.mjs", "backend/managers.mjs", "backend/ffu-values.mjs", "backend/ffu-index.mjs", "backend/market-signals.mjs", "backend/db.mjs", "backend/clean.mjs", "backend/store.mjs", ".github/workflows/market.yml"]
 permissions:
   contents: read
 concurrency:
@@ -38,6 +38,9 @@ jobs:
       - name: FFU Index (values from trades only) and its scorecard
         continue-on-error: true
         run: node backend/ffu-index.mjs data-branch
+      - name: Market signals (Index trends, recent trade comps, outliers for the weekly audit)
+        continue-on-error: true
+        run: node backend/market-signals.mjs data-branch
       - name: Daily FFU values
         run: node backend/ffu-values.mjs data-branch
       - name: Manager profiles (trade-day values)

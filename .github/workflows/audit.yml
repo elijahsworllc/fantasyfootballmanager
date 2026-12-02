@@ -1,0 +1,33 @@
+name: Weekly audit
+on:
+  schedule:
+    - cron: "40 13 * * 2"   # Tuesdays about 8:40am New York time, after Monday night's game and the nightly data
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["backend/audit.mjs", ".github/workflows/audit.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: data-branch          # shared with the crawl and the nightly job: one data job at a time
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Pull the market signals from the private FFU store
+        run: node backend/store.mjs pull data-branch --only market-signals.json
+      - name: Build the audit (flags from the app + value and trade outliers)
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          APP_URL: https://fantasyfootballuniverse.com/
+        run: node backend/audit.mjs data-branch
+      - name: Save the audit to the private FFU store
+        run: node backend/store.mjs push data-branch
