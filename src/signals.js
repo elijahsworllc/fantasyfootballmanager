@@ -6,8 +6,9 @@
      relative to our value). "Sell high" and "Buy low" are only shown when this evidence backs them.
    - Self-checks on every first move: direction changed by trades, selling into a dip, buying after a run,
      offers priced off recent trades, injured players priced at zero by the sim, our value far from the market.
-   - Anything that fails a check is shown as "Flagged for review" and logged to /api/app/flags (no names,
-     league id and player ids only) for the weekly audit (backend/audit.mjs).
+   - Back end only (managers never see it): failed checks, the first moves shown and the labels earned are logged
+     to /api/app/flags (league id and player ids, no names). backend/engine-outcomes.mjs grades them against what
+     happened next (trades made, values 30/60/90 days later) and backend/audit.mjs reports it weekly to the owner.
    Data: /api/app/signals, built nightly by backend/market-signals.mjs.
    ===================================================================== */
 const SIG = {data:null, p:null, sent:null};
@@ -43,16 +44,6 @@ function sigLabel(sig){
 }
 
 /* ---------- self-checks on the first moves ---------- */
-const FLAG_TXT = {
-  direction:"Direction changed once trades were tested",
-  dip:"Selling after a value drop",
-  run:"Buying after a value run",
-  cheap:"Offer is below recent trades",
-  rich:"Paying above recent trades",
-  injured:"Injured player priced at zero by the sim",
-  value:"Our value and the market disagree",
-  close:"Both paths are nearly even"
-};
 const mainOf = (ev, mode) => (mode === "sell" ? ev.give : ev.get).slice().sort((a, c) => (c.v || 0) - (a.v || 0))[0];
 function selfCheck(L, D){
   const flags = [], lg = L.lg, me = L.me, d = me.dv2;
@@ -73,63 +64,47 @@ function selfCheck(L, D){
     for(const g of ev.give) if(g.inj && (g.v || 0) >= 1500) flags.push({k:"injured", pid:g.id, msg:`${g.name} is ${g.inj}, so the season sim counts few or none of his points. Giving him away looks cheaper than it is if he returns soon.`});
   }
   const seen = new Set(), out = flags.filter(f => { const k = f.k + (f.pid || ""); if(seen.has(k)) return false; seen.add(k); return true; });
-  if(out.length) flagLog(L, out);
+  flagLog(L, out);   // logs the first moves too, even when no check fired
   return out;
 }
 
-/* ---------- the flag log for the weekly audit: one post per league per day per flag ---------- */
-function flagLog(L, flags){
-  const day = new Date().toISOString().slice(0, 10), lid = L.lg.league_id;
+/* ---------- the engine log (back end only): flags, first moves and labels, batched per league, once a day each ---------- */
+const ELOG = {q:new Map(), t:null};
+function engineLog(lg, items, team){
+  const day = new Date().toISOString().slice(0, 10), lid = lg.league_id;
   const sent = SIG.sent ||= store.get("flagSent", {});
-  for(const k in sent) if(Date.parse(sent[k]) < Date.now() - 8*864e5) delete sent[k];
-  const fresh = flags.filter(f => { const key = `${lid}|${f.k}|${f.pid || ""}`; if(sent[key] === day) return false; sent[key] = day; return true; });
+  const fresh = items.filter(f => { const key = `${lid}|${f.k}|${f.pid || ""}`; if(sent[key] === day) return false; sent[key] = day; return true; });
   if(!fresh.length) return;
+  const e = ELOG.q.get(lid) || {lg, items:[], team:null}; e.items.push(...fresh); if(team) e.team = team; ELOG.q.set(lid, e);
+  clearTimeout(ELOG.t); ELOG.t = setTimeout(engineFlush, 2500);
+}
+function engineFlush(){
+  const sent = SIG.sent || {}; for(const k in sent) if(Date.parse(sent[k]) < Date.now() - 8*864e5) delete sent[k];
   store.set("flagSent", sent);
-  const me = L.me, body = {v:"dir2", lid, season:+L.lg.season, week:S.week || null, shape:sigShape(L.lg), type:(L.lg.settings || {}).type,
-    team:{po:+me.odds.po.toFixed(3), title:+me.odds.title.toFixed(3), fut:me.bp.futRank, n:L.N, dir:me.dir},
-    flags:fresh.map(f => ({k:f.k, pid:f.pid || null, x:f.x || null}))};
-  try{ fetch(FFU_API + "/api/app/flags", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body), keepalive:true}).catch(() => {}); }catch(e){}
+  for(const [lid, e] of ELOG.q){ const lg = e.lg;
+    for(let i = 0; i < e.items.length; i += 12){
+      const body = {v:"dir2", lid, season:+lg.season, week:S.week || null, shape:sigShape(lg), type:(lg.settings || {}).type, team:e.team,
+        flags:e.items.slice(i, i + 12).map(f => ({k:f.k, pid:f.pid || null, x:f.x || null}))};
+      try{ fetch(FFU_API + "/api/app/flags", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body), keepalive:true}).catch(() => {}); }catch(_){}
+    } }
+  ELOG.q.clear();
 }
-function flagsHTML(flags){
-  if(!flags || !flags.length) return "";
-  return `<div class="lgflags"><span class="lgml">Flagged for review</span><ul>${flags.map(f => `<li><b>${esc(FLAG_TXT[f.k] || f.k)}.</b> ${esc(f.msg)}</li>`).join("")}</ul></div>`;
+const teamCtx = L => { const me = L.me; return {po:+me.odds.po.toFixed(3), title:+me.odds.title.toFixed(3), fut:me.bp.futRank, n:L.N, dir:me.dir, dir0:me.dir0 || me.dir}; };
+const idxOf = (id, lg) => { const r = sigRow(id, lg); return r ? r[0] : null; };
+// a first move as shown: assets, the numbers behind it and today's Index values, so it can be graded later
+function recItem(L, ev, mode){
+  const a = mainOf(ev, mode), lg = L.lg, ids = arr => arr.map(x => x.pos === "PICK" ? x.id : String(x.id));
+  const val = {}; for(const x of ev.give.concat(ev.get)){ const i = x.pos === "PICK" ? null : idxOf(x.id, lg); val[x.pos === "PICK" ? x.id : x.id] = [Math.round(x.v || 0), i]; }
+  return {k:"rec-" + mode, pid:a && a.pos !== "PICK" ? String(a.id) : null, x:{me:L.me.rid, them:ev.them.rid, give:ids(ev.give), get:ids(ev.get),
+    eq:+ev.eq.total.toFixed(4), now:+ev.eq.now.toFixed(4), fut:+ev.eq.fut.toFixed(4), acc:+ev.acc.toFixed(3), val}};
 }
-
-/* ---------- the weekly audit, owner only: open the site with #audit (the phone alert links here) ---------- */
-function mdLite(md){
-  const out = [], lines = String(md || "").split("\n"); let i = 0;
-  const inl = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/_(.+?)_/g, "<i>$1</i>");
-  while(i < lines.length){
-    const l = lines[i];
-    if(/^#{1,3} /.test(l)){ const n = l.match(/^#+/)[0].length; out.push(`<h${n + 2} class="adh">${inl(l.replace(/^#+ /, ""))}</h${n + 2}>`); i++; continue; }
-    if(l.startsWith("|")){ const rows = []; while(i < lines.length && lines[i].startsWith("|")){ if(!/^\|[-| ]+\|$/.test(lines[i])) rows.push(lines[i].slice(1, -1).split(" | ").map(c => c.trim())); i++; }
-      out.push(`<div class="adtw"><table class="adt">${rows.map((r, k) => `<tr>${r.map(c => k ? `<td>${inl(c)}</td>` : `<th>${inl(c)}</th>`).join("")}</tr>`).join("")}</table></div>`); continue; }
-    if(l.startsWith("- ")){ const items = []; while(i < lines.length && lines[i].startsWith("- ")) items.push(lines[i++].slice(2)); out.push(`<ul class="adl">${items.map(x => `<li>${inl(x)}</li>`).join("")}</ul>`); continue; }
-    if(l.trim()) out.push(`<p class="sub">${inl(l)}</p>`);
-    i++;
-  }
-  return out.join("");
+function logLabels(lg, sell){
+  const items = sell.filter(p => p.sig).map(p => ({k:"label", pid:String(p.id), x:{l:p.sig.dir, mk:p.sig.mk != null ? +p.sig.mk.toFixed(3) : null, ix:p.sig.ix, c:p.sig.comps ? p.sig.comps.ratio : null, idx:idxOf(p.id, lg)}}));
+  if(items.length) engineLog(lg, items, null);
 }
-function auditOpen(msg){
-  const el = $("sheet"); if(!el) return;
-  const shell = inner => { el.innerHTML = `<div class="sheet-bg" data-adx="1"></div><section class="sheet-card slpcard adcard" role="dialog" aria-modal="true" aria-labelledby="adTitle"><button class="sheet-x" data-adx="1" aria-label="Close">✕</button><h2 id="adTitle" class="h2" style="font-size:24px">Weekly audit</h2>${inner}</section>`; el.dataset.who = "ad"; el.hidden = false; };
-  const key = store.get("auditKey", "");
-  if(!key){ shell(`<p class="sub">${msg ? `<b>${esc(msg)}</b> ` : ""}Owner only. Paste your internal FFU API key once; it stays on this device.</p>
-    <input id="adkey" class="adin" type="password" autocomplete="off" placeholder="Internal API key" aria-label="Internal API key"><button class="ghost tint wide" data-adkey="1">Open the audit</button>`); return; }
-  shell(`<p class="sub"><i class="lgspin" aria-hidden="true"></i> Loading this week's report…</p>`);
-  fetch(FFU_API + "/api/app/audit", {headers:{"x-api-key":key}}).then(async r => {
-    if(r.status === 401){ store.set("auditKey", ""); return auditOpen("That key isn't an internal key."); }
-    const x = r.ok ? await r.json() : null;
-    if(!x) return shell(`<p class="sub">No audit yet. The first one runs Tuesday morning (or run "Weekly audit" in GitHub Actions).</p>`);
-    shell(`<p class="sub">Built ${esc(new Date(x.built).toLocaleString())}. Review it, then tell Claude what to change: thresholds, age curves or values.</p><div class="admd">${mdLite(x.md)}</div>
-      <button class="ghost sm" data-adforget="1">Forget the key on this device</button>`);
-  }).catch(() => shell(`<p class="sub">Couldn't reach the audit. Try again in a minute.</p>`));
+function flagLog(L, flags){
+  const d = L.me.dv2, recs = [];
+  if(d && d.bb) recs.push(recItem(L, d.bb, "buy"));
+  if(d && d.bs) recs.push(recItem(L, d.bs, "sell"));
+  engineLog(L.lg, flags.map(f => ({k:f.k, pid:f.pid, x:{...(f.x || {}), idx:f.pid ? idxOf(f.pid, L.lg) : null}})).concat(recs.filter(r => r.pid)), teamCtx(L));
 }
-addEventListener("hashchange", () => { if(location.hash === "#audit") auditOpen(); });
-if(location.hash === "#audit") setTimeout(auditOpen, 800);
-document.addEventListener("click", e => {
-  const el = e.target.closest("[data-adx],[data-adkey],[data-adforget]"); if(!el) return;
-  if(el.dataset.adkey){ const v = ($("adkey") || {}).value || ""; if(v.trim()){ store.set("auditKey", v.trim()); auditOpen(); } return; }
-  if(el.dataset.adforget){ store.set("auditKey", ""); auditOpen(); return; }
-  const sh = $("sheet"); if(sh){ sh.hidden = true; sh.innerHTML = ""; sh.dataset.who = ""; } try{ history.replaceState(null, "", location.pathname + location.search); }catch(_){}
-});

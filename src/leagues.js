@@ -73,6 +73,7 @@ function lgPieces(x){
   sell.sort((a, c) => c.score - a.score); spend.sort((a, c) => c.score - a.score);
   const key1 = byV[0] ? {id:byV[0].id, name:byV[0].name, pos:byV[0].pos, age:byV[0].age, v:byV[0].v, young:!!isYoung(byV[0]), old:isVet(byV[0])} : null;
   const val = {sell:sell.slice(0, 3), spend:spend.slice(0, 3), key:key1};
+  if(SIG.data) logLabels(lg, val.sell);   // back end only: graded later to check the labels were right
   LGP.cache.set(x.id, {key:key + (SIG.data ? "m" : ""), val});
   return val;
 }
@@ -209,7 +210,6 @@ function lgDetailHTML(R, P, dec, cat){
         const cb = ev.give.concat(ev.get).every(a => a.cb) ? `<button class="lgbtn" data-cbt='${esc(JSON.stringify({lid:id, give:ev.give.map(a => ({id:a.id, name:a.name.replace(" (via trade)", "")})), get:ev.get.map(a => ({id:a.id, name:a.name.replace(" (via trade)", "")}))}))}'>Check it</button>` : "";
         return `<div class="lgmove${main ? " main" : ""}"><span class="lgml">${main ? "First move" : "Other path"} · ${mode === "buy" ? "buy" : "sell"}</span><b>${esc(t.what)}</b><span class="lgmm">with ${esc(t.who)} · ${esc(t.gain)} · ${esc(t.gain2)} · ${pct(t.acc)} accept odds</span>${cb}</div>`; };
       h += `<div class="lgmoves">${row(cat.ev, cat.mode, true)}${row(cat.alt, cat.altMode, false)}</div>`;
-      h += flagsHTML(L.detail && L.detail.flags);
     } else if(L.detailBusy || !L.detail) h += `<p class="lgverdict mute"><i class="lgspin" aria-hidden="true"></i>Testing trades against ${L.N - 1} league-mates…</p>`;
     else if(L.detail && L.detail.error) h += `<p class="lgverdict mute">${esc(L.detail.error)}</p>`;
     else h += `<p class="lgverdict mute">No clean trade at a fair price in this league right now.</p>`;

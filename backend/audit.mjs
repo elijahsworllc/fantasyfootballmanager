@@ -1,13 +1,16 @@
-// Weekly audit (Dec 2, 2026): everything the engine flagged as an outlier in the last 7 days, in one report.
+// Weekly audit (Dec 2, 2026): everything the engine flagged as an outlier in the last 7 days, and how its earlier
+// calls turned out, in one report. Back end only: the owner gets a private link in the phone alert.
 //   1. Self-check flags from the app (table ffu_flags): directions changed by trades, sales into a dip, buys after a
 //      run, offers below recent trades, injured players priced at zero, our value far from the market.
 //   2. Value and trade outliers from the nightly market signals (market-signals.json).
+//   3. Grades of the engine's earlier calls (engine-outcomes.json): first moves, labels, checks, accept odds.
 // Writes audit-latest.json / audit-latest.md and audits/<day>.json to the private store, and sends a short summary
-// to the owner's phone (ntfy) with a link to the full report in the app (#audit, internal key needed).
+// to the owner's phone (ntfy) with a private link: /api/app/report?d=<day>&t=<HMAC of the day> (api/_lib/app/report.js).
 //
 // What the review decides feeds back into the thresholds in src/signals.js, the age curves in src/engine-v1.html
 // and the Index settings: the audit is how the model is maintained between calibrations.
 import fs from "node:fs";
+import crypto from "node:crypto";
 import path from "node:path";
 import { SB_URL, dbOn, readJSON } from "./db.mjs";
 
@@ -26,11 +29,13 @@ if (dbOn) {
       const h = { apikey: KEY, Range: `${from}-${from + 999}`, "Range-Unit": "items" }; if (!KEY.startsWith("sb_secret_")) h.Authorization = `Bearer ${KEY}`;
       const r = await fetch(`${SB_URL}/rest/v1/ffu_flags?select=day,lid,k,pid,shape,league_type,team,x&day=gte.${since}&order=day.desc`, { headers: h });
       if (!r.ok) throw new Error(`ffu_flags ${r.status}: ${(await r.text()).slice(0, 160)}`);
-      const page = await r.json(); flags.push(...page); if (page.length < 1000) break;
+      const all = await r.json(), raw = all.length, page = all.filter(f => !f.k.startsWith("rec-") && f.k !== "label");   // first moves and labels are graded, not flags
+      flags.push(...page); if (raw < 1000) break;
     }
   } catch (e) { flagErr = e.message; console.log("flags unavailable:", e.message); }
 }
 const sig = readJSON(DIR, "market-signals.json", null), O = sig && sig.outliers || null;
+const G = readJSON(DIR, "engine-outcomes.json", null);
 const names = {}; for (const list of Object.values(O || {})) if (Array.isArray(list)) for (const r of list) if (r && r.id) names[r.id] = r.name;
 const byKind = {}; for (const f of flags) (byKind[f.k] ||= []).push(f);
 const leagues = new Set(flags.map(f => f.lid));
@@ -44,7 +49,7 @@ const report = {
   day, since, built: now,
   flags: { total: flags.length, leagues: leagues.size, error: flagErr, byKind: Object.fromEntries(Object.entries(byKind).map(([k, v]) => [k, v.length])), directionChanges: dirCount, repeatPlayers: repeat,
     recent: flags.slice(0, 60).map(f => ({ day: f.day, lid: f.lid, k: f.k, pid: f.pid || null, name: names[f.pid] || null, x: f.x, team: f.team })) },
-  market: O, signalsBuilt: sig ? sig.built : null,
+  market: O, signalsBuilt: sig ? sig.built : null, outcomes: G,
   questions: []
 };
 // the review questions this week's numbers raise (the decisions go back into the model)
@@ -55,6 +60,7 @@ if ((fk.dip || 0) >= 3) q.push(`${fk.dip} suggested sales came right after a val
 if (repeat.length) q.push(`Flagged in several leagues: ${repeat.slice(0, 5).map(p => p.name || p.pid).join(", ")}. Their values or labels likely need a look.`);
 if (O && O.valueVsMarket.length >= 10) q.push(`${O.valueVsMarket.length} players are 30%+ apart between the Index and the market. Spot-check the top five against recent trades.`);
 if (O && O.lopsidedTrades.count >= 20) q.push(`${O.lopsidedTrades.count} trades in the last week had a 50–75% gap at Index prices. Look for accounts to add to the exclusion rules.`);
+if (G) for (const s of G.suggestions || []) q.push(s);
 if (!q.length) q.push("Nothing stands out this week.");
 
 // ---- markdown version (readable in the app and in the store)
@@ -65,6 +71,14 @@ const md = [`# FFU weekly audit, ${since} to ${day}`, "",
   `## Self-check flags (${flags.length} in ${leagues.size} leagues)`, flagErr ? `_Flag log unavailable: ${flagErr}_` : "",
   tbl(Object.entries(fk).sort((a, b) => b[1] - a[1]), [["Check", r => KIND[r[0]] || r[0]], ["Count", r => r[1]]]), "",
   "### Players flagged in more than one league", tbl(repeat, [["Player", r => r.name || r.pid], ["Flags", r => r.flags], ["Leagues", r => r.leagues], ["Checks", r => Object.entries(r.kinds).map(([k, v]) => `${KIND[k] || k} ${v}`).join(", ")]]), "",
+  ...(G ? [
+    `## How earlier calls turned out (${G.logRows} logged, ${G.historyDays} days of Index history)`,
+    G.historyDays < 30 ? "_Grading starts once calls are 30 days old; until then this shows what's been logged._" : "",
+    tbl([["Buys suggested", G.recs.buy], ["Sales suggested", G.recs.sell], ["Direction changed by trades", G.recs.directionChanged], ["Odds and trades agreed", G.recs.directionKept]],
+      [["First moves", r => r[0]], ["Shown", r => r[1].n], ["Made", r => r[1].made], ["Moved elsewhere", r => r[1].elsewhere], ["Edge 30d", r => r[1].edge[30].graded ? `${pctS(r[1].edge[30].median)} (${r[1].edge[30].graded})` : "–"], ["Edge 90d", r => r[1].edge[90].graded ? `${pctS(r[1].edge[90].median)} (${r[1].edge[90].graded})` : "–"]]), "",
+    tbl(Object.entries(G.labels).concat(Object.entries(G.checks)), [["Call", r => ({ up: "Sell high", down: "Dipped · hold", mixed: "Mixed market", steady: "Aging starter", dip: "Check: selling after a drop", run: "Check: buying after a run" })[r[0]] || r[0]], ["Calls", r => r[1].calls], ["Graded", r => r[1].graded], ["Right", r => r[1].hitRate == null ? "–" : `${Math.round(r[1].hitRate * 100)}%`], ["Median 30d move", r => pctS(r[1].medianMove30)]]), "",
+    tbl(G.accept, [["Accept odds", r => r.range], ["Shown", r => r.n], ["Made", r => r.made], ["Made rate", r => `${Math.round(r.rate * 100)}%`]]), ""
+  ] : []),
   ...(O ? [
     "## Our value vs the market (30%+ apart, Superflex)", tbl(O.valueVsMarket, [["Player", r => r.name], ["Pos", r => r.pos], ["Index", r => r.idx], ["vs market", r => pctS(r.vsMkt)]]), "",
     "## Our value vs the experts (40%+ apart)", tbl(O.valueVsExperts, [["Player", r => r.name], ["Pos", r => r.pos], ["Index", r => r.idx], ["vs experts", r => pctS(r.vsExperts)]]), "",
@@ -85,9 +99,11 @@ if (TOPIC) {
   const head = `${flags.length} flag${flags.length === 1 ? "" : "s"} in ${leagues.size} league${leagues.size === 1 ? "" : "s"}` + (O ? ` · ${O.valueVsMarket.length} value gaps · ${O.compsDisagree.length} comps outliers` : "");
   const body = `${head}\n${q.slice(0, 3).map(x => "• " + x).join("\n")}`.slice(0, 3500);
   try {
+    const tok = crypto.createHmac("sha256", process.env.AUDIT_SECRET || KEY).update("ffu-audit:" + day).digest("hex").slice(0, 40);
+    const link = `${APP_URL.replace(/\/$/, "")}/api/app/report?d=${day}&t=${tok}`;
     const r = await fetch("https://ntfy.sh/", { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ topic: TOPIC, title: "FFU weekly audit", message: body, priority: 3, tags: ["mag"], click: APP_URL + "#audit",
-        actions: [{ action: "view", label: "Open the audit", url: APP_URL + "#audit" }] }) });
+      body: JSON.stringify({ topic: TOPIC, title: "FFU weekly audit", message: body, priority: 3, tags: ["mag"], click: link,
+        actions: [{ action: "view", label: "Open the report", url: link }] }) });
     console.log("ntfy:", r.status);
   } catch (e) { console.log("ntfy failed:", e.message); }
 }

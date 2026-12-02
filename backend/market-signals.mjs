@@ -106,5 +106,12 @@ out.outliers = {
   lopsidedTrades: { count: lop.length, top: lop.sort((a, b) => b.gap - a.gap).slice(0, 20) }
 };
 fs.writeFileSync(path.join(DIR, "market-signals.json"), JSON.stringify(out));
+// a daily copy of the Index values (players and picks), so the engine's calls can be graded 30/60/90 days later
+// (backend/engine-outcomes.mjs). Kept for 150 days.
+const HIST = path.join(DIR, "index-history"), stamp = new Date(NOW).toISOString().slice(0, 10);
+fs.mkdirSync(HIST, { recursive: true });
+const snap = {}; for (const shape of ["sf", "oneqb"]) { snap[shape] = {}; for (const [k, r] of Object.entries(idx[shape] || {})) snap[shape][k] = r[0]; }
+fs.writeFileSync(path.join(HIST, `${stamp}.json`), JSON.stringify(snap));
+for (const f of fs.readdirSync(HIST)) if (/^\d{4}-\d{2}-\d{2}\.json$/.test(f) && Date.parse(f.slice(0, 10)) < NOW - 150 * DAY) fs.rmSync(path.join(HIST, f));
 const o = out.outliers;
 console.log(`market-signals.json: ${Object.keys(out.sf).length} sf / ${Object.keys(out.oneqb).length} 1QB players; scale market ×${out.scale.sf.market}; outliers: ${o.valueVsMarket.length} vs market, ${o.valueVsExperts.length} vs experts, ${o.risers.length} risers, ${o.fallers.length} fallers, ${o.compsDisagree.length} comps, ${o.lopsidedTrades.count} big-gap trades`);

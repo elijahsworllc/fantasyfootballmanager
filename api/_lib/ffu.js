@@ -73,12 +73,8 @@ async function readBody(req) {
   if (typeof req.body === "string") { try { return JSON.parse(req.body); } catch { return {}; } }
   const chunks = []; for await (const c of req) chunks.push(c); try { return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}"); } catch { return {}; }
 }
-// owner-only app data (the weekly audit): needs an approved key on the internal plan
-async function internalKey(req) {
-  const key = String(req.headers["x-api-key"] || ""); if (!key) return false;
-  const hash = crypto.createHash("sha256").update(key).digest("hex");
-  const [hit] = await sb("/rest/v1/rpc/ffu_api_hit", { method: "POST", body: { p_hash: hash } });
-  return !!(hit && hit.plan === "internal" && hit.ok);
-}
+// the owner's private links (the weekly audit): an HMAC of the report day with the server's secret, so only the
+// link in the owner's phone alert opens it. Shared by backend/audit.mjs (makes the link) and /api/app/report.
+const ownerToken = day => crypto.createHmac("sha256", process.env.AUDIT_SECRET || KEY).update("ffu-audit:" + day).digest("hex").slice(0, 40);
 const idList = (v, max) => [...new Set(String(v || "").split(",").map(s => s.trim()).filter(okId))].slice(0, max);
-module.exports = { fieldsFor, sb, sbAll, send, endpoint, shapeOf, okId, VERSION, ATTR, configured: () => !!KEY, storeJSON, appEndpoint, readBody, idList, internalKey };
+module.exports = { fieldsFor, sb, sbAll, send, endpoint, shapeOf, okId, VERSION, ATTR, configured: () => !!KEY, storeJSON, appEndpoint, readBody, idList, ownerToken };
