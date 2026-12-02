@@ -1621,6 +1621,11 @@ main.flow > *{animation-duration:.55s}
 .lgchip b{font-weight:650;color:#fff}.lgchip small{font-size:11px;color:var(--ink-3)}
 .lgchip.k-decide{background:rgba(255,193,92,.12);box-shadow:inset 0 0 0 1px rgba(255,193,92,.45)}.lgchip.k-decide em{color:#FFC15C}
 .lgchip.k-sell em{color:#FF9A7A}.lgchip.k-spend em{color:#5FE3FF}.lgchip.k-key em{color:#C9BCFF}
+.lgchip.k-dip em{color:#9AA6C4}
+.lgflags{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;background:rgba(255,92,122,.06);box-shadow:inset 0 0 0 1px rgba(255,92,122,.28)}
+.lgflags .lgml{color:#FF8FA3}
+.lgflags ul{margin:0;padding:0 0 0 16px;display:flex;flex-direction:column;gap:4px}
+.lgflags li{font-size:12.5px;line-height:1.45;color:var(--ink-2)}.lgflags li b{color:#fff;font-weight:600}
 .lgacts{display:flex;flex-wrap:wrap;gap:8px}
 .lgbtn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:10px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--hair-2);color:var(--ink);font:600 12.5px var(--body,Inter);text-decoration:none;cursor:pointer}
 .lgbtn:hover{background:rgba(255,255,255,.1)}
@@ -1727,6 +1732,15 @@ body.rail-slim .nvg.here .nvgn{box-shadow:0 0 0 2px #070A1A,0 0 0 3.5px var(--h)
 .nvft small{font-size:11.5px;color:var(--ink-3)}
 .nvfly .nvi{min-height:34px}
 @media (prefers-reduced-motion:reduce){body.cc.cc-ready .ccrail{transition:none}.nvfly{transition:none}.lgx{animation:none}.lgspin{animation-duration:3s}}
+.adcard{max-height:88vh;overflow:auto}
+.admd .adh{margin:16px 0 6px;font:650 15px/1.3 var(--display);color:#fff}
+.admd h3.adh{font-size:18px}
+.adtw{overflow-x:auto;margin:4px 0 8px}
+.adt{border-collapse:collapse;font-size:12.5px;min-width:100%}
+.adt th,.adt td{padding:5px 8px;text-align:left;border-bottom:1px solid var(--hair-2);white-space:nowrap;color:var(--ink-2)}
+.adt th{color:var(--ink-3);font-weight:600}
+.adl{margin:0 0 8px;padding-left:18px;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.adin{width:100%;margin:8px 0;padding:11px 12px;border-radius:10px;border:0;background:rgba(255,255,255,.06);color:#fff;box-shadow:inset 0 0 0 1px var(--hair-2);font:inherit}
 </style>
 </head>
 <body>
@@ -2099,6 +2113,22 @@ function ageMult(pos, age){
   return 0.9;
 }
 const isYoung = p => p.age && (p.pos==="RB"?p.age<=24:p.pos==="QB"?p.age<=27:p.age<=25);
+/* Future value from age curves (Dec 2, 2026). Each player's dynasty value splits into what this season pays and what
+   later seasons pay: full production up to the position's peak age, fading in a straight line to nothing at the cliff,
+   later seasons discounted 15% a year. Picks are all future. The curves are provisional: the weekly audit reports how
+   they compare with real trade prices by age, and the FFU Index will fit them. Replaces the old young / not-young
+   split, where selling any 26+ player for anything counted as a future gain. */
+const CURVE = {QB:{peak:33, cliff:39}, RB:{peak:26, cliff:30}, WR:{peak:28, cliff:33}, TE:{peak:29, cliff:34}, disc:0.85};
+function futShare(pos, age){
+  const c = CURVE[pos]; if(!c || !age) return 0.6;
+  let now = 0, later = 0;
+  for(let s = 0; s < 16; s++){ const a = age + s, w = a <= c.peak ? 1 : a >= c.cliff ? 0 : (c.cliff - a)/(c.cliff - c.peak); if(!w) break;
+    const x = w*Math.pow(CURVE.disc, s); if(s) later += x; else now += x; }
+  return now + later > 0 ? later/(now + later) : 0;
+}
+const futV = p => p.pos === "PICK" ? (p.v || 0) : (p.v || 0)*futShare(p.pos, p.age);
+// a veteran: most of his value is this season (RB 26+, WR 28+, TE 29+, QB 35+ on the current curves)
+const isVet = p => !!(p.age && p.pos !== "PICK" && futShare(p.pos, p.age) < 0.6);
 const isOld = p => p.age && (p.pos==="RB"?p.age>=26:p.pos==="WR"?p.age>=28:p.pos==="TE"?p.age>=29:p.age>=32);
 function posNeeds(lg){
   const rp = (lg.roster_positions||[]).filter(p=>p!=="BN"); const c = k=>rp.filter(p=>p===k).length;
@@ -2197,7 +2227,7 @@ function buildBlueprint(x, users, traded, fc){
     t.picks = own[t.rid].sort((a,b)=>a.season-b.season||a.round-b.round);
     const pv = t.picks.reduce((s,p)=>s+p.val,0); t.pickVal = pv;
     t.dyn = t.pl.reduce((s,p)=>s+p.v,0) + pv;
-    t.young = t.pl.filter(isYoung).reduce((s,p)=>s+p.v,0) + pv;
+    t.young = t.pl.reduce((s,p)=>s+futV(p),0) + pv;   // future value (age-curve share of each player + picks); name kept for the many readers
     t.y2 = t.pl.reduce((s,p)=>s+p.v*ageMult(p.pos,p.age)*ageMult(p.pos,p.age?p.age+1:null),0) + pv;
     const tot = t.pl.reduce((s,p)=>s+p.v,0) || 1;
     t.age = t.pl.reduce((s,p)=>s+(p.age||26)*p.v,0)/tot;
@@ -2438,7 +2468,7 @@ async function answerTrade(){
   const giveIds = new Set(CB.a.map(o=>o.id));
   const newPl = me.pl.filter(p=>!giveIds.has(p.id)).concat(CB.b.filter(o=>!o.id.startsWith("PICK:") && fc.players[o.id]).map(o=>({id:o.id, ...adjPlayer(x.lg, fc, o.id)})));
   const pickDelta = get.filter((v,i)=>CB.b[i].id.startsWith("PICK:")).reduce((s,v)=>s+v,0) - give.filter((v,i)=>CB.a[i].id.startsWith("PICK:")).reduce((s,v)=>s+v,0);
-  const newNow = winNowValue(x.lg, newPl).value, newYoung = newPl.filter(isYoung).reduce((s,p)=>s+p.v,0) + me.pickVal + pickDelta;
+  const newNow = winNowValue(x.lg, newPl).value, newYoung = newPl.reduce((s,p)=>s+futV(p),0) + me.pickVal + pickDelta;
   const others = b.teams.filter(t=>t.rid!==me.rid);
   const rankAmong = (v, key) => others.filter(t=>t[key] > v).length + 1;
   const nowR = rankAmong(newNow,"now"), futR = rankAmong(newYoung,"young");
@@ -2694,6 +2724,8 @@ function ppw(pid, lg, cache){
   const p = meta || {}, st = p.injury_status, m = st && ROS_FACTOR[st] != null ? ROS_FACTOR[st] : 1;
   return cache[pid] = n && (p.team || isNaN(+pid)) ? s/n*m : 0;
 }
+// injury tag from the projection feed (the season sim counts IR/Out players as zero or near it)
+function injOf(pid){ const e = S.proj[pid] || (S.proj2||{})[pid]; const st = e && e.player && e.player.injury_status; return st && ROS_FACTOR[st] != null && ROS_FACTOR[st] < 0.9 ? st : null; }
 function eligOf(pid){
   const p = ((S.proj[pid] || (S.proj2||{})[pid]) || {}).player || {};
   const pos = p.position || (isNaN(+pid) ? "DEF" : "?");
@@ -2824,9 +2856,9 @@ const sumV = arr => arr.reduce((s,a)=>s+a.v, 0);
 function assetsOf(L, t){
   if(t._assets) return t._assets;
   const players = t.bp.pl.map(p=>({k:p.id, id:p.id, name:p.name, pos:p.pos, v:p.v, r:p.r, age:p.age, trend:p.trend||0,
-    young:!!isYoung(p), old:!!isOld(p), pts:ppw(p.id, L.lg, L.cache), starter:t.starters.has(p.id), cb:true}));
+    young:!!isYoung(p), old:isVet(p), fv:futV(p), inj:injOf(p.id), pts:ppw(p.id, L.lg, L.cache), starter:t.starters.has(p.id), cb:true}));
   const picks = t.bp.picks.filter(p=>p.round<=3 && p.val>0).map(p=>{ const n = pickName(p, L.fc);
-    return {k:`pk${p.season}-${p.round}-${p.orig}`, id:"PICK:"+(n||pickLabel(p)), name:pickLabel(p)+(p.mine?"":" (via trade)"), pos:"PICK", v:p.val, young:true, pts:0, cb:!!n}; });
+    return {k:`pk${p.season}-${p.round}-${p.orig}`, id:"PICK:"+(n||pickLabel(p)), name:pickLabel(p)+(p.mine?"":" (via trade)"), pos:"PICK", v:p.val, fv:p.val, young:true, pts:0, cb:!!n}; });
   return t._assets = {players, picks};
 }
 function bestPackage(pool, lo, hi, cost){
@@ -2843,16 +2875,29 @@ function evalTrade(L, me, them, give, get){
   const dMe = lineupPts(L.lg, myIds, L.cache).pts - me.proj, dTh = lineupPts(L.lg, thIds, L.cache).pts - them.proj;
   const base = L.base800 ||= simulate(L, null, 800, 11);
   const after = simulate(L, {[me.i]:dMe, [them.i]:dTh}, 800, 11);
-  const yv = arr => arr.filter(a=>a.young).reduce((s,a)=>s+a.v, 0);
+  const yv = arr => arr.reduce((s,a)=>s+(a.fv != null ? a.fv : a.young ? a.v : 0), 0);
   const myY = me.bp.young - yv(give) + yv(get), thY = them.bp.young - yv(get) + yv(give);
   const rest = L.teams.filter(t=>t!==me && t!==them).map(t=>t.bp.young);
   const futRank = (v, other) => 1 + rest.filter(x=>x > v).length + (other > v ? 1 : 0);
   // report as the headline odds plus the simulated change, so every number on the screen agrees
   const clamp = x => Math.max(0, Math.min(1, x)), shift = (t, k) => [t.odds[k], clamp(t.odds[k] + after[t.i][k] - base[t.i][k])];
   const [mp0, mp1] = shift(me, "po"), [mt0, mt1] = shift(me, "title"), [tp0, tp1] = shift(them, "po");
-  return {give, get, them, dMe, dTh, giveV:pmOf(give), getV:pmOf(get),
+  // one currency for both paths: title equity = this season's title odds (+15% weight on playoff odds, where most leagues
+  // pay) plus expected titles over the next three seasons from the future-value share of the league
+  const [fu0, fu1] = futTitles(L, me, them, myY, thY);
+  const eq = {now:(mt1 - mt0) + 0.15*(mp1 - mp0), fut:fu1 - fu0}; eq.total = eq.now + eq.fut;
+  return {give, get, them, dMe, dTh, giveV:pmOf(give), getV:pmOf(get), eq,
     me:{po0:mp0, po1:mp1, t0:mt0, t1:mt1, y0:me.bp.young, y1:myY, f0:me.bp.futRank, f1:futRank(myY, thY)},
     th:{po0:tp0, po1:tp1, y0:them.bp.young, y1:thY, f0:them.bp.futRank, f1:futRank(thY, myY)}};
+}
+// expected titles over the next three seasons (15%/yr discount) from each team's share of future value; squared because
+// the strongest future rosters win far more than their share. Dynasty only (keeper leagues count one season).
+const FUT_K = 2, futHorizon = lg => ({2:2.18, 1:0.85})[(lg.settings||{}).type] || 0;
+function futTitles(L, me, them, myY, thY){
+  const H = futHorizon(L.lg); if(!H) return [0, 0];
+  const pw = y => Math.pow(Math.max(y, 0), FUT_K), base = L.teams.reduce((s,t)=>s + pw(t.bp.young), 0) || 1;
+  const after = base - pw(me.bp.young) - pw(them.bp.young) + pw(myY) + pw(thY) || 1;
+  return [H*pw(me.bp.young)/base, H*pw(myY)/after];
 }
 function acceptance(ev, mode, act){
   const t = ev.them, buyer = BUYERS.has(t.dir), ratio = ev.giveV / Math.max(ev.getV, 1);   // what they get / what they give
@@ -2885,11 +2930,11 @@ function buildDetail(L){
     const pkg = bestPackage(payPool, T*0.98, T*1.3, (k,m)=>Math.abs(m/(T*1.08)-1) + 0.05*(k.length-1) - (seller ? 0.03*k.filter(a=>a.young).length : 0));
     if(!pkg) continue;
     const ev = evalTrade(L, me, c.t, pkg, [c.p]); ev.mode = "buy"; ev.acc = acceptance(ev, "buy", act);
-    ev.gainMe = (ev.me.po1-ev.me.po0) + 2*(ev.me.t1-ev.me.t0);
-    if(ev.gainMe > 0.005) buy.push(ev);
+    ev.gainMe = ev.eq.total;
+    if(ev.gainMe > 0.002) buy.push(ev);
   }
   // SELL: aging starters to teams that need them, for young players and picks
-  let pieces = mine.players.filter(a=>a.r >= 700 && (a.old || (a.age && a.age >= 26))).sort((a,b)=>b.r-a.r).slice(0,4);
+  let pieces = mine.players.filter(a=>a.r >= 700 && a.old).sort((a,b)=>b.r-a.r).slice(0,4);
   if(!pieces.length) pieces = mine.players.filter(a=>a.starter && !a.young && a.r >= 700).sort((a,b)=>b.r-a.r).slice(0,2);
   const sell = [];
   for(const piece of pieces){
@@ -2904,22 +2949,48 @@ function buildDetail(L){
       const pkg = bestPackage(ask, V*0.85, V*1.12, (k,m)=>Math.abs(m/V-1) + 0.04*(k.length-1));
       if(!pkg) continue;
       const ev = evalTrade(L, me, o.t, [piece], pkg); ev.mode = "sell"; ev.acc = acceptance(ev, "sell", act);
-      ev.gainMe = (ev.me.y1-ev.me.y0)/Math.max(ev.me.y0, 1);
-      if(ev.gainMe > 0.01) sell.push(ev);
+      ev.gainMe = ev.eq.total;
+      if(ev.gainMe > 0.002) sell.push(ev);
     }
   }
   const pick = list => { const out = [], per = {}, used = new Set();
-    for(const ev of list.sort((a,b)=>b.gainMe*(0.35+b.acc) - a.gainMe*(0.35+a.acc))){
+    for(const ev of list.sort((a,b)=>xEq(b) - xEq(a))){   // expected title equity: gain × accept odds, the same ranking everywhere
       const key = ev.give.concat(ev.get).map(a=>a.k).join("|"), main = (ev.get[0]||{}).k + ">" + (ev.give[0]||{}).k;
       const core = (ev.mode==="sell" ? ev.give[0] : ev.get[0]).k;
       if((per[ev.them.rid]||0) >= 2 || used.has(main) || (per["a"+core]||0) >= 2) continue;
       per[ev.them.rid] = (per[ev.them.rid]||0) + 1; per["a"+core] = (per["a"+core]||0) + 1; used.add(main); used.add(key); out.push(ev); if(out.length >= 6) break; }
     return out; };
-  return {buy: pick(buy), sell: pick(sell), primary: DIR[me.dir].mode};
+  const D = {buy: pick(buy), sell: pick(sell), primary: DIR[me.dir].mode};
+  reconcile(L, D);
+  if(typeof selfCheck === "function") try{ D.flags = selfCheck(L, D); }catch(e){ D.flags = []; }
+  return D;
 }
+// Direction from real trades (Dec 2, 2026). The odds-based lane is a first guess. Once both paths are searched, the path
+// whose best realistic trade adds more title equity (gain × accept odds) decides for teams in the middle, and the margin
+// between the two paths is the confidence. Draft Addicts case: odds said Sell, but a buy took playoffs 37% → 58%.
+const xEq = ev => ev ? ev.eq.total*ev.acc : 0;
+function reconcile(L, D){
+  const me = L.me, bb = D.buy[0] || null, bs = D.sell[0] || null, eb = Math.max(0, xEq(bb)), es = Math.max(0, xEq(bs));
+  const from = me.dir0 || me.dir; me.dir0 = from;
+  let to = from;
+  if(LIMBO.has(from) && (eb || es)){ const futTop = me.bp.futRank <= L.N/2;
+    if(eb > es + 0.002) to = "push"; else if(es > eb + 0.002) to = futTop ? "retool" : "sell"; }
+  const m = Math.abs(eb - es);
+  me.dir = to; D.primary = DIR[to].mode;
+  me.dv2 = {from, to, eb, es, bb, bs, margin:m, changed:to !== from, conf: !(eb || es) ? "Close call" : m < 0.004 ? "Close call" : m < 0.012 ? "Lean" : "Clear call"};
+}
+const eqTxt = x => `${x >= 0 ? "+" : "−"}${Math.abs(x*100).toFixed(1)}%`;
 
 /* ---------- direction: words ---------- */
 function headline(L, t){
+  const h = headline0(L, t), d = t.dv2;
+  if(!d || !(d.eb || d.es)) return h;
+  const tail = `Expected title equity after accept odds: best buy ${eqTxt(d.eb)}, best sale ${eqTxt(d.es)}.`;
+  if(d.changed && d.to === "push" && d.bb) return `${pct(t.odds.po)} playoff odds, but a trade on the table takes you to ${pct(d.bb.me.po1)} and your title odds from ${pct(d.bb.me.t0)} to ${pct(d.bb.me.t1)}. Trades beat the odds-only read (${DIR[d.from].label}). ${tail}`;
+  if(d.changed) return `${h} Trades changed the call from ${DIR[d.from].label}: no buy adds as much as selling does. ${tail}`;
+  return `${h} ${tail}`;
+}
+function headline0(L, t){
   const o = t.odds, b = t.bp, N = L.N, weak = ["QB","RB","WR","TE"].slice().sort((x,y)=>b.posRank[y]-b.posRank[x])[0];
   switch(t.dir){
     case "stay": return `${pct(o.po)} playoff odds, ${pct(o.title)} to win it, and your future value ranks ${ord(b.futRank)}. You're built for now and later. Only add depth.`;
@@ -2933,8 +3004,10 @@ function headline(L, t){
   }
 }
 function confidence(t){
+  if(t.dv2) return t.dv2.conf;
   const P = t.odds.po, m = Math.min(...[0.2, 0.6, 0.8].map(x=>Math.abs(P-x)));
-  return m < 0.05 ? "Close call" : m < 0.12 ? "Lean" : "Clear call";
+  const c = m < 0.05 ? "Close call" : m < 0.12 ? "Lean" : "Clear call";
+  return LIMBO.has(t.dir) && c === "Clear call" ? "Lean" : c;   // a middle team's call isn't clear until trades are tested
 }
 function whyLines(L, t){
   const N = L.N, o = t.odds, P = L.playoffTeams, b = t.bp, out = [];
@@ -3049,9 +3122,9 @@ function offerHTML(L, ev, mode){
   const t = ev.them, b = t.bp, id = L.lg.league_id, diffPct = (ev.getV - ev.giveV)/Math.max(ev.giveV, ev.getV, 1);
   const dl = (a, b2, f) => `${f(a)} → ${f(b2)}`;
   const cls = x => x > 0.004 ? "dup" : x < -0.004 ? "ddn" : "";
-  const meLines = mode === "buy"
+  const meLines = (ev.eq ? [`Title equity <span class="${cls(ev.eq.total)}">${eqTxt(ev.eq.total)}</span>`] : []).concat(mode === "buy"
     ? [`Playoffs <span class="${cls(ev.me.po1-ev.me.po0)}">${dl(ev.me.po0, ev.me.po1, pct)}</span>`, `Title ${dl(ev.me.t0, ev.me.t1, pct)}`, `Lineup <span class="num">${sgn(ev.dMe)}</span> pts/wk`, `Future ${dl(ev.me.f0, ev.me.f1, ord)}`]
-    : [`Future value <span class="dup">${sgn((ev.me.y1-ev.me.y0)/Math.max(ev.me.y0,1)*100,0)}%</span>`, `Future rank ${dl(ev.me.f0, ev.me.f1, ord)}`, `Playoffs ${dl(ev.me.po0, ev.me.po1, pct)}`, `Lineup <span class="num">${sgn(ev.dMe)}</span> pts/wk`];
+    : [`Future value <span class="dup">${sgn((ev.me.y1-ev.me.y0)/Math.max(ev.me.y0,1)*100,0)}%</span>`, `Future rank ${dl(ev.me.f0, ev.me.f1, ord)}`, `Playoffs ${dl(ev.me.po0, ev.me.po1, pct)}`, `Lineup <span class="num">${sgn(ev.dMe)}</span> pts/wk`]);
   const thLines = BUYERS.has(t.dir)
     ? [`Playoffs <span class="${cls(ev.th.po1-ev.th.po0)}">${dl(ev.th.po0, ev.th.po1, pct)}</span>`, `Lineup <span class="num">${sgn(ev.dTh)}</span> pts/wk`]
     : [`Young value <span class="${cls(ev.th.y1-ev.th.y0)}">${sgn((ev.th.y1-ev.th.y0)/Math.max(ev.th.y0,1)*100,0)}%</span>`, `Future rank ${dl(ev.th.f0, ev.th.f1, ord)}`];
@@ -3676,9 +3749,9 @@ function recHTML(L, ev, mode, i){
   const fair = Math.abs(diff) < .05 ? "Fair" : diff > 0 ? `You win +${Math.round(diff*100)}%` : `Overpay ${Math.round(-diff*100)}%`;
   const line = x => `${esc(x.name)} <span class="sub">${x.pos === "PICK" ? "pick" : x.pos}${x.age ? " · "+Math.floor(x.age) : ""}</span>`;
   const title = mode === "buy" ? `Upgrade: get ${ev.get[0].name}` : `Sell ${ev.give[0].name} for the future`;
-  const imp = mode === "buy"
+  const imp = (ev.eq ? [`Title equity <b>${eqTxt(ev.eq.total)}</b>`] : []).concat(mode === "buy"
     ? [`Playoffs <b>${pct(ev.me.po0)} → ${pct(ev.me.po1)}</b>`, `Title <b>${pct(ev.me.t0)} → ${pct(ev.me.t1)}</b>`, `Lineup <b>${sgn(ev.dMe)}</b> pts/wk`]
-    : [`Future value <b>${sgn((ev.me.y1-ev.me.y0)/Math.max(ev.me.y0,1)*100,0)}%</b>`, `Future rank <b>${ord(ev.me.f0)} → ${ord(ev.me.f1)}</b>`, `Playoffs <b>${pct(ev.me.po0)} → ${pct(ev.me.po1)}</b>`];
+    : [`Future value <b>${sgn((ev.me.y1-ev.me.y0)/Math.max(ev.me.y0,1)*100,0)}%</b>`, `Future rank <b>${ord(ev.me.f0)} → ${ord(ev.me.f1)}</b>`, `Playoffs <b>${pct(ev.me.po0)} → ${pct(ev.me.po1)}</b>`]);
   const a = ev.act || {}, activity = a.moves ? `${a.trades} trade${a.trades===1?"":"s"} this season, last move ${ago(a.last)}` : "no trades or moves this season";
   const why = BUYERS.has(t.dir) ? `${b.name} is ${b.rec} and chasing a title${ev.dTh >= 0.5 ? `: this adds ${fmt(ev.dTh)} pts a week to their lineup` : ", and values what you're sending"}.` : `${b.name} is building for next year, so young players and picks fit their plan.`;
   const mk = marketLines(ev, mode).map(x=>`<div class="mline ${/down/.test(x) ? (mode==="buy"?"down":"up") : /up \d/.test(x) ? (mode==="sell"?"down":"up") : ""}">${esc(x)}</div>`).join("");
@@ -8586,6 +8659,142 @@ if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("messa
 })();
 
 /* =====================================================================
+   Market signals and self-checks (Dec 2, 2026)
+   The engine checks its own calls against the market before a manager sees them.
+   - Market signal per player: the market's 30-day value change (FantasyCalc), the FFU Index's 30-day trend
+     (fitted only on real trades) and recent comparable trades in the FFU database (what managers actually paid,
+     relative to our value). "Sell high" and "Buy low" are only shown when this evidence backs them.
+   - Self-checks on every first move: direction changed by trades, selling into a dip, buying after a run,
+     offers priced off recent trades, injured players priced at zero by the sim, our value far from the market.
+   - Anything that fails a check is shown as "Flagged for review" and logged to /api/app/flags (no names,
+     league id and player ids only) for the weekly audit (backend/audit.mjs).
+   Data: /api/app/signals, built nightly by backend/market-signals.mjs.
+   ===================================================================== */
+const SIG = {data:null, p:null, sent:null};
+const SIG_UP = 0.08, SIG_COMPS = 0.10, SIG_MIN_N = 4;   // thresholds; the weekly audit reviews how often each fires
+function loadSignals(){
+  return SIG.p ||= fetch(FFU_API + "/api/app/signals").then(r => r.ok ? r.json() : null).catch(() => null)
+    .then(x => { SIG.data = x; if(x && currentView() === "home") render(); return x; });
+}
+const sigShape = lg => (lg.roster_positions || []).filter(p => p === "QB" || p === "SUPER_FLEX").length >= 2 ? "sf" : "oneqb";
+// rows: [indexValue, indexTrend30, trades30, compsRatio, compsN, vsMarket]
+function sigRow(id, lg){ const d = SIG.data; return d && d[sigShape(lg)] && d[sigShape(lg)][id] || null; }
+function mktSig(p, lg){
+  const out = {dir:"steady", ev:[], short:"", mk:null, ix:null, comps:null, vsMkt:null};
+  if(!p || p.pos === "PICK") return out;
+  const base = (p.mv || p.v || 0) - (p.trend || 0);
+  if(p.trend && base > 0) out.mk = p.trend/base;
+  const r = sigRow(p.id, lg);
+  if(r){ out.ix = r[1]; if(r[4] >= SIG_MIN_N) out.comps = {ratio:r[3], n:r[4]}; out.vsMkt = r[5]; }
+  let up = 0, dn = 0; const votes = [], sg = x => `${x > 0 ? "+" : "−"}${Math.round(Math.abs(x)*100)}%`;
+  const vote = (x, t, lab, short) => { if(x == null || Math.abs(x) < t) return; x > 0 ? up++ : dn++; out.ev.push(`${lab} ${sg(x)}`); votes.push({x, short:short(x)}); };
+  vote(out.mk, SIG_UP, "Market 30d", x => `${sg(x)} 30d`);
+  vote(out.ix, SIG_UP, "FFU Index 30d", x => `${sg(x)} 30d`);
+  if(out.comps) vote(out.comps.ratio - 1, SIG_COMPS, `Recent trades vs our value (${out.comps.n})`, x => `trades ${sg(x)}`);
+  out.dir = up && dn ? "mixed" : up ? "up" : dn ? "down" : "steady";
+  // the chip shows the number that earned the label (the biggest signal), or the market's own move when nothing fired
+  const m = out.mk != null ? out.mk : out.ix;
+  out.short = votes.length ? votes.sort((a, c) => Math.abs(c.x) - Math.abs(a.x))[0].short : m != null && Math.abs(m) >= 0.03 ? `${sg(m)} 30d` : "";
+  return out;
+}
+// the label a sellable veteran earns from the market (never "Sell high" without evidence)
+function sigLabel(sig){
+  return !sig ? "Aging starter" : sig.dir === "up" ? "Sell high" : sig.dir === "down" ? "Dipped · hold" : sig.dir === "mixed" ? "Aging starter · mixed market" : "Aging starter";
+}
+
+/* ---------- self-checks on the first moves ---------- */
+const FLAG_TXT = {
+  direction:"Direction changed once trades were tested",
+  dip:"Selling after a value drop",
+  run:"Buying after a value run",
+  cheap:"Offer is below recent trades",
+  rich:"Paying above recent trades",
+  injured:"Injured player priced at zero by the sim",
+  value:"Our value and the market disagree",
+  close:"Both paths are nearly even"
+};
+const mainOf = (ev, mode) => (mode === "sell" ? ev.give : ev.get).slice().sort((a, c) => (c.v || 0) - (a.v || 0))[0];
+function selfCheck(L, D){
+  const flags = [], lg = L.lg, me = L.me, d = me.dv2;
+  if(d && d.changed) flags.push({k:"direction", msg:`Odds alone said ${DIR[d.from].label}; the best real trades say ${DIR[d.to].label} (buy ${eqTxt(d.eb)} vs sell ${eqTxt(d.es)} title equity).`, x:{from:d.from, to:d.to, eb:+d.eb.toFixed(4), es:+d.es.toFixed(4)}});
+  else if(d && (d.eb || d.es) && d.margin < 0.002) flags.push({k:"close", msg:`The best buy and the best sale are within ${eqTxt(d.margin).slice(1)} title equity: a judgment call.`, x:{eb:+d.eb.toFixed(4), es:+d.es.toFixed(4)}});
+  for(const [ev, mode] of [[d && d.bb, "buy"], [d && d.bs, "sell"]]){
+    if(!ev) continue;
+    const a = mainOf(ev, mode); if(!a) continue;
+    const pl = (me.bp.pl.concat(ev.them.bp.pl)).find(p => p.id === a.id) || a, sig = mktSig(pl, lg), nm = a.name.replace(" (via trade)", "");
+    if(mode === "sell" && sig.dir === "down") flags.push({k:"dip", pid:a.id, msg:`Selling ${nm} after a drop (${sig.ev.join(", ")}). His price may recover; consider holding.`});
+    if(mode === "buy" && sig.dir === "up" && Math.max(sig.mk || 0, sig.ix || 0) >= 0.15) flags.push({k:"run", pid:a.id, msg:`Buying ${nm} after a run (${sig.ev.join(", ")}). You may be paying the peak.`});
+    if(sig.comps && a.v > 0){
+      const paid = mode === "sell" ? ev.getV/a.v : ev.giveV/a.v, r = sig.comps.ratio;
+      if(mode === "sell" && paid < 0.85*r) flags.push({k:"cheap", pid:a.id, msg:`This offer returns ${Math.round(paid*100)}% of ${nm}'s value; his last ${sig.comps.n} trades went for about ${Math.round(r*100)}%. Ask for more.`, x:{paid:+paid.toFixed(3), comps:r}});
+      if(mode === "buy" && paid > 1.15*r) flags.push({k:"rich", pid:a.id, msg:`You'd pay ${Math.round(paid*100)}% of ${nm}'s value; his last ${sig.comps.n} trades went for about ${Math.round(r*100)}%.`, x:{paid:+paid.toFixed(3), comps:r}});
+    }
+    if(sig.vsMkt != null && Math.abs(sig.vsMkt) >= 0.35) flags.push({k:"value", pid:a.id, msg:`The FFU Index has ${nm} ${Math.round(Math.abs(sig.vsMkt)*100)}% ${sig.vsMkt > 0 ? "above" : "below"} the market price. Check the price before sending.`, x:{vsMkt:sig.vsMkt}});
+    for(const g of ev.give) if(g.inj && (g.v || 0) >= 1500) flags.push({k:"injured", pid:g.id, msg:`${g.name} is ${g.inj}, so the season sim counts few or none of his points. Giving him away looks cheaper than it is if he returns soon.`});
+  }
+  const seen = new Set(), out = flags.filter(f => { const k = f.k + (f.pid || ""); if(seen.has(k)) return false; seen.add(k); return true; });
+  if(out.length) flagLog(L, out);
+  return out;
+}
+
+/* ---------- the flag log for the weekly audit: one post per league per day per flag ---------- */
+function flagLog(L, flags){
+  const day = new Date().toISOString().slice(0, 10), lid = L.lg.league_id;
+  const sent = SIG.sent ||= store.get("flagSent", {});
+  for(const k in sent) if(Date.parse(sent[k]) < Date.now() - 8*864e5) delete sent[k];
+  const fresh = flags.filter(f => { const key = `${lid}|${f.k}|${f.pid || ""}`; if(sent[key] === day) return false; sent[key] = day; return true; });
+  if(!fresh.length) return;
+  store.set("flagSent", sent);
+  const me = L.me, body = {v:"dir2", lid, season:+L.lg.season, week:S.week || null, shape:sigShape(L.lg), type:(L.lg.settings || {}).type,
+    team:{po:+me.odds.po.toFixed(3), title:+me.odds.title.toFixed(3), fut:me.bp.futRank, n:L.N, dir:me.dir},
+    flags:fresh.map(f => ({k:f.k, pid:f.pid || null, x:f.x || null}))};
+  try{ fetch(FFU_API + "/api/app/flags", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body), keepalive:true}).catch(() => {}); }catch(e){}
+}
+function flagsHTML(flags){
+  if(!flags || !flags.length) return "";
+  return `<div class="lgflags"><span class="lgml">Flagged for review</span><ul>${flags.map(f => `<li><b>${esc(FLAG_TXT[f.k] || f.k)}.</b> ${esc(f.msg)}</li>`).join("")}</ul></div>`;
+}
+
+/* ---------- the weekly audit, owner only: open the site with #audit (the phone alert links here) ---------- */
+function mdLite(md){
+  const out = [], lines = String(md || "").split("\n"); let i = 0;
+  const inl = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/_(.+?)_/g, "<i>$1</i>");
+  while(i < lines.length){
+    const l = lines[i];
+    if(/^#{1,3} /.test(l)){ const n = l.match(/^#+/)[0].length; out.push(`<h${n + 2} class="adh">${inl(l.replace(/^#+ /, ""))}</h${n + 2}>`); i++; continue; }
+    if(l.startsWith("|")){ const rows = []; while(i < lines.length && lines[i].startsWith("|")){ if(!/^\|[-| ]+\|$/.test(lines[i])) rows.push(lines[i].slice(1, -1).split(" | ").map(c => c.trim())); i++; }
+      out.push(`<div class="adtw"><table class="adt">${rows.map((r, k) => `<tr>${r.map(c => k ? `<td>${inl(c)}</td>` : `<th>${inl(c)}</th>`).join("")}</tr>`).join("")}</table></div>`); continue; }
+    if(l.startsWith("- ")){ const items = []; while(i < lines.length && lines[i].startsWith("- ")) items.push(lines[i++].slice(2)); out.push(`<ul class="adl">${items.map(x => `<li>${inl(x)}</li>`).join("")}</ul>`); continue; }
+    if(l.trim()) out.push(`<p class="sub">${inl(l)}</p>`);
+    i++;
+  }
+  return out.join("");
+}
+function auditOpen(msg){
+  const el = $("sheet"); if(!el) return;
+  const shell = inner => { el.innerHTML = `<div class="sheet-bg" data-adx="1"></div><section class="sheet-card slpcard adcard" role="dialog" aria-modal="true" aria-labelledby="adTitle"><button class="sheet-x" data-adx="1" aria-label="Close">✕</button><h2 id="adTitle" class="h2" style="font-size:24px">Weekly audit</h2>${inner}</section>`; el.dataset.who = "ad"; el.hidden = false; };
+  const key = store.get("auditKey", "");
+  if(!key){ shell(`<p class="sub">${msg ? `<b>${esc(msg)}</b> ` : ""}Owner only. Paste your internal FFU API key once; it stays on this device.</p>
+    <input id="adkey" class="adin" type="password" autocomplete="off" placeholder="Internal API key" aria-label="Internal API key"><button class="ghost tint wide" data-adkey="1">Open the audit</button>`); return; }
+  shell(`<p class="sub"><i class="lgspin" aria-hidden="true"></i> Loading this week's report…</p>`);
+  fetch(FFU_API + "/api/app/audit", {headers:{"x-api-key":key}}).then(async r => {
+    if(r.status === 401){ store.set("auditKey", ""); return auditOpen("That key isn't an internal key."); }
+    const x = r.ok ? await r.json() : null;
+    if(!x) return shell(`<p class="sub">No audit yet. The first one runs Tuesday morning (or run "Weekly audit" in GitHub Actions).</p>`);
+    shell(`<p class="sub">Built ${esc(new Date(x.built).toLocaleString())}. Review it, then tell Claude what to change: thresholds, age curves or values.</p><div class="admd">${mdLite(x.md)}</div>
+      <button class="ghost sm" data-adforget="1">Forget the key on this device</button>`);
+  }).catch(() => shell(`<p class="sub">Couldn't reach the audit. Try again in a minute.</p>`));
+}
+addEventListener("hashchange", () => { if(location.hash === "#audit") auditOpen(); });
+if(location.hash === "#audit") setTimeout(auditOpen, 800);
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-adx],[data-adkey],[data-adforget]"); if(!el) return;
+  if(el.dataset.adkey){ const v = ($("adkey") || {}).value || ""; if(v.trim()){ store.set("auditKey", v.trim()); auditOpen(); } return; }
+  if(el.dataset.adforget){ store.set("auditKey", ""); auditOpen(); return; }
+  const sh = $("sheet"); if(sh){ sh.hidden = true; sh.innerHTML = ""; sh.dataset.who = ""; } try{ history.replaceState(null, "", location.pathname + location.search); }catch(_){}
+});
+
+/* =====================================================================
    Your leagues on Home (Dec 2, 2026)
    Every league in one panel that never drags the page down: about ten rows show, the rest scroll
    inside the panel. Sort and filter it any way you like (needs a move, Sleeper order, next lock,
@@ -8634,7 +8843,7 @@ const lgNames = arr => arr.map(a => a.name.replace(" (via trade)", "")).join(" +
 function lgPieces(x){
   const b = x.b; if(!b || !b.me || !b.me.pl) return null;
   const L = lgSim(x.id), key = (L ? "s" : "b") + (S.loadedAt ? +S.loadedAt : 0) + ":" + (S.bp ? S.bp.length : 0);
-  const hit = LGP.cache.get(x.id); if(hit && hit.key === key) return hit.val;
+  const hit = LGP.cache.get(x.id); if(hit && hit.key === key + (SIG.data ? "m" : "")) return hit.val;
   const me = b.me, lg = b.lg, cache = L ? L.cache : {};
   const roster = me.roster || {}, ids = L ? L.me.ids : (roster.players || []).filter(p => !(roster.taxi || []).includes(p));
   const lu = L ? {pts:L.me.proj, starters:L.me.starters} : lineupPts(lg, ids, cache);
@@ -8643,12 +8852,14 @@ function lgPieces(x){
   const sell = [], spend = [];
   for(const p of me.pl){
     if((p.v || 0) < 150) continue;
-    const st = lu.starters.has(p.id), old = !!isOld(p), young = !!isYoung(p);
-    if((p.r || 0) >= 700 && (old || (p.age && p.age >= 26))){
+    const st = lu.starters.has(p.id), old = isVet(p), young = !!isYoung(p);
+    if((p.r || 0) >= 700 && old){
       let need = 0, best = null;
       for(const t of buyers){ const g = lineupPts(lg, t.ids.concat(p.id), cache).pts - t.proj; if(g >= 1){ need++; if(!best || g > best.g) best = {name:t.bp.name, g}; } }
-      if(!L || need) sell.push({id:p.id, name:p.name, pos:p.pos, age:p.age, v:p.v, st, need, best, old,
-        score:(p.v || 0) * (1 + 0.2 * need) * (old ? 1.2 : 1)});
+      // the market decides the label: rising vets are the ones to sell now; a vet whose price just dropped is a hold
+      const sig = mktSig(p, lg);
+      if(!L || need) sell.push({id:p.id, name:p.name, pos:p.pos, age:p.age, v:p.v, st, need, best, old, sig,
+        score:(p.v || 0) * (1 + 0.2 * need) * (sig.dir === "up" ? 1.25 : sig.dir === "down" ? 0.7 : 1)});
     }
     if(!st && !top2.has(p.id) && (p.v || 0) >= 300 && !(old && (p.r || 0) >= 700))
       spend.push({id:p.id, name:p.name, pos:p.pos, age:p.age, v:p.v, young, score:(p.v || 0) * (young ? 1.1 : 1)});
@@ -8656,9 +8867,9 @@ function lgPieces(x){
   for(const k of (me.picks || []).filter(k => k.round <= 2 && k.val > 0))
     spend.push({id:"pk" + k.season + k.round + k.orig, name:pickLabel(k), pos:"PICK", v:k.val, pick:true, score:k.val});
   sell.sort((a, c) => c.score - a.score); spend.sort((a, c) => c.score - a.score);
-  const key1 = byV[0] ? {id:byV[0].id, name:byV[0].name, pos:byV[0].pos, age:byV[0].age, v:byV[0].v, young:!!isYoung(byV[0]), old:!!isOld(byV[0])} : null;
+  const key1 = byV[0] ? {id:byV[0].id, name:byV[0].name, pos:byV[0].pos, age:byV[0].age, v:byV[0].v, young:!!isYoung(byV[0]), old:isVet(byV[0])} : null;
   const val = {sell:sell.slice(0, 3), spend:spend.slice(0, 3), key:key1};
-  LGP.cache.set(x.id, {key, val});
+  LGP.cache.set(x.id, {key:key + (SIG.data ? "m" : ""), val});
   return val;
 }
 
@@ -8679,18 +8890,21 @@ function lgDecider(lane, me, P, cat){
 function lgCatalyst(L){
   const D = L && L.detail; if(!D || D.error) return null;
   const pathFirst = D.primary === "sell" ? D.sell : D.buy, other = D.primary === "sell" ? D.buy : D.sell;
-  const best = list => list.slice().sort((a, c) => c.gainMe * (0.35 + c.acc) - a.gainMe * (0.35 + a.acc))[0] || null;
+  const best = list => list[0] || null;   // already ranked by expected title equity (gain × accept odds), as the self-checks see them
   return {mode:D.primary, ev:best(pathFirst), alt:best(other), altMode:D.primary === "sell" ? "buy" : "sell"};
 }
+// both paths speak the same currency first (title equity), then the detail that matters for that path
 function lgEvText(ev, mode){
   if(!ev) return null;
-  if(mode === "buy") return {what:`Get ${lgNames(ev.get)} for ${lgNames(ev.give)}`, gain:`Playoffs ${pct(ev.me.po0)} → ${pct(ev.me.po1)}`, gain2:`Title ${pct(ev.me.t0)} → ${pct(ev.me.t1)}`, who:ev.them.bp.name, acc:ev.acc};
-  return {what:`Sell ${lgNames(ev.give)} for ${lgNames(ev.get)}`, gain:`Future value ${sgn((ev.me.y1 - ev.me.y0) / Math.max(ev.me.y0, 1) * 100, 0)}%`, gain2:`Future rank ${ord(ev.me.f0)} → ${ord(ev.me.f1)}`, who:ev.them.bp.name, acc:ev.acc};
+  const eq = `Title equity ${eqTxt(ev.eq.total)}`;
+  if(mode === "buy") return {what:`Get ${lgNames(ev.get)} for ${lgNames(ev.give)}`, gain:eq, gain2:`Playoffs ${pct(ev.me.po0)} → ${pct(ev.me.po1)} · Title ${pct(ev.me.t0)} → ${pct(ev.me.t1)}`, who:ev.them.bp.name, acc:ev.acc};
+  return {what:`Sell ${lgNames(ev.give)} for ${lgNames(ev.get)}`, gain:eq, gain2:`Future rank ${ord(ev.me.f0)} → ${ord(ev.me.f1)} · Playoffs ${pct(ev.me.po0)} → ${pct(ev.me.po1)}`, who:ev.them.bp.name, acc:ev.acc};
 }
 
 // background work: season sims once, then trade searches one league at a time (middle teams first)
 function lgWork(){
   if(currentView() !== "home" || !S.results.length) return;
+  if(!SIG.p) loadSignals();
   if(!S.dir){
     if(!LGP.kicked && S.bp && !S.bpLoading && !S.dirLoading && !S.dirError){ LGP.kicked = true; setTimeout(() => { if(!S.dir && !S.dirLoading) loadDirection(); }, 1200); }
     return;
@@ -8732,13 +8946,15 @@ function lgSortRows(rows, s){
 }
 
 function lgChip(p, kind){
-  const lab = {sell:"Sell high", spend:"Spend", key:"Cornerstone", decide:p.why === "sell" ? "Deciding piece · sell" : "Deciding piece · spend"}[kind];
-  const sub = p.pos === "PICK" ? "pick" : `${p.pos}${p.age ? " · " + Math.floor(p.age) : ""}`;
-  const tip = kind === "sell" ? (p.need ? `${p.need} team${p.need > 1 ? "s" : ""} playing for this season would start him${p.best ? `, ${p.best.name} the most (+${p.best.g.toFixed(1)} pts/wk)` : ""}. Selling him commits this team to the future.` : "An aging starter whose value fades: the main chip if you sell.")
+  const sig = p.sig, dip = sig && sig.dir === "down";
+  const lab = {sell:sigLabel(sig), spend:"Spend", key:"Cornerstone", decide:p.why === "sell" ? (dip ? "Deciding piece · sell (dipped)" : "Deciding piece · sell") : "Deciding piece · spend"}[kind];
+  const sub = p.pos === "PICK" ? "pick" : `${p.pos}${p.age ? " · " + Math.floor(p.age) : ""}${sig && sig.short ? " · " + sig.short : ""}`;
+  const evid = sig && sig.ev.length ? ` Market: ${sig.ev.join(", ")}.` : sig ? " Market: price steady over 30 days." : "";
+  const tip = (kind === "sell" ? (p.need ? `${p.need} team${p.need > 1 ? "s" : ""} playing for this season would start him${p.best ? `, ${p.best.name} the most (+${p.best.g.toFixed(1)} pts/wk)` : ""}. ${dip ? "His price just dropped, so selling now sells low: hold unless you're rebuilding." : "Selling him commits this team to the future."}` : "An aging starter whose value fades: the main chip if you sell.")
     : kind === "spend" ? `Not in your best lineup, so moving him costs you nothing this week. Spending him (with others) buys a starter.`
     : kind === "decide" ? (p.why === "sell" ? "The sale that commits this team to next year. Price it first." : "The piece you'd pay with to push this year. Shop it first.")
-    : p.young ? "Your most valuable player, and young: build around him either way." : "Your most valuable player, and he's aging: the biggest chip if you sell.";
-  return `<span class="lgchip k-${kind}" title="${esc(tip)}"><em>${lab}</em><b>${esc(p.name.replace(" (via trade)", ""))}</b><small>${esc(sub)}</small></span>`;
+    : p.young ? "Your most valuable player, and young: build around him either way." : "Your most valuable player, and he's aging: the biggest chip if you sell.") + evid;
+  return `<span class="lgchip k-${kind}${dip ? " k-dip" : ""}" title="${esc(tip)}"><em>${lab}</em><b>${esc(p.name.replace(" (via trade)", ""))}</b><small>${esc(sub)}</small></span>`;
 }
 
 // one row: always shows lane, the numbers, and (for middle teams) the move and the pieces that decide it
@@ -8789,6 +9005,7 @@ function lgDetailHTML(R, P, dec, cat){
         const cb = ev.give.concat(ev.get).every(a => a.cb) ? `<button class="lgbtn" data-cbt='${esc(JSON.stringify({lid:id, give:ev.give.map(a => ({id:a.id, name:a.name.replace(" (via trade)", "")})), get:ev.get.map(a => ({id:a.id, name:a.name.replace(" (via trade)", "")}))}))}'>Check it</button>` : "";
         return `<div class="lgmove${main ? " main" : ""}"><span class="lgml">${main ? "First move" : "Other path"} · ${mode === "buy" ? "buy" : "sell"}</span><b>${esc(t.what)}</b><span class="lgmm">with ${esc(t.who)} · ${esc(t.gain)} · ${esc(t.gain2)} · ${pct(t.acc)} accept odds</span>${cb}</div>`; };
       h += `<div class="lgmoves">${row(cat.ev, cat.mode, true)}${row(cat.alt, cat.altMode, false)}</div>`;
+      h += flagsHTML(L.detail && L.detail.flags);
     } else if(L.detailBusy || !L.detail) h += `<p class="lgverdict mute"><i class="lgspin" aria-hidden="true"></i>Testing trades against ${L.N - 1} league-mates…</p>`;
     else if(L.detail && L.detail.error) h += `<p class="lgverdict mute">${esc(L.detail.error)}</p>`;
     else h += `<p class="lgverdict mute">No clean trade at a fair price in this league right now.</p>`;

@@ -47,7 +47,7 @@ const lgNames = arr => arr.map(a => a.name.replace(" (via trade)", "")).join(" +
 function lgPieces(x){
   const b = x.b; if(!b || !b.me || !b.me.pl) return null;
   const L = lgSim(x.id), key = (L ? "s" : "b") + (S.loadedAt ? +S.loadedAt : 0) + ":" + (S.bp ? S.bp.length : 0);
-  const hit = LGP.cache.get(x.id); if(hit && hit.key === key) return hit.val;
+  const hit = LGP.cache.get(x.id); if(hit && hit.key === key + (SIG.data ? "m" : "")) return hit.val;
   const me = b.me, lg = b.lg, cache = L ? L.cache : {};
   const roster = me.roster || {}, ids = L ? L.me.ids : (roster.players || []).filter(p => !(roster.taxi || []).includes(p));
   const lu = L ? {pts:L.me.proj, starters:L.me.starters} : lineupPts(lg, ids, cache);
@@ -56,12 +56,14 @@ function lgPieces(x){
   const sell = [], spend = [];
   for(const p of me.pl){
     if((p.v || 0) < 150) continue;
-    const st = lu.starters.has(p.id), old = !!isOld(p), young = !!isYoung(p);
-    if((p.r || 0) >= 700 && (old || (p.age && p.age >= 26))){
+    const st = lu.starters.has(p.id), old = isVet(p), young = !!isYoung(p);
+    if((p.r || 0) >= 700 && old){
       let need = 0, best = null;
       for(const t of buyers){ const g = lineupPts(lg, t.ids.concat(p.id), cache).pts - t.proj; if(g >= 1){ need++; if(!best || g > best.g) best = {name:t.bp.name, g}; } }
-      if(!L || need) sell.push({id:p.id, name:p.name, pos:p.pos, age:p.age, v:p.v, st, need, best, old,
-        score:(p.v || 0) * (1 + 0.2 * need) * (old ? 1.2 : 1)});
+      // the market decides the label: rising vets are the ones to sell now; a vet whose price just dropped is a hold
+      const sig = mktSig(p, lg);
+      if(!L || need) sell.push({id:p.id, name:p.name, pos:p.pos, age:p.age, v:p.v, st, need, best, old, sig,
+        score:(p.v || 0) * (1 + 0.2 * need) * (sig.dir === "up" ? 1.25 : sig.dir === "down" ? 0.7 : 1)});
     }
     if(!st && !top2.has(p.id) && (p.v || 0) >= 300 && !(old && (p.r || 0) >= 700))
       spend.push({id:p.id, name:p.name, pos:p.pos, age:p.age, v:p.v, young, score:(p.v || 0) * (young ? 1.1 : 1)});
@@ -69,9 +71,9 @@ function lgPieces(x){
   for(const k of (me.picks || []).filter(k => k.round <= 2 && k.val > 0))
     spend.push({id:"pk" + k.season + k.round + k.orig, name:pickLabel(k), pos:"PICK", v:k.val, pick:true, score:k.val});
   sell.sort((a, c) => c.score - a.score); spend.sort((a, c) => c.score - a.score);
-  const key1 = byV[0] ? {id:byV[0].id, name:byV[0].name, pos:byV[0].pos, age:byV[0].age, v:byV[0].v, young:!!isYoung(byV[0]), old:!!isOld(byV[0])} : null;
+  const key1 = byV[0] ? {id:byV[0].id, name:byV[0].name, pos:byV[0].pos, age:byV[0].age, v:byV[0].v, young:!!isYoung(byV[0]), old:isVet(byV[0])} : null;
   const val = {sell:sell.slice(0, 3), spend:spend.slice(0, 3), key:key1};
-  LGP.cache.set(x.id, {key, val});
+  LGP.cache.set(x.id, {key:key + (SIG.data ? "m" : ""), val});
   return val;
 }
 
@@ -92,18 +94,21 @@ function lgDecider(lane, me, P, cat){
 function lgCatalyst(L){
   const D = L && L.detail; if(!D || D.error) return null;
   const pathFirst = D.primary === "sell" ? D.sell : D.buy, other = D.primary === "sell" ? D.buy : D.sell;
-  const best = list => list.slice().sort((a, c) => c.gainMe * (0.35 + c.acc) - a.gainMe * (0.35 + a.acc))[0] || null;
+  const best = list => list[0] || null;   // already ranked by expected title equity (gain × accept odds), as the self-checks see them
   return {mode:D.primary, ev:best(pathFirst), alt:best(other), altMode:D.primary === "sell" ? "buy" : "sell"};
 }
+// both paths speak the same currency first (title equity), then the detail that matters for that path
 function lgEvText(ev, mode){
   if(!ev) return null;
-  if(mode === "buy") return {what:`Get ${lgNames(ev.get)} for ${lgNames(ev.give)}`, gain:`Playoffs ${pct(ev.me.po0)} → ${pct(ev.me.po1)}`, gain2:`Title ${pct(ev.me.t0)} → ${pct(ev.me.t1)}`, who:ev.them.bp.name, acc:ev.acc};
-  return {what:`Sell ${lgNames(ev.give)} for ${lgNames(ev.get)}`, gain:`Future value ${sgn((ev.me.y1 - ev.me.y0) / Math.max(ev.me.y0, 1) * 100, 0)}%`, gain2:`Future rank ${ord(ev.me.f0)} → ${ord(ev.me.f1)}`, who:ev.them.bp.name, acc:ev.acc};
+  const eq = `Title equity ${eqTxt(ev.eq.total)}`;
+  if(mode === "buy") return {what:`Get ${lgNames(ev.get)} for ${lgNames(ev.give)}`, gain:eq, gain2:`Playoffs ${pct(ev.me.po0)} → ${pct(ev.me.po1)} · Title ${pct(ev.me.t0)} → ${pct(ev.me.t1)}`, who:ev.them.bp.name, acc:ev.acc};
+  return {what:`Sell ${lgNames(ev.give)} for ${lgNames(ev.get)}`, gain:eq, gain2:`Future rank ${ord(ev.me.f0)} → ${ord(ev.me.f1)} · Playoffs ${pct(ev.me.po0)} → ${pct(ev.me.po1)}`, who:ev.them.bp.name, acc:ev.acc};
 }
 
 // background work: season sims once, then trade searches one league at a time (middle teams first)
 function lgWork(){
   if(currentView() !== "home" || !S.results.length) return;
+  if(!SIG.p) loadSignals();
   if(!S.dir){
     if(!LGP.kicked && S.bp && !S.bpLoading && !S.dirLoading && !S.dirError){ LGP.kicked = true; setTimeout(() => { if(!S.dir && !S.dirLoading) loadDirection(); }, 1200); }
     return;
@@ -145,13 +150,15 @@ function lgSortRows(rows, s){
 }
 
 function lgChip(p, kind){
-  const lab = {sell:"Sell high", spend:"Spend", key:"Cornerstone", decide:p.why === "sell" ? "Deciding piece · sell" : "Deciding piece · spend"}[kind];
-  const sub = p.pos === "PICK" ? "pick" : `${p.pos}${p.age ? " · " + Math.floor(p.age) : ""}`;
-  const tip = kind === "sell" ? (p.need ? `${p.need} team${p.need > 1 ? "s" : ""} playing for this season would start him${p.best ? `, ${p.best.name} the most (+${p.best.g.toFixed(1)} pts/wk)` : ""}. Selling him commits this team to the future.` : "An aging starter whose value fades: the main chip if you sell.")
+  const sig = p.sig, dip = sig && sig.dir === "down";
+  const lab = {sell:sigLabel(sig), spend:"Spend", key:"Cornerstone", decide:p.why === "sell" ? (dip ? "Deciding piece · sell (dipped)" : "Deciding piece · sell") : "Deciding piece · spend"}[kind];
+  const sub = p.pos === "PICK" ? "pick" : `${p.pos}${p.age ? " · " + Math.floor(p.age) : ""}${sig && sig.short ? " · " + sig.short : ""}`;
+  const evid = sig && sig.ev.length ? ` Market: ${sig.ev.join(", ")}.` : sig ? " Market: price steady over 30 days." : "";
+  const tip = (kind === "sell" ? (p.need ? `${p.need} team${p.need > 1 ? "s" : ""} playing for this season would start him${p.best ? `, ${p.best.name} the most (+${p.best.g.toFixed(1)} pts/wk)` : ""}. ${dip ? "His price just dropped, so selling now sells low: hold unless you're rebuilding." : "Selling him commits this team to the future."}` : "An aging starter whose value fades: the main chip if you sell.")
     : kind === "spend" ? `Not in your best lineup, so moving him costs you nothing this week. Spending him (with others) buys a starter.`
     : kind === "decide" ? (p.why === "sell" ? "The sale that commits this team to next year. Price it first." : "The piece you'd pay with to push this year. Shop it first.")
-    : p.young ? "Your most valuable player, and young: build around him either way." : "Your most valuable player, and he's aging: the biggest chip if you sell.";
-  return `<span class="lgchip k-${kind}" title="${esc(tip)}"><em>${lab}</em><b>${esc(p.name.replace(" (via trade)", ""))}</b><small>${esc(sub)}</small></span>`;
+    : p.young ? "Your most valuable player, and young: build around him either way." : "Your most valuable player, and he's aging: the biggest chip if you sell.") + evid;
+  return `<span class="lgchip k-${kind}${dip ? " k-dip" : ""}" title="${esc(tip)}"><em>${lab}</em><b>${esc(p.name.replace(" (via trade)", ""))}</b><small>${esc(sub)}</small></span>`;
 }
 
 // one row: always shows lane, the numbers, and (for middle teams) the move and the pieces that decide it
@@ -202,6 +209,7 @@ function lgDetailHTML(R, P, dec, cat){
         const cb = ev.give.concat(ev.get).every(a => a.cb) ? `<button class="lgbtn" data-cbt='${esc(JSON.stringify({lid:id, give:ev.give.map(a => ({id:a.id, name:a.name.replace(" (via trade)", "")})), get:ev.get.map(a => ({id:a.id, name:a.name.replace(" (via trade)", "")}))}))}'>Check it</button>` : "";
         return `<div class="lgmove${main ? " main" : ""}"><span class="lgml">${main ? "First move" : "Other path"} · ${mode === "buy" ? "buy" : "sell"}</span><b>${esc(t.what)}</b><span class="lgmm">with ${esc(t.who)} · ${esc(t.gain)} · ${esc(t.gain2)} · ${pct(t.acc)} accept odds</span>${cb}</div>`; };
       h += `<div class="lgmoves">${row(cat.ev, cat.mode, true)}${row(cat.alt, cat.altMode, false)}</div>`;
+      h += flagsHTML(L.detail && L.detail.flags);
     } else if(L.detailBusy || !L.detail) h += `<p class="lgverdict mute"><i class="lgspin" aria-hidden="true"></i>Testing trades against ${L.N - 1} league-mates…</p>`;
     else if(L.detail && L.detail.error) h += `<p class="lgverdict mute">${esc(L.detail.error)}</p>`;
     else h += `<p class="lgverdict mute">No clean trade at a fair price in this league right now.</p>`;

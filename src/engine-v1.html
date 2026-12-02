@@ -676,6 +676,22 @@ function ageMult(pos, age){
   return 0.9;
 }
 const isYoung = p => p.age && (p.pos==="RB"?p.age<=24:p.pos==="QB"?p.age<=27:p.age<=25);
+/* Future value from age curves (Dec 2, 2026). Each player's dynasty value splits into what this season pays and what
+   later seasons pay: full production up to the position's peak age, fading in a straight line to nothing at the cliff,
+   later seasons discounted 15% a year. Picks are all future. The curves are provisional: the weekly audit reports how
+   they compare with real trade prices by age, and the FFU Index will fit them. Replaces the old young / not-young
+   split, where selling any 26+ player for anything counted as a future gain. */
+const CURVE = {QB:{peak:33, cliff:39}, RB:{peak:26, cliff:30}, WR:{peak:28, cliff:33}, TE:{peak:29, cliff:34}, disc:0.85};
+function futShare(pos, age){
+  const c = CURVE[pos]; if(!c || !age) return 0.6;
+  let now = 0, later = 0;
+  for(let s = 0; s < 16; s++){ const a = age + s, w = a <= c.peak ? 1 : a >= c.cliff ? 0 : (c.cliff - a)/(c.cliff - c.peak); if(!w) break;
+    const x = w*Math.pow(CURVE.disc, s); if(s) later += x; else now += x; }
+  return now + later > 0 ? later/(now + later) : 0;
+}
+const futV = p => p.pos === "PICK" ? (p.v || 0) : (p.v || 0)*futShare(p.pos, p.age);
+// a veteran: most of his value is this season (RB 26+, WR 28+, TE 29+, QB 35+ on the current curves)
+const isVet = p => !!(p.age && p.pos !== "PICK" && futShare(p.pos, p.age) < 0.6);
 const isOld = p => p.age && (p.pos==="RB"?p.age>=26:p.pos==="WR"?p.age>=28:p.pos==="TE"?p.age>=29:p.age>=32);
 function posNeeds(lg){
   const rp = (lg.roster_positions||[]).filter(p=>p!=="BN"); const c = k=>rp.filter(p=>p===k).length;
@@ -774,7 +790,7 @@ function buildBlueprint(x, users, traded, fc){
     t.picks = own[t.rid].sort((a,b)=>a.season-b.season||a.round-b.round);
     const pv = t.picks.reduce((s,p)=>s+p.val,0); t.pickVal = pv;
     t.dyn = t.pl.reduce((s,p)=>s+p.v,0) + pv;
-    t.young = t.pl.filter(isYoung).reduce((s,p)=>s+p.v,0) + pv;
+    t.young = t.pl.reduce((s,p)=>s+futV(p),0) + pv;   // future value (age-curve share of each player + picks); name kept for the many readers
     t.y2 = t.pl.reduce((s,p)=>s+p.v*ageMult(p.pos,p.age)*ageMult(p.pos,p.age?p.age+1:null),0) + pv;
     const tot = t.pl.reduce((s,p)=>s+p.v,0) || 1;
     t.age = t.pl.reduce((s,p)=>s+(p.age||26)*p.v,0)/tot;
@@ -1015,7 +1031,7 @@ async function answerTrade(){
   const giveIds = new Set(CB.a.map(o=>o.id));
   const newPl = me.pl.filter(p=>!giveIds.has(p.id)).concat(CB.b.filter(o=>!o.id.startsWith("PICK:") && fc.players[o.id]).map(o=>({id:o.id, ...adjPlayer(x.lg, fc, o.id)})));
   const pickDelta = get.filter((v,i)=>CB.b[i].id.startsWith("PICK:")).reduce((s,v)=>s+v,0) - give.filter((v,i)=>CB.a[i].id.startsWith("PICK:")).reduce((s,v)=>s+v,0);
-  const newNow = winNowValue(x.lg, newPl).value, newYoung = newPl.filter(isYoung).reduce((s,p)=>s+p.v,0) + me.pickVal + pickDelta;
+  const newNow = winNowValue(x.lg, newPl).value, newYoung = newPl.reduce((s,p)=>s+futV(p),0) + me.pickVal + pickDelta;
   const others = b.teams.filter(t=>t.rid!==me.rid);
   const rankAmong = (v, key) => others.filter(t=>t[key] > v).length + 1;
   const nowR = rankAmong(newNow,"now"), futR = rankAmong(newYoung,"young");
@@ -1271,6 +1287,8 @@ function ppw(pid, lg, cache){
   const p = meta || {}, st = p.injury_status, m = st && ROS_FACTOR[st] != null ? ROS_FACTOR[st] : 1;
   return cache[pid] = n && (p.team || isNaN(+pid)) ? s/n*m : 0;
 }
+// injury tag from the projection feed (the season sim counts IR/Out players as zero or near it)
+function injOf(pid){ const e = S.proj[pid] || (S.proj2||{})[pid]; const st = e && e.player && e.player.injury_status; return st && ROS_FACTOR[st] != null && ROS_FACTOR[st] < 0.9 ? st : null; }
 function eligOf(pid){
   const p = ((S.proj[pid] || (S.proj2||{})[pid]) || {}).player || {};
   const pos = p.position || (isNaN(+pid) ? "DEF" : "?");
@@ -1401,9 +1419,9 @@ const sumV = arr => arr.reduce((s,a)=>s+a.v, 0);
 function assetsOf(L, t){
   if(t._assets) return t._assets;
   const players = t.bp.pl.map(p=>({k:p.id, id:p.id, name:p.name, pos:p.pos, v:p.v, r:p.r, age:p.age, trend:p.trend||0,
-    young:!!isYoung(p), old:!!isOld(p), pts:ppw(p.id, L.lg, L.cache), starter:t.starters.has(p.id), cb:true}));
+    young:!!isYoung(p), old:isVet(p), fv:futV(p), inj:injOf(p.id), pts:ppw(p.id, L.lg, L.cache), starter:t.starters.has(p.id), cb:true}));
   const picks = t.bp.picks.filter(p=>p.round<=3 && p.val>0).map(p=>{ const n = pickName(p, L.fc);
-    return {k:`pk${p.season}-${p.round}-${p.orig}`, id:"PICK:"+(n||pickLabel(p)), name:pickLabel(p)+(p.mine?"":" (via trade)"), pos:"PICK", v:p.val, young:true, pts:0, cb:!!n}; });
+    return {k:`pk${p.season}-${p.round}-${p.orig}`, id:"PICK:"+(n||pickLabel(p)), name:pickLabel(p)+(p.mine?"":" (via trade)"), pos:"PICK", v:p.val, fv:p.val, young:true, pts:0, cb:!!n}; });
   return t._assets = {players, picks};
 }
 function bestPackage(pool, lo, hi, cost){
@@ -1420,16 +1438,29 @@ function evalTrade(L, me, them, give, get){
   const dMe = lineupPts(L.lg, myIds, L.cache).pts - me.proj, dTh = lineupPts(L.lg, thIds, L.cache).pts - them.proj;
   const base = L.base800 ||= simulate(L, null, 800, 11);
   const after = simulate(L, {[me.i]:dMe, [them.i]:dTh}, 800, 11);
-  const yv = arr => arr.filter(a=>a.young).reduce((s,a)=>s+a.v, 0);
+  const yv = arr => arr.reduce((s,a)=>s+(a.fv != null ? a.fv : a.young ? a.v : 0), 0);
   const myY = me.bp.young - yv(give) + yv(get), thY = them.bp.young - yv(get) + yv(give);
   const rest = L.teams.filter(t=>t!==me && t!==them).map(t=>t.bp.young);
   const futRank = (v, other) => 1 + rest.filter(x=>x > v).length + (other > v ? 1 : 0);
   // report as the headline odds plus the simulated change, so every number on the screen agrees
   const clamp = x => Math.max(0, Math.min(1, x)), shift = (t, k) => [t.odds[k], clamp(t.odds[k] + after[t.i][k] - base[t.i][k])];
   const [mp0, mp1] = shift(me, "po"), [mt0, mt1] = shift(me, "title"), [tp0, tp1] = shift(them, "po");
-  return {give, get, them, dMe, dTh, giveV:pmOf(give), getV:pmOf(get),
+  // one currency for both paths: title equity = this season's title odds (+15% weight on playoff odds, where most leagues
+  // pay) plus expected titles over the next three seasons from the future-value share of the league
+  const [fu0, fu1] = futTitles(L, me, them, myY, thY);
+  const eq = {now:(mt1 - mt0) + 0.15*(mp1 - mp0), fut:fu1 - fu0}; eq.total = eq.now + eq.fut;
+  return {give, get, them, dMe, dTh, giveV:pmOf(give), getV:pmOf(get), eq,
     me:{po0:mp0, po1:mp1, t0:mt0, t1:mt1, y0:me.bp.young, y1:myY, f0:me.bp.futRank, f1:futRank(myY, thY)},
     th:{po0:tp0, po1:tp1, y0:them.bp.young, y1:thY, f0:them.bp.futRank, f1:futRank(thY, myY)}};
+}
+// expected titles over the next three seasons (15%/yr discount) from each team's share of future value; squared because
+// the strongest future rosters win far more than their share. Dynasty only (keeper leagues count one season).
+const FUT_K = 2, futHorizon = lg => ({2:2.18, 1:0.85})[(lg.settings||{}).type] || 0;
+function futTitles(L, me, them, myY, thY){
+  const H = futHorizon(L.lg); if(!H) return [0, 0];
+  const pw = y => Math.pow(Math.max(y, 0), FUT_K), base = L.teams.reduce((s,t)=>s + pw(t.bp.young), 0) || 1;
+  const after = base - pw(me.bp.young) - pw(them.bp.young) + pw(myY) + pw(thY) || 1;
+  return [H*pw(me.bp.young)/base, H*pw(myY)/after];
 }
 function acceptance(ev, mode, act){
   const t = ev.them, buyer = BUYERS.has(t.dir), ratio = ev.giveV / Math.max(ev.getV, 1);   // what they get / what they give
@@ -1462,11 +1493,11 @@ function buildDetail(L){
     const pkg = bestPackage(payPool, T*0.98, T*1.3, (k,m)=>Math.abs(m/(T*1.08)-1) + 0.05*(k.length-1) - (seller ? 0.03*k.filter(a=>a.young).length : 0));
     if(!pkg) continue;
     const ev = evalTrade(L, me, c.t, pkg, [c.p]); ev.mode = "buy"; ev.acc = acceptance(ev, "buy", act);
-    ev.gainMe = (ev.me.po1-ev.me.po0) + 2*(ev.me.t1-ev.me.t0);
-    if(ev.gainMe > 0.005) buy.push(ev);
+    ev.gainMe = ev.eq.total;
+    if(ev.gainMe > 0.002) buy.push(ev);
   }
   // SELL: aging starters to teams that need them, for young players and picks
-  let pieces = mine.players.filter(a=>a.r >= 700 && (a.old || (a.age && a.age >= 26))).sort((a,b)=>b.r-a.r).slice(0,4);
+  let pieces = mine.players.filter(a=>a.r >= 700 && a.old).sort((a,b)=>b.r-a.r).slice(0,4);
   if(!pieces.length) pieces = mine.players.filter(a=>a.starter && !a.young && a.r >= 700).sort((a,b)=>b.r-a.r).slice(0,2);
   const sell = [];
   for(const piece of pieces){
@@ -1481,22 +1512,48 @@ function buildDetail(L){
       const pkg = bestPackage(ask, V*0.85, V*1.12, (k,m)=>Math.abs(m/V-1) + 0.04*(k.length-1));
       if(!pkg) continue;
       const ev = evalTrade(L, me, o.t, [piece], pkg); ev.mode = "sell"; ev.acc = acceptance(ev, "sell", act);
-      ev.gainMe = (ev.me.y1-ev.me.y0)/Math.max(ev.me.y0, 1);
-      if(ev.gainMe > 0.01) sell.push(ev);
+      ev.gainMe = ev.eq.total;
+      if(ev.gainMe > 0.002) sell.push(ev);
     }
   }
   const pick = list => { const out = [], per = {}, used = new Set();
-    for(const ev of list.sort((a,b)=>b.gainMe*(0.35+b.acc) - a.gainMe*(0.35+a.acc))){
+    for(const ev of list.sort((a,b)=>xEq(b) - xEq(a))){   // expected title equity: gain × accept odds, the same ranking everywhere
       const key = ev.give.concat(ev.get).map(a=>a.k).join("|"), main = (ev.get[0]||{}).k + ">" + (ev.give[0]||{}).k;
       const core = (ev.mode==="sell" ? ev.give[0] : ev.get[0]).k;
       if((per[ev.them.rid]||0) >= 2 || used.has(main) || (per["a"+core]||0) >= 2) continue;
       per[ev.them.rid] = (per[ev.them.rid]||0) + 1; per["a"+core] = (per["a"+core]||0) + 1; used.add(main); used.add(key); out.push(ev); if(out.length >= 6) break; }
     return out; };
-  return {buy: pick(buy), sell: pick(sell), primary: DIR[me.dir].mode};
+  const D = {buy: pick(buy), sell: pick(sell), primary: DIR[me.dir].mode};
+  reconcile(L, D);
+  if(typeof selfCheck === "function") try{ D.flags = selfCheck(L, D); }catch(e){ D.flags = []; }
+  return D;
 }
+// Direction from real trades (Dec 2, 2026). The odds-based lane is a first guess. Once both paths are searched, the path
+// whose best realistic trade adds more title equity (gain × accept odds) decides for teams in the middle, and the margin
+// between the two paths is the confidence. Draft Addicts case: odds said Sell, but a buy took playoffs 37% → 58%.
+const xEq = ev => ev ? ev.eq.total*ev.acc : 0;
+function reconcile(L, D){
+  const me = L.me, bb = D.buy[0] || null, bs = D.sell[0] || null, eb = Math.max(0, xEq(bb)), es = Math.max(0, xEq(bs));
+  const from = me.dir0 || me.dir; me.dir0 = from;
+  let to = from;
+  if(LIMBO.has(from) && (eb || es)){ const futTop = me.bp.futRank <= L.N/2;
+    if(eb > es + 0.002) to = "push"; else if(es > eb + 0.002) to = futTop ? "retool" : "sell"; }
+  const m = Math.abs(eb - es);
+  me.dir = to; D.primary = DIR[to].mode;
+  me.dv2 = {from, to, eb, es, bb, bs, margin:m, changed:to !== from, conf: !(eb || es) ? "Close call" : m < 0.004 ? "Close call" : m < 0.012 ? "Lean" : "Clear call"};
+}
+const eqTxt = x => `${x >= 0 ? "+" : "−"}${Math.abs(x*100).toFixed(1)}%`;
 
 /* ---------- direction: words ---------- */
 function headline(L, t){
+  const h = headline0(L, t), d = t.dv2;
+  if(!d || !(d.eb || d.es)) return h;
+  const tail = `Expected title equity after accept odds: best buy ${eqTxt(d.eb)}, best sale ${eqTxt(d.es)}.`;
+  if(d.changed && d.to === "push" && d.bb) return `${pct(t.odds.po)} playoff odds, but a trade on the table takes you to ${pct(d.bb.me.po1)} and your title odds from ${pct(d.bb.me.t0)} to ${pct(d.bb.me.t1)}. Trades beat the odds-only read (${DIR[d.from].label}). ${tail}`;
+  if(d.changed) return `${h} Trades changed the call from ${DIR[d.from].label}: no buy adds as much as selling does. ${tail}`;
+  return `${h} ${tail}`;
+}
+function headline0(L, t){
   const o = t.odds, b = t.bp, N = L.N, weak = ["QB","RB","WR","TE"].slice().sort((x,y)=>b.posRank[y]-b.posRank[x])[0];
   switch(t.dir){
     case "stay": return `${pct(o.po)} playoff odds, ${pct(o.title)} to win it, and your future value ranks ${ord(b.futRank)}. You're built for now and later. Only add depth.`;
@@ -1510,8 +1567,10 @@ function headline(L, t){
   }
 }
 function confidence(t){
+  if(t.dv2) return t.dv2.conf;
   const P = t.odds.po, m = Math.min(...[0.2, 0.6, 0.8].map(x=>Math.abs(P-x)));
-  return m < 0.05 ? "Close call" : m < 0.12 ? "Lean" : "Clear call";
+  const c = m < 0.05 ? "Close call" : m < 0.12 ? "Lean" : "Clear call";
+  return LIMBO.has(t.dir) && c === "Clear call" ? "Lean" : c;   // a middle team's call isn't clear until trades are tested
 }
 function whyLines(L, t){
   const N = L.N, o = t.odds, P = L.playoffTeams, b = t.bp, out = [];
@@ -1626,9 +1685,9 @@ function offerHTML(L, ev, mode){
   const t = ev.them, b = t.bp, id = L.lg.league_id, diffPct = (ev.getV - ev.giveV)/Math.max(ev.giveV, ev.getV, 1);
   const dl = (a, b2, f) => `${f(a)} → ${f(b2)}`;
   const cls = x => x > 0.004 ? "dup" : x < -0.004 ? "ddn" : "";
-  const meLines = mode === "buy"
+  const meLines = (ev.eq ? [`Title equity <span class="${cls(ev.eq.total)}">${eqTxt(ev.eq.total)}</span>`] : []).concat(mode === "buy"
     ? [`Playoffs <span class="${cls(ev.me.po1-ev.me.po0)}">${dl(ev.me.po0, ev.me.po1, pct)}</span>`, `Title ${dl(ev.me.t0, ev.me.t1, pct)}`, `Lineup <span class="num">${sgn(ev.dMe)}</span> pts/wk`, `Future ${dl(ev.me.f0, ev.me.f1, ord)}`]
-    : [`Future value <span class="dup">${sgn((ev.me.y1-ev.me.y0)/Math.max(ev.me.y0,1)*100,0)}%</span>`, `Future rank ${dl(ev.me.f0, ev.me.f1, ord)}`, `Playoffs ${dl(ev.me.po0, ev.me.po1, pct)}`, `Lineup <span class="num">${sgn(ev.dMe)}</span> pts/wk`];
+    : [`Future value <span class="dup">${sgn((ev.me.y1-ev.me.y0)/Math.max(ev.me.y0,1)*100,0)}%</span>`, `Future rank ${dl(ev.me.f0, ev.me.f1, ord)}`, `Playoffs ${dl(ev.me.po0, ev.me.po1, pct)}`, `Lineup <span class="num">${sgn(ev.dMe)}</span> pts/wk`]);
   const thLines = BUYERS.has(t.dir)
     ? [`Playoffs <span class="${cls(ev.th.po1-ev.th.po0)}">${dl(ev.th.po0, ev.th.po1, pct)}</span>`, `Lineup <span class="num">${sgn(ev.dTh)}</span> pts/wk`]
     : [`Young value <span class="${cls(ev.th.y1-ev.th.y0)}">${sgn((ev.th.y1-ev.th.y0)/Math.max(ev.th.y0,1)*100,0)}%</span>`, `Future rank ${dl(ev.th.f0, ev.th.f1, ord)}`];

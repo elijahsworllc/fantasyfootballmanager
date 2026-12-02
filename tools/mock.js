@@ -102,6 +102,12 @@ function route(url){
       users[r.owner_id] = [6 + k, today - k, 1 + k % 4, 4 + k, (k % 3 - 1) * 90, 4 + k, k % 4 === 0 ? [10,50,25,10,5] : [5,15,55,15,10], [20,20,20,20,20], [(k % 3 - 1) * 120, 3]]; }));
     const excluded = {}; leagues.forEach(lg => { const r = ROSTERS[lg.league_id].find(x => x.roster_id === 3); if(r && r.owner_id !== ME) excluded[r.owner_id] = [412, 122]; });
     return {built:Date.now(), season:"2026", trades:20000, priced:14000, total:15000, cats:["QB","RB","WR","TE","Picks"], users, excluded}; }
+  if(p === "/api/app/signals"){ const sf = {}, oneqb = {};   // [idx, idxTrend30, trades30, compsRatio, compsN, vsMkt]
+    players.forEach((p, i) => { const v = Math.round(p.pts * 280), tr = [0.22, -0.18, 0.02, 0.11, -0.12, 0][i % 6];
+      sf[p.id] = oneqb[p.id] = [v, tr, i % 9, i % 4 === 0 ? 1.25 : i % 4 === 1 ? 0.78 : 1.02, i % 9, i % 11 === 0 ? 0.45 : 0.05]; });
+    return {built:Date.now(), cols:["idx","idxTrend","n30","comps","compsN","vsMkt"], sf, oneqb}; }
+  if(p === "/api/app/flags") return {ok:true};
+  if(p === "/api/app/audit") return {built:Date.now(), md:"# FFU weekly audit, 2026-11-25 to 2026-12-02\n\n## Questions for the review\n- Trades overturned the odds-only direction 6 times (sell→push 5, retool→push 1).\n- Flagged in several leagues: Chase Brown, Chig Okonkwo.\n\n## Self-check flags (14 in 9 leagues)\n| Check | Count |\n|---|---|\n| Direction changed by trades | 6 |\n| Selling after a value drop | 4 |\n| Offer below recent trades | 4 |"};
   if(p === "/api/app/dp"){ const out = {};
     players.forEach((p, i) => { const v = Math.round(p.pts * 300 * (1.5 - (p.age - 21)/22) * (i % 3 === 0 ? 1.35 : i % 3 === 1 ? 0.8 : 1)); out[p.id] = [v, Math.round(v * (p.pos === "QB" ? 1.4 : 0.9)), i + 1, i + 1, (i % 30) + 1, p.pos, p.first + " " + p.last, p.age]; });
     return {built:Date.now(), scraped:"2026-11-20", source:"mock", players:out}; }

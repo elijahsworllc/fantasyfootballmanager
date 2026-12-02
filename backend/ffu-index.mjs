@@ -14,7 +14,9 @@
 // using the median and mean |gap| of real trades (lower = explains what managers actually pay better).
 // The index replaces the market anchor only when it wins on held-out trades (the "gate").
 //
-// Output (data branch): ffu-index.json { built, method, scorecard, gate, sf: {asset: [value, n]}, oneqb: {...} }
+// Output (data branch): ffu-index.json { built, method, scorecard, gate, sf: {asset: [value, n, trend30]}, oneqb: {...} }
+//   trend30: the asset's fitted 30-day trend as a share (+0.12 = its price rose 12% over the last 30 days); used by
+//   backend/market-signals.mjs and the app's "Sell high" / "Buy low" labels
 import fs from "node:fs";
 import path from "node:path";
 import { getJSON } from "./sleeper.mjs";
@@ -175,6 +177,6 @@ const top = raw(1).map(x => x[1]).sort((a, b) => b - a).slice(0, 24), k = 9000 /
 const out = { built: Date.now(), method: "values fitted only on real trades in the FFU database: baseline by position, age, experience and NFL draft slot (picks by round and year) plus each asset's trade evidence and 30-day trend, format offsets by position (Superflex, TE premium, league size, 6-pt passing TDs); Huber loss on power-mean gap (P 1.45), 30-day half-life, ridge tuned on validation; scored walk-forward (refit weekly) on the newest 20% of trades; published values shrunk toward the baseline by n/(n+10); players with 3+ trades and future picks (rounds 1–5) with 20+; scaled so the top 24 Superflex assets average 9,000",
   scorecard, independent, gate, sfOffset: Object.fromEntries(CATS.map((c, i) => [c, +Math.exp(final.o[i]).toFixed(3)])), formatOffsets: final.fmtOffsets(),
   formatNote: "multiply a value by the offset raised to the setting: tep per point of TE premium, teams per 2 teams above 12, pass6 for 6-point passing TDs" };
-for (const [shape, sf] of [["sf", 1], ["oneqb", 0]]) { const res = {}; for (const [a, v] of raw(sf)) res[a.key.startsWith("K:") ? a.key.slice(2) : a.key.slice(2)] = [Math.round(v * k), a.n]; out[shape] = res; }
+for (const [shape, sf] of [["sf", 1], ["oneqb", 0]]) { const res = {}; for (const [a, v] of raw(sf)) res[a.key.slice(2)] = [Math.round(v * k), a.n, +(Math.exp(final.sl[a.i]) - 1).toFixed(3)]; out[shape] = res; }
 fs.writeFileSync(path.join(DIR, "ffu-index.json"), JSON.stringify(out));
 console.log(`ffu-index.json: ${Object.keys(out.sf).length} assets; Superflex QB offset ×${out.sfOffset.QB}`);

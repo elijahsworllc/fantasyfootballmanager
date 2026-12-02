@@ -5,7 +5,10 @@ const H = {
   index: require("../_lib/app/index.js"),      // GET  FFU Index value maps
   inhouse: require("../_lib/app/inhouse.js"),  // GET  in-house value factors
   managers: require("../_lib/app/managers.js"),// POST league-mate trade profiles
-  market: require("../_lib/app/market.js")     // GET  nightly transaction cache
+  market: require("../_lib/app/market.js"),    // GET  nightly transaction cache
+  signals: require("../_lib/app/signals.js"),  // GET  market signals per player (Index trend, recent trade comps)
+  flags: require("../_lib/app/flags.js"),      // POST self-check flags for the weekly audit
+  audit: require("../_lib/app/audit.js")       // GET  the latest weekly audit (internal key only)
 };
 module.exports = (req, res) => {
   const h = H[String((req.query || {}).name || "")];
