@@ -81,13 +81,20 @@ function engineLog(lg, items, team){
 function engineFlush(){
   const sent = SIG.sent || {}; for(const k in sent) if(Date.parse(sent[k]) < Date.now() - 8*864e5) delete sent[k];
   store.set("flagSent", sent);
+  // every league's batches go in as few requests as possible (was one request per league: ~80 on a first visit
+  // with 80 leagues). Each request stays under ~48 KB, inside the browser's 64 KB cap for keepalive requests.
+  const batches = [];
   for(const [lid, e] of ELOG.q){ const lg = e.lg;
-    for(let i = 0; i < e.items.length; i += 12){
-      const body = {v:"dir2", lid, season:+lg.season, week:S.week || null, shape:sigShape(lg), type:(lg.settings || {}).type, team:e.team,
-        flags:e.items.slice(i, i + 12).map(f => ({k:f.k, pid:f.pid || null, x:f.x || null}))};
-      try{ fetch(FFU_API + "/api/app/flags", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body), keepalive:true}).catch(() => {}); }catch(_){}
-    } }
+    for(let i = 0; i < e.items.length; i += 12)
+      batches.push({v:"dir2", lid, season:+lg.season, week:S.week || null, shape:sigShape(lg), type:(lg.settings || {}).type, team:e.team,
+        flags:e.items.slice(i, i + 12).map(f => ({k:f.k, pid:f.pid || null, x:f.x || null}))}); }
   ELOG.q.clear();
+  const post = list => { try{ fetch(FFU_API + "/api/app/flags", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({batches:list}), keepalive:true}).catch(() => {}); }catch(_){} };
+  let cur = [], size = 0;
+  for(const b of batches){ const n = JSON.stringify(b).length;
+    if(cur.length && (size + n > 48000 || cur.length >= 40)){ post(cur); cur = []; size = 0; }
+    cur.push(b); size += n; }
+  if(cur.length) post(cur);
 }
 const teamCtx = L => { const me = L.me; return {po:+me.odds.po.toFixed(3), title:+me.odds.title.toFixed(3), fut:me.bp.futRank, n:L.N, dir:me.dir, dir0:me.dir0 || me.dir}; };
 const idxOf = (id, lg) => { const r = sigRow(id, lg); return r ? r[0] : null; };

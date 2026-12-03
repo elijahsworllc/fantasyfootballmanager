@@ -50,12 +50,17 @@ const okId = s => /^[A-Za-z0-9_-]{1,40}$/.test(String(s || ""));
 const BUCKET = process.env.STORE_BUCKET || "ffu-data";
 const zlib = require("node:zlib");
 const memo = new Map();   // per warm function instance: file -> { at, data }
+const inflight = new Map();   // file -> the download in progress, so a burst of requests shares one read
 async function storeJSON(name, ttlMs = 20 * 60e3) {
   const hit = memo.get(name); if (hit && Date.now() - hit.at < ttlMs) return hit.data;
-  const r = await fetch(`${SB_URL}/storage/v1/object/authenticated/${BUCKET}/${name}`, { headers: sbHeaders() });
-  if (!r.ok) { if (hit) return hit.data; throw Object.assign(new Error(`store ${r.status}`), { status: r.status === 400 || r.status === 404 ? 404 : 502 }); }
-  const buf = Buffer.from(await r.arrayBuffer()), data = JSON.parse((name.endsWith(".gz") ? zlib.gunzipSync(buf) : buf).toString("utf8"));
-  memo.set(name, { at: Date.now(), data }); return data;
+  if (inflight.has(name)) return inflight.get(name);
+  const p = (async () => {
+    const r = await fetch(`${SB_URL}/storage/v1/object/authenticated/${BUCKET}/${name}`, { headers: sbHeaders() });
+    if (!r.ok) { if (hit) return hit.data; throw Object.assign(new Error(`store ${r.status}`), { status: r.status === 400 || r.status === 404 ? 404 : 502 }); }
+    const buf = Buffer.from(await r.arrayBuffer()), data = JSON.parse((name.endsWith(".gz") ? zlib.gunzipSync(buf) : buf).toString("utf8"));
+    memo.set(name, { at: Date.now(), data }); return data;
+  })().catch(e => { if (hit) return hit.data; throw e; }).finally(() => inflight.delete(name));
+  inflight.set(name, p); return p;
 }
 const SITE = /^https:\/\/((www\.)?fantasyfootballuniverse\.com|[a-z0-9-]+-elijah-00f2\.vercel\.app|fantasyfootballuniverse\.vercel\.app|elijahsworllc\.github\.io)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 function appEndpoint(fn, { methods = ["GET"] } = {}) {
