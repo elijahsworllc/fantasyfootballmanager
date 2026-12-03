@@ -641,6 +641,9 @@ function renderStatus(){
   else if(S.fromCache && S.loadedAt) s = `<span>Saved data from ${S.loadedAt.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}</span>`;
   el.innerHTML = s;
 }
+// a view transition skipped by the browser (the screen resized, another one started) rejects its promises: that's
+// expected, so keep it out of the console as an uncaught error
+function vtQuiet(vt){ if(vt) for(const k of ["ready", "finished", "updateCallbackDone"]) if(vt[k] && vt[k].catch) vt[k].catch(() => {}); return vt; }
 function render(){
   if(S.warping || S.dragging){ renderStatus(); return; }
   const v = currentView(), main = $("main");
@@ -649,7 +652,7 @@ function render(){
   const ready = !!S.results.length && v !== "loading";
   // the hand-off from loading to the command center: hold the last loading frame while the new screen is built, then crossfade
   if(changed && ready && S.lastView === "loading" && !S.vtGo && document.startViewTransition && !reduceMotion()){
-    S.vtGo = true; try{ document.startViewTransition(() => { try{ render(); } finally{ S.vtGo = false; } }); }catch(e){ S.vtGo = false; render(); } return; }
+    S.vtGo = true; try{ vtQuiet(document.startViewTransition(() => { try{ render(); } finally{ S.vtGo = false; } })); }catch(e){ S.vtGo = false; render(); } return; }
   S.lastKey = key; S.lastView = v;
   $("top").hidden = !ready; $("dock").hidden = !ready;
   $("refresh").classList.toggle("spin", !!(S.loading || S.refreshing));

@@ -73,12 +73,11 @@ async function kickoffs() {
     for (const c of comp.competitors || []) { const a = c.team && c.team.abbreviation; if (a) byTeam[ESPN_FIX[a] || a] = ts; } }
   return byTeam;
 }
-async function starters(userId) {
-  const st = await getJSON(`${SLP}/v1/state/nfl`);
-  const lgs = (await getJSON(`${SLP}/v1/user/${userId}/leagues/nfl/${st.season}`)) || [];
+async function starters(userId, st, get = getJSON) {
+  const lgs = (await get(`${SLP}/v1/user/${userId}/leagues/nfl/${st.season}`)) || [];
   const live = lgs.filter(l => l.status === "in_season" && !(l.settings && l.settings.best_ball));
   const out = await pool(live, 8, async l => {
-    const rs = await getJSON(`${SLP}/v1/league/${l.league_id}/rosters`);
+    const rs = await get(`${SLP}/v1/league/${l.league_id}/rosters`);
     const me = (rs || []).find(r => r.owner_id === userId || (r.co_owners || []).includes(userId));
     return me ? { lid: l.league_id, name: l.name, starters: (me.starters || []).filter(p => p && p !== "0") } : null;
   });
@@ -97,16 +96,23 @@ async function run() {
   const P = {}; for (const e of proj || []) if (e.player) P[e.player_id] = { st: e.player.injury_status || null, part: e.player.injury_body_part || "", team: e.player.team || e.team, name: e.player.first_name ? `${e.player.first_name} ${e.player.last_name}` : e.player_id, pos: e.player.position };
   const slots = [...new Set(ahead)].filter(ts => ts - now <= 125 * 6e4 && ts - now > 95 * 6e4);
   let sent = 0, gone = 0;
-  // the starters cache: users are refreshed in batches so one run stays well inside the time limit
-  let refreshed = 0;
+  // the starters cache: users are refreshed in batches so one run stays well inside the time limit (and Sleeper's
+  // rate limit). Stalest first, so with more than a batch of devices nobody's starters go stale for good.
+  // League rosters are read once per run and shared by every device in that league (league-mates who all use FFU
+  // cost one read, not one each). The budget is Sleeper calls, not devices, to stay well under Sleeper's
+  // ~1,000 calls a minute: a fixed 25 devices a run meant a new device could wait hours for its first check.
+  let refreshed = 0, calls = 0;
+  const BUDGET = 400, t0 = Date.now(), seen = new Map();
+  const get = url => { if (!seen.has(url)) { calls++; seen.set(url, getJSON(url).catch(e => { seen.delete(url); throw e; })); } return seen.get(url); };
+  const age = s => s.rosters && s.rosters_at ? now - Date.parse(s.rosters_at) : Infinity;
+  subs.sort((a, b) => age(b) - age(a));
   await pool(subs, 4, async s => {
     let R = s.rosters;
-    const age = s.rosters_at ? now - Date.parse(s.rosters_at) : Infinity;
-    if ((!R || age > 20 * 6e4) && refreshed < 25) { refreshed++; try { R = await starters(s.sleeper_user_id); } catch (e) { if (!R) return; } }
+    if ((!R || age(s) > 20 * 6e4) && calls < BUDGET && Date.now() - t0 < 30e3) { refreshed++; try { R = await starters(s.sleeper_user_id, st, get); } catch (e) { if (!R) return; } }
     if (!R) return;
     const where = {}; for (const l of R.leagues) for (const p of l.starters) (where[p] ||= []).push(l.name);
     const tags = {}; for (const p of Object.keys(where)) if (P[p] && P[p].st) tags[p] = P[p].st;
-    const msgs = [], S = s.sent || {};
+    const msgs = [], sent0 = JSON.stringify(s.sent || {}), S = { ...(s.sent || {}) };
     if (s.last) {
       const news = Object.keys(where).filter(p => P[p] && BAD.has(P[p].st) && !BAD.has(s.last[p] || "") && !(byTeam[P[p].team] && byTeam[P[p].team] <= now));
       if (news.length === 1) { const x = P[news[0]], n = where[news[0]].length;
@@ -126,9 +132,11 @@ async function run() {
     for (const m of msgs) { const code = await sendPush(s.sub, m).catch(() => 0); if (code >= 200 && code < 300){ sent++; fails = 0; } else if (code === 404 || code === 410) { dead = true; break; } else fails++; }
     if (dead || fails >= 10) { gone++; await sb(`push_subs?endpoint=eq.${encodeURIComponent(s.endpoint)}`, { method: "DELETE", prefer: "return=minimal" }); return; }
     for (const k of Object.keys(S)) if (k.startsWith("dg:") && +k.slice(3) < now - 2 * 864e5) delete S[k];
+    // nothing new for this device: skip the write (every device was rewritten every 3 minutes of a game window)
+    if (R === s.rosters && fails === (s.fails || 0) && JSON.stringify(tags) === JSON.stringify(s.last || null) && JSON.stringify(S) === sent0) return;
     const patch = { last: tags, sent: S, fails, updated_at: new Date().toISOString() };
     if (R !== s.rosters) { patch.rosters = R; patch.rosters_at = new Date().toISOString(); }
     await sb(`push_subs?endpoint=eq.${encodeURIComponent(s.endpoint)}`, { method: "PATCH", body: patch, prefer: "return=minimal" });
   });
-  return { ok: true, window: true, subs: subs.length, sent, gone, refreshed };
+  return { ok: true, window: true, subs: subs.length, sent, gone, refreshed, sleeperCalls: calls };
 }
