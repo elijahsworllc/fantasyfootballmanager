@@ -268,6 +268,20 @@ Decision: FFU's own market values, built from trades in our users' leagues, repl
 - The Polymarket filter now also keeps events hung off a game slug (e.g. a separate player-props event); the Nov 15 snapshot had no Polymarket player props, and the run log now counts markets by type to confirm.
 - Next: test market-implied projections against actual scoring.
 
+## Your leagues on Home + navigation rail V5 (Dec 2, 2026)
+- **Your leagues** (`src/leagues.js`, on the Week Path home after Today's games; replaces the long team list on the other layouts): every league in one panel. About ten rows show and the rest scroll inside the panel, so the page never stretches. Sorts: Needs a move (default), Sleeper order, Next lock, Playoff odds, Win-now, Future, Record, Youngest, A–Z (remembered). A lane bar and filters: Contending, In the middle, Rebuilding, Lineup issues.
+- **Lanes** come from the season sims (Stay / All-in / Contend → Contending; Push / Retool / Sell → In the middle; Rebuild / Teardown → Rebuilding), or the team direction until the sims finish. Home starts the sims in the background once Blueprints are in.
+- **Teams in the middle** get the answer on the row: the **first move** (the best realistic trade on the recommended path from the trade finder, with its playoff or future-value gain) and, opened, the **other path** for comparison plus **trade capital**: the deciding piece (the main asset you'd move in that first trade), sell-high pieces (aging starters that buyers in that league would start, with how many), spend pieces (assets outside your best lineup, picks included) and your cornerstone. Trade searches run one league at a time when the browser is idle, middle teams first, and are shared with the team page.
+- **Rail V5** (`src/nav.js`, `src/nav.css`): wide with labels (default from 1280px) or slim icons with flyouts; « button or the [ key switches, remembered per device; no hover expansion. Jump to… (⌘K), Home, Right now (lineups to fix, injured starters, live, offers waiting, deadlines closing), the tools in the five Week Path stages (today's stage open and marked Now, the stage of the current screen opens itself), leagues that need a decision (middle teams and lineups to fix) with All leagues to the panel, Settings.
+- Tests: `run.js`, `auth.js`, `slpconnect.js` wait for the leagues panel; `MOCK_LEAGUES=N` in `tools/mock.js` adds leagues; `tools/look.js` takes desktop/phone screenshots.
+
+## Polish pass from the circled screenshot (Dec 2, 2026, `src/polish.js`, `src/polish.css`)
+- Rail: logo tile + "Week N · N leagues" under FFU; softer count pills; stage headers show a dot instead of repeating Right now's counts.
+- Ask bar: one calm field with an "Ask" label and a / hint (no animated border, scanlines or sheen).
+- Crystal ball: a three-step guide (tool → players → tap or flick the ball) that follows your progress; a plain tap on the ball asks once ready.
+- Right column: Next lock with countdown, ready bar and Fix button; First moves for middle teams (off Home); Value movers explained (value now, change, leagues; tap for where he's rostered); Trade deadlines closing; Biggest exposures.
+- Tests serve the built site from disk (`serveLocal` in `tools/mock.js`), no web server needed.
+
 ## Next up (proposed order)
 1. **Payout spots per league** — read payouts from the league's early chat/description, or a per-league override, so bubble risk means "one spot out of the money."
 2. **Market data beyond your leagues** — FantasyCalc trade database (needs permission for commercial use) or our own crawl of public Sleeper dynasty leagues for comps.
@@ -325,3 +339,37 @@ Decision: FFU's own market values, built from trades in our users' leagues, repl
 - **Push alerts status:** `alerts.yml` sends fixed-window lineup alerts to the owner's ntfy topic, but GitHub's scheduler skips most 15-minute runs (Nov 29: ran 9:28 ET, missed the 11:30 pre-1pm window). Proposal: Web Push to the installed app for every user, triggered every few minutes by Supabase pg_cron calling a Vercel function (free tiers).
 - **Game-day alerts (push, Nov 29):** `api/push.js` + `api/_lib/push.js` (Web Push with VAPID and aes128gcm on Node crypto; no packages; verified against `http_ece`). Keys are created on first use and kept in the private `push_config` table. Supabase pg_cron calls `/api/push?op=run` every 3 minutes with a secret made inside the database; the check only acts from 4 hours before a kickoff until it starts. Sends: a starter newly Out/Doubtful/IR before his game (right away), and a heads-up ~2 hours before each kickoff slot listing that slot's questionable/out starters. Turn on in Injury Watch or Settings (iPhone: Home Screen app). Notification taps open `/?go=injuries`. One-time setup: `backend/supabase-push.sql`.
 - **Week label:** the week switcher is a small "WK 12" label; tap it for the arrows.
+
+## Direction v2: decided by real trades, labels backed by the market, flags and a weekly audit (Dec 2, 2026)
+Case that started it: Draft Addicts $50 showed "Sell · Clear call" while a buy took playoff odds 37% → 58%, and Chase Brown was "Sell high" right after his value dipped. Full review: project doc `command-center/direction-engine-review.md`.
+- **Future value from age curves** (`futShare`, `CURVE` in `src/engine-v1.html`): each player's value splits into this season and later seasons (full to the peak age, fading to nothing at the cliff, 15%/yr discount). Replaces the young / not-young split and the `age ≥ 26` catch-all. Veterans = mostly this-season value (RB 26+, WR 28+, TE 29+, QB 35+). Provisional; the audit and the Index will fit them.
+- **One currency: title equity.** Every searched trade gets this season's title change (+15% weight on playoff odds) plus expected titles over the next three seasons from each team's future-value share (squared). Buy and sell paths are ranked the same way: gain × accept odds.
+- **Direction from trades** (`reconcile`): for middle teams the path whose best realistic trade adds more expected title equity sets the direction; the margin is the confidence (Close < 0.4 pts, Lean < 1.2, else Clear). Untested middle calls show at most "Lean". The verdict says when trades changed the call.
+- **Market-backed labels** (`src/signals.js`): "Sell high" only when the market's 30-day change, the FFU Index's 30-day trend or recent comparable trades back it; a vet whose price just dropped is "Dipped · hold". Chips show the number that earned the label.
+- **Self-checks → "Flagged for review"** on each league: direction changed by trades, paths nearly even, selling into a dip, buying after a run, offers off recent trades, injured players priced at zero, Index far from the market. Logged to `ffu_flags` (no names) via `POST /api/app/flags`.
+- **Nightly market signals** (`backend/market-signals.mjs` → `/api/app/signals`): Index value and 30-day trend (now published by `ffu-index.mjs`), trades in the last 30 days, comparable-trade price vs our value, Index vs market; plus the outlier lists.
+- **Weekly audit** (`backend/audit.mjs`, `.github/workflows/audit.yml`, Tuesdays): flags + outliers + review questions → `audit-latest.json/.md` in the store, a phone alert (ntfy), and the report in the app at `#audit` (internal key).
+- Setup: run the `ffu_flags` block at the end of `backend/supabase-ffu.sql` in Supabase once.
+
+## Engine loop: back-end flags, graded calls, private audit link (Dec 2, 2026)
+- Flags are back end only (user decision): managers never see "Flagged for review"; the `#audit` page and `/api/app/audit` are gone.
+- **Engine log** (`src/signals.js` → `POST /api/app/flags` → `ffu_flags`): self-check flags, the first moves shown (`rec-buy` / `rec-sell`, with assets, title equity, accept odds and that day's values) and the market labels earned (`label`). No names. Same table, no new SQL.
+- **Index history**: `market-signals.mjs` keeps a daily copy of Index values (`index-history/<day>.json`, 150 days).
+- **Grading** (`backend/engine-outcomes.mjs`, nightly): first moves made or not within 21 days, value edge at 30/60/90 days, "Sell high" / "Dipped · hold" hit rates, dip/run check hit rates, completion by accept odds, and suggested threshold changes once 20+ calls are graded.
+- **Weekly audit** now includes the grades and is delivered as a private link in the phone alert: `/api/app/report?d=<day>&t=<HMAC>` (needs the same `SUPABASE_SECRET_KEY` in GitHub Actions and Vercel, or `AUDIT_SECRET` in both).
+
+## Mutual-benefit trades (Dec 2, 2026)
+Case: Home suggested buying Kenneth Walker III (2027 1st + Germie Bernard), Jaxon Smith-Njigba (Loveland + 2027 1st + Makai Lemon) and Bucky Irving (an injured Achane + 2nd) from teams playing for this season. The engine computed the partner's playoff change but never used it for buys; a value overpay of up to 30% made acceptance look likely.
+- `evalTrade` scores the partner in the same currency (title equity now + future) and weights it by what they're playing for (`goalW`: contenders 1.5 now / 0.5 future, rebuilders 0.4 / 1.4, others 1 / 1).
+- `mutualCheck`: a trade is never shown if it costs a contender this season's title odds (> 0.4 pts) or more than 1.5 weekly points, or if the partner loses on balance.
+- `acceptance`: value fairness plus the partner's weighted title equity, plus activity (the old buyer/seller rules are gone).
+- Buy search: fair value band (0.92–1.18×, aiming at +3%); contenders are offered packages that keep their lineup whole (a starter where they're thin, from your non-top-two starters); rebuilders get picks and youth.
+- Cards show the partner's side ("For them: title 28% → 31% …") and a **win-win** tag when both teams gain by their own plans. The trade checker adds a "For <team>" read and says when they'd likely decline.
+- Rejected trades per league are logged with the engine log (`team.rej`) for the weekly audit.
+
+## Matchmaking, injury weeks and decision-first cards (Dec 2, 2026)
+User direction: partner fit belongs inside First move / Other path; the engine must find suitable partners and feasible win-wins; show only what drives the decision.
+- **Two-sided search** (`src/match.js`, replaces the buy/sell search in `buildDetail`): every team's wants and offers (weekly points or future value by what each side plays for, net of what each side loses), partners ranked first (need ↔ surplus both ways, plan complement, Managers profile: activity, positions bought/sold, pricing tendency), trades built in several shapes (swap, 2-for-1, 1-for-2) balanced within ~10% with one filler, at most four pieces; a cheap screen keeps the best three per partner for the season sim and `mutualCheck`. Buy/sell = what the trade does for you.
+- **Partner history in accept odds** (`partnerFit` → `acceptance`), "why them" on every trade, deal shape and fit logged for grading.
+- **Injury tags = expected weeks missed** (`OUT_WEEKS`, `availShare`): IR/PUP 4 games, Out ~1, playoff weeks weighted 1.5×; healthy rate from a projection a month out when hurt now. Replaces counting IR starters as zero for the season.
+- **Cards show only what decides it:** the trade, "With <team> · why them", "You: <one result> · Them: <one result>", and Likely yes / Worth a try / Long shot. Title equity and accept-odds percentages left the UI. Verdicts are one sentence that matches the first move; trade capital shows only the pieces for your path (max four).

@@ -67,11 +67,7 @@ document.addEventListener("keydown", e => {
   if((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k"){ e.preventDefault(); if(MENU.open) closeMenu(); else openJump(); }
   if(e.key === "/" && !/input|textarea|select/i.test((document.activeElement || {}).tagName || "")){ const q = $("askq"); if(q){ e.preventDefault(); q.focus(); } }
 });
-// the rail tucks away when the pointer leaves, and stays open while it has keyboard focus
-{ let t = null; document.addEventListener("pointerover", e => { const r = e.target.closest("#ccrail"); if(!r) return; clearTimeout(t); r.classList.add("open"); });
-  document.addEventListener("pointerout", e => { const r = $("ccrail"); if(!r || r.contains(e.relatedTarget)) return; clearTimeout(t); t = setTimeout(() => { if(!r.contains(document.activeElement)) r.classList.remove("open"); }, 260); });
-  document.addEventListener("focusin", e => { const r = $("ccrail"); if(r) r.classList.toggle("open", r.contains(e.target)); });
-  document.addEventListener("click", e => { const r = $("ccrail"); if(r && r.contains(e.target) && e.target.closest("button")) setTimeout(() => r.classList.remove("open"), 120); }); }
+// (Dec 2) the rail no longer expands on hover: src/nav.js has a wide / slim rail with a toggle
 
 // header status: games on, or the next lock with a countdown
 function headerStatus(){
