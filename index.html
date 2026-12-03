@@ -1614,6 +1614,7 @@ main.flow > *{animation-duration:.55s}
 .lgmove .lgbtn{align-self:flex-start;margin-top:4px}
 .lgml{font:700 10.5px var(--body,Inter);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
 .lgmove.main .lgml{color:#FFC15C}
+.lgmove .lgml{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .lgcap{display:flex;flex-direction:column;gap:7px}
 .lgchips{display:flex;flex-wrap:wrap;gap:6px}
 .lgchip{display:inline-flex;align-items:baseline;gap:6px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--hair-2);font-size:13px;cursor:help}
@@ -1623,7 +1624,8 @@ main.flow > *{animation-duration:.55s}
 .lgchip.k-sell em{color:#FF9A7A}.lgchip.k-spend em{color:#5FE3FF}.lgchip.k-key em{color:#C9BCFF}
 .lgchip.k-dip em{color:#9AA6C4}
 .lgww{font-style:normal;color:#5BE49B}
-.lgthem{color:var(--ink-3)}
+.lgres{color:var(--ink-2)}
+.lglk{font-style:normal;margin-left:auto;padding-left:10px;color:var(--ink-2);text-transform:none;letter-spacing:0}
 .lgacts{display:flex;flex-wrap:wrap;gap:8px}
 .lgbtn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:10px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--hair-2);color:var(--ink);font:600 12.5px var(--body,Inter);text-decoration:none;cursor:pointer}
 .lgbtn:hover{background:rgba(255,255,255,.1)}
@@ -2723,14 +2725,34 @@ function rng(seed){ let a = seed>>>0; return ()=>{ a = a + 0x6D2B79F5 | 0; let t
 function gauss(r){ let u = 0; while(!u) u = r(); return Math.sqrt(-2*Math.log(u)) * Math.cos(2*Math.PI*r()); }
 
 // points per week in this league's scoring: average of this week and next (covers byes), discounted for injuries
-const ROS_FACTOR = {IR:0, PUP:0, Sus:0, NA:0, DNR:0, COV:0.5, Out:0.6, Doubtful:0.8, Questionable:0.95};
+const ROS_FACTOR = {IR:0, PUP:0, Sus:0, NA:0, DNR:0, COV:0.5, Out:0.6, Doubtful:0.8, Questionable:0.95};   // kept for injOf (which tags matter)
+/* Rest-of-season points (Dec 2, 2026). An injury tag is the expected number of weeks missed, not a season-long
+   discount: IR and PUP are at least 4 games in the NFL, Out about one, Questionable a quarter. The player's weekly points
+   count for the weeks he's expected back, with fantasy playoff weeks weighted 1.5× (they decide titles). His healthy rate
+   comes from this week's and next week's projections, or from a projection a month out when he's projected for zero now.
+   Before: an IR starter (Lamar in Draft Addicts) counted as zero for the whole season, so trading him looked free. */
+const OUT_WEEKS = {Questionable:0.25, Doubtful:0.8, Out:1.2, COV:1, Sus:2, NA:3, IR:4, PUP:4, DNR:99};
+function weeksLeft(lg){
+  const st = lg.settings || {}, start = st.playoff_week_start || 15, rounds = Math.ceil(Math.log2(Math.max(2, st.playoff_teams || 6)));
+  const reg = Math.max(0, start - (S.week || 1)); return {reg, po:rounds, total:Math.max(1, reg + rounds)};
+}
+function availShare(st, lg){
+  const w = OUT_WEEKS[st]; if(w == null) return 1;
+  const W = weeksLeft(lg); let tot = 0, got = 0;
+  for(let k = 0; k < W.total; k++){ const wt = k >= W.reg ? 1.5 : 1; tot += wt; got += wt*(1 - Math.max(0, Math.min(1, w - k))); }
+  return tot ? got/tot : 0;
+}
 function ppw(pid, lg, cache){
   if(cache[pid] != null) return cache[pid];
   let s = 0, n = 0, meta = null;
+  const score = e => e && e.stats ? leagueScore(e.stats, lg.scoring_settings || {}, (e.player||{}).position) : 0;
   for(const P of [S.proj, S.proj2 || {}]){ const e = P[pid]; if(!e) continue; meta = meta || e.player;
-    if(!e.stats) continue; const v = leagueScore(e.stats, lg.scoring_settings || {}, (e.player||{}).position); if(v > 0.3){ s += v; n++; } }
-  const p = meta || {}, st = p.injury_status, m = st && ROS_FACTOR[st] != null ? ROS_FACTOR[st] : 1;
-  return cache[pid] = n && (p.team || isNaN(+pid)) ? s/n*m : 0;
+    const v = score(e); if(v > 0.3){ s += v; n++; } }
+  const e3 = (S.proj3 || {})[pid]; meta = meta || (e3 && e3.player);
+  const p = meta || {}, st = p.injury_status;
+  let rate = n ? s/n : 0;
+  if(!n && st && OUT_WEEKS[st] != null){ const v = score(e3); if(v > 0.3) rate = v; }   // hurt now: his healthy rate from a month out
+  return cache[pid] = rate && (p.team || isNaN(+pid)) ? rate*(st ? availShare(st, lg) : 1) : 0;
 }
 // injury tag from the projection feed (the season sim counts IR/Out players as zero or near it)
 function injOf(pid){ const e = S.proj[pid] || (S.proj2||{})[pid]; const st = e && e.player && e.player.injury_status; return st && ROS_FACTOR[st] != null && ROS_FACTOR[st] < 0.9 ? st : null; }
@@ -2841,11 +2863,14 @@ async function loadDirection(){
   try{
     if(!S.bp) await loadBlueprints();
     S.dirPhase = "Reading trades and next week's projections"; renderStatus();
-    const [p2] = await Promise.all([
+    const wk3 = Math.min(18, (S.week || 1) + 4);
+    const [p2, p3] = await Promise.all([
       S.week < 18 ? getJSON(`${API}/projections/nfl/${S.season}/${S.week+1}?season_type=regular&${PROJ_POS}`).catch(()=>[]) : Promise.resolve([]),
+      wk3 > (S.week || 1) + 1 ? getJSON(`${API}/projections/nfl/${S.season}/${wk3}?season_type=regular&${PROJ_POS}`).catch(()=>[]) : Promise.resolve([]),
       loadTx().catch(()=>null)
     ]);
     S.proj2 = {}; for(const e of p2||[]) S.proj2[e.player_id] = e;
+    S.proj3 = {}; for(const e of p3||[]) S.proj3[e.player_id] = e;
     const list = (S.bp||[]).filter(b=>b.lg.status==="in_season" && b.me);
     S.dirPhase = "Loading every remaining schedule"; let done = 0;
     const got = await pool(list, 6, async b=>{ const L = await seasonFor(b); S.dirProgress = ++done/list.length; renderStatus(); return L; });
@@ -2937,62 +2962,17 @@ function acceptance(ev, mode, act){
   const t = ev.them, ratio = ev.giveV / Math.max(ev.getV, 1);   // what they get / what they give
   let z = -0.4 + 3*Math.max(-0.35, Math.min(0.35, ratio - 1)) + 50*Math.max(-0.04, Math.min(0.04, ev.eqTh ? ev.eqTh.u : 0));
   const a = act[t.rid] || {trades:0, moves:0, last:0};
-  z += Math.min(0.6, 0.25*a.trades) + (a.last && Date.now()-a.last < 14*864e5 ? 0.25 : 0) - (a.moves ? 0 : 1.2);
+  // how this manager trades across the FFU database (src/match.js partnerFit) replaces the league-only activity count
+  if(ev.pf && ev.pf.n != null) z += ev.pf.z + Math.min(0.3, 0.1*a.trades) - (a.moves || ev.pf.n ? 0 : 1.2);
+  else z += Math.min(0.6, 0.25*a.trades) + (a.last && Date.now()-a.last < 14*864e5 ? 0.25 : 0) - (a.moves ? 0 : 1.2);
   ev.act = a;
   return Math.max(0.05, Math.min(0.9, 1/(1+Math.exp(-z))));
 }
 function buildDetail(L){
   L.base800 ||= simulate(L, null, 800, 11);
   const me = L.me, act = teamActivity(L.lg.league_id), others = L.teams.filter(t=>t!==me), lg = L.lg;
-  const mine = assetsOf(L, me), CORE = ["QB","RB","WR","TE"];
-  const myTop2 = new Set(mine.players.slice().sort((a,b)=>b.v-a.v).slice(0,2).map(a=>a.k));
-  // BUY: players who raise your weekly lineup, paid for with bench pieces and picks
-  const payPool = mine.players.filter(a=>!a.starter && !myTop2.has(a.k) && a.v >= 150).concat(mine.picks).sort((a,b)=>b.v-a.v);
-  // for contenders: also your starters outside your top two, so the offer can hand them a starter where they're thin
-  const swapPool = mine.players.filter(a=>!myTop2.has(a.k) && a.v >= 150 && a.pos !== "PICK").concat(mine.picks).sort((a,b)=>b.v-a.v);
-  let cands = [];
-  for(const t of others){ const A = assetsOf(L, t), top = A.players.slice().sort((a,b)=>b.v-a.v)[0], c = isContending(t);
-    const per = [];
-    for(const p of A.players){ if(!CORE.includes(p.pos) || p.pts < 4) continue;
-      const gain = lineupPts(lg, me.ids.concat(p.id), L.cache).pts - me.proj; if(gain < 1.5) continue;
-      const loss = c ? t.proj - lineupPts(lg, t.ids.filter(id=>id !== p.id), L.cache).pts : 0;   // what losing him costs a contender each week
-      per.push({t, p, gain, loss, w: gain - (c ? Math.min(3, loss*0.5) : -1) - (p===top ? 2 : 0)}); }
-    cands.push(...per.sort((a,b)=>b.w-a.w).slice(0,2)); }
-  const buy = []; let rejected = 0;
-  for(const c of cands.sort((a,b)=>b.w-a.w).slice(0,16)){
-    const T = c.p.v, contending = isContending(c.t), thBase = c.t.ids.filter(id=>id !== c.p.id);
-    // fair value band (within ~10% either way, a small overpay at most); contenders: keep their lineup whole
-    const thLoss = k => { const ids = thBase.concat(k.filter(a=>a.pos !== "PICK").map(a=>a.id)); return Math.max(0, c.t.proj - lineupPts(lg, ids, L.cache).pts); };
-    const pkg = contending
-      ? bestPackage(swapPool, T*0.92, T*1.18, (k,m)=>Math.abs(m/(T*1.03)-1) + 0.05*(k.length-1) + 0.06*thLoss(k))
-      : bestPackage(payPool, T*0.92, T*1.18, (k,m)=>Math.abs(m/(T*1.03)-1) + 0.05*(k.length-1) - 0.03*k.filter(a=>a.young || a.pos==="PICK").length);
-    if(!pkg) continue;
-    const ev = evalTrade(L, me, c.t, pkg, [c.p]); ev.mode = "buy";
-    ev.why = mutualCheck(ev); if(ev.why){ rejected++; continue; }
-    ev.acc = acceptance(ev, "buy", act); ev.gainMe = ev.eq.total;
-    if(ev.gainMe > 0.002) buy.push(ev);
-  }
-  // SELL: aging starters to teams that need them, for young players and picks
-  let pieces = mine.players.filter(a=>a.r >= 700 && a.old).sort((a,b)=>b.r-a.r).slice(0,4);
-  if(!pieces.length) pieces = mine.players.filter(a=>a.starter && !a.young && a.r >= 700).sort((a,b)=>b.r-a.r).slice(0,2);
-  const sell = [];
-  for(const piece of pieces){
-    const opts = [];
-    for(const t of others){ if(!BUYERS.has(t.dir) && t.odds.po < 0.35) continue;   // only teams playing for this season pay for veterans
-      const gain = lineupPts(lg, t.ids.concat(piece.id), L.cache).pts - t.proj; if(gain < 1) continue;
-      opts.push({t, gain, w: gain*(BUYERS.has(t.dir) ? 1.5 : 1)}); }
-    for(const o of opts.sort((a,b)=>b.w-a.w).slice(0,3)){
-      const A = assetsOf(L, o.t), top2 = new Set(A.players.slice().sort((a,b)=>b.v-a.v).slice(0,2).map(a=>a.k));
-      const ask = A.players.filter(a=>!a.starter && a.young && a.v >= 150 && !top2.has(a.k)).concat(A.picks).sort((a,b)=>b.v-a.v);
-      const V = piece.v;
-      const pkg = bestPackage(ask, V*0.9, V*1.12, (k,m)=>Math.abs(m/(V*1.02)-1) + 0.04*(k.length-1));
-      if(!pkg) continue;
-      const ev = evalTrade(L, me, o.t, [piece], pkg); ev.mode = "sell";
-      ev.why = mutualCheck(ev); if(ev.why){ rejected++; continue; }
-      ev.acc = acceptance(ev, "sell", act); ev.gainMe = ev.eq.total;
-      if(ev.gainMe > 0.002) sell.push(ev);
-    }
-  }
+  // Dec 2: one two-sided search (src/match.js) finds partners and trades together; buy/sell is what the trade does for you
+  const M = matchTrades(L), buy = M.buy, sell = M.sell, rejected = M.rejected;
   const pick = list => { const out = [], per = {}, used = new Set();
     for(const ev of list.sort((a,b)=>xEq(b) - xEq(a))){   // expected title equity: gain × accept odds, the same ranking everywhere
       const key = ev.give.concat(ev.get).map(a=>a.k).join("|"), main = (ev.get[0]||{}).k + ">" + (ev.give[0]||{}).k;
@@ -3023,12 +3003,14 @@ const eqTxt = x => `${x >= 0 ? "+" : "−"}${Math.abs(x*100).toFixed(1)}%`;
 
 /* ---------- direction: words ---------- */
 function headline(L, t){
+  // Dec 2 presentation rule: only the fact that decides it (title equity and accept odds stay in the engine)
   const h = headline0(L, t), d = t.dv2;
   if(!d || !(d.eb || d.es)) return h;
-  const tail = `Expected title equity after accept odds: best buy ${eqTxt(d.eb)}, best sale ${eqTxt(d.es)}.`;
-  if(d.changed && d.to === "push" && d.bb) return `${pct(t.odds.po)} playoff odds, but a trade on the table takes you to ${pct(d.bb.me.po1)} and your title odds from ${pct(d.bb.me.t0)} to ${pct(d.bb.me.t1)}. Trades beat the odds-only read (${DIR[d.from].label}). ${tail}`;
-  if(d.changed) return `${h} Trades changed the call from ${DIR[d.from].label}: no buy adds as much as selling does. ${tail}`;
-  return `${h} ${tail}`;
+  if(d.to === "push" && d.bb) return `One trade takes your playoff odds from ${pct(d.bb.me.po0)} to ${pct(d.bb.me.po1)}.`;
+  // contenders: say what the best trade does for the title, so the verdict and the first move agree
+  if(DIR[d.to].mode === "buy" && d.bb && d.bb.me.t1 - d.bb.me.t0 >= 0.01) return `${pct(t.odds.po)} playoff odds. One trade raises your title odds from ${pct(d.bb.me.t0)} to ${pct(d.bb.me.t1)}.`;
+  if(DIR[d.to].mode === "sell" && d.bs && (!d.bb || d.es > d.eb)) return `Selling helps more than any buy: your best sale moves your future rank from ${ord(d.bs.me.f0)} to ${ord(d.bs.me.f1)}.`;
+  return h;
 }
 function headline0(L, t){
   const o = t.odds, b = t.bp, N = L.N, weak = ["QB","RB","WR","TE"].slice().sort((x,y)=>b.posRank[y]-b.posRank[x])[0];
@@ -3162,7 +3144,7 @@ function offerHTML(L, ev, mode){
   const t = ev.them, b = t.bp, id = L.lg.league_id, diffPct = (ev.getV - ev.giveV)/Math.max(ev.giveV, ev.getV, 1);
   const dl = (a, b2, f) => `${f(a)} → ${f(b2)}`;
   const cls = x => x > 0.004 ? "dup" : x < -0.004 ? "ddn" : "";
-  const meLines = (ev.eq ? [`Title equity <span class="${cls(ev.eq.total)}">${eqTxt(ev.eq.total)}</span>`] : []).concat(ev.eqTh ? [`${esc(themLine(ev))}${winWin(ev) ? ` · <span class="up">win-win</span>` : ""}`] : []).concat(mode === "buy"
+  const meLines = (ev.whyThem ? [`${esc(ev.whyThem)}`] : []).concat(ev.eqTh && themResult(ev) ? [`Them: ${esc(themResult(ev))}${winWin(ev) ? ` · <span class="up">win-win</span>` : ""}`] : []).concat(mode === "buy"
     ? [`Playoffs <span class="${cls(ev.me.po1-ev.me.po0)}">${dl(ev.me.po0, ev.me.po1, pct)}</span>`, `Title ${dl(ev.me.t0, ev.me.t1, pct)}`, `Lineup <span class="num">${sgn(ev.dMe)}</span> pts/wk`, `Future ${dl(ev.me.f0, ev.me.f1, ord)}`]
     : [`Future value <span class="dup">${sgn((ev.me.y1-ev.me.y0)/Math.max(ev.me.y0,1)*100,0)}%</span>`, `Future rank ${dl(ev.me.f0, ev.me.f1, ord)}`, `Playoffs ${dl(ev.me.po0, ev.me.po1, pct)}`, `Lineup <span class="num">${sgn(ev.dMe)}</span> pts/wk`]);
   const thLines = BUYERS.has(t.dir)
@@ -3789,7 +3771,7 @@ function recHTML(L, ev, mode, i){
   const fair = Math.abs(diff) < .05 ? "Fair" : diff > 0 ? `You win +${Math.round(diff*100)}%` : `Overpay ${Math.round(-diff*100)}%`;
   const line = x => `${esc(x.name)} <span class="sub">${x.pos === "PICK" ? "pick" : x.pos}${x.age ? " · "+Math.floor(x.age) : ""}</span>`;
   const title = mode === "buy" ? `Upgrade: get ${ev.get[0].name}` : `Sell ${ev.give[0].name} for the future`;
-  const imp = (ev.eq ? [`Title equity <b>${eqTxt(ev.eq.total)}</b>`] : []).concat(ev.eqTh ? [`${esc(themLine(ev))}${winWin(ev) ? " · <b>win-win</b>" : ""}`] : []).concat(mode === "buy"
+  const imp = (ev.whyThem ? [esc(ev.whyThem)] : []).concat(ev.eqTh && themResult(ev) ? [`Them: ${esc(themResult(ev))}${winWin(ev) ? " · <b>win-win</b>" : ""}`] : []).concat(mode === "buy"
     ? [`Playoffs <b>${pct(ev.me.po0)} → ${pct(ev.me.po1)}</b>`, `Title <b>${pct(ev.me.t0)} → ${pct(ev.me.t1)}</b>`, `Lineup <b>${sgn(ev.dMe)}</b> pts/wk`]
     : [`Future value <b>${sgn((ev.me.y1-ev.me.y0)/Math.max(ev.me.y0,1)*100,0)}%</b>`, `Future rank <b>${ord(ev.me.f0)} → ${ord(ev.me.f1)}</b>`, `Playoffs <b>${pct(ev.me.po0)} → ${pct(ev.me.po1)}</b>`]);
   const a = ev.act || {}, activity = a.moves ? `${a.trades} trade${a.trades===1?"":"s"} this season, last move ${ago(a.last)}` : "no trades or moves this season";
@@ -6265,7 +6247,7 @@ function whyPlayer(a, b){
   if(f.src === "dp"){
     const rows = [{k:"Market value", v:"None yet", n:"FantasyCalc doesn't price him yet: not enough trades. Without a stand-in he'd count as 0."},
       {k:"Expert value", v:n0(dpx.v), n:`DynastyProcess value ${n0(dpx.raw)}, built from FantasyPros expert consensus rankings${dpDate}, converted to this league's market scale by rank: an expert value maps to the market value of the player at the same spot in the overlap.${ecrTxt(dpx)}`}];
-    const wk0 = ppw(a.id, lg, {}); rows.push({k:"In this league", v: wk0 ? `${fmt(wk0)} pts/wk` : "–", n:"Projected weekly points with this league's scoring. Not part of the trade value."});
+    const wk0 = ppw(a.id, lg, {}); rows.push({k:"In this league", v: wk0 ? `${fmt(wk0)} pts/wk` : "–", n:"Rest-of-season points per week with this league's scoring, counting expected weeks out for injuries. Not part of the trade value."});
     if(a.slot) rows.push({k:"Roster spot", v:a.slot, n: a.slot === "Taxi" ? "On a taxi squad: full value in the trade." : "On injured reserve: full value in the trade."});
     rows.push({k:"Used in the calculator", v:n0(a.v), total:true, n:"The expert value, until the market prices him. No in-house adjustment: that needs a market price to adjust."});
     return rows;
@@ -8797,6 +8779,7 @@ function recItem(L, ev, mode){
   const val = {}; for(const x of ev.give.concat(ev.get)){ const i = x.pos === "PICK" ? null : idxOf(x.id, lg); val[x.pos === "PICK" ? x.id : x.id] = [Math.round(x.v || 0), i]; }
   return {k:"rec-" + mode, pid:a && a.pos !== "PICK" ? String(a.id) : null, x:{me:L.me.rid, them:ev.them.rid, give:ids(ev.give), get:ids(ev.get),
     eq:+ev.eq.total.toFixed(4), now:+ev.eq.now.toFixed(4), fut:+ev.eq.fut.toFixed(4), acc:+ev.acc.toFixed(3), val,
+    sh:ev.shape || null, pf:ev.pf && ev.pf.n != null ? {z:+ev.pf.z.toFixed(2), n:ev.pf.n, l:ev.pf.likes != null ? +ev.pf.likes.toFixed(2) : null} : null,
     th:ev.eqTh ? {u:+ev.eqTh.u.toFixed(4), now:+ev.eqTh.now.toFixed(4), fut:+ev.eqTh.fut.toFixed(4), c:isContending(ev.them) ? 1 : 0, dTh:+ev.dTh.toFixed(1)} : null}};
 }
 function logLabels(lg, sell){
@@ -8809,6 +8792,146 @@ function flagLog(L, flags, D){
   if(d && d.bs) recs.push(recItem(L, d.bs, "sell"));
   engineLog(L.lg, flags.map(f => ({k:f.k, pid:f.pid, x:{...(f.x || {}), idx:f.pid ? idxOf(f.pid, L.lg) : null}})).concat(recs.filter(r => r.pid)), {...teamCtx(L), rej:D ? D.rejected || 0 : 0});
 }
+
+/* =====================================================================
+   Trade matchmaking (Dec 2, 2026)
+   First move and Other path come from one two-sided search, not a one-sided one:
+   1. Every team's wants and offers: what in their roster helps you (weekly points or future value, by what you're
+      playing for), and what in yours helps them (by what they're playing for), net of what each side loses.
+   2. Partners ranked before any trade is built: your surplus fills their need and theirs fills yours, plans that
+      complement (a contender with a rebuilder), and how the manager actually trades across the FFU database
+      (how often, which positions they buy and sell, whether they tend to pay up).
+   3. Trades built from both sides in several shapes: a swap, a 2-for-1, a 1-for-2, each balanced within ~10% of
+      fair value with one pick or bench piece from whichever side is short.
+   4. The sweet spot: the most gain for you while the partner clearly gains by their own plan. A cheap screen
+      (lineup points and future value) picks the best few per partner; the season sim and mutualCheck decide.
+   Each trade carries "why them" in a few words, and the factors go to the engine log for grading.
+   ===================================================================== */
+const MGP = {p:null, users:null, done:false, t0:0};
+function loadPartners(){
+  if(MGP.p) return MGP.p;
+  const ids = new Set(); for(const b of S.bp || []) for(const t of b.teams) if(t !== b.me && t.owner) ids.add(String(t.owner));
+  MGP.t0 = Date.now();
+  return MGP.p = (typeof loadMgdb === "function" && ids.size ? loadMgdb([...ids]) : Promise.resolve(null))
+    .then(db => { MGP.users = db && db.users || {}; MGP.done = true; if(currentView() === "home") render(); return db; })
+    .catch(() => { MGP.users = {}; MGP.done = true; });
+}
+// profile rows: [trades this season, lastDay, leagues, partners, pricing ×1000, pricedN, buy shares[5], sell shares[5], buyPricing]
+const CAT_I = {QB:0, RB:1, WR:2, TE:3, PICK:4}, CAT_N = ["QBs", "RBs", "WRs", "TEs", "picks"];
+const profOf = t => { const o = t.bp && t.bp.owner; return o && MGP.users ? MGP.users[o] || null : null; };
+function catShares(assets){ const s = [0, 0, 0, 0, 0]; let tot = 0; for(const a of assets){ const i = CAT_I[a.pos]; if(i == null) continue; s[i] += a.v || 0; tot += a.v || 0; } return tot ? s.map(x => 100*x/tot) : s; }
+const overlapPct = (a, b) => a.reduce((s, x, i) => s + Math.min(x, b[i] || 0), 0)/100;
+// how likely this manager is to engage, and with this kind of offer (recv = what they'd receive, sent = what they'd send)
+function partnerFit(t, recv, sent){
+  const p = profOf(t); if(!p) return {z:0, n:null};
+  const [n, lastDay, , , pricing, pricedN, buy, sell] = p, days = lastDay ? Date.now()/864e5 - lastDay : 999;
+  let z = Math.min(0.5, 0.04*(n || 0)) + (days < 21 ? 0.25 : days > 90 ? -0.3 : 0), likes = null, sheds = null;
+  if(recv && buy && buy.some(v => v > 0)){ likes = overlapPct(catShares(recv), buy); z += 1.2*(likes - 0.35); }
+  if(sent && sell && sell.some(v => v > 0)){ sheds = overlapPct(catShares(sent), sell); z += 0.6*(sheds - 0.35); }
+  if(pricedN >= 3 && pricing != null) z += Math.max(-0.4, Math.min(0.4, 4*pricing/1000));   // managers who usually pay up say yes more
+  const mx = buy ? Math.max(...buy) : 0;
+  return {z, n:n || 0, days, likes, sheds, pricing:pricing != null ? pricing/1000 : null, topBuy:mx >= 35 ? CAT_N[buy.indexOf(mx)] : null};
+}
+const thinAt = (t, pos, N) => t.bp.posRank && t.bp.posRank[pos] >= Math.ceil(N*2/3);
+const deepAt = (t, pos, N) => t.bp.posRank && t.bp.posRank[pos] <= Math.ceil(N/3);
+// "why them", in a few words: their need, their surplus, their plan, how they trade
+function whyThem(L, ev){
+  const t = ev.them, N = L.N, out = [];
+  const main = arr => arr.filter(a => a.pos !== "PICK").sort((a, c) => (c.v || 0) - (a.v || 0))[0];
+  const recv = main(ev.give), sent = main(ev.get);
+  if(recv && thinAt(t, recv.pos, N)) out.push(`Thin at ${recv.pos}`);
+  if(sent && deepAt(t, sent.pos, N)) out.push(`deep at ${sent.pos}`);
+  else if(sent && !t.starters.has(sent.id)) out.push(`${sent.name.replace(" (via trade)", "").split(" ").slice(-1)[0]} is on their bench`);
+  if(out.length < 2) out.push(isContending(t) ? "Playing for this year" : (t.dir === "rebuild" || t.dir === "teardown") ? "Rebuilding" : "On the bubble");
+  const pf = ev.pf;
+  if(pf && pf.n >= 8) out.push("trades often");
+  else if(pf && pf.topBuy && recv && pf.topBuy === CAT_N[CAT_I[recv.pos]]) out.push(`buys ${pf.topBuy} most`);
+  const s = out.slice(0, 3).join(" · ");
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+function matchTrades(L){
+  const me = L.me, lg = L.lg, cache = L.cache, wMe = goalW(me), cMe = isContending(me);
+  const mine = assetsOf(L, me), top2 = arr => new Set(arr.slice().sort((a, c) => c.v - a.v).slice(0, 2).map(a => a.k));
+  const myTop2 = top2(mine.players), CORE4 = ["QB", "RB", "WR", "TE"];
+  const pts = ids => lineupPts(lg, ids, cache).pts;
+  const myLoss = new Map(); for(const a of mine.players) myLoss.set(a.k, a.starter ? Math.max(0, me.proj - pts(me.ids.filter(id => id !== a.id))) : 0);
+  const U = (w, dPts, dFut) => w.now*dPts/4 + w.fut*dFut/2000;   // screen units: 4 pts/wk ≈ 2,000 future value ≈ 1
+  // 1-2. wants, offers and partner ranking
+  const partners = [];
+  for(const t of L.teams){ if(t === me) continue;
+    const A = assetsOf(L, t), wTh = goalW(t), cTh = isContending(t), thTop2 = top2(A.players);
+    const want = [], offer = [];
+    for(const p of A.players){ if(!CORE4.includes(p.pos) || (cTh && thTop2.has(p.k))) continue;   // contenders keep their top two
+      const gMe = Math.max(0, pts(me.ids.concat(p.id)) - me.proj);
+      const lTh = p.starter ? Math.max(0, t.proj - pts(t.ids.filter(id => id !== p.id))) : 0;
+      const s = U(wMe, gMe, p.fv || 0) - U(wTh, lTh, p.fv || 0);
+      if(gMe >= 1 || (wMe.fut > 1 && (p.fv || 0) >= 700)) want.push({a:p, s}); }
+    if(wMe.fut >= 1) for(const k of A.picks) want.push({a:k, s:U(wMe, 0, k.v) - U(wTh, 0, k.v)});
+    for(const q of mine.players){ if(myTop2.has(q.k) || q.v < 150) continue;
+      const gTh = Math.max(0, pts(t.ids.concat(q.id)) - t.proj), lMe = myLoss.get(q.k) || 0;
+      const s = U(wTh, gTh, q.fv || 0) - U(wMe, lMe, q.fv || 0);
+      if(gTh >= 1 || (wTh.fut > 1 && (q.fv || 0) >= 500)) offer.push({a:q, s}); }
+    if(wTh.fut >= 1) for(const k of mine.picks) offer.push({a:k, s:U(wTh, 0, k.v) - U(wMe, 0, k.v)});
+    want.sort((a, c) => c.s - a.s); offer.sort((a, c) => c.s - a.s);
+    const W = want.slice(0, 4), O = offer.slice(0, 5);
+    if(!W.length || !O.length) continue;
+    const fill = (pl, pk, keep) => pk.concat(pl.filter(p => !p.starter && !keep.has(p.k) && p.v >= 150)).sort((a, c) => a.v - c.v);
+    const comp = W[0].s + O[0].s + (cTh !== cMe ? 0.5 : 0), pf = partnerFit(t, null, null);
+    partners.push({t, W, O, wTh, cTh, fillMe:fill(mine.players, mine.picks, myTop2), fillTh:fill(A.players, A.picks, thTop2), score:comp + 0.5*pf.z});
+  }
+  partners.sort((a, c) => c.score - a.score);
+  // 3-4. trades from both sides, balanced, screened, then simulated
+  const deals = []; let rejected = 0, sims = 0;
+  for(const P of partners.slice(0, 6)){
+    const t = P.t, raw = [];
+    for(const w of P.W) for(const o of P.O) raw.push({give:[o.a], get:[w.a], shape:"swap"});
+    for(const w of P.W) for(let i = 0; i < P.O.length; i++) for(let j = i + 1; j < P.O.length; j++) raw.push({give:[P.O[i].a, P.O[j].a], get:[w.a], shape:"2-for-1"});
+    for(let i = 0; i < P.W.length; i++) for(let j = i + 1; j < P.W.length; j++) for(const o of P.O) raw.push({give:[o.a], get:[P.W[i].a, P.W[j].a], shape:"1-for-2"});
+    const screened = [];
+    for(const c of raw){
+      let give = c.give, get = c.get;
+      // balance within ~10%: one filler from whichever side is short (smallest piece that lands it)
+      let r = pmOf(get)/Math.max(pmOf(give), 1);
+      if(r > 1.12){ const f = P.fillMe.find(x => !give.includes(x) && pmOf(get)/pmOf(give.concat(x)) <= 1.12 && pmOf(get)/pmOf(give.concat(x)) >= 0.9); if(!f) continue; give = give.concat(f); }
+      else if(r < 0.9){ const f = P.fillTh.find(x => !get.includes(x) && pmOf(get.concat(x))/pmOf(give) >= 0.9 && pmOf(get.concat(x))/pmOf(give) <= 1.12); if(!f) continue; get = get.concat(f); }
+      r = pmOf(get)/Math.max(pmOf(give), 1); if(r < 0.88 || r > 1.14 || give.length + get.length > 4) continue;   // at most four pieces: deals people actually send
+      const gIds = give.filter(a => a.pos !== "PICK").map(a => a.id), rIds = get.filter(a => a.pos !== "PICK").map(a => a.id);
+      const dMe = pts(me.ids.filter(id => !gIds.includes(id)).concat(rIds)) - me.proj, dTh = pts(t.ids.filter(id => !rIds.includes(id)).concat(gIds)) - t.proj;
+      if(P.cTh && dTh < -1.5) continue;
+      const fv = arr => arr.reduce((s, a) => s + (a.fv || 0), 0), dF = fv(get) - fv(give);
+      const uMe = U(wMe, dMe, dF), uTh = U(P.wTh, dTh, -dF);
+      if(uMe <= 0 || uTh < -0.05) continue;
+      screened.push({give, get, shape:c.shape, uMe, uTh, pre:uMe + 0.6*Math.min(uTh, uMe), main:(get.slice().sort((a, b) => b.v - a.v)[0] || {}).k});
+    }
+    screened.sort((a, c) => c.pre - a.pre);
+    const used = new Set(); let n = 0;
+    for(const c of screened){ if(n >= 3) break; if(used.has(c.main)) continue; used.add(c.main); n++;
+      const ev = evalTrade(L, me, t, c.give, c.get); sims++;
+      ev.shape = c.shape; ev.why = mutualCheck(ev); if(ev.why){ rejected++; continue; }
+      ev.pf = partnerFit(t, ev.give, ev.get);
+      ev.mode = ev.eq.now >= ev.eq.fut ? "buy" : "sell";   // helps this season more than the future: a buy
+      ev.acc = acceptance(ev, ev.mode, teamActivity(lg.league_id)); ev.gainMe = ev.eq.total;
+      ev.whyThem = whyThem(L, ev);
+      if(ev.gainMe > 0.002) deals.push(ev);
+    }
+  }
+  return {buy:deals.filter(e => e.mode === "buy"), sell:deals.filter(e => e.mode === "sell"), rejected, partners:partners.length, sims};
+}
+
+/* ---------- plain language for the cards: only what decides it ---------- */
+const likely = acc => acc >= 0.65 ? "Likely yes" : acc >= 0.4 ? "Worth a try" : "Long shot";
+// the one result that matters for this side of the trade: title odds for a contender, playoff odds on the bubble,
+// future rank for a team building for later
+function keyResult(o, contending, fut){
+  if(fut && o.f1 !== o.f0) return `future rank ${ord(o.f0)} → ${ord(o.f1)}`;
+  if(fut && o.y0 > 0 && Math.abs(o.y1/o.y0 - 1) >= 0.02) return `future value ${o.y1 >= o.y0 ? "+" : "−"}${Math.round(Math.abs(o.y1/o.y0 - 1)*100)}%`;
+  if(contending && Math.abs(o.t1 - o.t0) >= 0.01) return `title odds ${pct(o.t0)} → ${pct(o.t1)}`;
+  if(Math.abs(o.po1 - o.po0) >= 0.01) return `playoffs ${pct(o.po0)} → ${pct(o.po1)}`;
+  return o.f1 !== o.f0 ? `future rank ${ord(o.f0)} → ${ord(o.f1)}` : "";
+}
+const youResult = (L, ev) => keyResult(ev.me, isContending(L.me), ev.mode === "sell");
+const themResult = ev => keyResult(ev.th, isContending(ev.them), !isContending(ev.them));
 
 /* =====================================================================
    Your leagues on Home (Dec 2, 2026)
@@ -8910,19 +9033,21 @@ function lgCatalyst(L){
   const best = list => list[0] || null;   // already ranked by expected title equity (gain × accept odds), as the self-checks see them
   return {mode:D.primary, ev:best(pathFirst), alt:best(other), altMode:D.primary === "sell" ? "buy" : "sell"};
 }
-// both paths speak the same currency first (title equity), then the detail that matters for that path
-function lgEvText(ev, mode){
+// Dec 2 presentation rule: the trade, who and why them, one result per side, and a plain likelihood. Nothing else.
+function lgEvText(ev, mode, L){
   if(!ev) return null;
-  const eq = `Title equity ${eqTxt(ev.eq.total)}`;
-  const them = ev.eqTh ? themLine(ev) : "", ww = ev.eqTh && winWin(ev);
-  if(mode === "buy") return {what:`Get ${lgNames(ev.get)} for ${lgNames(ev.give)}`, gain:eq, gain2:`Playoffs ${pct(ev.me.po0)} → ${pct(ev.me.po1)} · Title ${pct(ev.me.t0)} → ${pct(ev.me.t1)}`, them, ww, who:ev.them.bp.name, acc:ev.acc};
-  return {what:`Sell ${lgNames(ev.give)} for ${lgNames(ev.get)}`, gain:eq, gain2:`Future rank ${ord(ev.me.f0)} → ${ord(ev.me.f1)} · Playoffs ${pct(ev.me.po0)} → ${pct(ev.me.po1)}`, them, ww, who:ev.them.bp.name, acc:ev.acc};
+  const you = L ? youResult(L, ev) : "", them = ev.eqTh ? themResult(ev) : "";
+  return {what:mode === "buy" ? `Get ${lgNames(ev.get)} for ${lgNames(ev.give)}` : `Sell ${lgNames(ev.give)} for ${lgNames(ev.get)}`,
+    who:ev.them.bp.name, why:ev.whyThem || "", you, them, ww:!!(ev.eqTh && winWin(ev)), likely:likely(ev.acc)};
 }
 
 // background work: season sims once, then trade searches one league at a time (middle teams first)
 function lgWork(){
   if(currentView() !== "home" || !S.results.length) return;
   if(!SIG.p) loadSignals();
+  if(!MGP.p && S.bp) loadPartners();
+  // how each league-mate trades shapes who to ask: wait for it briefly (it re-renders when it lands)
+  if(MGP.p && !MGP.done && Date.now() - MGP.t0 < 4000){ setTimeout(lgWork, 600); return; }
   if(!S.dir){
     if(!LGP.kicked && S.bp && !S.bpLoading && !S.dirLoading && !S.dirError){ LGP.kicked = true; setTimeout(() => { if(!S.dir && !S.dirLoading) loadDirection(); }, 1200); }
     return;
@@ -8988,13 +9113,16 @@ function lgRowHTML(R, s){
   let ins = "";
   if(!tw.open) ins = `<span class="lgins mute">Trades closed${tw.why ? ` · ${esc(tw.why.replace(/\.$/, ""))}` : ""}</span>`;
   else if(lane === "middle"){
-    const ev = cat && cat.ev, t = ev && lgEvText(ev, cat.mode);
+    const ev = cat && cat.ev, t = ev && lgEvText(ev, cat.mode, L);
     if(t){ const core = cat.mode === "buy" ? `Buy ${lgNames(ev.get)}` : `Sell ${lgNames(ev.give)}`;
-      ins = `<span class="lgins"><i class="lgarrow" aria-hidden="true"></i><b>First move:</b> <span class="lgg">${esc(t.gain)}</span> ${esc(core)}</span>`; }
+      ins = `<span class="lgins"><i class="lgarrow" aria-hidden="true"></i><b>First move:</b> ${esc(core)}${t.you ? ` <span class="lgg">${esc(t.you)}</span>` : ""}</span>`; }
     else if(L && L.detailBusy) ins = `<span class="lgins mute"><i class="lgspin" aria-hidden="true"></i>Testing trades against ${L.N - 1} league-mates…</span>`;
     else if(L && L.detail && !cat) ins = `<span class="lgins mute">No clean trade at a fair price yet: hold your deciding piece</span>`;
     else if(dec) ins = `<span class="lgins"><i class="lgarrow" aria-hidden="true"></i><b>Deciding piece:</b> ${esc(dec.name.replace(" (via trade)", ""))} <span class="lgg">${dec.why === "sell" ? "sell to retool" : "spend to push"}</span></span>`;
     else ins = `<span class="lgins mute">${S.dirLoading ? "Simulating the season…" : "Pick a lane: contend or rebuild"}</span>`;
+  } else if(lane === "contend" && me && cat && cat.ev && cat.mode === "buy"){
+    const t = lgEvText(cat.ev, "buy", L);
+    ins = `<span class="lgins"><i class="lgarrow" aria-hidden="true"></i><b>First move:</b> Buy ${esc(lgNames(cat.ev.get))}${t.you ? ` <span class="lgg">${esc(t.you)}</span>` : ""}</span>`;
   } else if(lane === "contend" && me && x.b){
     const g = x.b.me.grades || {}, w = ["QB","RB","WR","TE"].slice().sort((a, c) => (x.b.me.posRank[c] || 0) - (x.b.me.posRank[a] || 0))[0];
     ins = `<span class="lgins mute">Weak spot ${w}${g[w] ? ` (${g[w]})` : ""}${dec ? ` · pay with ${esc(dec.name.replace(" (via trade)", ""))}` : ""}</span>`;
@@ -9014,14 +9142,15 @@ function lgRowHTML(R, s){
 function lgDetailHTML(R, P, dec, cat){
   const {x, L, me, lane, tw} = R, id = x.id;
   let h = `<div class="lgx" id="lgx-${id}">`;
-  if(me) h += `<p class="lgverdict"><b style="color:${LANE[lane].col}">${esc(DIR[me.dir].label)}</b> · ${esc(confidence(me))}. ${esc(headline(L, me))}</p>`;
+  if(me) h += `<p class="lgverdict"><b style="color:${LANE[lane].col}">${esc(DIR[me.dir].label)}</b> · ${esc(confidence(me))}. ${esc(headline(L, me))}</p>`;   // one sentence, the deciding fact
   else if(S.dirLoading) h += `<p class="lgverdict mute">Simulating the rest of the season for every league…</p>`;
   else h += `<p class="lgverdict">${x.dir === "none" ? "No lane set yet." : `Lane: ${DIR3[x.dir]}.`} Win-now ${x.b ? ord(x.b.me.nowRank) : "–"}, future ${x.b ? ord(x.b.me.futRank) : "–"} of ${x.b ? x.b.N : "–"}.</p>`;
   if(tw.open && L){
     if(cat && (cat.ev || cat.alt)){
-      const row = (ev, mode, main) => { const t = lgEvText(ev, mode); if(!t) return "";
+      const row = (ev, mode, main) => { const t = lgEvText(ev, mode, L); if(!t) return "";
         const cb = ev.give.concat(ev.get).every(a => a.cb) ? `<button class="lgbtn" data-cbt='${esc(JSON.stringify({lid:id, give:ev.give.map(a => ({id:a.id, name:a.name.replace(" (via trade)", "")})), get:ev.get.map(a => ({id:a.id, name:a.name.replace(" (via trade)", "")}))}))}'>Check it</button>` : "";
-        return `<div class="lgmove${main ? " main" : ""}"><span class="lgml">${main ? "First move" : "Other path"} · ${mode === "buy" ? "buy" : "sell"}${t.ww ? ` · <em class="lgww">win-win</em>` : ""}</span><b>${esc(t.what)}</b><span class="lgmm">with ${esc(t.who)} · ${esc(t.gain)} · ${esc(t.gain2)} · ${pct(t.acc)} accept odds</span>${t.them ? `<span class="lgmm lgthem">${esc(t.them)}</span>` : ""}${cb}</div>`; };
+        const res = [t.you && `You: ${t.you}`, t.them && `Them: ${t.them}`].filter(Boolean).join(" · ");
+        return `<div class="lgmove${main ? " main" : ""}"><span class="lgml">${main ? "First move" : "Other path"} · ${mode === "buy" ? "buy" : "sell"}${t.ww ? ` · <em class="lgww">win-win</em>` : ""}<em class="lglk">${esc(t.likely)}</em></span><b>${esc(t.what)}</b><span class="lgmm">With ${esc(t.who)}${t.why ? ` · ${esc(t.why)}` : ""}</span>${res ? `<span class="lgmm lgres">${esc(res)}</span>` : ""}${cb}</div>`; };
       h += `<div class="lgmoves">${row(cat.ev, cat.mode, true)}${row(cat.alt, cat.altMode, false)}</div>`;
     } else if(L.detailBusy || !L.detail) h += `<p class="lgverdict mute"><i class="lgspin" aria-hidden="true"></i>Testing trades against ${L.N - 1} league-mates…</p>`;
     else if(L.detail && L.detail.error) h += `<p class="lgverdict mute">${esc(L.detail.error)}</p>`;
@@ -9029,11 +9158,12 @@ function lgDetailHTML(R, P, dec, cat){
   }
   if(P){
     const chips = [];
+    // only the pieces for the path you're on (spend chips when buying, sell chips when selling), then your cornerstone
+    const buying = cat ? cat.mode === "buy" : me ? DIR[me.dir].mode === "buy" : false;
     if(dec) chips.push(lgChip(dec, "decide"));
-    for(const p of P.sell) if(!dec || p.id !== dec.id) chips.push(lgChip(p, "sell"));
-    for(const p of P.spend) if(!dec || p.id !== dec.id) chips.push(lgChip(p, "spend"));
+    for(const p of (buying ? P.spend : P.sell).slice(0, 2)) if(!dec || p.id !== dec.id) chips.push(lgChip(p, buying ? "spend" : "sell"));
     if(P.key && !chips.some(c => c.includes(esc(P.key.name)))) chips.push(lgChip(P.key, "key"));
-    if(chips.length) h += `<div class="lgcap"><span class="lgml">Trade capital</span><div class="lgchips">${chips.slice(0, 6).join("")}</div></div>`;
+    if(chips.length) h += `<div class="lgcap"><span class="lgml">Trade capital</span><div class="lgchips">${chips.slice(0, 4).join("")}</div></div>`;
   }
   h += `<div class="lgacts"><button class="lgbtn pri" data-team="${id}">Full plan and offers</button><button class="lgbtn" data-go="optimizer">Trade optimizer</button><a class="lgbtn" href="${leagueLink(id)}" target="_blank" rel="noopener">Sleeper ↗</a></div>`;
   return h + `</div>`;

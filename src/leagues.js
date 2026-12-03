@@ -98,19 +98,21 @@ function lgCatalyst(L){
   const best = list => list[0] || null;   // already ranked by expected title equity (gain × accept odds), as the self-checks see them
   return {mode:D.primary, ev:best(pathFirst), alt:best(other), altMode:D.primary === "sell" ? "buy" : "sell"};
 }
-// both paths speak the same currency first (title equity), then the detail that matters for that path
-function lgEvText(ev, mode){
+// Dec 2 presentation rule: the trade, who and why them, one result per side, and a plain likelihood. Nothing else.
+function lgEvText(ev, mode, L){
   if(!ev) return null;
-  const eq = `Title equity ${eqTxt(ev.eq.total)}`;
-  const them = ev.eqTh ? themLine(ev) : "", ww = ev.eqTh && winWin(ev);
-  if(mode === "buy") return {what:`Get ${lgNames(ev.get)} for ${lgNames(ev.give)}`, gain:eq, gain2:`Playoffs ${pct(ev.me.po0)} → ${pct(ev.me.po1)} · Title ${pct(ev.me.t0)} → ${pct(ev.me.t1)}`, them, ww, who:ev.them.bp.name, acc:ev.acc};
-  return {what:`Sell ${lgNames(ev.give)} for ${lgNames(ev.get)}`, gain:eq, gain2:`Future rank ${ord(ev.me.f0)} → ${ord(ev.me.f1)} · Playoffs ${pct(ev.me.po0)} → ${pct(ev.me.po1)}`, them, ww, who:ev.them.bp.name, acc:ev.acc};
+  const you = L ? youResult(L, ev) : "", them = ev.eqTh ? themResult(ev) : "";
+  return {what:mode === "buy" ? `Get ${lgNames(ev.get)} for ${lgNames(ev.give)}` : `Sell ${lgNames(ev.give)} for ${lgNames(ev.get)}`,
+    who:ev.them.bp.name, why:ev.whyThem || "", you, them, ww:!!(ev.eqTh && winWin(ev)), likely:likely(ev.acc)};
 }
 
 // background work: season sims once, then trade searches one league at a time (middle teams first)
 function lgWork(){
   if(currentView() !== "home" || !S.results.length) return;
   if(!SIG.p) loadSignals();
+  if(!MGP.p && S.bp) loadPartners();
+  // how each league-mate trades shapes who to ask: wait for it briefly (it re-renders when it lands)
+  if(MGP.p && !MGP.done && Date.now() - MGP.t0 < 4000){ setTimeout(lgWork, 600); return; }
   if(!S.dir){
     if(!LGP.kicked && S.bp && !S.bpLoading && !S.dirLoading && !S.dirError){ LGP.kicked = true; setTimeout(() => { if(!S.dir && !S.dirLoading) loadDirection(); }, 1200); }
     return;
@@ -176,13 +178,16 @@ function lgRowHTML(R, s){
   let ins = "";
   if(!tw.open) ins = `<span class="lgins mute">Trades closed${tw.why ? ` · ${esc(tw.why.replace(/\.$/, ""))}` : ""}</span>`;
   else if(lane === "middle"){
-    const ev = cat && cat.ev, t = ev && lgEvText(ev, cat.mode);
+    const ev = cat && cat.ev, t = ev && lgEvText(ev, cat.mode, L);
     if(t){ const core = cat.mode === "buy" ? `Buy ${lgNames(ev.get)}` : `Sell ${lgNames(ev.give)}`;
-      ins = `<span class="lgins"><i class="lgarrow" aria-hidden="true"></i><b>First move:</b> <span class="lgg">${esc(t.gain)}</span> ${esc(core)}</span>`; }
+      ins = `<span class="lgins"><i class="lgarrow" aria-hidden="true"></i><b>First move:</b> ${esc(core)}${t.you ? ` <span class="lgg">${esc(t.you)}</span>` : ""}</span>`; }
     else if(L && L.detailBusy) ins = `<span class="lgins mute"><i class="lgspin" aria-hidden="true"></i>Testing trades against ${L.N - 1} league-mates…</span>`;
     else if(L && L.detail && !cat) ins = `<span class="lgins mute">No clean trade at a fair price yet: hold your deciding piece</span>`;
     else if(dec) ins = `<span class="lgins"><i class="lgarrow" aria-hidden="true"></i><b>Deciding piece:</b> ${esc(dec.name.replace(" (via trade)", ""))} <span class="lgg">${dec.why === "sell" ? "sell to retool" : "spend to push"}</span></span>`;
     else ins = `<span class="lgins mute">${S.dirLoading ? "Simulating the season…" : "Pick a lane: contend or rebuild"}</span>`;
+  } else if(lane === "contend" && me && cat && cat.ev && cat.mode === "buy"){
+    const t = lgEvText(cat.ev, "buy", L);
+    ins = `<span class="lgins"><i class="lgarrow" aria-hidden="true"></i><b>First move:</b> Buy ${esc(lgNames(cat.ev.get))}${t.you ? ` <span class="lgg">${esc(t.you)}</span>` : ""}</span>`;
   } else if(lane === "contend" && me && x.b){
     const g = x.b.me.grades || {}, w = ["QB","RB","WR","TE"].slice().sort((a, c) => (x.b.me.posRank[c] || 0) - (x.b.me.posRank[a] || 0))[0];
     ins = `<span class="lgins mute">Weak spot ${w}${g[w] ? ` (${g[w]})` : ""}${dec ? ` · pay with ${esc(dec.name.replace(" (via trade)", ""))}` : ""}</span>`;
@@ -202,14 +207,15 @@ function lgRowHTML(R, s){
 function lgDetailHTML(R, P, dec, cat){
   const {x, L, me, lane, tw} = R, id = x.id;
   let h = `<div class="lgx" id="lgx-${id}">`;
-  if(me) h += `<p class="lgverdict"><b style="color:${LANE[lane].col}">${esc(DIR[me.dir].label)}</b> · ${esc(confidence(me))}. ${esc(headline(L, me))}</p>`;
+  if(me) h += `<p class="lgverdict"><b style="color:${LANE[lane].col}">${esc(DIR[me.dir].label)}</b> · ${esc(confidence(me))}. ${esc(headline(L, me))}</p>`;   // one sentence, the deciding fact
   else if(S.dirLoading) h += `<p class="lgverdict mute">Simulating the rest of the season for every league…</p>`;
   else h += `<p class="lgverdict">${x.dir === "none" ? "No lane set yet." : `Lane: ${DIR3[x.dir]}.`} Win-now ${x.b ? ord(x.b.me.nowRank) : "–"}, future ${x.b ? ord(x.b.me.futRank) : "–"} of ${x.b ? x.b.N : "–"}.</p>`;
   if(tw.open && L){
     if(cat && (cat.ev || cat.alt)){
-      const row = (ev, mode, main) => { const t = lgEvText(ev, mode); if(!t) return "";
+      const row = (ev, mode, main) => { const t = lgEvText(ev, mode, L); if(!t) return "";
         const cb = ev.give.concat(ev.get).every(a => a.cb) ? `<button class="lgbtn" data-cbt='${esc(JSON.stringify({lid:id, give:ev.give.map(a => ({id:a.id, name:a.name.replace(" (via trade)", "")})), get:ev.get.map(a => ({id:a.id, name:a.name.replace(" (via trade)", "")}))}))}'>Check it</button>` : "";
-        return `<div class="lgmove${main ? " main" : ""}"><span class="lgml">${main ? "First move" : "Other path"} · ${mode === "buy" ? "buy" : "sell"}${t.ww ? ` · <em class="lgww">win-win</em>` : ""}</span><b>${esc(t.what)}</b><span class="lgmm">with ${esc(t.who)} · ${esc(t.gain)} · ${esc(t.gain2)} · ${pct(t.acc)} accept odds</span>${t.them ? `<span class="lgmm lgthem">${esc(t.them)}</span>` : ""}${cb}</div>`; };
+        const res = [t.you && `You: ${t.you}`, t.them && `Them: ${t.them}`].filter(Boolean).join(" · ");
+        return `<div class="lgmove${main ? " main" : ""}"><span class="lgml">${main ? "First move" : "Other path"} · ${mode === "buy" ? "buy" : "sell"}${t.ww ? ` · <em class="lgww">win-win</em>` : ""}<em class="lglk">${esc(t.likely)}</em></span><b>${esc(t.what)}</b><span class="lgmm">With ${esc(t.who)}${t.why ? ` · ${esc(t.why)}` : ""}</span>${res ? `<span class="lgmm lgres">${esc(res)}</span>` : ""}${cb}</div>`; };
       h += `<div class="lgmoves">${row(cat.ev, cat.mode, true)}${row(cat.alt, cat.altMode, false)}</div>`;
     } else if(L.detailBusy || !L.detail) h += `<p class="lgverdict mute"><i class="lgspin" aria-hidden="true"></i>Testing trades against ${L.N - 1} league-mates…</p>`;
     else if(L.detail && L.detail.error) h += `<p class="lgverdict mute">${esc(L.detail.error)}</p>`;
@@ -217,11 +223,12 @@ function lgDetailHTML(R, P, dec, cat){
   }
   if(P){
     const chips = [];
+    // only the pieces for the path you're on (spend chips when buying, sell chips when selling), then your cornerstone
+    const buying = cat ? cat.mode === "buy" : me ? DIR[me.dir].mode === "buy" : false;
     if(dec) chips.push(lgChip(dec, "decide"));
-    for(const p of P.sell) if(!dec || p.id !== dec.id) chips.push(lgChip(p, "sell"));
-    for(const p of P.spend) if(!dec || p.id !== dec.id) chips.push(lgChip(p, "spend"));
+    for(const p of (buying ? P.spend : P.sell).slice(0, 2)) if(!dec || p.id !== dec.id) chips.push(lgChip(p, buying ? "spend" : "sell"));
     if(P.key && !chips.some(c => c.includes(esc(P.key.name)))) chips.push(lgChip(P.key, "key"));
-    if(chips.length) h += `<div class="lgcap"><span class="lgml">Trade capital</span><div class="lgchips">${chips.slice(0, 6).join("")}</div></div>`;
+    if(chips.length) h += `<div class="lgcap"><span class="lgml">Trade capital</span><div class="lgchips">${chips.slice(0, 4).join("")}</div></div>`;
   }
   h += `<div class="lgacts"><button class="lgbtn pri" data-team="${id}">Full plan and offers</button><button class="lgbtn" data-go="optimizer">Trade optimizer</button><a class="lgbtn" href="${leagueLink(id)}" target="_blank" rel="noopener">Sleeper ↗</a></div>`;
   return h + `</div>`;
