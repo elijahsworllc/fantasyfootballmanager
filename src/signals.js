@@ -64,7 +64,7 @@ function selfCheck(L, D){
     for(const g of ev.give) if(g.inj && (g.v || 0) >= 1500) flags.push({k:"injured", pid:g.id, msg:`${g.name} is ${g.inj}, so the season sim counts few or none of his points. Giving him away looks cheaper than it is if he returns soon.`});
   }
   const seen = new Set(), out = flags.filter(f => { const k = f.k + (f.pid || ""); if(seen.has(k)) return false; seen.add(k); return true; });
-  flagLog(L, out);   // logs the first moves too, even when no check fired
+  flagLog(L, out, D);   // logs the first moves too, even when no check fired
   return out;
 }
 
@@ -96,15 +96,16 @@ function recItem(L, ev, mode){
   const a = mainOf(ev, mode), lg = L.lg, ids = arr => arr.map(x => x.pos === "PICK" ? x.id : String(x.id));
   const val = {}; for(const x of ev.give.concat(ev.get)){ const i = x.pos === "PICK" ? null : idxOf(x.id, lg); val[x.pos === "PICK" ? x.id : x.id] = [Math.round(x.v || 0), i]; }
   return {k:"rec-" + mode, pid:a && a.pos !== "PICK" ? String(a.id) : null, x:{me:L.me.rid, them:ev.them.rid, give:ids(ev.give), get:ids(ev.get),
-    eq:+ev.eq.total.toFixed(4), now:+ev.eq.now.toFixed(4), fut:+ev.eq.fut.toFixed(4), acc:+ev.acc.toFixed(3), val}};
+    eq:+ev.eq.total.toFixed(4), now:+ev.eq.now.toFixed(4), fut:+ev.eq.fut.toFixed(4), acc:+ev.acc.toFixed(3), val,
+    th:ev.eqTh ? {u:+ev.eqTh.u.toFixed(4), now:+ev.eqTh.now.toFixed(4), fut:+ev.eqTh.fut.toFixed(4), c:isContending(ev.them) ? 1 : 0, dTh:+ev.dTh.toFixed(1)} : null}};
 }
 function logLabels(lg, sell){
   const items = sell.filter(p => p.sig).map(p => ({k:"label", pid:String(p.id), x:{l:p.sig.dir, mk:p.sig.mk != null ? +p.sig.mk.toFixed(3) : null, ix:p.sig.ix, c:p.sig.comps ? p.sig.comps.ratio : null, idx:idxOf(p.id, lg)}}));
   if(items.length) engineLog(lg, items, null);
 }
-function flagLog(L, flags){
+function flagLog(L, flags, D){
   const d = L.me.dv2, recs = [];
   if(d && d.bb) recs.push(recItem(L, d.bb, "buy"));
   if(d && d.bs) recs.push(recItem(L, d.bs, "sell"));
-  engineLog(L.lg, flags.map(f => ({k:f.k, pid:f.pid, x:{...(f.x || {}), idx:f.pid ? idxOf(f.pid, L.lg) : null}})).concat(recs.filter(r => r.pid)), teamCtx(L));
+  engineLog(L.lg, flags.map(f => ({k:f.k, pid:f.pid, x:{...(f.x || {}), idx:f.pid ? idxOf(f.pid, L.lg) : null}})).concat(recs.filter(r => r.pid)), {...teamCtx(L), rej:D ? D.rejected || 0 : 0});
 }

@@ -350,3 +350,12 @@ Case that started it: Draft Addicts $50 showed "Sell · Clear call" while a buy 
 - **Index history**: `market-signals.mjs` keeps a daily copy of Index values (`index-history/<day>.json`, 150 days).
 - **Grading** (`backend/engine-outcomes.mjs`, nightly): first moves made or not within 21 days, value edge at 30/60/90 days, "Sell high" / "Dipped · hold" hit rates, dip/run check hit rates, completion by accept odds, and suggested threshold changes once 20+ calls are graded.
 - **Weekly audit** now includes the grades and is delivered as a private link in the phone alert: `/api/app/report?d=<day>&t=<HMAC>` (needs the same `SUPABASE_SECRET_KEY` in GitHub Actions and Vercel, or `AUDIT_SECRET` in both).
+
+## Mutual-benefit trades (Dec 2, 2026)
+Case: Home suggested buying Kenneth Walker III (2027 1st + Germie Bernard), Jaxon Smith-Njigba (Loveland + 2027 1st + Makai Lemon) and Bucky Irving (an injured Achane + 2nd) from teams playing for this season. The engine computed the partner's playoff change but never used it for buys; a value overpay of up to 30% made acceptance look likely.
+- `evalTrade` scores the partner in the same currency (title equity now + future) and weights it by what they're playing for (`goalW`: contenders 1.5 now / 0.5 future, rebuilders 0.4 / 1.4, others 1 / 1).
+- `mutualCheck`: a trade is never shown if it costs a contender this season's title odds (> 0.4 pts) or more than 1.5 weekly points, or if the partner loses on balance.
+- `acceptance`: value fairness plus the partner's weighted title equity, plus activity (the old buyer/seller rules are gone).
+- Buy search: fair value band (0.92–1.18×, aiming at +3%); contenders are offered packages that keep their lineup whole (a starter where they're thin, from your non-top-two starters); rebuilders get picks and youth.
+- Cards show the partner's side ("For them: title 28% → 31% …") and a **win-win** tag when both teams gain by their own plans. The trade checker adds a "For <team>" read and says when they'd likely decline.
+- Rejected trades per league are logged with the engine log (`team.rej`) for the weekly audit.

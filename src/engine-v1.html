@@ -1050,11 +1050,30 @@ async function answerTrade(){
     gradeMoves.length ? `Grades: ${gradeMoves.join(", ")}.` : "Positional grades don't change.",
     `You're ${ARCH[me.arch].label} here, so the check weights ${Math.round(w[0]*100)}% now and ${Math.round(w[1]*100)}% future. This trade ${fit>0.01?"fits":"cuts against"} that plan.`
   ];
-  const flip = diff < -0.03 && fit > 0.02 ? "You're overpaying in value. Worth it only if this is the piece that wins you a title this year."
+  // their side (Dec 2): the partner is whoever owns what you'd get. Same check from their seat, by their plan.
+  const getIds = new Set(CB.b.filter(o=>!o.id.startsWith("PICK:")).map(o=>o.id)), them = b.teams.find(t=>t !== me && t.pl.some(p=>getIds.has(p.id)));
+  let th = null;
+  if(them){
+    const thPl = them.pl.filter(p=>!getIds.has(p.id)).concat(CB.a.filter(o=>!o.id.startsWith("PICK:") && fc.players[o.id]).map(o=>({id:o.id, ...adjPlayer(x.lg, fc, o.id)})));
+    const tNow = winNowValue(x.lg, thPl).value, tYoung = thPl.reduce((s,p)=>s+futV(p),0) + them.pickVal - pickDelta;
+    const tw = ["jugg","win"].includes(them.arch) ? [0.7,0.3] : ["build","reset"].includes(them.arch) ? [0.2,0.8] : [0.5,0.5];
+    const tNowChg = (tNow-them.now)/Math.max(them.now,1), tFutChg = (tYoung-them.young)/Math.max(them.young,1);
+    const tFit = tw[0]*tNowChg + tw[1]*tFutChg, tScore = 0.5*(-diff) + 0.5*tFit;
+    const rest = b.teams.filter(t=>t.rid!==them.rid), rk = (v, key) => rest.filter(t=>t[key] > v).length + 1;
+    th = {name:them.name, plan:ARCH[them.arch].label, score:tScore, fit:tFit, nowChg:tNowChg, futChg:tFutChg, now0:them.nowRank, nowR:rk(tNow,"now"), fut0:them.futRank, futR:rk(tYoung,"young"),
+      contend:tw[0] > .5 && tNowChg < -0.01};
+    const read = th.contend ? `It weakens their lineup while they're playing for this season, so expect a no unless you send a starter back.`
+      : tScore > 0.02 ? "It fits their plan too, so it has a real chance." : tScore > -0.03 ? "Close for them: a small add would get it done." : "It cuts against their plan, so expect a no.";
+    reasons.push(`For ${them.name} (${th.plan}): win-now ${ord(th.now0)} → ${ord(th.nowR)}, future ${ord(th.fut0)} → ${ord(th.futR)}. ${read}`);
+    if(score > 0.02 && tScore > 0) reasons.push("Win-win: both teams come out ahead by their own plans. These are the trades that get accepted.");
+  }
+  const flip = th && (th.contend || th.score < -0.05) && score > 0 ? `Good for you, but ${th.name} is unlikely to accept. To get it done, send back a starter they need or ask a team that's rebuilding.`
+    : diff < -0.03 && fit > 0.02 ? "You're overpaying in value. Worth it only if this is the piece that wins you a title this year."
     : diff > 0.03 && fit < -0.02 ? "You win on value but it moves you away from your plan. Fine if you can flip a piece later."
     : Math.abs(score) < 0.03 ? "A small add on either side (a 3rd-round pick) would settle it." : "A big injury to a player in the deal would change the math.";
-  return {q:`Give ${CB.a.map(o=>o.name).join(" + ")} for ${CB.b.map(o=>o.name).join(" + ")} in ${x.lg.name}?`, v, conf, reasons, flip,
-    m:{diff, fit, score, nowChg, futChg, now0:me.nowRank, nowR, fut0:me.futRank, futR, N:b.N, gradeMoves, plan:ARCH[me.arch].label, mode: w[0] > .5 ? "contend" : w[1] > .5 ? "rebuild" : "balanced", rawGive, rawGet}};
+  const vOut = th && score > 0.02 && (th.contend || th.score < -0.05) ? `${v} for you · they'd likely say no` : th && score > 0.02 && th.score > 0 ? `${v} · win-win` : v;
+  return {q:`Give ${CB.a.map(o=>o.name).join(" + ")} for ${CB.b.map(o=>o.name).join(" + ")} in ${x.lg.name}?`, v:vOut, conf, reasons, flip,
+    m:{diff, fit, score, nowChg, futChg, now0:me.nowRank, nowR, fut0:me.futRank, futR, N:b.N, gradeMoves, plan:ARCH[me.arch].label, mode: w[0] > .5 ? "contend" : w[1] > .5 ? "rebuild" : "balanced", rawGive, rawGet, them:th}};
 }
 
 /* ---------- transactions: waiver bids, trades, activity ---------- */
@@ -1444,15 +1463,39 @@ function evalTrade(L, me, them, give, get){
   const futRank = (v, other) => 1 + rest.filter(x=>x > v).length + (other > v ? 1 : 0);
   // report as the headline odds plus the simulated change, so every number on the screen agrees
   const clamp = x => Math.max(0, Math.min(1, x)), shift = (t, k) => [t.odds[k], clamp(t.odds[k] + after[t.i][k] - base[t.i][k])];
-  const [mp0, mp1] = shift(me, "po"), [mt0, mt1] = shift(me, "title"), [tp0, tp1] = shift(them, "po");
+  const [mp0, mp1] = shift(me, "po"), [mt0, mt1] = shift(me, "title"), [tp0, tp1] = shift(them, "po"), [tt0, tt1] = shift(them, "title");
   // one currency for both paths: title equity = this season's title odds (+15% weight on playoff odds, where most leagues
   // pay) plus expected titles over the next three seasons from the future-value share of the league
-  const [fu0, fu1] = futTitles(L, me, them, myY, thY);
+  const [fu0, fu1] = futTitles(L, me, them, myY, thY), [fv0, fv1] = futTitles(L, them, me, thY, myY);
   const eq = {now:(mt1 - mt0) + 0.15*(mp1 - mp0), fut:fu1 - fu0}; eq.total = eq.now + eq.fut;
-  return {give, get, them, dMe, dTh, giveV:pmOf(give), getV:pmOf(get), eq,
+  // the other side of the table (Dec 2): the same currency for them, then weighted by what they're playing for
+  const eqTh = {now:(tt1 - tt0) + 0.15*(tp1 - tp0), fut:fv1 - fv0}; eqTh.total = eqTh.now + eqTh.fut;
+  const w = goalW(them); eqTh.u = w.now*eqTh.now + w.fut*eqTh.fut;
+  return {give, get, them, dMe, dTh, giveV:pmOf(give), getV:pmOf(get), eq, eqTh,
     me:{po0:mp0, po1:mp1, t0:mt0, t1:mt1, y0:me.bp.young, y1:myY, f0:me.bp.futRank, f1:futRank(myY, thY)},
-    th:{po0:tp0, po1:tp1, y0:them.bp.young, y1:thY, f0:them.bp.futRank, f1:futRank(thY, myY)}};
+    th:{po0:tp0, po1:tp1, t0:tt0, t1:tt1, y0:them.bp.young, y1:thY, f0:them.bp.futRank, f1:futRank(thY, myY)}};
 }
+/* Mutual benefit (Dec 2, 2026). A trade is only worth sending if it makes sense for the team receiving it.
+   Each manager weighs this season against the future by what they're playing for: contenders care most about this
+   year's title odds, rebuilders about future value. A team "contends" when its direction is a buying one or its playoff
+   odds are 60%+. Case that started it: contenders were offered futures and an injured Achane for their starting RB/WR. */
+const isContending = t => BUYERS.has(t.dir) || t.odds.po >= 0.6;
+function goalW(t){ return isContending(t) ? {now:1.5, fut:0.5} : (t.dir === "rebuild" || t.dir === "teardown" || t.odds.po < 0.2) ? {now:0.4, fut:1.4} : {now:1, fut:1}; }
+// would they say yes in good faith? Contenders never lose this season's odds or weekly points; nobody loses on balance
+function mutualCheck(ev){
+  const t = ev.them, e = ev.eqTh;
+  if(isContending(t) && e.now < -0.004) return "costs them this season's title odds";
+  if(isContending(t) && ev.dTh < -1.5) return "weakens their weekly lineup";
+  if(e.u < -0.004) return "they lose on balance";
+  return null;
+}
+// what the trade does for them, in a line ("For them: title 18% → 20% · future rank 6th → 4th")
+function themLine(ev){
+  const th = ev.th, c = isContending(ev.them), fr = th.f1 !== th.f0 ? ` · future rank ${ord(th.f0)} → ${ord(th.f1)}` : "";
+  const fv = (th.y1 - th.y0)/Math.max(th.y0, 1);
+  return c ? `For them: title ${pct(th.t0)} → ${pct(th.t1)} · playoffs ${pct(th.po0)} → ${pct(th.po1)}${fr}` : `For them: future value ${fv >= 0 ? "+" : "−"}${Math.abs(Math.round(fv*100))}%${fr} · title equity ${eqTxt(ev.eqTh.total)}`;
+}
+const winWin = ev => ev.eq.total > 0 && ev.eqTh && ev.eqTh.u > 0;
 // expected titles over the next three seasons (15%/yr discount) from each team's share of future value; squared because
 // the strongest future rosters win far more than their share. Dynasty only (keeper leagues count one season).
 const FUT_K = 2, futHorizon = lg => ({2:2.18, 1:0.85})[(lg.settings||{}).type] || 0;
@@ -1463,11 +1506,10 @@ function futTitles(L, me, them, myY, thY){
   return [H*pw(me.bp.young)/base, H*pw(myY)/after];
 }
 function acceptance(ev, mode, act){
-  const t = ev.them, buyer = BUYERS.has(t.dir), ratio = ev.giveV / Math.max(ev.getV, 1);   // what they get / what they give
-  let z = -0.3 + 3.5*Math.max(-0.4, Math.min(0.4, ratio - 1));
-  if(mode==="sell" && buyer) z += 0.5 + 4*(ev.th.po1 - ev.th.po0);
-  if(mode==="buy" && !buyer) z += 0.5 + 2*Math.max(0, (ev.th.y1 - ev.th.y0)/Math.max(ev.th.y0, 1));
-  if(mode==="buy" && buyer) z -= 0.6;
+  // Dec 2: what they get vs give in value (managers check calculators), plus what it does for their own season and
+  // future, weighted by what they're playing for. A value overpay no longer hides a trade that hurts their team.
+  const t = ev.them, ratio = ev.giveV / Math.max(ev.getV, 1);   // what they get / what they give
+  let z = -0.4 + 3*Math.max(-0.35, Math.min(0.35, ratio - 1)) + 50*Math.max(-0.04, Math.min(0.04, ev.eqTh ? ev.eqTh.u : 0));
   const a = act[t.rid] || {trades:0, moves:0, last:0};
   z += Math.min(0.6, 0.25*a.trades) + (a.last && Date.now()-a.last < 14*864e5 ? 0.25 : 0) - (a.moves ? 0 : 1.2);
   ev.act = a;
@@ -1480,20 +1522,28 @@ function buildDetail(L){
   const myTop2 = new Set(mine.players.slice().sort((a,b)=>b.v-a.v).slice(0,2).map(a=>a.k));
   // BUY: players who raise your weekly lineup, paid for with bench pieces and picks
   const payPool = mine.players.filter(a=>!a.starter && !myTop2.has(a.k) && a.v >= 150).concat(mine.picks).sort((a,b)=>b.v-a.v);
+  // for contenders: also your starters outside your top two, so the offer can hand them a starter where they're thin
+  const swapPool = mine.players.filter(a=>!myTop2.has(a.k) && a.v >= 150 && a.pos !== "PICK").concat(mine.picks).sort((a,b)=>b.v-a.v);
   let cands = [];
-  for(const t of others){ const A = assetsOf(L, t), top = A.players.slice().sort((a,b)=>b.v-a.v)[0];
+  for(const t of others){ const A = assetsOf(L, t), top = A.players.slice().sort((a,b)=>b.v-a.v)[0], c = isContending(t);
     const per = [];
     for(const p of A.players){ if(!CORE.includes(p.pos) || p.pts < 4) continue;
       const gain = lineupPts(lg, me.ids.concat(p.id), L.cache).pts - me.proj; if(gain < 1.5) continue;
-      per.push({t, p, gain, w: gain - (BUYERS.has(t.dir) ? 3 : 0) - (p===top ? 2 : 0)}); }
+      const loss = c ? t.proj - lineupPts(lg, t.ids.filter(id=>id !== p.id), L.cache).pts : 0;   // what losing him costs a contender each week
+      per.push({t, p, gain, loss, w: gain - (c ? Math.min(3, loss*0.5) : -1) - (p===top ? 2 : 0)}); }
     cands.push(...per.sort((a,b)=>b.w-a.w).slice(0,2)); }
-  const buy = [];
-  for(const c of cands.sort((a,b)=>b.w-a.w).slice(0,14)){
-    const T = c.p.v, seller = !BUYERS.has(c.t.dir);
-    const pkg = bestPackage(payPool, T*0.98, T*1.3, (k,m)=>Math.abs(m/(T*1.08)-1) + 0.05*(k.length-1) - (seller ? 0.03*k.filter(a=>a.young).length : 0));
+  const buy = []; let rejected = 0;
+  for(const c of cands.sort((a,b)=>b.w-a.w).slice(0,16)){
+    const T = c.p.v, contending = isContending(c.t), thBase = c.t.ids.filter(id=>id !== c.p.id);
+    // fair value band (within ~10% either way, a small overpay at most); contenders: keep their lineup whole
+    const thLoss = k => { const ids = thBase.concat(k.filter(a=>a.pos !== "PICK").map(a=>a.id)); return Math.max(0, c.t.proj - lineupPts(lg, ids, L.cache).pts); };
+    const pkg = contending
+      ? bestPackage(swapPool, T*0.92, T*1.18, (k,m)=>Math.abs(m/(T*1.03)-1) + 0.05*(k.length-1) + 0.06*thLoss(k))
+      : bestPackage(payPool, T*0.92, T*1.18, (k,m)=>Math.abs(m/(T*1.03)-1) + 0.05*(k.length-1) - 0.03*k.filter(a=>a.young || a.pos==="PICK").length);
     if(!pkg) continue;
-    const ev = evalTrade(L, me, c.t, pkg, [c.p]); ev.mode = "buy"; ev.acc = acceptance(ev, "buy", act);
-    ev.gainMe = ev.eq.total;
+    const ev = evalTrade(L, me, c.t, pkg, [c.p]); ev.mode = "buy";
+    ev.why = mutualCheck(ev); if(ev.why){ rejected++; continue; }
+    ev.acc = acceptance(ev, "buy", act); ev.gainMe = ev.eq.total;
     if(ev.gainMe > 0.002) buy.push(ev);
   }
   // SELL: aging starters to teams that need them, for young players and picks
@@ -1509,10 +1559,11 @@ function buildDetail(L){
       const A = assetsOf(L, o.t), top2 = new Set(A.players.slice().sort((a,b)=>b.v-a.v).slice(0,2).map(a=>a.k));
       const ask = A.players.filter(a=>!a.starter && a.young && a.v >= 150 && !top2.has(a.k)).concat(A.picks).sort((a,b)=>b.v-a.v);
       const V = piece.v;
-      const pkg = bestPackage(ask, V*0.85, V*1.12, (k,m)=>Math.abs(m/V-1) + 0.04*(k.length-1));
+      const pkg = bestPackage(ask, V*0.9, V*1.12, (k,m)=>Math.abs(m/(V*1.02)-1) + 0.04*(k.length-1));
       if(!pkg) continue;
-      const ev = evalTrade(L, me, o.t, [piece], pkg); ev.mode = "sell"; ev.acc = acceptance(ev, "sell", act);
-      ev.gainMe = ev.eq.total;
+      const ev = evalTrade(L, me, o.t, [piece], pkg); ev.mode = "sell";
+      ev.why = mutualCheck(ev); if(ev.why){ rejected++; continue; }
+      ev.acc = acceptance(ev, "sell", act); ev.gainMe = ev.eq.total;
       if(ev.gainMe > 0.002) sell.push(ev);
     }
   }
@@ -1523,7 +1574,7 @@ function buildDetail(L){
       if((per[ev.them.rid]||0) >= 2 || used.has(main) || (per["a"+core]||0) >= 2) continue;
       per[ev.them.rid] = (per[ev.them.rid]||0) + 1; per["a"+core] = (per["a"+core]||0) + 1; used.add(main); used.add(key); out.push(ev); if(out.length >= 6) break; }
     return out; };
-  const D = {buy: pick(buy), sell: pick(sell), primary: DIR[me.dir].mode};
+  const D = {buy: pick(buy), sell: pick(sell), primary: DIR[me.dir].mode, rejected};
   reconcile(L, D);
   if(typeof selfCheck === "function") try{ D.flags = selfCheck(L, D); }catch(e){ D.flags = []; }
   return D;
@@ -1685,7 +1736,7 @@ function offerHTML(L, ev, mode){
   const t = ev.them, b = t.bp, id = L.lg.league_id, diffPct = (ev.getV - ev.giveV)/Math.max(ev.giveV, ev.getV, 1);
   const dl = (a, b2, f) => `${f(a)} → ${f(b2)}`;
   const cls = x => x > 0.004 ? "dup" : x < -0.004 ? "ddn" : "";
-  const meLines = (ev.eq ? [`Title equity <span class="${cls(ev.eq.total)}">${eqTxt(ev.eq.total)}</span>`] : []).concat(mode === "buy"
+  const meLines = (ev.eq ? [`Title equity <span class="${cls(ev.eq.total)}">${eqTxt(ev.eq.total)}</span>`] : []).concat(ev.eqTh ? [`${esc(themLine(ev))}${winWin(ev) ? ` · <span class="up">win-win</span>` : ""}`] : []).concat(mode === "buy"
     ? [`Playoffs <span class="${cls(ev.me.po1-ev.me.po0)}">${dl(ev.me.po0, ev.me.po1, pct)}</span>`, `Title ${dl(ev.me.t0, ev.me.t1, pct)}`, `Lineup <span class="num">${sgn(ev.dMe)}</span> pts/wk`, `Future ${dl(ev.me.f0, ev.me.f1, ord)}`]
     : [`Future value <span class="dup">${sgn((ev.me.y1-ev.me.y0)/Math.max(ev.me.y0,1)*100,0)}%</span>`, `Future rank ${dl(ev.me.f0, ev.me.f1, ord)}`, `Playoffs ${dl(ev.me.po0, ev.me.po1, pct)}`, `Lineup <span class="num">${sgn(ev.dMe)}</span> pts/wk`]);
   const thLines = BUYERS.has(t.dir)
