@@ -4101,6 +4101,9 @@ function renderStatus(){
   else if(S.fromCache && S.loadedAt) s = `<span>Saved data from ${S.loadedAt.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}</span>`;
   el.innerHTML = s;
 }
+// a view transition skipped by the browser (the screen resized, another one started) rejects its promises: that's
+// expected, so keep it out of the console as an uncaught error
+function vtQuiet(vt){ if(vt) for(const k of ["ready", "finished", "updateCallbackDone"]) if(vt[k] && vt[k].catch) vt[k].catch(() => {}); return vt; }
 function render(){
   if(S.warping || S.dragging){ renderStatus(); return; }
   const v = currentView(), main = $("main");
@@ -4109,7 +4112,7 @@ function render(){
   const ready = !!S.results.length && v !== "loading";
   // the hand-off from loading to the command center: hold the last loading frame while the new screen is built, then crossfade
   if(changed && ready && S.lastView === "loading" && !S.vtGo && document.startViewTransition && !reduceMotion()){
-    S.vtGo = true; try{ document.startViewTransition(() => { try{ render(); } finally{ S.vtGo = false; } }); }catch(e){ S.vtGo = false; render(); } return; }
+    S.vtGo = true; try{ vtQuiet(document.startViewTransition(() => { try{ render(); } finally{ S.vtGo = false; } })); }catch(e){ S.vtGo = false; render(); } return; }
   S.lastKey = key; S.lastView = v;
   $("top").hidden = !ready; $("dock").hidden = !ready;
   $("refresh").classList.toggle("spin", !!(S.loading || S.refreshing));
@@ -8493,7 +8496,7 @@ const SCROLL_AT = {};
     const de = document.documentElement; de.classList.add("vt-nav"); de.classList.toggle("vt-back", !!opts.fromPop);
     S.vtGo = true;
     let vt; try{ vt = document.startViewTransition(() => { try{ run(); } finally{ S.vtGo = false; } }); }catch(e){ S.vtGo = false; de.classList.remove("vt-nav", "vt-back"); return run(); }
-    vt.finished.finally(() => de.classList.remove("vt-nav", "vt-back"));
+    vtQuiet(vt).finished.catch(() => {}).finally(() => de.classList.remove("vt-nav", "vt-back"));
   }; }
 
 // sheet lists build in only when a sheet opens, not on every redraw inside it
@@ -8846,13 +8849,20 @@ function engineLog(lg, items, team){
 function engineFlush(){
   const sent = SIG.sent || {}; for(const k in sent) if(Date.parse(sent[k]) < Date.now() - 8*864e5) delete sent[k];
   store.set("flagSent", sent);
+  // every league's batches go in as few requests as possible (was one request per league: ~80 on a first visit
+  // with 80 leagues). Each request stays under ~48 KB, inside the browser's 64 KB cap for keepalive requests.
+  const batches = [];
   for(const [lid, e] of ELOG.q){ const lg = e.lg;
-    for(let i = 0; i < e.items.length; i += 12){
-      const body = {v:"dir2", lid, season:+lg.season, week:S.week || null, shape:sigShape(lg), type:(lg.settings || {}).type, team:e.team,
-        flags:e.items.slice(i, i + 12).map(f => ({k:f.k, pid:f.pid || null, x:f.x || null}))};
-      try{ fetch(FFU_API + "/api/app/flags", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body), keepalive:true}).catch(() => {}); }catch(_){}
-    } }
+    for(let i = 0; i < e.items.length; i += 12)
+      batches.push({v:"dir2", lid, season:+lg.season, week:S.week || null, shape:sigShape(lg), type:(lg.settings || {}).type, team:e.team,
+        flags:e.items.slice(i, i + 12).map(f => ({k:f.k, pid:f.pid || null, x:f.x || null}))}); }
   ELOG.q.clear();
+  const post = list => { try{ fetch(FFU_API + "/api/app/flags", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({batches:list}), keepalive:true}).catch(() => {}); }catch(_){} };
+  let cur = [], size = 0;
+  for(const b of batches){ const n = JSON.stringify(b).length;
+    if(cur.length && (size + n > 48000 || cur.length >= 40)){ post(cur); cur = []; size = 0; }
+    cur.push(b); size += n; }
+  if(cur.length) post(cur);
 }
 const teamCtx = L => { const me = L.me; return {po:+me.odds.po.toFixed(3), title:+me.odds.title.toFixed(3), fut:me.bp.futRank, n:L.N, dir:me.dir, dir0:me.dir0 || me.dir}; };
 const idxOf = (id, lg) => { const r = sigRow(id, lg); return r ? r[0] : null; };
