@@ -359,3 +359,10 @@ Case: Home suggested buying Kenneth Walker III (2027 1st + Germie Bernard), Jaxo
 - Buy search: fair value band (0.92–1.18×, aiming at +3%); contenders are offered packages that keep their lineup whole (a starter where they're thin, from your non-top-two starters); rebuilders get picks and youth.
 - Cards show the partner's side ("For them: title 28% → 31% …") and a **win-win** tag when both teams gain by their own plans. The trade checker adds a "For <team>" read and says when they'd likely decline.
 - Rejected trades per league are logged with the engine log (`team.rej`) for the weekly audit.
+
+## Matchmaking, injury weeks and decision-first cards (Dec 2, 2026)
+User direction: partner fit belongs inside First move / Other path; the engine must find suitable partners and feasible win-wins; show only what drives the decision.
+- **Two-sided search** (`src/match.js`, replaces the buy/sell search in `buildDetail`): every team's wants and offers (weekly points or future value by what each side plays for, net of what each side loses), partners ranked first (need ↔ surplus both ways, plan complement, Managers profile: activity, positions bought/sold, pricing tendency), trades built in several shapes (swap, 2-for-1, 1-for-2) balanced within ~10% with one filler, at most four pieces; a cheap screen keeps the best three per partner for the season sim and `mutualCheck`. Buy/sell = what the trade does for you.
+- **Partner history in accept odds** (`partnerFit` → `acceptance`), "why them" on every trade, deal shape and fit logged for grading.
+- **Injury tags = expected weeks missed** (`OUT_WEEKS`, `availShare`): IR/PUP 4 games, Out ~1, playoff weeks weighted 1.5×; healthy rate from a projection a month out when hurt now. Replaces counting IR starters as zero for the season.
+- **Cards show only what decides it:** the trade, "With <team> · why them", "You: <one result> · Them: <one result>", and Likely yes / Worth a try / Long shot. Title equity and accept-odds percentages left the UI. Verdicts are one sentence that matches the first move; trade capital shows only the pieces for your path (max four).

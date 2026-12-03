@@ -97,6 +97,7 @@ function recItem(L, ev, mode){
   const val = {}; for(const x of ev.give.concat(ev.get)){ const i = x.pos === "PICK" ? null : idxOf(x.id, lg); val[x.pos === "PICK" ? x.id : x.id] = [Math.round(x.v || 0), i]; }
   return {k:"rec-" + mode, pid:a && a.pos !== "PICK" ? String(a.id) : null, x:{me:L.me.rid, them:ev.them.rid, give:ids(ev.give), get:ids(ev.get),
     eq:+ev.eq.total.toFixed(4), now:+ev.eq.now.toFixed(4), fut:+ev.eq.fut.toFixed(4), acc:+ev.acc.toFixed(3), val,
+    sh:ev.shape || null, pf:ev.pf && ev.pf.n != null ? {z:+ev.pf.z.toFixed(2), n:ev.pf.n, l:ev.pf.likes != null ? +ev.pf.likes.toFixed(2) : null} : null,
     th:ev.eqTh ? {u:+ev.eqTh.u.toFixed(4), now:+ev.eqTh.now.toFixed(4), fut:+ev.eqTh.fut.toFixed(4), c:isContending(ev.them) ? 1 : 0, dTh:+ev.dTh.toFixed(1)} : null}};
 }
 function logLabels(lg, sell){
