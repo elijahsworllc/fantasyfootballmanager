@@ -7,8 +7,8 @@ const VERSION = "1.0";
 const ATTR = "FFU values: market price × FFU in-house factor from real trades. Market prices: FantasyCalc. Not for resale without an FFU data license.";
 
 function sbHeaders(extra) { const h = { apikey: KEY, "Content-Type": "application/json", ...extra }; if (!KEY.startsWith("sb_secret_")) h.Authorization = `Bearer ${KEY}`; return h; }
-async function sb(pathAndQuery, { method = "GET", body, range } = {}) {
-  const r = await fetch(`${SB_URL}${pathAndQuery}`, { method, headers: sbHeaders({ ...(range ? { Range: range, "Range-Unit": "items" } : {}), ...(method === "POST" && !pathAndQuery.includes("/rpc/") ? { Prefer: "return=minimal" } : {}) }), body: body ? JSON.stringify(body) : undefined });
+async function sb(pathAndQuery, { method = "GET", body, range, prefer } = {}) {
+  const r = await fetch(`${SB_URL}${pathAndQuery}`, { method, headers: sbHeaders({ ...(range ? { Range: range, "Range-Unit": "items" } : {}), ...(method === "POST" && !pathAndQuery.includes("/rpc/") ? { Prefer: prefer || "return=minimal" } : {}) }), body: body ? JSON.stringify(body) : undefined });
   if (!r.ok) throw Object.assign(new Error(`database ${r.status}`), { status: 502, detail: (await r.text()).slice(0, 200) });
   const t = await r.text(); return t ? JSON.parse(t) : null;
 }
@@ -50,12 +50,17 @@ const okId = s => /^[A-Za-z0-9_-]{1,40}$/.test(String(s || ""));
 const BUCKET = process.env.STORE_BUCKET || "ffu-data";
 const zlib = require("node:zlib");
 const memo = new Map();   // per warm function instance: file -> { at, data }
+const inflight = new Map();   // file -> the download in progress, so a burst of requests shares one read
 async function storeJSON(name, ttlMs = 20 * 60e3) {
   const hit = memo.get(name); if (hit && Date.now() - hit.at < ttlMs) return hit.data;
-  const r = await fetch(`${SB_URL}/storage/v1/object/authenticated/${BUCKET}/${name}`, { headers: sbHeaders() });
-  if (!r.ok) { if (hit) return hit.data; throw Object.assign(new Error(`store ${r.status}`), { status: r.status === 400 || r.status === 404 ? 404 : 502 }); }
-  const buf = Buffer.from(await r.arrayBuffer()), data = JSON.parse((name.endsWith(".gz") ? zlib.gunzipSync(buf) : buf).toString("utf8"));
-  memo.set(name, { at: Date.now(), data }); return data;
+  if (inflight.has(name)) return inflight.get(name);
+  const p = (async () => {
+    const r = await fetch(`${SB_URL}/storage/v1/object/authenticated/${BUCKET}/${name}`, { headers: sbHeaders() });
+    if (!r.ok) { if (hit) return hit.data; throw Object.assign(new Error(`store ${r.status}`), { status: r.status === 400 || r.status === 404 ? 404 : 502 }); }
+    const buf = Buffer.from(await r.arrayBuffer()), data = JSON.parse((name.endsWith(".gz") ? zlib.gunzipSync(buf) : buf).toString("utf8"));
+    memo.set(name, { at: Date.now(), data }); return data;
+  })().catch(e => { if (hit) return hit.data; throw e; }).finally(() => inflight.delete(name));
+  inflight.set(name, p); return p;
 }
 const SITE = /^https:\/\/((www\.)?fantasyfootballuniverse\.com|[a-z0-9-]+-elijah-00f2\.vercel\.app|fantasyfootballuniverse\.vercel\.app|elijahsworllc\.github\.io)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 function appEndpoint(fn, { methods = ["GET"] } = {}) {
@@ -73,5 +78,8 @@ async function readBody(req) {
   if (typeof req.body === "string") { try { return JSON.parse(req.body); } catch { return {}; } }
   const chunks = []; for await (const c of req) chunks.push(c); try { return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}"); } catch { return {}; }
 }
+// the owner's private links (the weekly audit): an HMAC of the report day with the server's secret, so only the
+// link in the owner's phone alert opens it. Shared by backend/audit.mjs (makes the link) and /api/app/report.
+const ownerToken = day => crypto.createHmac("sha256", process.env.AUDIT_SECRET || KEY).update("ffu-audit:" + day).digest("hex").slice(0, 40);
 const idList = (v, max) => [...new Set(String(v || "").split(",").map(s => s.trim()).filter(okId))].slice(0, max);
-module.exports = { fieldsFor, sb, sbAll, send, endpoint, shapeOf, okId, VERSION, ATTR, configured: () => !!KEY, storeJSON, appEndpoint, readBody, idList };
+module.exports = { fieldsFor, sb, sbAll, send, endpoint, shapeOf, okId, VERSION, ATTR, configured: () => !!KEY, storeJSON, appEndpoint, readBody, idList, ownerToken };

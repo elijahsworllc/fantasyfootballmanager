@@ -81,7 +81,7 @@ const SCROLL_AT = {};
     const de = document.documentElement; de.classList.add("vt-nav"); de.classList.toggle("vt-back", !!opts.fromPop);
     S.vtGo = true;
     let vt; try{ vt = document.startViewTransition(() => { try{ run(); } finally{ S.vtGo = false; } }); }catch(e){ S.vtGo = false; de.classList.remove("vt-nav", "vt-back"); return run(); }
-    vt.finished.finally(() => de.classList.remove("vt-nav", "vt-back"));
+    vtQuiet(vt).finished.catch(() => {}).finally(() => de.classList.remove("vt-nav", "vt-back"));
   }; }
 
 // sheet lists build in only when a sheet opens, not on every redraw inside it
