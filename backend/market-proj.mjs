@@ -8,7 +8,7 @@
 // Scoring stays in the app: expected stats are linear in points, so each league scores them with its own rules.
 // "td" is rushing + receiving touchdowns (the app splits it with Sleeper's rush/rec ratio).
 //
-// Output (history branch): proj/<season>-w<week>.json
+// Output (private store, history/proj/ via backend/history.mjs): proj/<season>-w<week>.json
 //   { built, season, week, players: {sleeperId: {stats, q, kick, game, n, src[, gone]}}, teams: {TEAM: {pts, win, kick}} }
 // A player's line updates each run until kickoff and is then frozen, so the file ends the week holding the
 // closing (pre-kickoff) market projection for every game: that's what the weekly scorecard grades.

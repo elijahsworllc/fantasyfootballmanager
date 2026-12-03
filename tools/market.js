@@ -1,7 +1,7 @@
 // Market Watch + market projections (src/ui21.js) against the mock league data, with a fake /api/app/proj week.
 // Run: python3 -m http.server 8765 (repo root), then: node tools/market.js [/tmp/shots-market]
 const { chromium } = require("/opt/npm-tools/node_modules/playwright");
-const { route } = require("./mock.js");
+const { route, serveLocal } = require("./mock.js");
 const OUT = process.argv[2] || "/tmp/shots-market";
 // market lines for the first 120 mock players: Sleeper's stats moved up or down, with a 10th–90th range
 function proj(){
@@ -29,7 +29,7 @@ function proj(){
       const url = r.request().url();
       if (url.includes("/api/app/proj?card=1")) return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ weeks: [12, 13], players: 64, scorings: { ppr: { n: 64, maeSleeper: 6.1, maeMarket: 5.4, marketCloser: 0.59, orderSleeper: 0.63, orderMarket: 0.68 } } }) });
       if (url.includes("/api/app/proj")) { projCalls++; return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(proj()) }); }
-      if (url.startsWith("http://localhost") && !new URL(url).pathname.startsWith("/api/")) return r.continue();
+      if (url.startsWith("http://localhost") && !new URL(url).pathname.startsWith("/api/")) return serveLocal(r);
       const data = route(url);
       if (data) return r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(data) });
       return r.fulfill({ status: 404, body: "", headers: { "access-control-allow-origin": "*" } });
@@ -37,7 +37,7 @@ function proj(){
     await page.goto("http://localhost:8765/index.html?home=classic");
     await page.waitForTimeout(1500);
     await page.fill("#uname", "jahswor"); await page.click("#connectBtn");
-    await page.waitForSelector(".teamrow-list", { timeout: 20000 }); await page.waitForTimeout(1500);
+    await page.waitForSelector("#lgbox", { timeout: 20000 }); await page.waitForTimeout(1500);
     // market numbers reach pinfo(): Sleeper vs market for a rostered player, scoring unchanged until the switch
     const before = await page.evaluate(() => { const x = S.raw.find(r => r && r.mine && r.lg.status === "in_season"); const pid = x.mine.players.find(id => { const f = pinfo(id, x.lg); return f && f.mk; }); const f = pinfo(pid, x.lg); return { pid, lg: x.lg.league_id, sl: f.sl, mk: f.mk && f.mk.raw, raw: f.raw, useM: f.useM, src: MKT_SRC.get() }; });
     results.push(`${vp.name}: proj calls ${projCalls}; player ${before.pid}: Sleeper ${before.sl.toFixed(2)}, market ${before.mk && before.mk.toFixed(2)}, scored ${before.raw.toFixed(2)} (useM ${before.useM}, setting ${before.src})`);
@@ -60,8 +60,8 @@ function proj(){
     results.push(`${vp.name}: ask bar "what are the betting odds for my players" → ${found.labels.length ? found.labels.join(" | ") : found.raw}`);
     if (!JSON.stringify(found).includes("Market Watch")) errs.push(`${vp.name}: ask bar doesn't offer Market Watch`);
     if (vp.name === "desktop") { await page.evaluate(() => go("weather")); await page.waitForTimeout(500);
-      const rail = await page.evaluate(() => [...document.querySelectorAll(".cci .cl")].map(s => s.textContent.trim()));
-      results.push(`desktop: rail on Weather Watch: ${rail.join(", ")}`); if (!rail.includes("Market Watch")) errs.push("desktop: Market Watch missing from the related tools on Weather Watch"); }
+      const rail = await page.evaluate(() => [...document.querySelectorAll(".nvg.open .nvi .cl, .cci .cl")].map(s => s.textContent.trim()));
+      results.push(`desktop: rail on Weather Watch (open stage): ${rail.join(", ")}`); if (!rail.includes("Market Watch")) errs.push("desktop: Market Watch missing from the rail on Weather Watch"); }
     await ctx.close();
   }
   await browser.close();
