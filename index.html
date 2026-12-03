@@ -1655,13 +1655,18 @@ main.flow > *{animation-duration:.55s}
 }
 @media (min-width:1380px){ body.cc.cc-ready{--nvR:340px} }
 .ccrail > *{flex-shrink:0}
-.nvtop{display:flex;align-items:center;gap:6px;padding:0 0 8px;margin-bottom:4px;border-bottom:1px solid var(--hair)}
-.nvhome{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:4px 6px;border:0;border-radius:12px;background:none;color:var(--ink);cursor:pointer}
-.nvhome .cl{display:flex;flex-direction:column;line-height:1.05;text-align:left}
-.nvhome b{font:700 18px var(--display);letter-spacing:.08em;background:linear-gradient(100deg,#fff,#5FE3FF 70%,#A08CFF);-webkit-background-clip:text;background-clip:text;color:transparent}
-.nvhome small{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-top:2px}
+.nvtop{display:flex;align-items:center;gap:6px;padding:2px 0 12px;margin-bottom:6px;border-bottom:1px solid var(--hair)}
+.nvhome{display:flex;align-items:center;gap:11px;flex:1;min-width:0;padding:3px 4px;border:0;border-radius:14px;background:none;color:var(--ink);cursor:pointer;transition:background .2s}
+.nvhome:hover{background:rgba(255,255,255,.04)}
+.nvmark{position:relative;flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:radial-gradient(circle at 30% 25%,rgba(95,227,255,.22),rgba(155,123,255,.14) 55%,rgba(7,10,26,.6));box-shadow:inset 0 0 0 1px rgba(160,140,255,.35),0 6px 18px -8px rgba(95,227,255,.55)}
+.nvmark::after{content:"";position:absolute;inset:-3px;border-radius:15px;background:conic-gradient(from 210deg,transparent 0 60%,rgba(95,227,255,.55) 75%,transparent 90%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:1px;opacity:.8;pointer-events:none}
+.nvhome:hover .nvmark svg{transform:rotate(-12deg)}.nvmark svg{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.nvhome .cl{display:flex;flex-direction:column;gap:3px;line-height:1.05;text-align:left;min-width:0}
+.nvhome b{font:700 20px var(--display);letter-spacing:.1em;background:linear-gradient(100deg,#fff,#5FE3FF 70%,#A08CFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nvhome small{font-size:11.5px;font-weight:500;letter-spacing:.01em;color:#9AA3C4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nvhome svg{flex:none}
-.nvtog{flex:none;display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:9px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--hair-2);color:var(--ink-3);cursor:pointer}
+.nvtog{flex:none;display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:8px;background:none;color:var(--ink-3);cursor:pointer;opacity:.7;transition:opacity .2s,background .2s}
+.ccrail:hover .nvtog,.nvtog:focus-visible{opacity:1}
 .nvtog:hover{color:#fff;background:rgba(255,255,255,.08)}
 body.rail-slim .nvtop{flex-direction:column;gap:8px}
 body.rail-slim .nvhome{justify-content:center;padding:4px 0}
@@ -1682,13 +1687,15 @@ body.rail-slim .nvsec{height:1px;margin:9px 12px 7px;background:var(--hair-2)}
 .nvi[aria-current="page"]{background:linear-gradient(90deg,color-mix(in srgb,var(--h) 22%,transparent),color-mix(in srgb,var(--h) 4%,transparent));color:#fff;font-weight:650}
 .nvi[aria-current="page"]::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:3px;background:var(--h);box-shadow:0 0 10px var(--h)}
 body.rail-slim .nvi{justify-content:center;padding:8px 0}
-.nvi .ccb,.nvb{flex:none;min-width:19px;height:19px;padding:0 6px;border-radius:99px;font:700 11px/19px var(--body,Inter);text-align:center}
-.nvb.l-crit,.nvi .ccb.crit{background:#FF4D6D;color:#fff;box-shadow:0 0 10px rgba(255,77,109,.5)}
-.nvb.l-warn{background:#FFC15C;color:#1A1204}
-.nvb.l-info,.nvi .ccb.info{background:#9B7BFF;color:#fff}
+.nvi .ccb,.nvb{flex:none;min-width:26px;height:20px;padding:0 7px;border-radius:7px;font:650 11.5px/20px var(--body,Inter);font-variant-numeric:tabular-nums;text-align:center;box-shadow:none}
+.nvb.l-crit,.nvi .ccb.crit{background:rgba(255,77,109,.14);color:#FF8FA3;box-shadow:inset 0 0 0 1px rgba(255,77,109,.32)}
+.nvb.l-warn{background:rgba(255,193,92,.13);color:#FFD08A;box-shadow:inset 0 0 0 1px rgba(255,193,92,.3)}
+.nvb.l-info,.nvi .ccb.info{background:rgba(155,123,255,.15);color:#C9BCFF;box-shadow:inset 0 0 0 1px rgba(155,123,255,.35)}
+.nvdot{flex:none;width:7px;height:7px;border-radius:50%;background:#FF6B85;box-shadow:0 0 0 3px rgba(255,77,109,.15);margin-right:2px}
+body.rail-slim .nvgh .nvdot{position:absolute;right:9px;top:6px}
 .nvb.l-mid{background:rgba(255,193,92,.2);color:#FFD08A}
 .nvb.l-live,.nvi .ccb.livepill{background:rgba(255,77,109,.18);color:#FF9DB0;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase}
-body.rail-slim .nvi .nvb,body.rail-slim .nvi .ccb,body.rail-slim .nvgh .nvb{position:absolute;right:3px;top:1px;min-width:16px;height:16px;padding:0 4px;font-size:9.5px;line-height:16px}
+body.rail-slim .nvi .nvb,body.rail-slim .nvi .ccb{position:absolute;right:2px;top:0;min-width:18px;height:16px;padding:0 4px;border-radius:6px;font-size:10px;line-height:16px;background:#1B1430}
 .nvnow.l-crit svg{stroke:#FF6B85}.nvnow.l-warn svg{stroke:#FFC15C}.nvnow.l-info svg{stroke:#B9A6FF}.nvnow.l-live svg{stroke:#FF4D6D}
 .nvh svg{stroke:#46E6F5}
 .nvg{display:flex;flex-direction:column;border-radius:12px}
@@ -1732,6 +1739,79 @@ body.rail-slim .nvg.here .nvgn{box-shadow:0 0 0 2px #070A1A,0 0 0 3.5px var(--h)
 .nvft small{font-size:11.5px;color:var(--ink-3)}
 .nvfly .nvi{min-height:34px}
 @media (prefers-reduced-motion:reduce){body.cc.cc-ready .ccrail{transition:none}.nvfly{transition:none}.lgx{animation:none}.lgspin{animation-duration:3s}}
+/* ===== Polish pass (Dec 2, src/polish.js) ===== */
+/* ask bar: one calm field, labeled, with a / hint */
+body .top .askbar{border:1px solid rgba(160,140,255,.26);background:linear-gradient(180deg,rgba(24,30,62,.8),rgba(10,13,30,.86));box-shadow:0 12px 32px -16px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.05);animation:none;gap:10px;padding:0 5px 0 6px}
+body .top .askbar::before,body .top .askbar::after{display:none}
+body .top .askbar:focus-within{border-color:rgba(95,227,255,.55);box-shadow:0 0 0 4px rgba(95,227,255,.1),0 12px 32px -16px rgba(0,0,0,.8);animation:none}
+body .top .askbar .go{background:linear-gradient(135deg,#5FE3FF,#9B7BFF);box-shadow:0 4px 14px -4px rgba(123,92,255,.6)}
+body .top .askbar .go svg{animation:none}
+body .top .askbar input{font-size:15px}
+body .top .askbar input::placeholder{color:#8F98BA}
+.asklab{flex:none;display:flex;align-items:center;height:22px;padding-right:11px;border-right:1px solid rgba(255,255,255,.1);font:700 11px var(--display);letter-spacing:.14em;text-transform:uppercase;color:#8FE6F2;position:relative;z-index:1}
+.askkbd{flex:none;display:grid;place-items:center;min-width:22px;height:22px;border-radius:6px;font:600 12px var(--body,Inter);color:#8F98BA;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);position:relative;z-index:1;transition:opacity .15s}
+.askbar:focus-within .askkbd,.askbar:has(input:not(:placeholder-shown)) .askkbd{opacity:0;width:0;min-width:0;overflow:hidden}
+@media (hover:none),(max-width:700px){.askkbd{display:none}}
+@media (max-width:420px){.asklab{display:none}}
+
+/* crystal ball: three steps instead of a sentence */
+#orbline[data-pl]{margin-top:6px}
+.cbsteps{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+.cbsteps li{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:rgba(10,13,30,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:var(--ink-3);transition:background .2s,box-shadow .2s,color .2s}
+.cbsteps li i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font:700 11.5px var(--display);font-style:normal;background:rgba(255,255,255,.07);color:var(--ink-3)}
+.cbsteps li span{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+.cbsteps li b{font:600 13px var(--body,Inter);color:inherit}
+.cbsteps li small{font-size:11.5px;opacity:.8}
+.cbsteps li.done{color:#BFE9D0}.cbsteps li.done i{background:rgba(75,227,160,.18);color:#4BE3A0}
+.cbsteps li.on{color:#fff;background:linear-gradient(100deg,rgba(95,227,255,.16),rgba(155,123,255,.16));box-shadow:inset 0 0 0 1px rgba(95,227,255,.45)}
+.cbsteps li.on i{background:linear-gradient(135deg,#5FE3FF,#9B7BFF);color:#070A1A}
+.cbsteps li + li::before{content:"";width:0}
+@media (max-width:520px){.cbsteps li{padding:5px 10px 5px 5px}.cbsteps li small{display:none}.cbsteps li b{font-size:12px}}
+
+/* right column cards */
+.plcard{display:flex;flex-direction:column;gap:8px}
+.plcard h2{margin:0}
+.plh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.plcd{font:600 12px var(--body,Inter);color:#9AA3C4;font-variant-numeric:tabular-nums}
+.plsub{margin:0;font-size:12px;line-height:1.45;color:var(--ink-3)}
+.pllock .pltime{font:700 26px/1.1 var(--display);color:#FFD592;letter-spacing:-.01em}
+.pllock.hot .plcd{color:#FF9AAE}
+.plbar{display:flex;gap:3px;height:7px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.06)}
+.plbar i{display:block;border-radius:99px}
+.plbar .ok{background:linear-gradient(90deg,#3FCF8E,#4BE3A0)}
+.plbar .crit{background:linear-gradient(90deg,#FF4D6D,#FF7A90)}
+.plrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--ink-2)}
+.plrow b{color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+.plok{font:650 12px var(--body,Inter);color:#4BE3A0}
+.plbtn{height:30px;padding:0 12px;border:0;border-radius:9px;font:650 12.5px var(--body,Inter);cursor:pointer}
+.plbtn.crit{background:rgba(255,77,109,.16);color:#FFB1BF;box-shadow:inset 0 0 0 1px rgba(255,77,109,.4)}
+.plbtn.crit:hover{background:rgba(255,77,109,.26);color:#fff}
+.plgrp{margin:4px 0 0;font:700 10.5px var(--display);letter-spacing:.12em;text-transform:uppercase;color:#7F88AA}
+.plmv,.plfm,.pldl{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:7px 8px;margin:0 -8px;width:calc(100% + 16px);border:0;border-radius:10px;background:none;color:inherit;text-align:left;cursor:pointer}
+.plmv:hover,.plfm:hover,.pldl:hover{background:rgba(255,255,255,.05)}
+.plmt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.plmt b{font:600 13.5px var(--body,Inter);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plmt small{font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plmc{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
+.plmc b{font:700 13.5px var(--display);font-variant-numeric:tabular-nums}
+.plmc small{font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.plmv.up .plmc b{color:#4BE3A0}.plmv.dn .plmc b{color:#FF7A90}
+.plg{font-weight:650;color:#7BE0A2}
+.pllk{flex:none;font:650 11px var(--body,Inter);color:#C9BCFF;padding:3px 7px;border-radius:7px;background:rgba(155,123,255,.13)}
+.pldl span{font-size:13.5px;color:#E6EAF6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pldl b{flex:none;font:650 12px var(--body,Inter);font-variant-numeric:tabular-nums;padding:3px 8px;border-radius:7px}
+.pldl.soon b{color:#FFD08A;background:rgba(255,193,92,.12)}
+.pldl.now b{color:#FF9AAE;background:rgba(255,77,109,.14)}
+.pllink{align-self:flex-start;margin-top:2px;padding:4px 0;border:0;background:none;color:#8FE6F2;font:600 12.5px var(--body,Inter);cursor:pointer}
+.pllink:hover{color:#fff}
+.plfm .plmt small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.4}
+.plfm{align-items:flex-start}.plfm .pllk{margin-top:2px}
+.plst{display:inline-block;margin-left:4px;font:700 9.5px/1 var(--body,Inter);font-style:normal;letter-spacing:.06em;text-transform:uppercase;padding:3px 5px;border-radius:5px;vertical-align:1px}
+.plst.q{color:#FFD08A;background:rgba(255,193,92,.14)}.plst.out{color:#FF9AAE;background:rgba(255,77,109,.16)}
+.plwarn{color:#FFD08A}
+.plexn{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px;width:44px}
+.plexn b{font:700 15px var(--display);color:#fff;font-variant-numeric:tabular-nums}
+.plexn i{display:block;height:3px;border-radius:9px;background:linear-gradient(90deg,#5FE3FF,#9B7BFF);align-self:flex-end;min-width:4px}
 </style>
 </head>
 <body>
@@ -9043,7 +9123,8 @@ function lgEvText(ev, mode, L){
 
 // background work: season sims once, then trade searches one league at a time (middle teams first)
 function lgWork(){
-  if(currentView() !== "home" || !S.results.length) return;
+  if(!S.results.length) return;
+  if(currentView() !== "home" && !S.dir) return;   // off Home (the side column's First moves) only once the sims exist
   if(!SIG.p) loadSignals();
   if(!MGP.p && S.bp) loadPartners();
   // how each league-mate trades shapes who to ask: wait for it briefly (it re-renders when it lands)
@@ -9059,7 +9140,7 @@ function lgWork(){
   if(!next) return;
   LGP.queued = true; next.detailBusy = true;
   const run = () => { try{ next.detail = buildDetail(next); }catch(e){ next.detail = {error:e.message || String(e)}; }
-    next.detailBusy = false; LGP.queued = false; if(currentView() === "home") render(); };
+    next.detailBusy = false; LGP.queued = false; if(currentView() === "home") render(); else try{ ccSync(); }catch(e){} };
   (window.requestIdleCallback || ((f) => setTimeout(f, 60)))(run, {timeout:1500});
 }
 
@@ -9241,6 +9322,9 @@ const RAILX = {
   mode(){ const p = this.pref(); return p === "wide" || p === "slim" ? p : innerWidth >= 1280 ? "wide" : "slim"; },
   open: null, lastAct: null
 };
+// under the wordmark: whose universe this is and where the season stands
+function nvBrandLine(){ const n = (S.results || []).filter(r => r.roster).length;
+  return [S.week ? `Week ${S.week}` : "", n ? `${n} league${n === 1 ? "" : "s"}` : "Command Center"].filter(Boolean).join(" · "); }
 const nvStageOf = id => WSTAGES.findIndex(s => s.tools.includes(id));
 function nvNow(){
   const out = [], c = fixCounts();
@@ -9272,7 +9356,7 @@ ccRailHTML = function(){
   const defs = toolDefs(), act = ccActive(), v = currentView(), now = weekStage(), wide = RAILX.mode() === "wide";
   if(!RAILX.open) RAILX.open = new Set([now]);
   if(act !== RAILX.lastAct){ RAILX.lastAct = act; const k = nvStageOf(act); if(k >= 0) RAILX.open.add(k); }
-  let h = `<div class="nvtop"><button class="nvhome" data-go="home" aria-label="Home"${v === "home" ? ' aria-current="page"' : ""}>${FFU_MARK(30)}<span class="cl"><b>FFU</b><small>Command Center</small></span></button>
+  let h = `<div class="nvtop"><button class="nvhome" data-go="home" aria-label="Home"${v === "home" ? ' aria-current="page"' : ""}><span class="nvmark">${FFU_MARK(28)}</span><span class="cl nvbrand"><b>FFU</b><small>${nvBrandLine()}</small></span></button>
     <button class="nvtog" data-railtog="1" aria-label="${wide ? "Collapse" : "Expand"} the menu" data-nvtip="${wide ? "Collapse" : "Expand"} menu|Shortcut: [">${svgI(wide ? "collapse" : "expand", 16)}</button></div>`;
   h += `<button class="nvjump" data-jump="1" aria-label="Jump to any tool, team or league (Command K)" data-nvtip="Jump to…|Any tool, team or league · ⌘K">${svgI("jump", 17)}<span class="cl">Jump to…</span><kbd class="cl">⌘K</kbd></button>`;
   h += `<button class="nvi nvh" style="--h:#46E6F5" data-go="home"${v === "home" ? ' aria-current="page"' : ""} data-nvtip="Home|Your week and your leagues">${svgI("home", 18)}<span class="cl">Home</span></button>`;
@@ -9285,7 +9369,7 @@ ccRailHTML = function(){
     const open = RAILX.open.has(k), here = s.tools.includes(act);
     const hot = s.tools.reduce((n, id) => n + (id === "fix" ? fixCounts().fix : 0) + (id === "injuries" && nw.some(x => x.id === "injuries") ? nw.find(x => x.id === "injuries").n : 0), 0);
     return `<div class="nvg${open ? " open" : ""}${k === now ? " now" : ""}${here ? " here" : ""}" style="--h:${s.hue}">
-      <button class="nvgh" data-railg="${k}" aria-expanded="${open}" data-nvfly="${k}"><span class="nvgn">${k + 1}</span><span class="cl nvgt">${esc(s.name)}</span>${k === now ? `<em class="cl">Now</em>` : ""}${hot ? `<span class="nvb l-crit">${hot}</span>` : ""}<i class="nvchev cl" aria-hidden="true"></i></button>
+      <button class="nvgh" data-railg="${k}" aria-expanded="${open}" data-nvfly="${k}"><span class="nvgn">${k + 1}</span><span class="cl nvgt">${esc(s.name)}</span>${k === now ? `<em class="cl">Now</em>` : ""}${hot ? `<i class="nvdot" title="${hot} need${hot === 1 ? "s" : ""} you" aria-label="${hot} need${hot === 1 ? "s" : ""} you"></i>` : ""}<i class="nvchev cl" aria-hidden="true"></i></button>
       <div class="nvgl" role="group" aria-label="${esc(s.name)}">${s.tools.map(id => nvTool(id, defs, s.hue, act)).join("")}</div></div>`;
   }).join("");
   // leagues that need a decision
@@ -9347,6 +9431,135 @@ document.addEventListener("pointerover", e => { const b = e.target.closest("#ccr
 document.addEventListener("pointerout", e => { const r = $("ccrail"); if(!r || !r.contains(e.target)) return; if(e.relatedTarget && (r.contains(e.relatedTarget) || (NVF.el && NVF.el.contains(e.relatedTarget)))) return; if(!NVF.sticky || NVF.el && !NVF.el.classList.contains("nvmenu")) nvFlyHide(); });
 document.addEventListener("focusin", e => { const b = e.target.closest("#ccrail [data-nvtip], #ccrail [data-nvfly]"); if(b) nvFlyShow(b); else if(!(NVF.el && NVF.el.contains(e.target))) nvFlyHide(true); });
 document.addEventListener("pointerdown", e => { if(NVF.el && NVF.el.classList.contains("on") && !NVF.el.contains(e.target) && !e.target.closest("#ccrail")) nvFlyHide(true); });
+
+/* =====================================================================
+   Polish pass (Dec 2, 2026, from the circled screenshot)
+   - Ask bar: one calm glass field with an "Ask" label, a rotating example, a / hint and the send
+     button (no animated rainbow border, scanlines or sheen).
+   - Crystal ball: the hint under the ball is a three-step guide that follows what you've done
+     (tool, players, then tap or flick the ball). A plain tap on the ball now asks too, once ready.
+   - Right column (desktop, 1380px and up), every module answers "so what":
+     Next lock with a countdown and how many of those lineups are ready, Fix button;
+     First moves for teams stuck in the middle (off Home; Home has the leagues panel);
+     Value movers explained (FFU dynasty value change over 30 days, value now, leagues you have him in,
+     tap for where he's rostered);
+     Trade deadlines closing, soonest first.
+   ===================================================================== */
+
+/* ---------- ask bar ---------- */
+function plAskBar(){
+  const f = $("askform"), q = $("askq"); if(!f || !q || f.dataset.pl) return;
+  f.dataset.pl = "1";
+  const lab = document.createElement("span"); lab.className = "asklab"; lab.textContent = "Ask"; lab.setAttribute("aria-hidden", "true");
+  q.before(lab);
+  const k = document.createElement("kbd"); k.className = "askkbd"; k.textContent = "/"; k.title = "Press / to ask from anywhere"; k.setAttribute("aria-hidden", "true");
+  const go = f.querySelector(".go"); if(go) go.before(k);
+}
+plAskBar(); document.addEventListener("DOMContentLoaded", plAskBar);
+
+/* ---------- crystal ball: steps instead of one long sentence ---------- */
+function plSteps(){
+  const mode = TOOL.mode, trade = mode === "trade";
+  const tname = (TOOLS.find(t => t[0] === mode) || [, "Tool"])[1];
+  const have = trade ? (TR.give.length ? 1 : 0) + (TR.get.length ? 1 : 0) : Math.min(2, CB.a.length), ready = !!cbReady();
+  const st = [
+    {n:1, t:tname, s:"Tool", done:true},
+    {n:2, t:trade ? "Fill both sides" : "Add two players", s:`${have} of 2`, done:have >= 2, on:have < 2},
+    {n:3, t:"Tap or flick the ball", s:ready ? "Ready" : "", done:false, on:ready}
+  ];
+  return `<ol class="cbsteps" aria-label="How to ask">${st.map(x => `<li class="${x.done ? "done" : ""}${x.on ? " on" : ""}"><i>${x.done ? "✓" : x.n}</i><span><b>${esc(x.t)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ""}</span></li>`).join("")}</ol>`;
+}
+function plStepsSync(){ const l = $("orbline"); if(!l || S.thinking) return; if(l.querySelector(".cbsteps") || l.dataset.pl === "1"){ const h = plSteps(); if(l.innerHTML !== h){ l.innerHTML = h; l.dataset.pl = "1"; } } }
+{ const base = viewAsk; viewAsk = function(){ const h = base(); return S.thinking ? h : h.replace('id="orbline">Pick a tool, then flick the ball to spin it and ask.</div>', `id="orbline" data-pl="1">${plSteps()}</div>`); }; }
+if(typeof renderCB === "function"){ const base = renderCB; renderCB = function(){ const r = base.apply(this, arguments); try{ plStepsSync(); }catch(e){} return r; }; }
+document.addEventListener("click", () => setTimeout(() => { try{ if(currentView() === "ask") plStepsSync(); }catch(e){} }, 0));
+// a plain tap on the ball asks once the tool is filled in (flicking still works)
+{ let down = null;
+  document.addEventListener("pointerdown", e => { down = e.target.closest && e.target.closest("#orb") ? {x:e.clientX, y:e.clientY} : null; }, {passive:true});
+  document.addEventListener("pointerup", e => { if(!down) return; const moved = Math.abs(e.clientX - down.x) + Math.abs(e.clientY - down.y); down = null;
+    if(moved < 6 && currentView() === "ask" && cbReady() && !S.thinking) askNow("tap"); }, {passive:true}); }
+
+/* ---------- right column ---------- */
+function plLockHTML(){
+  const nl = nextLock(); if(!nl) return "";
+  const ms = nl.k.ts - Date.now(), ready = Math.max(0, nl.n - nl.fix);
+  const cd = ms > 0 ? `in ${twLeft(ms)}` : "Locked";
+  return `<section class="glass ccs plcard pllock${nl.fix && ms < 864e5 ? " hot" : ""}"><div class="plh"><h2>Next lock</h2><span class="plcd">${esc(cd)}</span></div>
+    <b class="pltime">${esc(kickLabel(nl.k))}</b>
+    <div class="plbar" role="img" aria-label="${ready} of ${nl.n} lineups ready"><i class="ok" style="flex:${ready || 0.0001}"></i>${nl.fix ? `<i class="crit" style="flex:${nl.fix}"></i>` : ""}</div>
+    <div class="plrow"><span><b>${ready}</b> of ${nl.n} lineup${nl.n === 1 ? "" : "s"} ready</span>${nl.fix ? `<button class="plbtn crit" data-go="fix" data-tab="fix">Fix ${nl.fix} →</button>` : `<span class="plok">All set</span>`}</div>
+    ${nl.total > nl.n ? `<small class="plsub">${nl.total - nl.n} more league${nl.total - nl.n === 1 ? "" : "s"} lock later this week</small>` : ""}</section>`;
+}
+function plMovers(){
+  if(!S.bp) return [];
+  const by = new Map();
+  for(const b of S.bp) for(const p of b.me.pl || []){
+    const v = p.mv || p.v; if(!p.trend || v < 1200) continue;
+    const m = by.get(p.id); if(m){ m.n++; continue; }
+    const base = Math.max(1, v - p.trend);
+    by.set(p.id, {id:p.id, name:pname(p.id), pos:p.pos, v, d:p.trend, p:p.trend / base, n:1});
+  }
+  const all = [...by.values()];
+  return {up:all.filter(x => x.p > .02).sort((a, c) => c.p - a.p).slice(0, 3), dn:all.filter(x => x.p < -.02).sort((a, c) => a.p - c.p).slice(0, 3)};
+}
+function plMoversHTML(){
+  const M = plMovers(); if(!M.up || (!M.up.length && !M.dn.length)) return "";
+  const nf = n => Math.round(n).toLocaleString();
+  const row = m => `<button class="plmv ${m.p > 0 ? "up" : "dn"}" data-plpc="${esc(m.id)}" title="See every lineup ${esc(m.name)} is in">
+      <span class="plmt"><b>${esc(m.name)}</b><small>${esc(m.pos)} · value ${nf(m.v)} · in ${m.n} league${m.n === 1 ? "" : "s"}</small></span>
+      <span class="plmc"><b>${m.p > 0 ? "▲" : "▼"} ${Math.abs(Math.round(m.p * 100))}%</b><small>${m.d > 0 ? "+" : "−"}${nf(Math.abs(m.d))}</small></span></button>`;
+  return `<section class="glass ccs plcard"><div class="plh"><h2>Value movers</h2><span class="plcd">30 days</span></div>
+    <p class="plsub" style="margin:-4px 0 8px">Your players whose FFU dynasty value moved most. Sell into a rise, buy the dip.</p>
+    ${M.up.length ? `<div class="plgrp">Rising</div>${M.up.map(row).join("")}` : ""}
+    ${M.dn.length ? `<div class="plgrp">Falling</div>${M.dn.map(row).join("")}` : ""}</section>`;
+}
+function plFirstMovesHTML(){
+  if(typeof lgRows !== "function" || !S.dir) return "";
+  const rows = lgRows().filter(R => R.lane === "middle" && R.tw.open).sort((a, c) => c.lev - a.lev);
+  if(!rows.length) return "";
+  const items = [];
+  for(const R of rows){ const cat = lgCatalyst(R.L), ev = cat && cat.ev; if(!ev) continue;
+    const t = lgEvText(ev, cat.mode, R.L) || {};
+    items.push(`<button class="plfm" data-team="${R.x.id}"><span class="plmt"><b>${esc(R.x.name)}</b><small>${esc(cat.mode === "buy" ? `Buy ${lgNames(ev.get)}` : `Sell ${lgNames(ev.give)}`)}${t.you ? ` · <span class="plg">${esc(t.you)}</span>` : ""}</small></span>${t.likely ? `<span class="pllk">${esc(t.likely)}</span>` : ""}</button>`);
+    if(items.length >= 3) break; }
+  const busy = Object.values(S.dir.leagues).some(L => L.detailBusy) || rows.some(R => R.L && !R.L.detail);
+  if(!items.length && !busy) return "";
+  setTimeout(lgWork, 0);
+  return `<section class="glass ccs plcard"><div class="plh"><h2>First moves</h2><span class="plcd">${rows.length} in the middle</span></div>
+    ${items.join("") || `<p class="plsub"><i class="lgspin" aria-hidden="true"></i>Testing trades for your middle teams…</p>`}
+    <button class="pllink" data-nvleagues="1">All leagues →</button></section>`;
+}
+function plDeadlinesHTML(){
+  if(typeof twSoon !== "function") return "";
+  const soon = twSoon(); if(!soon.length) return "";
+  return `<section class="glass ccs plcard"><div class="plh"><h2>Trade deadlines</h2><span class="plcd">${soon.length} closing</span></div>
+    ${soon.slice(0, 4).map(x => `<button class="pldl ${x.w.urg === "now" ? "now" : "soon"}" data-team="${x.id}"><span>${esc(x.name)}</span><b>${x.w.left != null ? esc(twLeft(x.w.left)) : "This week"}</b></button>`).join("")}
+    ${soon.length > 4 ? `<button class="pllink" data-go="optimizer">+${soon.length - 4} more · Trade optimizer →</button>` : `<button class="pllink" data-go="optimizer">Trade optimizer →</button>`}</section>`;
+}
+// the players your season leans on most: where they're rostered, and whether they can play
+function plExposureHTML(){
+  const ex = exposure().filter(e => e.leagues.length >= 2).sort((a, c) => c.leagues.length - a.leagues.length || c.start - a.start || (c.f.raw || 0) - (a.f.raw || 0)).slice(0, 5);
+  if(!ex.length) return "";
+  const tot = S.results.filter(r => r.roster && r.sev !== "off").length;
+  const flag = f => f.status && f.status !== "Active" ? `<em class="plst ${OUT_STATUSES.has(f.status) || f.marked ? "out" : "q"}">${esc(f.status === "Questionable" ? "Q" : f.status === "Doubtful" ? "D" : f.status)}</em>` : f.reason ? `<em class="plst q">${esc(f.reason)}</em>` : "";
+  return `<section class="glass ccs plcard"><div class="plh"><h2>Biggest exposures</h2><span class="plcd">${tot} leagues</span></div>
+    ${ex.map(e => `<button class="plmv plex" data-plpc="${esc(e.f.pid)}" title="See every lineup ${esc(e.f.full)} is in">
+      <span class="plmt"><b>${esc(e.f.full)} ${flag(e.f)}</b><small>${esc([e.f.pos, e.f.team].filter(Boolean).join(" · "))} · starting in ${e.start}${e.wrong ? ` · <span class="plwarn">${e.wrong} lineup${e.wrong === 1 ? "" : "s"} to check</span>` : ""}</small></span>
+      <span class="plexn"><b>${e.leagues.length}</b><i style="width:${Math.round(e.leagues.length / Math.max(1, tot) * 100)}%"></i></span></button>`).join("")}
+    <button class="pllink" data-nav="players:exposure">Player exposure →</button></section>`;
+}
+{ const base = ccSideHTML;
+  ccSideHTML = function(){
+    if(HOME_V.get() === "classic") return base();
+    const home = currentView() === "home";
+    let h = typeof liveSideHTML === "function" ? liveSideHTML() : "";
+    const safe = f => { try{ return f(); }catch(e){ console.warn("side", f.name, e); return ""; } };
+    if(!home) h += safe(plLockHTML) + safe(plFirstMovesHTML);
+    h += safe(plMoversHTML) + safe(plDeadlinesHTML) + safe(plExposureHTML);
+    return h;
+  }; }
+setInterval(() => { try{ if(document.body.classList.contains("cc-ready")) ccSync(); }catch(e){} }, 60e3);
+document.addEventListener("click", e => { const m = e.target.closest("[data-plpc]"); if(m && typeof openPcheck === "function"){ openPcheck(m.dataset.plpc); } });
 
 SPACE.init();
 ORB.init();

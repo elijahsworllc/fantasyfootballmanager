@@ -108,7 +108,8 @@ function lgEvText(ev, mode, L){
 
 // background work: season sims once, then trade searches one league at a time (middle teams first)
 function lgWork(){
-  if(currentView() !== "home" || !S.results.length) return;
+  if(!S.results.length) return;
+  if(currentView() !== "home" && !S.dir) return;   // off Home (the side column's First moves) only once the sims exist
   if(!SIG.p) loadSignals();
   if(!MGP.p && S.bp) loadPartners();
   // how each league-mate trades shapes who to ask: wait for it briefly (it re-renders when it lands)
@@ -124,7 +125,7 @@ function lgWork(){
   if(!next) return;
   LGP.queued = true; next.detailBusy = true;
   const run = () => { try{ next.detail = buildDetail(next); }catch(e){ next.detail = {error:e.message || String(e)}; }
-    next.detailBusy = false; LGP.queued = false; if(currentView() === "home") render(); };
+    next.detailBusy = false; LGP.queued = false; if(currentView() === "home") render(); else try{ ccSync(); }catch(e){} };
   (window.requestIdleCallback || ((f) => setTimeout(f, 60)))(run, {timeout:1500});
 }
 
