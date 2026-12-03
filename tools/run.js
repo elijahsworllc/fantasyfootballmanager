@@ -1,5 +1,5 @@
 const { chromium } = require("/opt/npm-tools/node_modules/playwright");
-const { route } = require("./mock.js");
+const { route, serveLocal } = require("./mock.js");
 const OUT = process.argv[2] || "/tmp/shots";
 (async () => {
   const browser = await chromium.launch({ executablePath: undefined });
@@ -10,7 +10,7 @@ const OUT = process.argv[2] || "/tmp/shots";
   page.on("pageerror", e => errs.push("pageerror: " + e.message + "\n" + (e.stack || "").split("\n").slice(0, 4).join("\n")));
   await ctx.route("**/*", async r => {
     const url = r.request().url();
-    if (url.startsWith("http://localhost") && !new URL(url).pathname.startsWith("/api/")) return r.continue();
+    if (url.startsWith("http://localhost") && !new URL(url).pathname.startsWith("/api/")) return serveLocal(r);
     const data = route(url);
     if (data) return r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(data) });
     if (url.includes("fonts.g")) return r.abort();

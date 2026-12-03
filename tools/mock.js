@@ -152,4 +152,13 @@ function route(url){
     return players.filter(pl=>pl.team).map(pl=>{ const g = sch.find(z=>z.home===pl.team || z.away===pl.team); if(!g) return null; return {player_id:pl.id, team:pl.team, opponent: g.home===pl.team ? g.away : g.home, player:{position:pl.pos}, stats:{pts_ppr:+(pl.pts*(0.5+rnd())).toFixed(1)}}; }).filter(Boolean); }
   return null;
 }
-module.exports = {route};
+
+// serve the built site from disk for http://localhost:8765/... so the tests need no web server
+function serveLocal(r){
+  const fs = require("fs"), path = require("path"), root = path.resolve(__dirname, "..");
+  const pn = decodeURIComponent(new URL(r.request().url()).pathname), f = path.join(root, pn === "/" ? "index.html" : pn);
+  if(!f.startsWith(root) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return r.fulfill({ status: 404, body: "" });
+  const types = { html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", webp: "image/webp", json: "application/json", webmanifest: "application/manifest+json" };
+  return r.fulfill({ status: 200, contentType: types[path.extname(f).slice(1)] || "application/octet-stream", body: fs.readFileSync(f) });
+}
+module.exports = { serveLocal,route};

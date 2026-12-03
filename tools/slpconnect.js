@@ -2,7 +2,7 @@
    and the optional one-tap setup: a fake sleeper.com (sign-in in its storage, a /graphql that answers "me"),
    the helper bookmarklet run on it, the hand-off back (postMessage + ack, the Sleeper tab closes), then the paste path. */
 const { chromium } = require("/opt/npm-tools/node_modules/playwright");
-const { route } = require("./mock.js");
+const { route, serveLocal } = require("./mock.js");
 const OUT = process.argv[2] || "/tmp/shots";
 const TOK = "eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoiMTIzNDU2Nzg5In0.c2lnbmF0dXJlLXRlc3Qtb25seQ";
 (async () => {
@@ -21,7 +21,7 @@ const TOK = "eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoiMTIzNDU2Nzg5In0.c2lnbmF0dXJlLX
       if(b.op === "me") return r.fulfill({ status: tk === TOK ? 200 : 401, contentType: "application/json", headers: {"access-control-allow-origin":"*"}, body: JSON.stringify(tk === TOK ? { data: { me: { user_id: UID, username: "jahswor", display_name: "jahswor" } } } : { error: "Sleeper signed you out", code: "unauthorized" }) });
       return r.fulfill({ status: 422, contentType: "application/json", body: JSON.stringify({ error: "Unable to confirm human. Please use captcha." }) });
     }
-    if(url.hostname === "localhost" && !url.pathname.startsWith("/api/")) return r.continue();
+    if(url.hostname === "localhost" && !url.pathname.startsWith("/api/")) return serveLocal(r);
     let data = route(req.url());
     if(SET && data && url.pathname.includes(`/league/${SET.lid}/matchups/`)) data = data.map(m => m.roster_id === SET.rid ? Object.assign({}, m, {starters: SET.starters}) : m);
     if(data) return r.fulfill({ status: 200, contentType: "application/json", headers: {"access-control-allow-origin":"*"}, body: JSON.stringify(data) });
@@ -85,7 +85,7 @@ const TOK = "eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoiMTIzNDU2Nzg5In0.c2lnbmF0dXJlLX
   await pop2.screenshot({ path: `${OUT}/c04-helper-none.png` });
   // phone: Finish in Sleeper leads, setup tucked away
   const phone = await browser.newContext({ ...require("/opt/npm-tools/node_modules/playwright").devices["iPhone 13"] });
-  await phone.route("**/*", async r => { const u = new URL(r.request().url()); if(u.hostname === "localhost" && !u.pathname.startsWith("/api/")) return r.continue(); const data = route(r.request().url()); return data ? r.fulfill({ status: 200, contentType: "application/json", headers: {"access-control-allow-origin":"*"}, body: JSON.stringify(data) }) : r.fulfill({ status: 404, body: "" }); });
+  await phone.route("**/*", async r => { const u = new URL(r.request().url()); if(u.hostname === "localhost" && !u.pathname.startsWith("/api/")) return serveLocal(r); const data = route(r.request().url()); return data ? r.fulfill({ status: 200, contentType: "application/json", headers: {"access-control-allow-origin":"*"}, body: JSON.stringify(data) }) : r.fulfill({ status: 404, body: "" }); });
   const pp = await phone.newPage(); pp.on("pageerror", e => errs.push("phone pageerror: " + e.message));
   await pp.goto("http://localhost:8765/index.html?home=classic"); await pp.waitForTimeout(1000);
   await pp.fill("#uname", "jahswor"); await pp.click("#connectBtn"); await pp.waitForSelector("#lgbox", { timeout: 25000 }); await pp.waitForTimeout(1200);

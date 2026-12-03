@@ -25,6 +25,9 @@ const RAILX = {
   mode(){ const p = this.pref(); return p === "wide" || p === "slim" ? p : innerWidth >= 1280 ? "wide" : "slim"; },
   open: null, lastAct: null
 };
+// under the wordmark: whose universe this is and where the season stands
+function nvBrandLine(){ const n = (S.results || []).filter(r => r.roster).length;
+  return [S.week ? `Week ${S.week}` : "", n ? `${n} league${n === 1 ? "" : "s"}` : "Command Center"].filter(Boolean).join(" · "); }
 const nvStageOf = id => WSTAGES.findIndex(s => s.tools.includes(id));
 function nvNow(){
   const out = [], c = fixCounts();
@@ -56,7 +59,7 @@ ccRailHTML = function(){
   const defs = toolDefs(), act = ccActive(), v = currentView(), now = weekStage(), wide = RAILX.mode() === "wide";
   if(!RAILX.open) RAILX.open = new Set([now]);
   if(act !== RAILX.lastAct){ RAILX.lastAct = act; const k = nvStageOf(act); if(k >= 0) RAILX.open.add(k); }
-  let h = `<div class="nvtop"><button class="nvhome" data-go="home" aria-label="Home"${v === "home" ? ' aria-current="page"' : ""}>${FFU_MARK(30)}<span class="cl"><b>FFU</b><small>Command Center</small></span></button>
+  let h = `<div class="nvtop"><button class="nvhome" data-go="home" aria-label="Home"${v === "home" ? ' aria-current="page"' : ""}><span class="nvmark">${FFU_MARK(28)}</span><span class="cl nvbrand"><b>FFU</b><small>${nvBrandLine()}</small></span></button>
     <button class="nvtog" data-railtog="1" aria-label="${wide ? "Collapse" : "Expand"} the menu" data-nvtip="${wide ? "Collapse" : "Expand"} menu|Shortcut: [">${svgI(wide ? "collapse" : "expand", 16)}</button></div>`;
   h += `<button class="nvjump" data-jump="1" aria-label="Jump to any tool, team or league (Command K)" data-nvtip="Jump to…|Any tool, team or league · ⌘K">${svgI("jump", 17)}<span class="cl">Jump to…</span><kbd class="cl">⌘K</kbd></button>`;
   h += `<button class="nvi nvh" style="--h:#46E6F5" data-go="home"${v === "home" ? ' aria-current="page"' : ""} data-nvtip="Home|Your week and your leagues">${svgI("home", 18)}<span class="cl">Home</span></button>`;
@@ -69,7 +72,7 @@ ccRailHTML = function(){
     const open = RAILX.open.has(k), here = s.tools.includes(act);
     const hot = s.tools.reduce((n, id) => n + (id === "fix" ? fixCounts().fix : 0) + (id === "injuries" && nw.some(x => x.id === "injuries") ? nw.find(x => x.id === "injuries").n : 0), 0);
     return `<div class="nvg${open ? " open" : ""}${k === now ? " now" : ""}${here ? " here" : ""}" style="--h:${s.hue}">
-      <button class="nvgh" data-railg="${k}" aria-expanded="${open}" data-nvfly="${k}"><span class="nvgn">${k + 1}</span><span class="cl nvgt">${esc(s.name)}</span>${k === now ? `<em class="cl">Now</em>` : ""}${hot ? `<span class="nvb l-crit">${hot}</span>` : ""}<i class="nvchev cl" aria-hidden="true"></i></button>
+      <button class="nvgh" data-railg="${k}" aria-expanded="${open}" data-nvfly="${k}"><span class="nvgn">${k + 1}</span><span class="cl nvgt">${esc(s.name)}</span>${k === now ? `<em class="cl">Now</em>` : ""}${hot ? `<i class="nvdot" title="${hot} need${hot === 1 ? "s" : ""} you" aria-label="${hot} need${hot === 1 ? "s" : ""} you"></i>` : ""}<i class="nvchev cl" aria-hidden="true"></i></button>
       <div class="nvgl" role="group" aria-label="${esc(s.name)}">${s.tools.map(id => nvTool(id, defs, s.hue, act)).join("")}</div></div>`;
   }).join("");
   // leagues that need a decision

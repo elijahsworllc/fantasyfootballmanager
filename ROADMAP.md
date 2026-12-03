@@ -275,6 +275,13 @@ Decision: FFU's own market values, built from trades in our users' leagues, repl
 - **Rail V5** (`src/nav.js`, `src/nav.css`): wide with labels (default from 1280px) or slim icons with flyouts; « button or the [ key switches, remembered per device; no hover expansion. Jump to… (⌘K), Home, Right now (lineups to fix, injured starters, live, offers waiting, deadlines closing), the tools in the five Week Path stages (today's stage open and marked Now, the stage of the current screen opens itself), leagues that need a decision (middle teams and lineups to fix) with All leagues to the panel, Settings.
 - Tests: `run.js`, `auth.js`, `slpconnect.js` wait for the leagues panel; `MOCK_LEAGUES=N` in `tools/mock.js` adds leagues; `tools/look.js` takes desktop/phone screenshots.
 
+## Polish pass from the circled screenshot (Dec 2, 2026, `src/polish.js`, `src/polish.css`)
+- Rail: logo tile + "Week N · N leagues" under FFU; softer count pills; stage headers show a dot instead of repeating Right now's counts.
+- Ask bar: one calm field with an "Ask" label and a / hint (no animated border, scanlines or sheen).
+- Crystal ball: a three-step guide (tool → players → tap or flick the ball) that follows your progress; a plain tap on the ball asks once ready.
+- Right column: Next lock with countdown, ready bar and Fix button; First moves for middle teams (off Home); Value movers explained (value now, change, leagues; tap for where he's rostered); Trade deadlines closing; Biggest exposures.
+- Tests serve the built site from disk (`serveLocal` in `tools/mock.js`), no web server needed.
+
 ## Next up (proposed order)
 1. **Payout spots per league** — read payouts from the league's early chat/description, or a per-league override, so bubble risk means "one spot out of the money."
 2. **Market data beyond your leagues** — FantasyCalc trade database (needs permission for commercial use) or our own crawl of public Sleeper dynasty leagues for comps.
