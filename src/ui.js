@@ -394,7 +394,7 @@ function recHTML(L, ev, mode, i){
   const fair = Math.abs(diff) < .05 ? "Fair" : diff > 0 ? `You win +${Math.round(diff*100)}%` : `Overpay ${Math.round(-diff*100)}%`;
   const line = x => `${esc(x.name)} <span class="sub">${x.pos === "PICK" ? "pick" : x.pos}${x.age ? " · "+Math.floor(x.age) : ""}</span>`;
   const title = mode === "buy" ? `Upgrade: get ${ev.get[0].name}` : `Sell ${ev.give[0].name} for the future`;
-  const imp = (ev.eq ? [`Title equity <b>${eqTxt(ev.eq.total)}</b>`] : []).concat(mode === "buy"
+  const imp = (ev.eq ? [`Title equity <b>${eqTxt(ev.eq.total)}</b>`] : []).concat(ev.eqTh ? [`${esc(themLine(ev))}${winWin(ev) ? " · <b>win-win</b>" : ""}`] : []).concat(mode === "buy"
     ? [`Playoffs <b>${pct(ev.me.po0)} → ${pct(ev.me.po1)}</b>`, `Title <b>${pct(ev.me.t0)} → ${pct(ev.me.t1)}</b>`, `Lineup <b>${sgn(ev.dMe)}</b> pts/wk`]
     : [`Future value <b>${sgn((ev.me.y1-ev.me.y0)/Math.max(ev.me.y0,1)*100,0)}%</b>`, `Future rank <b>${ord(ev.me.f0)} → ${ord(ev.me.f1)}</b>`, `Playoffs <b>${pct(ev.me.po0)} → ${pct(ev.me.po1)}</b>`]);
   const a = ev.act || {}, activity = a.moves ? `${a.trades} trade${a.trades===1?"":"s"} this season, last move ${ago(a.last)}` : "no trades or moves this season";
