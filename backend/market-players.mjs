@@ -4,7 +4,7 @@
 // and remembered by that id. Polymarket player props are matched by the name in the market and the two teams
 // in the event slug (nfl-ne-det-2026-11-15…). D/ST markets map to Sleeper's team defense id (e.g. "LAC").
 //
-// players.json (in the history branch): { updated, kalshi: {kalshiId: {sleeper, name, team, how}},
+// players.json (in the private store, history/players.json): { updated, kalshi: {kalshiId: {sleeper, name, team, how}},
 //   poly: {marketId: {sleeper, name, how}}, unmatched: {key: {name, teams, source, seen}} }
 
 // Kalshi and Polymarket team codes → Sleeper's
