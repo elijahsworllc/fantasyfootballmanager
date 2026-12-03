@@ -1,0 +1,36 @@
+name: Weekly backup
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "15 10 * * 3"   # Wednesdays about 5am New York time
+permissions:
+  contents: read
+concurrency:
+  group: backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Back up user tables to the private store
+        env:
+          OUT_FILE: backup.json.gz
+        run: node backend/backup.mjs
+      # The repo is public, so the off-site copy is encrypted with the store secret before it becomes an artifact.
+      # Restore: openssl enc -d -aes-256-cbc -pbkdf2 -pass env:CACHE_PASS -in backup.bin | gunzip
+      - name: Encrypt the off-site copy
+        env:
+          CACHE_PASS: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:CACHE_PASS -in backup.json.gz -out backup.bin && rm backup.json.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ffu-backup
+          path: backup.bin
+          retention-days: 30
