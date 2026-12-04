@@ -1,7 +1,6 @@
 name: Weekly audit
 on:
-  schedule:
-    - cron: "40 13 * * 2"   # Tuesdays about 8:40am New York time, after Monday night's game and the nightly data
+  # Started Tuesdays 13:40 UTC (about 8:40am New York) by the job clock (clock.yml), after Monday night's game and the nightly data.
   workflow_dispatch:
   push:
     branches: [main]

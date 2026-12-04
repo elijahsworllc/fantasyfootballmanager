@@ -288,6 +288,12 @@ Decision: FFU's own market values, built from trades in our users' leagues, repl
 - Data API: `src=index` rows are served by default; the attribution switches to the Index wording when most rows come from it. Developers page updated.
 - Not part of this: the app's own trade values still use market × in-house factor; switching those is a separate step once the API has run on the Index.
 
+## Market projections and Market Watch (Nov 30, 2026)
+- **Odds → expected stats** (`backend/market-proj.mjs`, run hourly by the price recorder): Kalshi and Polymarket list many thresholds per player and stat; each price is P(stat > line), so together they trace the player's survival curve. Expected value = area under it (counts: Σ P(≥k)); floor/ceiling = 10th/90th percentiles; bonus stats (100-yard games etc.) = the curve at the line. Monotone fix (pool-adjacent-violators), exponential tails at both ends, a normal/Poisson shape when only one line exists. Only real two-sided books count, weighted by tightness: Polymarket prop books are often empty (bid 0 / ask 1) and are skipped. Team implied points and Kalshi win odds per game. Nov 30 check on Panthers–Bucs: Mayfield 201 pass yds, McMillan 4.9 rec / 60 yds, TB 23.7–20.0, 63.5% to win.
+- **Frozen at kickoff**: `proj/<season>-w<week>.json` (private store, `history/proj/`) updates each run until a player's game starts, then keeps the closing line, with Sleeper's projection frozen at the same moment.
+- **Scorecard** (`backend/market-score.mjs`): 8 hours after a week's last kickoff, both projections are scored against Sleeper's actual stats (full PPR, half, standard): average miss, how often the market was closer, and start/sit pairs ordered right at each position. `proj/scorecard.json` keeps the running record.
+- **In the app** (`src/ui21.js`, `/api/app/proj`): pinfo() blends market stats into Sleeper's stat projection (market replaces what it covers, Sleeper fills the rest; correlated stats like first downs and targets scale along; rushing + receiving TDs split by Sleeper's ratio) and scores it in each league's rules, with a 10th–90th range. **Market Watch** (Game day; tool id `odds`, because `market` is already the Trade market): your players where the markets disagree with Sleeper, everyone else with a line, implied scores for every priced game, the track record, and a "Projections used for lineups: Sleeper / Market (beta)" switch. Default stays Sleeper until the scorecard shows the market is closer; with Market on, weather and questionable factors aren't applied on top (the prices already include them). Ask bar: odds / betting / props / vegas questions open it. Test: `tools/market.js`.
+
 ## Next up (proposed order)
 1. **Payout spots per league** — read payouts from the league's early chat/description, or a per-league override, so bubble risk means "one spot out of the money."
 2. **Market data beyond your leagues** — FantasyCalc trade database (needs permission for commercial use) or our own crawl of public Sleeper dynasty leagues for comps.
@@ -379,3 +385,14 @@ User direction: partner fit belongs inside First move / Other path; the engine m
 - **Partner history in accept odds** (`partnerFit` → `acceptance`), "why them" on every trade, deal shape and fit logged for grading.
 - **Injury tags = expected weeks missed** (`OUT_WEEKS`, `availShare`): IR/PUP 4 games, Out ~1, playoff weeks weighted 1.5×; healthy rate from a projection a month out when hurt now. Replaces counting IR starters as zero for the season.
 - **Cards show only what decides it:** the trade, "With <team> · why them", "You: <one result> · Them: <one result>", and Likely yes / Worth a try / Long shot. Title equity and accept-odds percentages left the UI. Verdicts are one sentence that matches the first move; trade capital shows only the pieces for your path (max four).
+
+## Job clock (Dec 4, 2026)
+GitHub ran this repo's scheduled workflows hours late or skipped them (Nov 30–Dec 4: the hourly price recorder ran about 3 times a day, the 5am nightly after 5pm). The data jobs no longer use `schedule`. `.github/workflows/clock.yml` runs `backend/clock.mjs`, which stays running in one Actions job and starts each job at its time with `workflow_dispatch`:
+- prices every hour at :07, plus :37 on Sun/Mon/Thu/Fri UTC;
+- alerts every 15 minutes on Sun/Mon/Thu UTC, with `test=false`;
+- crawl at :11 every 4 hours from 02 UTC;
+- nightly at 09:20;
+- audit Tuesday 13:40;
+- backup Wednesday 10:15.
+
+It skips a job that already ran since its slot (a push or manual run), starts a missed one late within a grace window, and before GitHub's 6-hour job limit queues its own next run. A clock schedule every 2 hours only restarts it if a hand-over is ever lost. Free on a public repo: one runner, always busy.

@@ -1,7 +1,6 @@
 name: Nightly market data
 on:
-  schedule:
-    - cron: "20 9 * * *"   # about 5am New York time, after overnight waivers
+  # Started daily at 09:20 UTC (about 5am New York, after overnight waivers) by the job clock (clock.yml).
   workflow_dispatch:
   push:
     branches: [main]

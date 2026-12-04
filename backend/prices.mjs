@@ -8,6 +8,9 @@
 //   polymarket/YYYY-MM-DD/HHMM.ndjson.gz   first line {"ts":...}, then [marketId, bestBid, bestAsk, last, yesPrice, volume, liquidity]
 //   polymarket/YYYY-MM-DD/HHMM.meta.ndjson.gz
 //   players.json                           market player → Sleeper player id (backend/market-players.mjs)
+//   proj/<season>-w<week>.json             market projections per player, frozen at kickoff (backend/market-proj.mjs),
+//                                          with Sleeper's projection frozen at the same moment
+//   proj/<season>-w<week>.score.json       the week graded against actual stats; proj/scorecard.json the running record
 // Kalshi prices are in cents (0-100). Polymarket prices are in tenths of a cent (0-1000).
 // STATE_FILE holds the last price seen per market; it is kept in the Actions cache, not in git.
 // If it is missing, the run simply writes a full snapshot.
@@ -15,6 +18,8 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { indexSleeper, updateMapping, needsLookup } from "./market-players.mjs";
+import { build as buildProj, mergeWeek } from "./market-proj.mjs";
+import { grade, combine } from "./market-score.mjs";
 
 const KALSHI = "https://api.elections.kalshi.com/trade-api/v2";
 const GAMMA = "https://gamma-api.polymarket.com";
@@ -155,7 +160,7 @@ export async function run({ now = new Date() } = {}) {
   const day = now.toISOString().slice(0, 10), hhmm = now.toISOString().slice(11, 16).replace(":", "");
   const ts = Math.floor(now.getTime() / 1000);
   const summary = {};
-  let allK = [], allP = [];
+  let allK = [], allP = [], rawK = [], rawP = [], map = {};
 
   // Kalshi
   try {
@@ -164,7 +169,7 @@ export async function run({ now = new Date() } = {}) {
     const prev = state.kalshi || {};
     const { next, changed } = diff(markets.map(kalshiRow), prev);
     const fresh = markets.filter(m => !(m.ticker in prev)).map(kalshiMeta);
-    allK = markets.map(kalshiMeta);
+    allK = markets.map(kalshiMeta); rawK = markets;
     if (changed.length) writeGz(path.join(OUT_DIR, "kalshi", day, `${hhmm}.ndjson.gz`), [{ ts }, ...changed]);
     if (fresh.length) writeGz(path.join(OUT_DIR, "kalshi", day, `${hhmm}.meta.ndjson.gz`), fresh);
     state.kalshi = next;
@@ -178,7 +183,7 @@ export async function run({ now = new Date() } = {}) {
     const prev = state.poly || {};
     const { next, changed } = diff(markets.map(polyRow), prev);
     const fresh = markets.filter(m => !(String(m.id) in prev)).map(polyMeta);
-    allP = markets.map(polyMeta);
+    allP = markets.map(polyMeta); rawP = markets;
     if (changed.length) writeGz(path.join(OUT_DIR, "polymarket", day, `${hhmm}.ndjson.gz`), [{ ts }, ...changed]);
     if (fresh.length) writeGz(path.join(OUT_DIR, "polymarket", day, `${hhmm}.meta.ndjson.gz`), fresh);
     state.poly = next;
@@ -189,7 +194,7 @@ export async function run({ now = new Date() } = {}) {
   // Match new market players to Sleeper ids (downloads Sleeper's player list only when someone new shows up)
   try {
     const file = path.join(OUT_DIR, "players.json");
-    const map = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+    map = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
     // all open markets, not only new ones, so a run whose player-list download failed is retried next time
     const meta = { kalshiMeta: allK, polyMeta: allP };
     if (needsLookup(map, meta, now.toISOString())) {
@@ -200,6 +205,44 @@ export async function run({ now = new Date() } = {}) {
       summary.players = { ...r, kalshi: Object.keys(map.kalshi || {}).length, polymarket: Object.keys(map.poly || {}).length };
     } else summary.players = { added: 0 };
   } catch (e) { summary.players = { error: String(e.message || e) }; }
+
+  // Market projections for every week with open markets; each player's line freezes at kickoff
+  try {
+    const st = await getJSON("https://api.sleeper.app/v1/state/nfl"), season = st.season;
+    const schedule = await getJSON(`https://api.sleeper.app/schedule/nfl/regular/${season}`);
+    const weeks = buildProj({ kalshi: rawK, poly: rawP, map, schedule, now: now.getTime() });
+    summary.projections = {};
+    const SL_KEYS = ["pass_yd","pass_td","pass_int","pass_cmp","pass_att","rush_yd","rush_att","rush_td","rec","rec_yd","rec_td","rec_tgt","fum_lost","pass_2pt","rush_2pt","rec_2pt"];
+    for (const [wk, cur] of Object.entries(weeks)) {
+      // Sleeper's projection for the same players at the same moment, so the scorecard compares like with like
+      const sp = await getJSON(`https://api.sleeper.app/projections/nfl/${season}/${wk}?season_type=regular&position[]=QB&position[]=RB&position[]=WR&position[]=TE`).catch(() => []);
+      const sl = new Map((Array.isArray(sp) ? sp : []).map(e => [String(e.player_id), e]));
+      for (const [sid, p] of Object.entries(cur.players)) { const e = sl.get(sid); if (!e) continue;
+        p.pos = (e.player || {}).position || null; p.sl = Object.fromEntries(SL_KEYS.filter(k => (e.stats || {})[k] != null).map(k => [k, e.stats[k]])); }
+      const file = path.join(OUT_DIR, "proj", `${season}-w${wk}.json`);
+      const prev = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+      const next = { built: now.toISOString(), season: +season, week: +wk, ...mergeWeek(prev, cur, now.getTime()) };
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, JSON.stringify(next));
+      summary.projections[wk] = { players: Object.keys(next.players).length, teams: Object.keys(next.teams).length };
+    }
+  } catch (e) { summary.projections = { error: String(e.message || e) }; }
+
+  // Grade finished weeks (every line frozen for 8+ hours) once, against Sleeper's actual stats
+  try {
+    const dir = path.join(OUT_DIR, "proj"), graded = [];
+    for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /^\d{4}-w\d+\.json$/.test(f)).sort() : []) {
+      const scoreFile = path.join(dir, f.replace(".json", ".score.json"));
+      const wk = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")), kicks = Object.values(wk.players || {}).map(p => p.kick || 0);
+      if (!fs.existsSync(scoreFile) && kicks.length && Math.max(...kicks) < now.getTime() - 8 * 3600e3) {
+        let act = await getJSON(`https://api.sleeper.app/stats/nfl/${wk.season}/${wk.week}?season_type=regular`).catch(() => null);
+        if (act && !Array.isArray(act)) act = Object.entries(act).map(([player_id, stats]) => ({ player_id, stats }));
+        if (act && act.length) { fs.writeFileSync(scoreFile, JSON.stringify(grade(wk, act))); summary.graded = (summary.graded || []).concat(wk.week); }
+      }
+      if (fs.existsSync(scoreFile)) graded.push(JSON.parse(fs.readFileSync(scoreFile, "utf8")));
+    }
+    if (summary.graded) fs.writeFileSync(path.join(dir, "scorecard.json"), JSON.stringify({ built: now.toISOString(), ...combine(graded), byWeek: graded }));
+  } catch (e) { summary.graded = { error: String(e.message || e) }; }
 
   fs.writeFileSync(STATE_FILE, JSON.stringify(state));
   console.log(JSON.stringify(summary));
