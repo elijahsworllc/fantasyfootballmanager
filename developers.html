@@ -78,7 +78,7 @@ a{color:var(--cyan)}
 
   <h2>Endpoints</h2>
   <div class="card"><div class="ep"><b>GET</b><code>/api/v1/values?shape=sf|oneqb</code></div>
-    <p style="margin-top:8px">Today's FFU value for every player and pick. Optional <code>day=YYYY-MM-DD</code> for a past day; <code>src=trades,market</code> (default) filters by how each value was set.</p>
+    <p style="margin-top:8px">Today's FFU value for every player and pick. Optional <code>day=YYYY-MM-DD</code> for a past day; <code>src=index,trades,market</code> (default) filters by how each value was set: <code>index</code> fitted only on real trades (the FFU Index), <code>trades</code> market price adjusted by 5+ real trades, <code>market</code> market price, <code>experts</code> expert value for players the market doesn't price.</p>
     <pre>{ "meta": { "day": "2026-11-23", "shape": "sf", "count": 671 },
   "data": [ { "asset": "9221", "ffu": 10912, "market": 10751, "factor": 1.015, "n": 214, "src": "trades" }, … ] }</pre></div>
   <div class="card"><div class="ep"><b>GET</b><code>/api/v1/players/{sleeperId}?shape=sf&amp;days=90</code></div><p style="margin-top:8px">One player's daily FFU value history, newest first.</p></div>
@@ -107,7 +107,7 @@ a{color:var(--cyan)}
     <li>The data is provided as is, without guarantees. Values are estimates, not advice.</li>
     <li>We can change limits, fields or these terms with notice, and revoke keys that break them.</li>
   </ul></div>
-<footer style="margin:32px 0 0;padding-top:16px;border-top:1px solid rgba(170,190,255,.12);font-size:12.5px;color:#6F7C8A;text-align:center;line-height:1.5"><p style="margin:0 0 6px"><a href="/">Fantasy Football Universe</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p><p style="margin:0">Independent and not affiliated with or endorsed by the NFL, NFLPA, Sleeper, ESPN or FantasyCalc.</p></footer>
+<footer style="margin:32px 0 0;padding-top:16px;border-top:1px solid rgba(170,190,255,.12);font-size:12.5px;color:#6F7C8A;text-align:center;line-height:1.5"><p style="margin:0 0 6px"><a href="/">Fantasy Football Universe</a> · <a href="/waitlist">Waitlist</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p><p style="margin:0">Independent and not affiliated with or endorsed by the NFL, NFLPA, Sleeper, ESPN or FantasyCalc.</p></footer>
 </main>
 <script>
 const f = document.getElementById("signup"), msg = document.getElementById("signupMsg");

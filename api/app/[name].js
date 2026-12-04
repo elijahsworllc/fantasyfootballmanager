@@ -6,10 +6,12 @@ const H = {
   inhouse: require("../_lib/app/inhouse.js"),  // GET  in-house value factors
   managers: require("../_lib/app/managers.js"),// POST league-mate trade profiles
   market: require("../_lib/app/market.js"),    // GET  nightly transaction cache
+  proj: require("../_lib/app/proj.js"),        // GET  market projections for a week (private store)
   pulse: require("../_lib/app/pulse.js"),      // GET  trades in the last 24 hours, 7-day trade counts
   signals: require("../_lib/app/signals.js"),  // GET  market signals per player (Index trend, recent trade comps)
   flags: require("../_lib/app/flags.js"),      // POST self-check flags for the weekly audit
-  report: require("../_lib/app/report.js")     // GET  the weekly audit as a page (owner link from the phone alert)
+  report: require("../_lib/app/report.js"),    // GET  the weekly audit as a page (owner link from the phone alert)
+  waitlist: require("../_lib/app/waitlist.js")  // POST join the launch waitlist
 };
 module.exports = (req, res) => {
   const h = H[String((req.query || {}).name || "")];
