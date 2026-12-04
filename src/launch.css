@@ -1,0 +1,10 @@
+/* launch basics: legal footer and the Report a problem sheet (src/launch.js) */
+.ffoot{margin:22px 0 6px;padding-top:16px;border-top:1px solid var(--hair);font-size:12.5px;color:var(--ink-3);text-align:center}
+.ffoot nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-bottom:8px}
+.ffoot nav a,.ffoot nav button{color:var(--ink-2);font-weight:500;background:none;border:0;padding:0;font-size:12.5px}
+.ffoot nav a:hover,.ffoot nav button:hover{color:var(--ink)}
+.ffoot p{margin:4px auto;max-width:520px;line-height:1.45}.ffoot .c{opacity:.75}
+.fflinks{color:var(--ink-3)}.fflinks a{color:var(--cyan)}
+.ffrtext{width:100%;min-height:110px;border-radius:12px;border:1px solid var(--hair-3);background:rgba(6,10,22,.6);color:var(--ink);padding:10px 12px;font:inherit;resize:vertical}
+.ffrchk{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--ink-2)}
+.ffrbtns{display:flex;gap:10px}.ffrbtns button{flex:1;justify-content:center;text-align:center}

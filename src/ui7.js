@@ -404,7 +404,7 @@ function whyPlayer(a, b){
   if(f.src === "dp"){
     const rows = [{k:"Market value", v:"None yet", n:"FantasyCalc doesn't price him yet: not enough trades. Without a stand-in he'd count as 0."},
       {k:"Expert value", v:n0(dpx.v), n:`DynastyProcess value ${n0(dpx.raw)}, built from FantasyPros expert consensus rankings${dpDate}, converted to this league's market scale by rank: an expert value maps to the market value of the player at the same spot in the overlap.${ecrTxt(dpx)}`}];
-    const wk0 = ppw(a.id, lg, {}); rows.push({k:"In this league", v: wk0 ? `${fmt(wk0)} pts/wk` : "–", n:"Projected weekly points with this league's scoring. Not part of the trade value."});
+    const wk0 = ppw(a.id, lg, {}); rows.push({k:"In this league", v: wk0 ? `${fmt(wk0)} pts/wk` : "–", n:"Rest-of-season points per week with this league's scoring, counting expected weeks out for injuries. Not part of the trade value."});
     if(a.slot) rows.push({k:"Roster spot", v:a.slot, n: a.slot === "Taxi" ? "On a taxi squad: full value in the trade." : "On injured reserve: full value in the trade."});
     rows.push({k:"Used in the calculator", v:n0(a.v), total:true, n:"The expert value, until the market prices him. No in-house adjustment: that needs a market price to adjust."});
     return rows;

@@ -2,7 +2,7 @@
 // Snapshots every open NFL market on Kalshi and the fantasy-relevant NFL game markets on Polymarket,
 // and writes only the prices that changed since the previous run, so a season of history stays small.
 //
-// Output (OUT_DIR, the `history` branch):
+// Output (OUT_DIR; backend/history.mjs stores it privately in the Supabase bucket under history/):
 //   kalshi/YYYY-MM-DD/HHMM.ndjson.gz       first line {"ts":...}, then [ticker, yesBid, yesAsk, last, volume, openInterest]
 //   kalshi/YYYY-MM-DD/HHMM.meta.ndjson.gz  one object per market seen for the first time (title, strike, game time, ...)
 //   polymarket/YYYY-MM-DD/HHMM.ndjson.gz   first line {"ts":...}, then [marketId, bestBid, bestAsk, last, yesPrice, volume, liquidity]
@@ -19,7 +19,7 @@ import { indexSleeper, updateMapping, needsLookup } from "./market-players.mjs";
 const KALSHI = "https://api.elections.kalshi.com/trade-api/v2";
 const GAMMA = "https://gamma-api.polymarket.com";
 const POLY_NFL_SERIES = process.env.POLY_NFL_SERIES || "12185";
-const OUT_DIR = process.env.OUT_DIR || "history";
+const OUT_DIR = process.env.OUT_DIR || "hist";
 const STATE_FILE = process.env.STATE_FILE || ".prices-state.json";
 
 // Polymarket market types worth keeping for fantasy: game lines, team scoring and player props.

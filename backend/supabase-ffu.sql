@@ -139,3 +139,19 @@ revoke all on function public.ffu_api_hit(text) from public, anon, authenticated
 -- To issue a key (keep the plain key; only its hash is stored):
 --   insert into public.api_keys (key_hash, owner, plan, daily_limit)
 --   values (encode(sha256('ffu_live_PASTE_A_LONG_RANDOM_STRING'::bytea), 'hex'), 'Partner name', 'trial', 1000);
+
+-- Self-check flags from the app (Dec 2, 2026): what the engine flagged before a manager saw it, for the weekly audit.
+-- No names or user ids. Written by /api/app/flags with the secret key; read by backend/audit.mjs.
+create table if not exists public.ffu_flags (
+  id bigserial primary key,
+  day date not null default current_date,
+  lid text not null,
+  k text not null,
+  pid text not null default '',
+  season int, week int, shape text, league_type int,
+  team jsonb, x jsonb, v text,
+  created_at timestamptz not null default now(),
+  unique (day, lid, k, pid)
+);
+create index if not exists ffu_flags_day on public.ffu_flags (day);
+alter table public.ffu_flags enable row level security;   -- no policies: only the secret key reads or writes
