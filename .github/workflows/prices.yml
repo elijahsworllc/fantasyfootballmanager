@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["backend/prices.mjs", "backend/market-players.mjs", "backend/history.mjs", ".github/workflows/prices.yml"]
+    paths: ["backend/prices.mjs", "backend/market-players.mjs", "backend/market-proj.mjs", "backend/market-score.mjs", "backend/history.mjs", ".github/workflows/prices.yml"]
 permissions:
   contents: read
 concurrency:
