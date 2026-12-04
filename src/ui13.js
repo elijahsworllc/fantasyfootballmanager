@@ -534,6 +534,7 @@ function viewOptimizer(){
     return h + (S.dirError ? `<div class="err">${esc(S.dirError)}</div>` : `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>${esc(S.dirPhase || "Simulating every season")} · ${Math.round((S.dirProgress || 0)*100)}%</div><div class="skel" aria-hidden="true"><i style="height:120px"></i><i style="height:220px"></i></div>`); }
   const all = optAllLeagues(), nRed = all.filter(optRedraft).length, nDyn = all.length - nRed;
   if(optMode() === "red" && !nRed) store.set("optMode", "dyn");
+  else if(optMode() !== "red" && !nDyn && nRed) store.set("optMode", "red");   // redraft-only accounts land on their redraft leagues
   const Ls = optLeagues(), openLs = Ls.filter(x=>leagueOpen(x).ok);   // Sleeper's league order (ui16.js), open leagues only
   if(!Ls.length) return h + `<div class="empty">${all.length ? `No ${optMode() === "red" ? "redraft" : "dynasty or keeper"} leagues in season.` : "No in-season leagues with enough roster data yet."}</div>`;
   if(!OPT.lid || !Ls.some(x=>x.lg.league_id === OPT.lid)) OPT.lid = (openLs[0] || Ls[0]).lg.league_id;
