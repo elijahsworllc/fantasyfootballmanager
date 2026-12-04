@@ -419,7 +419,7 @@ const ICON = {
   brief:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" stroke="#C9B8FF" stroke-width="1.7"/><path d="M14 3v5h5" stroke="#C9B8FF" stroke-width="1.7"/><path d="M9 13h7M9 17h5" stroke="#8FEAF5" stroke-width="1.7"/></svg>`
 };
 const LOGO = `<svg class="ffum" width="44" height="44" viewBox="0 0 120 120" aria-hidden="true"><use href="#ffu-lite"/></svg>`;
-const brandRow = spin => `<div class="brandrow">${spin ? LOGO.replace('class="ffum"', 'class="ffum spin"') : LOGO}<span class="wm"><span class="a">Command</span> <span class="b">Center</span></span></div>`;
+const brandRow = spin => `<div class="brandrow">${spin ? LOGO.replace('class="ffum"', 'class="ffum spin"') : LOGO}<span class="holo"><span class="hl">Fantasy Football Universe</span></span></div>`;
 
 function viewConnect(){
   return `<section class="connect">${brandRow()}
@@ -441,7 +441,7 @@ function viewConnect(){
 function viewLoading(){
   return `<section class="connect scan">${brandRow(true)}
     <div class="orbwrap${S.arrive ? " arrive" : ""}">${orbCanvas(220)}</div>
-    <div><div class="sub">Welcome${S.displayName ? ", <b style=\"color:var(--ink)\">"+esc(S.displayName)+"</b>" : ""}</div><h1 class="h1" style="text-align:left;font-size:40px">Building your command center…</h1></div>
+    <div><div class="sub">Welcome${S.displayName ? ", <b style=\"color:var(--ink)\">"+esc(S.displayName)+"</b>" : ""}</div><h1 class="h1" style="text-align:left;font-size:40px">Building your universe…</h1></div>
     <div style="display:flex;align-items:baseline;gap:10px"><span class="bignum" id="scanN">0</span><span class="sub">of <span id="scanT">your</span> leagues scanned</span></div>
     <div class="bar" id="scanBar"><i></i></div>
     <div class="lab">Just scanned</div><div class="log" id="scanLog"></div></section>`;

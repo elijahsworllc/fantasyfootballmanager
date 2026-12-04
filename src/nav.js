@@ -27,7 +27,7 @@ const RAILX = {
 };
 // under the wordmark: whose universe this is and where the season stands
 function nvBrandLine(){ const n = (S.results || []).filter(r => r.roster).length;
-  return [S.week ? `Week ${S.week}` : "", n ? `${n} league${n === 1 ? "" : "s"}` : "Command Center"].filter(Boolean).join(" · "); }
+  return [S.week ? `Week ${S.week}` : "", n ? `${n} league${n === 1 ? "" : "s"}` : "Fantasy Football Universe"].filter(Boolean).join(" · "); }
 const nvStageOf = id => WSTAGES.findIndex(s => s.tools.includes(id));
 function nvNow(){
   const out = [], c = fixCounts();

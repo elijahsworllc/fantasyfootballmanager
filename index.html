@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#05070F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Command Center">
+<meta name="apple-mobile-web-app-title" content="FFU">
 <title>Fantasy Football Universe | Lineups, Trades &amp; Alerts for Sleeper</title>
 <meta name="description" content="Scan every Sleeper league at once. Fix lineups before kickoff, find fair trades backed by real trade data, and get injury alerts on your phone. Free.">
 <link rel="canonical" href="https://fantasyfootballuniverse.com/">
@@ -1893,6 +1893,11 @@ body .top .askbar input::placeholder{color:#8F98BA}
 .ffrtext{width:100%;min-height:110px;border-radius:12px;border:1px solid var(--hair-3);background:rgba(6,10,22,.6);color:var(--ink);padding:10px 12px;font:inherit;resize:vertical}
 .ffrchk{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--ink-2)}
 .ffrbtns{display:flex;gap:10px}.ffrbtns button{flex:1;justify-content:center;text-align:center}
+
+/* welcome and loading screens: the same hologram wordmark as the header, sized to fit beside the logo */
+.connect .brandrow{min-width:0}
+.connect .brandrow .holo{min-width:0}
+.connect .brandrow .holo .hl{font-size:clamp(14px,calc((100vw - 96px) / 15),34px)}
 </style>
 </head>
 <body>
@@ -3957,7 +3962,7 @@ const ICON = {
   brief:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" stroke="#C9B8FF" stroke-width="1.7"/><path d="M14 3v5h5" stroke="#C9B8FF" stroke-width="1.7"/><path d="M9 13h7M9 17h5" stroke="#8FEAF5" stroke-width="1.7"/></svg>`
 };
 const LOGO = `<svg class="ffum" width="44" height="44" viewBox="0 0 120 120" aria-hidden="true"><use href="#ffu-lite"/></svg>`;
-const brandRow = spin => `<div class="brandrow">${spin ? LOGO.replace('class="ffum"', 'class="ffum spin"') : LOGO}<span class="wm"><span class="a">Command</span> <span class="b">Center</span></span></div>`;
+const brandRow = spin => `<div class="brandrow">${spin ? LOGO.replace('class="ffum"', 'class="ffum spin"') : LOGO}<span class="holo"><span class="hl">Fantasy Football Universe</span></span></div>`;
 
 function viewConnect(){
   return `<section class="connect">${brandRow()}
@@ -3979,7 +3984,7 @@ function viewConnect(){
 function viewLoading(){
   return `<section class="connect scan">${brandRow(true)}
     <div class="orbwrap${S.arrive ? " arrive" : ""}">${orbCanvas(220)}</div>
-    <div><div class="sub">Welcome${S.displayName ? ", <b style=\"color:var(--ink)\">"+esc(S.displayName)+"</b>" : ""}</div><h1 class="h1" style="text-align:left;font-size:40px">Building your command center…</h1></div>
+    <div><div class="sub">Welcome${S.displayName ? ", <b style=\"color:var(--ink)\">"+esc(S.displayName)+"</b>" : ""}</div><h1 class="h1" style="text-align:left;font-size:40px">Building your universe…</h1></div>
     <div style="display:flex;align-items:baseline;gap:10px"><span class="bignum" id="scanN">0</span><span class="sub">of <span id="scanT">your</span> leagues scanned</span></div>
     <div class="bar" id="scanBar"><i></i></div>
     <div class="lab">Just scanned</div><div class="log" id="scanLog"></div></section>`;
@@ -5263,16 +5268,16 @@ async function accSubmit(kind){
       if(kind === "create" && pw.length < 8) throw new Error("Use at least 8 characters for your password.");
       if(kind === "create"){
         const j = await sb("/auth/v1/signup?redirect_to=" + encodeURIComponent(location.origin + location.pathname), {method:"POST", auth:false, body:{...who, password:pw}});
-        if(j && j.access_token){ setSession(j); await accSignedIn("Account created. Your command center now follows you."); return; }
+        if(j && j.access_token){ setSession(j); await accSignedIn("Account created. Your FFU setup now follows you."); return; }
         if(who.phone){ ACC.pendingPhone = who.phone; ACC.sheet = "verify"; ACC.msg = `We texted a 6-digit code to ${who.phone}.`; ACC.msgKind = "info"; }
         else { ACC.sheet = "signin"; ACC.msg = `Almost there: open the link we sent to ${who.email} to confirm, then sign in.`; ACC.msgKind = "info"; }
       } else {
         const j = await sb("/auth/v1/token?grant_type=password", {method:"POST", auth:false, body:{...who, password:pw}});
-        setSession(j); await accSignedIn("Signed in. Your command center is synced."); return;
+        setSession(j); await accSignedIn("Signed in. Your FFU setup is synced."); return;
       }
     } else if(kind === "verify"){
       const j = await sb("/auth/v1/verify", {method:"POST", auth:false, body:{type:"sms", phone: ACC.pendingPhone, token: $("acCode").value.trim()}});
-      setSession(j); await accSignedIn("Phone verified. Your command center now follows you."); return;
+      setSession(j); await accSignedIn("Phone verified. Your FFU setup now follows you."); return;
     } else if(kind === "reset"){
       const who = loginId(idEl.value); if(!who || !who.email) throw new Error("Enter the email on your account.");
       await sb("/auth/v1/recover?redirect_to=" + encodeURIComponent(location.origin + location.pathname), {method:"POST", auth:false, body:{email: who.email}});
@@ -5316,7 +5321,7 @@ function renderSheet(){
   const msg = ACC.msg ? `<div class="acmsg ${ACC.msgKind}" role="${ACC.msgKind === "err" ? "alert" : "status"}">${esc(ACC.msg)}</div>` : "";
   let h = `<div class="sheet-bg" data-acclose="1"></div><section class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="acTitle"><button class="sheet-x" data-acclose="1" aria-label="Close">✕</button>`;
   if(m === "account"){
-    h += `<div class="achead">${LOGO}<div><h2 id="acTitle" class="h2" style="font-size:22px">Your command center</h2><div class="sub">Signed in as <b style="color:var(--ink)">${esc(accName())}</b></div></div></div>
+    h += `<div class="achead">${LOGO}<div><h2 id="acTitle" class="h2" style="font-size:22px">Your FFU account</h2><div class="sub">Signed in as <b style="color:var(--ink)">${esc(accName())}</b></div></div></div>
       <ul class="acperks"><li>Rankings, team directions, done checks and settings sync to this account.</li><li>${ACC.syncedAt ? `Last synced ${ACC.syncedAt.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}.` : "Syncs a moment after every change."}</li></ul>
       ${msg}<button class="cbtn wide" data-acsync="1" ${busy?"disabled":""}>Sync now</button>
       <div class="acrow"><button class="ghost" data-acout="1">Sign out</button><button class="ghost danger" data-acdel="1" ${busy?"disabled":""}>${ACC.delArm ? "Tap again to delete for good" : "Delete account"}</button></div>`;
@@ -5336,7 +5341,7 @@ function renderSheet(){
       <button class="cbtn wide" data-acgo="newpw" ${busy?"disabled":""}>${busy ? "Saving…" : "Save password"}</button>`;
   } else {
     const create = m === "create";
-    h += `<div class="achead">${LOGO}<div><h2 id="acTitle" class="h2" style="font-size:20px">${create ? "Take control of your command center" : "Welcome back"}</h2><div class="sub">${create ? "Free. Your rankings, team directions and settings on every device." : "Sign in to pick up where you left off."}</div></div></div>
+    h += `<div class="achead">${LOGO}<div><h2 id="acTitle" class="h2" style="font-size:20px">${create ? "Create your FFU account" : "Welcome back"}</h2><div class="sub">${create ? "Free. Your rankings, team directions and settings on every device." : "Sign in to pick up where you left off."}</div></div></div>
       <div class="seg" role="tablist" style="--n:2;--i:${create?0:1}"><button role="tab" data-acmode="create" aria-selected="${create}">Create account</button><button role="tab" data-acmode="signin" aria-selected="${!create}">Sign in</button><i aria-hidden="true"></i></div>
       ${msg}
       <label class="lab" for="acId">Email or phone</label><input class="acin" id="acId" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="you@email.com or (555) 123-4567" value="${esc(keep.id)}">
@@ -5398,7 +5403,7 @@ async function accInit(){
     history.replaceState(null, "", location.pathname + location.search);
     try{ ACC.session.user = await sb("/auth/v1/user"); authSave(ACC.session); }catch(_){}
     if(type === "recovery"){ ACC.sheet = "newpw"; ACC.msg = "Choose a new password for " + accName() + "."; ACC.msgKind = "info"; renderSheet(); }
-    else toast("Email confirmed. Your command center now follows you.");
+    else toast("Email confirmed. Your FFU setup now follows you.");
     try{ await pullState(); }catch(_){}
     return;
   }
@@ -5416,7 +5421,7 @@ function renderSettings(){
     <div class="srow"><label for="thr">Flag upgrades worth at least</label><select id="thr">${[0.5,1,1.5,2,3,5].map(v=>`<option value="${v}" ${+S.threshold===v?"selected":""}>${v} pts</option>`).join("")}</select></div>
     <div class="srow"><label for="hd">Hide leagues marked done</label><input type="checkbox" id="hd" ${S.hideDone?"checked":""}></div>
     <div class="srow"><label for="homeSel">Home layout <small style="display:block;color:var(--ink-3)">Week Path keeps tools in a fixed weekly order</small></label><select id="homeSel">${[["week","Week Path: tools in weekly order"],["classic","Classic"],["focus","Focus: up next + top tools"],["launcher","Launcher: tools first"],["hub","League hub: your leagues first"]].map(([v,l])=>`<option value="${v}" ${HOME_V.get()===v?"selected":""}>${l}</option>`).join("")}</select></div>
-    <div class="srow"><label for="lookSel">Look</label><select id="lookSel"><option value="cc" ${store.get("look","cc")!=="classic"?"selected":""}>Command center (photographic sky)</option><option value="classic" ${store.get("look","cc")==="classic"?"selected":""}>Classic</option></select></div>
+    <div class="srow"><label for="lookSel">Look</label><select id="lookSel"><option value="cc" ${store.get("look","cc")!=="classic"?"selected":""}>Universe (photographic sky)</option><option value="classic" ${store.get("look","cc")==="classic"?"selected":""}>Classic</option></select></div>
     <div class="srow"><label for="valSrc">Trade values</label><select id="valSrc"><option value="ffu" ${store.get("valSrc","ffu")==="ffu"?"selected":""}>FFU in-house (from real trades)</option><option value="market" ${store.get("valSrc","ffu")==="market"?"selected":""}>Market only (FantasyCalc)</option></select></div>
     <div class="srow"><label for="adjOn">Price trades by league scoring <small style="display:block;color:var(--ink-3)">Off is recommended: your leagues trade at market prices</small></label><input type="checkbox" id="adjOn" ${store.get("adjPrice", false) ? "checked" : ""}></div>
     <div class="srow"><label for="lkm">Open in Sleeper goes to <small style="display:block;color:var(--ink-3)">Automatic: your team page on sleeper.com</small></label><select id="lkm">${[["auto","Automatic"],["app","Sleeper app (from the link test)"],["web","Sleeper website (team page)"]].map(([v,l])=>`<option value="${v}" ${LINK.pref()===v?"selected":""}>${l}</option>`).join("")}</select></div>
@@ -7870,7 +7875,7 @@ function optAssetRow(a){
   const chips = [];
   if(Math.abs(a.tr) >= .05) chips.push(`<span class="ochip ${a.tr > 0 ? "hot" : "cold"}" title="30-day change in market price">${a.tr > 0 ? "▲" : "▼"} ${Math.round(Math.abs(a.tr)*100)}% 30d</span>`);
   if(a.prod >= .04) chips.push(`<span class="ochip up" title="Recent production lifts his price">Hot</span>`); else if(a.prod <= -.04) chips.push(`<span class="ochip cold" title="Recent production lowers his price">Cold</span>`);
-  if(a.n >= 5) chips.push(`<span class="ochip" title="Real trades behind his FFU Index price">${a.n} trades</span>`);
+  if(a.n >= 5) chips.push(`<span class="ochip" title="Real trades behind his FFU Index price">based on ${a.n.toLocaleString()} trades</span>`);
   const later = a.fwd != null && a.fwd !== a.now ? `<small>later ${onum(a.fwd)}</small>` : "";
   return `<div class="oasset"><span class="t">${esc(optName(a))}<small>${esc(bits.join(" · "))}</small></span><i>${onum(a.now)}${later}</i><span class="sig">${chips.join("")}</span></div>`;
 }
@@ -7908,7 +7913,7 @@ function optSituationHTML(L, r){
   const weak = ["QB","RB","WR","TE"].slice().sort((x, y)=>b.posRank[y] - b.posRank[x]), open = leagueOpen(L);
   return `<section class="glass optcard"><div class="opthd"><div><b class="h2">${esc(L.lg.name)}</b><div class="sub">${esc(b.name)} · ${esc(b.rec)}${red ? " · redraft" : ""}${open.deadline ? ` · trade deadline week ${open.deadline}` : ""}</div></div>
       ${red ? "" : chipSelect("Optimize for", "optdir", [["", `Auto: ${OPT_DIRTXT[M.dir]}`], ["contend","Contend"], ["rebuild","Rebuild"]], set || "")}</div>
-    <div class="optstats"><div><small>Playoff odds</small><b>${pct(M.po)}</b></div><div><small>Title odds</small><b>${pct(M.ti)}</b></div><div><small>Direction</small><b>${esc(OPT_DIRTXT[M.dir])}</b></div><div><small>Weakest spot</small><b>${weak[0]} · ${ord(b.posRank[weak[0]])}</b></div></div>
+    <div class="optstats"><div><small>Playoff odds</small><b>${pct(M.po)}</b></div><div><small>Title odds</small><b>${pct(M.ti)}</b></div><div><small>Direction</small><b>${esc(set || !DIR[me.dir] ? OPT_DIRTXT[M.dir] : DIR[me.dir].label)}</b></div><div><small>Weakest spot</small><b>${weak[0]} · ${ord(b.posRank[weak[0]])}</b></div></div>
     <div class="sub">${M.dir === "Contender" ? "Offers are judged on your title odds first; they may spend later value." : M.dir === "Rebuild" ? "Offers are judged on later value; your four best young players are never offered." : "Offers balance this season's odds and later value."}</div></section>`;
 }
 function optTagsHTML(L, cfg){
@@ -7929,7 +7934,7 @@ function optTagsHTML(L, cfg){
 function viewOptimizer(){
   let h = `<section class="pagehead">${backBtn("trades","Trades")}<h1 class="h1">Trade optimizer</h1><div class="sub">Offers priced on the FFU trade database and the market right now, matched to every league-mate's direction. They lean a little your way, because trading is a numbers game.</div></section>`;
   if(!S.dir){ if(!S.dirLoading && !S.dirError) setTimeout(loadDirection, 0);
-    return h + (S.dirError ? `<div class="err">${esc(S.dirError)}</div>` : `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>${esc(S.dirPhase || "Simulating every season")} · ${Math.round((S.dirProgress || 0)*100)}%</div><div class="skel" aria-hidden="true"><i style="height:120px"></i><i style="height:220px"></i></div>`); }
+    return h + (S.dirError ? `<div class="err">${esc(S.dirError)}</div>` : `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>${typeof lgSimText === "function" ? lgSimText() : esc(S.dirPhase || "Simulating every season")}</div><div class="skel" aria-hidden="true"><i style="height:120px"></i><i style="height:220px"></i></div>`); }
   const all = optAllLeagues(), nRed = all.filter(optRedraft).length, nDyn = all.length - nRed;
   if(optMode() === "red" && !nRed) store.set("optMode", "dyn");
   else if(optMode() !== "red" && !nDyn && nRed) store.set("optMode", "red");   // redraft-only accounts land on their redraft leagues
@@ -8578,7 +8583,7 @@ function twBanner(){
   if(all.length && !open.length) return `<p class="twquiet">Trading is closed in all ${all.length} of your leagues.</p>`;
   if(!soon.length) return "";
   const now = soon.some(x => x.w.urg === "now");
-  return `<details class="twquiet${now ? " now" : ""}"><summary><i aria-hidden="true"></i>${soon.length === 1 ? `${esc(soon[0].name)} closes to trades in ${soon[0].w.left != null ? twLeft(soon[0].w.left) : "this week"}` : `${soon.length} leagues close to trades ${now ? "within 2 days" : "this week"}`}</summary>
+  return `<details class="twquiet${now ? " now" : ""}"><summary><i aria-hidden="true"></i>${soon.length === 1 ? `${esc(soon[0].name)} closes to trades in ${soon[0].w.left != null ? twLeft(soon[0].w.left) : "this week"}` : `${soon.length} leagues stop taking trades ${now ? "within 2 days" : "this week"}`}</summary>
     <div>${soon.map(x => `<button class="twq" data-team="${esc(x.id)}" data-anchor="trades" data-from="trades"><b>${esc(x.name)}</b><span>${x.w.left != null ? twLeft(x.w.left) : "this week"}</span></button>`).join("")}</div></details>`;
 }
 const twClosedList = closed => !closed.length ? "" : `<details class="twclosed"><summary>${closed.length} league${closed.length > 1 ? "s" : ""} closed to trades</summary><div>${closed.map(x => `<span><b>${esc(x.name)}</b> · ${esc(x.w.why)}</span>`).join("")}</div></details>`;
@@ -9582,6 +9587,17 @@ function lgDetailHTML(R, P, dec, cat){
   return h + `</div>`;
 }
 
+// one overall number across the direction build's phases (schedules, then the season sims), kept live by renderStatus
+function lgSimText(){
+  const ph = S.dirPhase || "", p = S.dirProgress || 0;
+  const all = /^Building/.test(ph) ? (S.bpProgress || 0)*.4 : /^Reading/.test(ph) ? .4 : /^Loading every/.test(ph) ? .4 + p*.3 : /^Simulating/.test(ph) ? .7 + p*.3 : 0;
+  return `Simulating seasons ${Math.round(all*100)}%${/^Reading/.test(ph) ? " · reading trades" : ""}`;
+}
+{ const _rs = renderStatus; renderStatus = function(){ _rs.apply(this, arguments); const el = $("lgstatus"); if(el && S.dirLoading){ const t = lgSimText(); if(el.lastChild && el.lastChild.nodeType === 3){ if(el.lastChild.nodeValue !== t) el.lastChild.nodeValue = t; } } }; }
+
+// the side menu counts every league; pre-draft ones have no team to plan yet, so say why the numbers differ
+const lgPreDraft = () => (S.results || []).filter(r => r.roster && r.league && r.league.status === "pre_draft").length;
+
 function leaguesHTML(){
   if(!S.results.length) return "";
   setTimeout(lgWork, 0);
@@ -9594,11 +9610,11 @@ function leaguesHTML(){
   const rows = lgSortRows(all.filter(test[LGP.filt]), s);
   const seg = (k, lab, col) => k !== "all" && !n[k] ? "" : `<button class="lgseg${LGP.filt === k ? " on" : ""}" data-lgf="${k}" style="--lc:${col}" aria-pressed="${LGP.filt === k}"><b>${n[k]}</b><span>${lab}</span></button>`;
   const bar = ["contend", "middle", "rebuild"].map(k => n[k] ? `<i style="flex:${n[k]};background:${LANE[k].col}" title="${n[k]} ${LANE[k].label.toLowerCase()}"></i>` : "").join("");
-  const status = S.dirLoading ? `<span class="lgstatus"><i class="lgspin" aria-hidden="true"></i>Simulating seasons ${Math.round((S.dirProgress || 0) * 100)}%</span>`
+  const status = S.dirLoading ? `<span class="lgstatus" id="lgstatus"><i class="lgspin" aria-hidden="true"></i>${lgSimText()}</span>`
     : S.dir ? (() => { const busy = Object.values(S.dir.leagues).some(L => L.detailBusy); return busy ? `<span class="lgstatus"><i class="lgspin" aria-hidden="true"></i>Finding first moves</span>` : ""; })() : "";
   const more = rows.length > LG_ROWS;
   return `<section class="lgpanel glass" id="myleagues" aria-label="Your leagues">
-    <div class="lghd"><div class="lgtt"><h2 class="h2">Your leagues</h2><span class="sub">${all.length} league${all.length === 1 ? "" : "s"}${n.middle ? ` · <b style="color:${LANE.middle.col}">${n.middle} in the middle</b>` : ""}</span>${status}</div>
+    <div class="lghd"><div class="lgtt"><h2 class="h2">Your leagues</h2><span class="sub">${all.length} league${all.length === 1 ? "" : "s"}${lgPreDraft() ? ` · ${lgPreDraft()} not drafted yet` : ""}${n.middle && S.dir ? ` · <b style="color:${LANE.middle.col}">${n.middle} in the middle</b>` : ""}</span>${status}</div>
       ${chipSelect("Sort", "lgsort", LG_SORTS, s)}</div>
     <div class="lgbar" aria-hidden="true">${bar}</div>
     <div class="lgsegs" role="group" aria-label="Show">${seg("all", "All", "#DCE2F4")}${seg("contend", "Contending", LANE.contend.col)}${seg("middle", "In the middle", LANE.middle.col)}${seg("rebuild", "Rebuilding", LANE.rebuild.col)}${n.issues ? seg("issues", "Lineup issues", "#FF5C7A") : ""}</div>
@@ -9656,7 +9672,7 @@ const RAILX = {
 };
 // under the wordmark: whose universe this is and where the season stands
 function nvBrandLine(){ const n = (S.results || []).filter(r => r.roster).length;
-  return [S.week ? `Week ${S.week}` : "", n ? `${n} league${n === 1 ? "" : "s"}` : "Command Center"].filter(Boolean).join(" · "); }
+  return [S.week ? `Week ${S.week}` : "", n ? `${n} league${n === 1 ? "" : "s"}` : "Fantasy Football Universe"].filter(Boolean).join(" · "); }
 const nvStageOf = id => WSTAGES.findIndex(s => s.tools.includes(id));
 function nvNow(){
   const out = [], c = fixCounts();

@@ -472,7 +472,7 @@ function optAssetRow(a){
   const chips = [];
   if(Math.abs(a.tr) >= .05) chips.push(`<span class="ochip ${a.tr > 0 ? "hot" : "cold"}" title="30-day change in market price">${a.tr > 0 ? "▲" : "▼"} ${Math.round(Math.abs(a.tr)*100)}% 30d</span>`);
   if(a.prod >= .04) chips.push(`<span class="ochip up" title="Recent production lifts his price">Hot</span>`); else if(a.prod <= -.04) chips.push(`<span class="ochip cold" title="Recent production lowers his price">Cold</span>`);
-  if(a.n >= 5) chips.push(`<span class="ochip" title="Real trades behind his FFU Index price">${a.n} trades</span>`);
+  if(a.n >= 5) chips.push(`<span class="ochip" title="Real trades behind his FFU Index price">based on ${a.n.toLocaleString()} trades</span>`);
   const later = a.fwd != null && a.fwd !== a.now ? `<small>later ${onum(a.fwd)}</small>` : "";
   return `<div class="oasset"><span class="t">${esc(optName(a))}<small>${esc(bits.join(" · "))}</small></span><i>${onum(a.now)}${later}</i><span class="sig">${chips.join("")}</span></div>`;
 }
@@ -510,7 +510,7 @@ function optSituationHTML(L, r){
   const weak = ["QB","RB","WR","TE"].slice().sort((x, y)=>b.posRank[y] - b.posRank[x]), open = leagueOpen(L);
   return `<section class="glass optcard"><div class="opthd"><div><b class="h2">${esc(L.lg.name)}</b><div class="sub">${esc(b.name)} · ${esc(b.rec)}${red ? " · redraft" : ""}${open.deadline ? ` · trade deadline week ${open.deadline}` : ""}</div></div>
       ${red ? "" : chipSelect("Optimize for", "optdir", [["", `Auto: ${OPT_DIRTXT[M.dir]}`], ["contend","Contend"], ["rebuild","Rebuild"]], set || "")}</div>
-    <div class="optstats"><div><small>Playoff odds</small><b>${pct(M.po)}</b></div><div><small>Title odds</small><b>${pct(M.ti)}</b></div><div><small>Direction</small><b>${esc(OPT_DIRTXT[M.dir])}</b></div><div><small>Weakest spot</small><b>${weak[0]} · ${ord(b.posRank[weak[0]])}</b></div></div>
+    <div class="optstats"><div><small>Playoff odds</small><b>${pct(M.po)}</b></div><div><small>Title odds</small><b>${pct(M.ti)}</b></div><div><small>Direction</small><b>${esc(set || !DIR[me.dir] ? OPT_DIRTXT[M.dir] : DIR[me.dir].label)}</b></div><div><small>Weakest spot</small><b>${weak[0]} · ${ord(b.posRank[weak[0]])}</b></div></div>
     <div class="sub">${M.dir === "Contender" ? "Offers are judged on your title odds first; they may spend later value." : M.dir === "Rebuild" ? "Offers are judged on later value; your four best young players are never offered." : "Offers balance this season's odds and later value."}</div></section>`;
 }
 function optTagsHTML(L, cfg){
@@ -531,7 +531,7 @@ function optTagsHTML(L, cfg){
 function viewOptimizer(){
   let h = `<section class="pagehead">${backBtn("trades","Trades")}<h1 class="h1">Trade optimizer</h1><div class="sub">Offers priced on the FFU trade database and the market right now, matched to every league-mate's direction. They lean a little your way, because trading is a numbers game.</div></section>`;
   if(!S.dir){ if(!S.dirLoading && !S.dirError) setTimeout(loadDirection, 0);
-    return h + (S.dirError ? `<div class="err">${esc(S.dirError)}</div>` : `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>${esc(S.dirPhase || "Simulating every season")} · ${Math.round((S.dirProgress || 0)*100)}%</div><div class="skel" aria-hidden="true"><i style="height:120px"></i><i style="height:220px"></i></div>`); }
+    return h + (S.dirError ? `<div class="err">${esc(S.dirError)}</div>` : `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>${typeof lgSimText === "function" ? lgSimText() : esc(S.dirPhase || "Simulating every season")}</div><div class="skel" aria-hidden="true"><i style="height:120px"></i><i style="height:220px"></i></div>`); }
   const all = optAllLeagues(), nRed = all.filter(optRedraft).length, nDyn = all.length - nRed;
   if(optMode() === "red" && !nRed) store.set("optMode", "dyn");
   else if(optMode() !== "red" && !nDyn && nRed) store.set("optMode", "red");   // redraft-only accounts land on their redraft leagues
