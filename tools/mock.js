@@ -42,6 +42,9 @@ function schedule(){
 const SC = {rec:1, rec_yd:0.1, rush_yd:0.1, pass_yd:0.04, pass_td:4, rec_td:6, rush_td:6, xpm:1, fgm_30_39:3, sack:1, int:2, def_td:6, bonus_rec_te:0.5};
 const ROSTER_POS = ["QB","RB","RB","WR","WR","TE","FLEX","SUPER_FLEX","K","DEF","BN","BN","BN","BN","BN","BN","BN","BN"];
 const NAMES = ["Gridiron Dynasty SF","Devy Dreamers","The Taxi Squad League","Dynasty Degenerates 12T","Superflex Sickos","Best Ball Mania VII"];
+// MOCK_LEAGUES=N (N > 6) adds more dynasty leagues, for screens that list many leagues (home leagues panel)
+{ const extra = ["Fourth and Long","Red Zone Royalty","Waiver Wire Warriors","Dynasty Dads","Bench Mob","Gold Jacket League","Taxi Squad Two","The Commish Cup","Hail Mary League","Rookie Fever","Cap Space","Two Minute Drill","Playoff Push SF","Garbage Time","Sunday Scaries","Trade Bait 14","Moneyball Dynasty","Zero RB Club","Fantasy Fight Club","Endzone Elite","Couch GMs","Mock Draft Legends","Dynasty Den","Hard Count","Prime Time"];
+  const n = +(typeof process !== "undefined" && process.env.MOCK_LEAGUES || 0); for(let i = 6; i < n; i++) NAMES.push(extra[(i - 6) % extra.length] + (i - 6 >= extra.length ? " " + (i - 5) : "")); }
 const leagues = NAMES.map((name, i) => ({league_id: String(900000 + i), name, season:"2026", status:"in_season", total_rosters:12,
   roster_positions: ROSTER_POS, scoring_settings: SC,
   settings: {type: 2, max_subs: i % 2 ? 0 : 2, waiver_type: 2, waiver_budget: 100, waiver_bid_min: 0, playoff_teams: 6, playoff_week_start: 15, start_week: 1, draft_rounds: 4, best_ball: i === 5 ? 1 : 0, trade_deadline: [6, 7, 5, 99, 11, 9][i % 6], disable_trades: i === 7 ? 1 : 0}}));
@@ -99,6 +102,11 @@ function route(url){
       users[r.owner_id] = [6 + k, today - k, 1 + k % 4, 4 + k, (k % 3 - 1) * 90, 4 + k, k % 4 === 0 ? [10,50,25,10,5] : [5,15,55,15,10], [20,20,20,20,20], [(k % 3 - 1) * 120, 3]]; }));
     const excluded = {}; leagues.forEach(lg => { const r = ROSTERS[lg.league_id].find(x => x.roster_id === 3); if(r && r.owner_id !== ME) excluded[r.owner_id] = [412, 122]; });
     return {built:Date.now(), season:"2026", trades:20000, priced:14000, total:15000, cats:["QB","RB","WR","TE","Picks"], users, excluded}; }
+  if(p === "/api/app/signals"){ const sf = {}, oneqb = {};   // [idx, idxTrend30, trades30, compsRatio, compsN, vsMkt]
+    players.forEach((p, i) => { const v = Math.round(p.pts * 280), tr = [0.22, -0.18, 0.02, 0.11, -0.12, 0][i % 6];
+      sf[p.id] = oneqb[p.id] = [v, tr, i % 9, i % 4 === 0 ? 1.25 : i % 4 === 1 ? 0.78 : 1.02, i % 9, i % 11 === 0 ? 0.45 : 0.05]; });
+    return {built:Date.now(), cols:["idx","idxTrend","n30","comps","compsN","vsMkt"], sf, oneqb}; }
+  if(p === "/api/app/flags") return {ok:true};
   if(p === "/api/app/dp"){ const out = {};
     players.forEach((p, i) => { const v = Math.round(p.pts * 300 * (1.5 - (p.age - 21)/22) * (i % 3 === 0 ? 1.35 : i % 3 === 1 ? 0.8 : 1)); out[p.id] = [v, Math.round(v * (p.pos === "QB" ? 1.4 : 0.9)), i + 1, i + 1, (i % 30) + 1, p.pos, p.first + " " + p.last, p.age]; });
     return {built:Date.now(), scraped:"2026-11-20", source:"mock", players:out}; }
@@ -144,4 +152,13 @@ function route(url){
     return players.filter(pl=>pl.team).map(pl=>{ const g = sch.find(z=>z.home===pl.team || z.away===pl.team); if(!g) return null; return {player_id:pl.id, team:pl.team, opponent: g.home===pl.team ? g.away : g.home, player:{position:pl.pos}, stats:{pts_ppr:+(pl.pts*(0.5+rnd())).toFixed(1)}}; }).filter(Boolean); }
   return null;
 }
-module.exports = {route};
+
+// serve the built site from disk for http://localhost:8765/... so the tests need no web server
+function serveLocal(r){
+  const fs = require("fs"), path = require("path"), root = path.resolve(__dirname, "..");
+  const pn = decodeURIComponent(new URL(r.request().url()).pathname), f = path.join(root, pn === "/" ? "index.html" : pn);
+  if(!f.startsWith(root) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return r.fulfill({ status: 404, body: "" });
+  const types = { html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", webp: "image/webp", json: "application/json", webmanifest: "application/manifest+json" };
+  return r.fulfill({ status: 200, contentType: types[path.extname(f).slice(1)] || "application/octet-stream", body: fs.readFileSync(f) });
+}
+module.exports = { serveLocal,route};

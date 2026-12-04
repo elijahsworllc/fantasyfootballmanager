@@ -1,5 +1,5 @@
 const { chromium } = require("/opt/npm-tools/node_modules/playwright");
-const { route } = require("./mock.js");
+const { route, serveLocal } = require("./mock.js");
 const OUT = process.argv[2] || "/tmp/shots";
 const users = {}, rows = {}; const log = [];
 let tok = 0;
@@ -26,7 +26,7 @@ function sb(url, req){
   page.on("console", m => { if (m.type() === "error" && !/401|400|422|404/.test(m.text())) errs.push("console: " + m.text()); });
   await ctx.route("**/*", async r => {
     const url = r.request().url();
-    if (url.startsWith("http://localhost") && !new URL(url).pathname.startsWith("/api/")) return r.continue();
+    if (url.startsWith("http://localhost") && !new URL(url).pathname.startsWith("/api/")) return serveLocal(r);
     if (url.includes("supabase.co")){ const [st, body] = sb(url, r.request()); return r.fulfill({status: st, contentType:"application/json", headers:{"access-control-allow-origin":"*"}, body: body == null ? "" : JSON.stringify(body)}); }
     const data = route(url);
     if (data) return r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(data) });
@@ -37,7 +37,7 @@ function sb(url, req){
   await page.goto("http://localhost:8765/index.html?home=classic"); await page.waitForTimeout(1500);
   await page.evaluate(()=>window.scrollTo(0, 400)); await shot("a01-connect-signin");
   await page.fill("#uname", "jahswor"); await page.click("#connectBtn");
-  await page.waitForSelector(".teamrow-list", { timeout: 20000 }); await page.waitForTimeout(2500);
+  await page.waitForSelector("#lgbox", { timeout: 20000 }); await page.waitForTimeout(2500);
   await page.evaluate(()=>document.querySelector(".acline").scrollIntoView({block:"center"})); await shot("a02-home-card");
   await step("open create", async()=>{ await page.click('.acline [data-acopen="create"]'); }); await shot("a03-sheet-create");
   await step("bad id", async()=>{ await page.fill("#acId","notanemail"); await page.fill("#acPw","abc"); await page.click('[data-acgo]'); }); await shot("a04-error");

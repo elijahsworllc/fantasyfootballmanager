@@ -16,6 +16,9 @@
 - `ui14.js`: hologram header: High priority red alert, mission feed, fly-bys
 - `ui15.js`: Week Path home (five weekly stages, Today's games, how-to popups, tour) and Matchup Preview
 - `weather.js`: game weather (NWS forecast) and the projection multiplier it applies
+- `leagues.js`: Your leagues panel on Home (lanes, sorts, first move and trade capital for teams in the middle)
+- `nav.js` + `nav.css`: navigation rail V5 (wide / slim, Right now, the five week stages, leagues that need you); `nav.css` is added to the head's styles by `assemble.py`
 
 Tests (Playwright, all network mocked): serve the repo root on port 8765, then
 `node tools/run.js <shots dir>` (full app flow) and `node tools/auth.js <shots dir>` (accounts).
+`MOCK_LEAGUES=30 node tools/look.js <shots dir> 1440 900 tag` saves the home screen with 30 mocked leagues (HOVER, PRE, EVAL env options in the file).
