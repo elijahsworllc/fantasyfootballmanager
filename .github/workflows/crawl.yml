@@ -1,9 +1,6 @@
 name: Grow the FFU trade database
 on:
-  schedule:
-    # every 4 hours at an off-peak minute (GitHub drops more scheduled runs near the top of the hour);
-    # 02/06/10/14/18/22 UTC keeps the ~50-minute runs clear of the nightly market job at 09:20
-    - cron: "11 2-22/4 * * *"
+  # Started every 4 hours at :11 (02/06/10/14/18/22 UTC) by the job clock (clock.yml); clear of the nightly job at 09:20.
   workflow_dispatch:
   push:
     branches: [main]

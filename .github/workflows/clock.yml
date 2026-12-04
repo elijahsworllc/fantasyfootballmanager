@@ -1,0 +1,32 @@
+name: Job clock
+# GitHub starts scheduled workflows on this repo hours late or not at all, so the data jobs no longer use `schedule`.
+# This job keeps time instead (backend/clock.mjs): it stays running, starts each job at its time with
+# workflow_dispatch, and before GitHub's 6-hour job limit queues its own next run. Free on a public repo.
+# The schedule below only restarts the clock if a hand-over was ever lost; while a clock runs it just waits in the queue.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "3 */2 * * *"
+  push:
+    branches: [main]
+    paths: ["backend/clock.mjs", ".github/workflows/clock.yml"]
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: clock                # one clock at a time; a newer waiting run replaces an older waiting one
+  cancel-in-progress: false
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Keep time
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_MINUTES: "340"
+        run: node backend/clock.mjs
