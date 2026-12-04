@@ -1,7 +1,7 @@
 name: Lineup alerts
 on:
-  schedule:
-    - cron: "*/15 * * * 0,1,4"   # Sun, Mon, Thu (UTC); the script picks the New York game-day windows
+  # Started every 15 minutes on Sun, Mon, Thu (UTC) by the job clock (clock.yml, backend/clock.mjs) with test=false;
+  # the script picks the New York game-day windows.
   workflow_dispatch:
     inputs:
       test:
