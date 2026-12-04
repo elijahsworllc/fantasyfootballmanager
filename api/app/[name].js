@@ -8,7 +8,7 @@ const H = {
   market: require("../_lib/app/market.js"),    // GET  nightly transaction cache
   signals: require("../_lib/app/signals.js"),  // GET  market signals per player (Index trend, recent trade comps)
   flags: require("../_lib/app/flags.js"),      // POST self-check flags for the weekly audit
-  report: require("../_lib/app/report.js")     // GET  the weekly audit as a page (owner link from the phone alert),
+  report: require("../_lib/app/report.js"),    // GET  the weekly audit as a page (owner link from the phone alert)
   waitlist: require("../_lib/app/waitlist.js")  // POST join the launch waitlist
 };
 module.exports = (req, res) => {
