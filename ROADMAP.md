@@ -379,3 +379,14 @@ User direction: partner fit belongs inside First move / Other path; the engine m
 - **Partner history in accept odds** (`partnerFit` → `acceptance`), "why them" on every trade, deal shape and fit logged for grading.
 - **Injury tags = expected weeks missed** (`OUT_WEEKS`, `availShare`): IR/PUP 4 games, Out ~1, playoff weeks weighted 1.5×; healthy rate from a projection a month out when hurt now. Replaces counting IR starters as zero for the season.
 - **Cards show only what decides it:** the trade, "With <team> · why them", "You: <one result> · Them: <one result>", and Likely yes / Worth a try / Long shot. Title equity and accept-odds percentages left the UI. Verdicts are one sentence that matches the first move; trade capital shows only the pieces for your path (max four).
+
+## Job clock (Dec 4, 2026)
+GitHub ran this repo's scheduled workflows hours late or skipped them (Nov 30–Dec 4: the hourly price recorder ran about 3 times a day, the 5am nightly after 5pm). The data jobs no longer use `schedule`. `.github/workflows/clock.yml` runs `backend/clock.mjs`, which stays running in one Actions job and starts each job at its time with `workflow_dispatch`:
+- prices every hour at :07, plus :37 on Sun/Mon/Thu/Fri UTC;
+- alerts every 15 minutes on Sun/Mon/Thu UTC, with `test=false`;
+- crawl at :11 every 4 hours from 02 UTC;
+- nightly at 09:20;
+- audit Tuesday 13:40;
+- backup Wednesday 10:15.
+
+It skips a job that already ran since its slot (a push or manual run), starts a missed one late within a grace window, and before GitHub's 6-hour job limit queues its own next run. A clock schedule every 2 hours only restarts it if a hand-over is ever lost. Free on a public repo: one runner, always busy.

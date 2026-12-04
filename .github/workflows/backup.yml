@@ -1,8 +1,7 @@
 name: Weekly backup
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "15 10 * * 3"   # Wednesdays about 5am New York time
+  # Started Wednesdays 10:15 UTC (about 5am New York) by the job clock (clock.yml).
 permissions:
   contents: read
 concurrency:
