@@ -435,10 +435,16 @@ function pinfo(pid, league){
   else if(!g) reason = "Bye week";
   else if(g.status === "canceled") reason = "Game canceled";
   const locked = !!(g && (g.status === "complete" || g.status === "in_game"));
-  const raw = e && e.stats ? leagueScore(e.stats, league.scoring_settings || {}, pos) : 0;
-  let eff = raw * (status && FACTOR[status] != null ? FACTOR[status] : 1) * wxMult(pos, team);
+  const sc = league.scoring_settings || {};
+  const sl = e && e.stats ? leagueScore(e.stats, sc, pos) : 0;
+  // market projection (betting-market prices → expected stats, src/ui21.js); used for scoring when the setting is on
+  const mk = typeof mktFor === "function" ? mktFor(pid, pos, e && e.stats, sc) : null, useM = !!(mk && mktOn());
+  const raw = useM ? mk.raw : sl;
+  // market prices already include the forecast and the risk for a questionable player who's still expected to play
+  const sf = status && FACTOR[status] != null ? (useM && FACTOR[status] > 0 ? 1 : FACTOR[status]) : 1;
+  let eff = raw * sf * (useM ? 1 : wxMult(pos, team));
   if(reason) eff = 0;
-  return {pid, name, full, pos, elig: p.fantasy_positions && p.fantasy_positions.length ? p.fantasy_positions : [pos], team, status, reason, locked, raw, eff, game:g};
+  return {pid, name, full, pos, elig: p.fantasy_positions && p.fantasy_positions.length ? p.fantasy_positions : [pos], team, status, reason, locked, raw, eff, game:g, sl, mk, useM};
 }
 
 /* ---------- optimizer ---------- */
