@@ -149,14 +149,23 @@ function startSitHTML(){
 }
 
 /* ---------- Trade: side 1 vs side 2, built from the real rosters in one league ---------- */
+// one league's roster/value read, so Trade check opens without waiting for every league to be scored
+const BP1 = {};
+function bpOne(lid){
+  const hit = (S.bp||[]).find(z=>z.lg.league_id === lid); if(hit) return Promise.resolve(hit);
+  if(BP1[lid]) return BP1[lid];
+  const x = (S.raw||[]).find(y=>!y.error && y.mine && y.rosters && y.lg.roster_positions && y.lg.league_id === lid); if(!x) return Promise.resolve(null);
+  return BP1[lid] = Promise.all([getJSON(`/v1/league/${lid}/users`).catch(()=>[]), getJSON(`/v1/league/${lid}/traded_picks`).catch(()=>[]), fcValues(fcKey(x.lg))])
+    .then(([users, traded, fc]) => { const b = buildBlueprint(x, users, traded, fc); BP1[lid] = Promise.resolve(b && !b.error ? b : null); BP1[lid].v = b && !b.error ? b : null; return BP1[lid].v; })
+    .catch(() => { delete BP1[lid]; return null; });
+}
 async function trEnsure(){
   if(!TR.lid) return;
-  while(S.bpLoading) await sleep(200);
-  if(!S.bp) await loadBlueprints();
-  const b = (S.bp||[]).find(z=>z.lg.league_id === TR.lid); if(!b) return;
-  if(!TR.fc || TR.fcFor !== TR.lid){ TR.fc = await fcValues(fcKey(b.lg)); TR.fcFor = TR.lid; renderCB(); }
+  const b = await bpOne(TR.lid); if(!b) return;
+  if(!TR.fc || TR.fcFor !== TR.lid){ TR.fc = await fcValues(fcKey(b.lg)); TR.fcFor = TR.lid; }
+  renderCB();
 }
-function trBp(){ return (S.bp||[]).find(z=>z.lg.league_id === TR.lid) || null; }
+function trBp(){ return (S.bp||[]).find(z=>z.lg.league_id === TR.lid) || (BP1[TR.lid] && BP1[TR.lid].v) || null; }
 function trAssets(team, fcIn){
   const fc = fcIn || TR.fc; if(!team || !fc) return [];
   if(team._tra && team._tra.fc === fc) return team._tra.list;
@@ -280,8 +289,11 @@ function renderCB(){
   const ae = document.activeElement, fid = ae && ["cbqa","trq"].includes(ae.id) ? ae.id : null, caret = fid ? ae.selectionStart : null;
   const mode = TOOL.mode;
   let h = `<div class="tools" role="tablist">${TOOLS.map(([k,l,s])=>`<button role="tab" class="tool${mode===k?" on":""}" data-tool="${k}" aria-selected="${mode===k}"><b>${l}</b><small>${s}</small></button>`).join("")}</div>`;
+  // the other trade tools, one tap from Trade check
+  if(mode === "trade") h += `<nav class="trmore" aria-label="More trade tools"><button class="ghost sm" data-go="optimizer">${svgI("trades",15)}Optimizer</button><button class="ghost sm" data-go="trades">${svgI("trades",15)}Trade finder</button><button class="ghost sm" data-go="offers">${svgI("offers",15)}Offers</button><button class="ghost sm" data-go="managers">${svgI("managers",15)}Managers</button></nav>`;
   h += mode === "start" ? startSitHTML() : mode === "trade" ? tradeHTML() : compareHTML();
   body.innerHTML = h;
+  const mn = document.querySelector("main"); if(mn) mn.classList.toggle("tradeask", mode === "trade");
   if(fid && $(fid)){ const el = $(fid); el.focus({preventScroll:true}); try{ el.setSelectionRange(caret, caret); }catch(e){} }
   // pull in context for whoever is on screen
   if((mode === "start" || mode === "compare") && CB.a.length === 2){

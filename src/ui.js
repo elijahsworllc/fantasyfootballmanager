@@ -242,6 +242,9 @@ function go(view, opts={}){
 }
 // surname for tight spots: "Deebo Samuel Sr." -> "Samuel", not "Sr."
 function lastNm(full){ const w = String(full || "").trim().split(/\s+/); while(w.length > 1 && /^(jr|sr|ii|iii|iv|v)\.?$/i.test(w[w.length - 1])) w.pop(); return w[w.length - 1] || ""; }
+function openTradeCheck(){ if(typeof TOOL !== "undefined") TOOL.mode = "trade"; if(CB.mode !== "trade"){ CB.mode = "trade"; CB.a = []; CB.b = []; CB.qa = ""; } go("ask"); }
+document.addEventListener("click", e => { const b = e.target.closest('.navb[data-go="trades"]'); if(!b) return;
+  e.preventDefault(); e.stopImmediatePropagation(); try{ USE.hit("trade"); }catch(_){} openTradeCheck(); }, true);
 function openCB(){ go("ask"); }
 function closeCB(){ go("home"); }
 
@@ -561,7 +564,7 @@ function viewFix(){
 }
 function viewAsk(){
   if(!cbLeagues().length) return `<div class="askhead">${orbCanvas(300)}</div><div class="empty">The crystal ball needs at least one in-season league to read.</div>`;
-  return `<div class="askhead">${orbCanvas(Math.min(250, window.innerWidth - 60))}<div class="sub" id="orbline">${S.thinking ? "Reading your leagues…" : "Pick a tool, then flick the ball to spin it and ask."}</div></div><div id="askBody"></div>`;
+  return `<div class="askhead">${orbCanvas(TOOL.mode === "trade" ? 150 : Math.min(250, window.innerWidth - 60))}<div class="sub" id="orbline">${S.thinking ? "Reading your leagues…" : "Pick a tool, then flick the ball to spin it and ask."}</div></div><div id="askBody"></div>`;
 }
 function viewBrief(){
   const B = S.brief[S.week];
@@ -662,7 +665,7 @@ function render(){
   if(S.week) $("wklabel").textContent = "WK " + S.week;
   const acs = $("acslot"); if(acs){ const ah = accountChipHTML(); if(acs.innerHTML !== ah) acs.innerHTML = ah; }
   document.querySelectorAll("[data-go]").forEach(b=>{ if(!b.classList.contains("navb") && b.id !== "orbBtn") return;
-    const on = b.dataset.go === v || (b.dataset.go === "home" && (["brief","waivers","players","rankings"].includes(v) || (v === "team" && !S.navFrom))) || (b.dataset.go === "trades" && (v === "offers" || (v === "team" && S.navFrom === "trades"))) || (b.dataset.go === "direction" && v === "team" && S.navFrom === "teams"); if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
+    const on = b.dataset.go === v || (b.dataset.go === "home" && (["brief","waivers","players","rankings"].includes(v) || (v === "team" && !S.navFrom))) || (b.dataset.go === "trades" && (["offers","optimizer","managers"].includes(v) || (v === "ask" && CB.mode === "trade") || (v === "team" && S.navFrom === "trades"))) || (b.dataset.go === "direction" && v === "team" && S.navFrom === "teams"); if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   const c = ready ? fixCounts().fix : 0, bd = $("fixBadge"); bd.hidden = !c; bd.textContent = c;
   SPACE.target = v === "connect" || v === "loading" || v === "ask" ? .95 : .7;
   SPACE.warpTarget = v === "loading" ? .22 : 0;

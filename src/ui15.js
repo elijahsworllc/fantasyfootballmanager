@@ -11,7 +11,7 @@
 const WSTAGES = [
   {id:"in",    name:"Check in",    when:"Mon–Tue", hue:"#A08CFF", blurb:"See where every team stands",   tools:["brief","teams","edges"]},
   {id:"add",   name:"Pick up",     when:"Tue–Wed", hue:"#5FD6E6", blurb:"Fill holes before waivers run", tools:["waivers","rankings","exposure"]},
-  {id:"trade", name:"Trade",       when:"Wed–Fri", hue:"#4BE3A0", blurb:"Find and send fair offers",     tools:["optimizer","trades","trade","compare","managers","offers"]},
+  {id:"trade", name:"Trade",       when:"Wed–Fri", hue:"#4BE3A0", blurb:"Find and send fair offers",     tools:["trade","optimizer","trades","compare","managers","offers"]},
   {id:"set",   name:"Set lineups", when:"Thu–Sun", hue:"#FFC15C", blurb:"Start the right players",       tools:["fix","start","matchups"]},
   {id:"game",  name:"Game day",    when:"Sun–Mon", hue:"#FF7A9C", blurb:"Lock in and watch it play out", tools:["run","live","weather"]}
 ];

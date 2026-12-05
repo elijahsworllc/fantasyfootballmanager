@@ -289,6 +289,9 @@ main.flow > *:nth-child(5){animation-delay:.24s} main.flow > *:nth-child(6){anim
 /* Ask */
 .askhead{display:flex;flex-direction:column;align-items:center;gap:4px;margin:-6px 0 -10px}
 .askhead canvas{display:block;touch-action:none;cursor:grab}
+.trmore{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-2px 0 2px;padding-bottom:2px}
+.trmore::-webkit-scrollbar{display:none}
+.trmore .ghost{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .askhead .sub{margin-top:-18px}
 #askBody{display:flex;flex-direction:column;gap:14px}
 .cbbox{border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px}

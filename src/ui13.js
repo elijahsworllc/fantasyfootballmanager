@@ -594,7 +594,7 @@ document.addEventListener("click", e=>{
 document.addEventListener("input", e=>{ if(e.target.id === "optq"){ OPT.q = e.target.value; render(); } });
 
 /* ---------- entry points: menu, rail, home tools ---------- */
-{ const g = CC_TOOLS.find(x=>x[0] === "Trades"); if(g && !g[1].some(x=>x[0] === "optimizer")) g[1].unshift(["optimizer","Trade Optimizer","trades","#4BE3A0",{go:"optimizer"}, 1]); }
+{ const g = CC_TOOLS.find(x=>x[0] === "Trades"); if(g && !g[1].some(x=>x[0] === "optimizer")) g[1].splice(g[1].findIndex(x=>x[0] === "trade") + 1, 0, ["optimizer","Trade Optimizer","trades","#4BE3A0",{go:"optimizer"}, 1]); }
 if(!TOOL_ORDER.includes("optimizer")) TOOL_ORDER.splice(TOOL_ORDER.indexOf("trades") + 1, 0, "optimizer");
 { const _ts = toolStatus; toolStatus = function(id){ return id === "optimizer" ? {t:"Best offers in every league"} : _ts(id); }; }
 // fresh data from Sleeper invalidates the results

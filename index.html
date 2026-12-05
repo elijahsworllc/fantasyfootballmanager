@@ -289,6 +289,9 @@ main.flow > *:nth-child(5){animation-delay:.24s} main.flow > *:nth-child(6){anim
 /* Ask */
 .askhead{display:flex;flex-direction:column;align-items:center;gap:4px;margin:-6px 0 -10px}
 .askhead canvas{display:block;touch-action:none;cursor:grab}
+.trmore{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-2px 0 2px;padding-bottom:2px}
+.trmore::-webkit-scrollbar{display:none}
+.trmore .ghost{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .askhead .sub{margin-top:-18px}
 #askBody{display:flex;flex-direction:column;gap:14px}
 .cbbox{border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px}
@@ -2444,7 +2447,7 @@ async function loadBlueprints(){
   try{
     const list = (S.raw||[]).filter(x=>!x.error && x.mine && x.rosters && x.lg.roster_positions && (x.mine.players||[]).length >= 8 && x.lg.status !== "pre_draft");
     let done = 0;
-    const out = await pool(list, 6, async x=>{
+    const out = await pool(list, 10, async x=>{
       const [users, traded, fc] = await Promise.all([
         getJSON(`/v1/league/${x.lg.league_id}/users`).catch(()=>[]),
         getJSON(`/v1/league/${x.lg.league_id}/traded_picks`).catch(()=>[]),
@@ -2613,8 +2616,7 @@ async function answerCompare(){
 }
 async function answerTrade(){
   const x = cbLg(); if(!x) throw new Error("Pick a league");
-  if(!S.bp) await loadBlueprints();
-  const b = (S.bp||[]).find(z=>z.lg.league_id===x.lg.league_id); if(!b) throw new Error("No Blueprint for this league yet");
+  const b = (S.bp||[]).find(z=>z.lg.league_id===x.lg.league_id) || await bpOne(x.lg.league_id); if(!b) throw new Error("No Blueprint for this league yet");
   const fc = await fcValues(fcKey(x.lg)); const me = b.me;
   // picks carry the value the builder showed (tiered by the original team's strength); players use FantasyCalc
   const val = o => o.id.startsWith("PICK:") ? (o.v != null ? o.v : (fc.picks[o.id.slice(5)]||0)) : ((adjPlayer(x.lg, fc, o.id)||{}).v||0);
@@ -3786,6 +3788,9 @@ function go(view, opts={}){
 }
 // surname for tight spots: "Deebo Samuel Sr." -> "Samuel", not "Sr."
 function lastNm(full){ const w = String(full || "").trim().split(/\s+/); while(w.length > 1 && /^(jr|sr|ii|iii|iv|v)\.?$/i.test(w[w.length - 1])) w.pop(); return w[w.length - 1] || ""; }
+function openTradeCheck(){ if(typeof TOOL !== "undefined") TOOL.mode = "trade"; if(CB.mode !== "trade"){ CB.mode = "trade"; CB.a = []; CB.b = []; CB.qa = ""; } go("ask"); }
+document.addEventListener("click", e => { const b = e.target.closest('.navb[data-go="trades"]'); if(!b) return;
+  e.preventDefault(); e.stopImmediatePropagation(); try{ USE.hit("trade"); }catch(_){} openTradeCheck(); }, true);
 function openCB(){ go("ask"); }
 function closeCB(){ go("home"); }
 
@@ -4105,7 +4110,7 @@ function viewFix(){
 }
 function viewAsk(){
   if(!cbLeagues().length) return `<div class="askhead">${orbCanvas(300)}</div><div class="empty">The crystal ball needs at least one in-season league to read.</div>`;
-  return `<div class="askhead">${orbCanvas(Math.min(250, window.innerWidth - 60))}<div class="sub" id="orbline">${S.thinking ? "Reading your leagues…" : "Pick a tool, then flick the ball to spin it and ask."}</div></div><div id="askBody"></div>`;
+  return `<div class="askhead">${orbCanvas(TOOL.mode === "trade" ? 150 : Math.min(250, window.innerWidth - 60))}<div class="sub" id="orbline">${S.thinking ? "Reading your leagues…" : "Pick a tool, then flick the ball to spin it and ask."}</div></div><div id="askBody"></div>`;
 }
 function viewBrief(){
   const B = S.brief[S.week];
@@ -4206,7 +4211,7 @@ function render(){
   if(S.week) $("wklabel").textContent = "WK " + S.week;
   const acs = $("acslot"); if(acs){ const ah = accountChipHTML(); if(acs.innerHTML !== ah) acs.innerHTML = ah; }
   document.querySelectorAll("[data-go]").forEach(b=>{ if(!b.classList.contains("navb") && b.id !== "orbBtn") return;
-    const on = b.dataset.go === v || (b.dataset.go === "home" && (["brief","waivers","players","rankings"].includes(v) || (v === "team" && !S.navFrom))) || (b.dataset.go === "trades" && (v === "offers" || (v === "team" && S.navFrom === "trades"))) || (b.dataset.go === "direction" && v === "team" && S.navFrom === "teams"); if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
+    const on = b.dataset.go === v || (b.dataset.go === "home" && (["brief","waivers","players","rankings"].includes(v) || (v === "team" && !S.navFrom))) || (b.dataset.go === "trades" && (["offers","optimizer","managers"].includes(v) || (v === "ask" && CB.mode === "trade") || (v === "team" && S.navFrom === "trades"))) || (b.dataset.go === "direction" && v === "team" && S.navFrom === "teams"); if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   const c = ready ? fixCounts().fix : 0, bd = $("fixBadge"); bd.hidden = !c; bd.textContent = c;
   SPACE.target = v === "connect" || v === "loading" || v === "ask" ? .95 : .7;
   SPACE.warpTarget = v === "loading" ? .22 : 0;
@@ -4622,14 +4627,23 @@ function startSitHTML(){
 }
 
 /* ---------- Trade: side 1 vs side 2, built from the real rosters in one league ---------- */
+// one league's roster/value read, so Trade check opens without waiting for every league to be scored
+const BP1 = {};
+function bpOne(lid){
+  const hit = (S.bp||[]).find(z=>z.lg.league_id === lid); if(hit) return Promise.resolve(hit);
+  if(BP1[lid]) return BP1[lid];
+  const x = (S.raw||[]).find(y=>!y.error && y.mine && y.rosters && y.lg.roster_positions && y.lg.league_id === lid); if(!x) return Promise.resolve(null);
+  return BP1[lid] = Promise.all([getJSON(`/v1/league/${lid}/users`).catch(()=>[]), getJSON(`/v1/league/${lid}/traded_picks`).catch(()=>[]), fcValues(fcKey(x.lg))])
+    .then(([users, traded, fc]) => { const b = buildBlueprint(x, users, traded, fc); BP1[lid] = Promise.resolve(b && !b.error ? b : null); BP1[lid].v = b && !b.error ? b : null; return BP1[lid].v; })
+    .catch(() => { delete BP1[lid]; return null; });
+}
 async function trEnsure(){
   if(!TR.lid) return;
-  while(S.bpLoading) await sleep(200);
-  if(!S.bp) await loadBlueprints();
-  const b = (S.bp||[]).find(z=>z.lg.league_id === TR.lid); if(!b) return;
-  if(!TR.fc || TR.fcFor !== TR.lid){ TR.fc = await fcValues(fcKey(b.lg)); TR.fcFor = TR.lid; renderCB(); }
+  const b = await bpOne(TR.lid); if(!b) return;
+  if(!TR.fc || TR.fcFor !== TR.lid){ TR.fc = await fcValues(fcKey(b.lg)); TR.fcFor = TR.lid; }
+  renderCB();
 }
-function trBp(){ return (S.bp||[]).find(z=>z.lg.league_id === TR.lid) || null; }
+function trBp(){ return (S.bp||[]).find(z=>z.lg.league_id === TR.lid) || (BP1[TR.lid] && BP1[TR.lid].v) || null; }
 function trAssets(team, fcIn){
   const fc = fcIn || TR.fc; if(!team || !fc) return [];
   if(team._tra && team._tra.fc === fc) return team._tra.list;
@@ -4753,8 +4767,11 @@ function renderCB(){
   const ae = document.activeElement, fid = ae && ["cbqa","trq"].includes(ae.id) ? ae.id : null, caret = fid ? ae.selectionStart : null;
   const mode = TOOL.mode;
   let h = `<div class="tools" role="tablist">${TOOLS.map(([k,l,s])=>`<button role="tab" class="tool${mode===k?" on":""}" data-tool="${k}" aria-selected="${mode===k}"><b>${l}</b><small>${s}</small></button>`).join("")}</div>`;
+  // the other trade tools, one tap from Trade check
+  if(mode === "trade") h += `<nav class="trmore" aria-label="More trade tools"><button class="ghost sm" data-go="optimizer">${svgI("trades",15)}Optimizer</button><button class="ghost sm" data-go="trades">${svgI("trades",15)}Trade finder</button><button class="ghost sm" data-go="offers">${svgI("offers",15)}Offers</button><button class="ghost sm" data-go="managers">${svgI("managers",15)}Managers</button></nav>`;
   h += mode === "start" ? startSitHTML() : mode === "trade" ? tradeHTML() : compareHTML();
   body.innerHTML = h;
+  const mn = document.querySelector("main"); if(mn) mn.classList.toggle("tradeask", mode === "trade");
   if(fid && $(fid)){ const el = $(fid); el.focus({preventScroll:true}); try{ el.setSelectionRange(caret, caret); }catch(e){} }
   // pull in context for whoever is on screen
   if((mode === "start" || mode === "compare") && CB.a.length === 2){
@@ -5554,8 +5571,8 @@ function renderMenu(){
       ${menuItem("brief",`Week ${S.week} brief`,"The story of your week",`data-go="brief"`)}
     </div>
     <div class="mgroup"><div class="lab">Trades</div><div class="mgrid">
-      <button class="mtile" data-go="trades">${svgI("trades",18)}Trade finder</button>
       <button class="mtile" data-opentool="trade">${svgI("swaps",18)}Trade check</button>
+      <button class="mtile" data-go="trades">${svgI("trades",18)}Trade finder</button>
       <button class="mtile" data-opentool="compare">${svgI("compare",18)}Compare players</button>
       <button class="mtile" data-go="offers">${svgI("offers",18)}Offer tracker${INBOX.all().filter(x=>x.status === "open").length ? ` <span class="ct warn">${INBOX.all().filter(x=>x.status === "open").length}</span>` : ""}</button>
       <button class="mtile" data-nav="trades:market">${svgI("market",18)}Trade market</button>
@@ -5623,7 +5640,8 @@ function viewTrades(){
   const tl = teamList(), o = offerStats();
   const L = S.dir && S.dir.leagues;
   const tw = {}; for(const x of tl) tw[x.id] = tradeWin(lgOf(x.id));
-  const all = tl.filter(x=>x.b), closed = all.filter(x=>!tw[x.id].open).map(x=>({name:x.name, w:tw[x.id]}));
+  // list every league straight away; playoff odds and lanes fill in as each team is scored
+  const all = tl, closed = all.filter(x=>!tw[x.id].open).map(x=>({name:x.name, w:tw[x.id]}));
   const list = all.filter(x=>tw[x.id].open).sort((a,b)=>slpCmp(a.id, b.id));
   let h = `<section class="pagehead"><h1 class="h1">Trades</h1><div class="sub">Pick a team for recs built around its direction, check any offer, or see what a player actually cost.</div></section>
     <button class="optcta glass" data-go="optimizer">${svgI("trades",24)}<span class="t"><b>Trade optimizer</b><small>The best value-backed offers in every league, matched to each league-mate's direction</small></span><span class="chev" aria-hidden="true">›</span></button>
@@ -5635,8 +5653,9 @@ function viewTrades(){
     </section>
     <section style="display:flex;flex-direction:column;gap:10px"><div class="sec"><h2 class="h2">Trade finder</h2><span class="sub">In your Sleeper order</span></div>
       <div class="teamrow-list">${list.map(x=>{ const z = L && L[x.id] && L[x.id].me;
-        const tag = z ? `<span class="dtag d-${DIR[z.dir].mode === "buy" ? "contend" : "rebuild"}">${DIR[z.dir].short}</span>` : `<span class="dtag d-${x.dir}">${DIR3[x.dir]}</span>`;
-        return `<button class="trow" data-team="${x.id}" data-anchor="trades" data-from="trades"><span class="t"><span class="nm">${esc(x.name)}</span><span class="mt">${esc(x.rec)}${z ? ` · ${pct(z.odds.po)} playoff odds` : ""} · ${x.dir === "none" ? "no direction set" : DIR3[x.dir].toLowerCase()}</span></span>${tag}<span class="chev" aria-hidden="true">›</span></button>`; }).join("") || `<div class="empty" style="margin:0">${closed.length && all.length === closed.length ? "Trading is closed in every league." : ""}${S.bpLoading ? "Scoring your teams…" : "No dynasty teams with enough data yet."}</div>`}</div>
+        const scored = z || x.b || x.userSet;   // no lane tag until the team is scored, so it doesn't flip a second later
+        const tag = z ? `<span class="dtag d-${DIR[z.dir].mode === "buy" ? "contend" : "rebuild"}">${DIR[z.dir].short}</span>` : scored ? `<span class="dtag d-${x.dir}">${DIR3[x.dir]}</span>` : "";
+        return `<button class="trow" data-team="${x.id}" data-anchor="trades" data-from="trades"><span class="t"><span class="nm">${esc(x.name)}</span><span class="mt">${esc(x.rec)}${z ? ` · ${pct(z.odds.po)} playoff odds` : ""} · ${!scored ? "scoring…" : x.dir === "none" ? "no direction set" : DIR3[x.dir].toLowerCase()}</span></span>${tag}<span class="chev" aria-hidden="true">›</span></button>`; }).join("") || `<div class="empty" style="margin:0">${closed.length && all.length === closed.length ? "Trading is closed in every league." : ""}${S.bpLoading ? "Scoring your teams…" : "No dynasty teams with enough data yet."}</div>`}</div>
       ${twClosedList(closed)}
       ${!L ? `<button class="ghost tint" data-go="direction" style="align-self:flex-start">${svgI("diagnose",16)} Simulate every season for playoff odds</button>` : ""}</section>`;
   h += recentTradesHTML();
@@ -6582,7 +6601,7 @@ function skyInit(){
 const CC_TOOLS = [
   ["Overview", [["home","Home","home","#46E6F5",{go:"home"}], ["ask","Crystal Ball","orb","#B9A6FF",{go:"ask"}]]],
   ["Game day", [["live","Live","live","#FF4D6D",{go:"live"}, 1], ["fix","Lineups","lineups","#FF5C7A",{go:"fix"}], ["start","Start / Sit","start","#5CB8FF",{tool:"start"}], ["waivers","Waivers","waivers","#4BE3A0",{go:"waivers"}], ["run","Game-day Run","run","#FFC15C",{run:1}], ["weather","Weather Watch","weather","#FF7A9C",{go:"weather"}], ["brief","Weekly Brief","brief","#7BE38F",{go:"brief"}]]],
-  ["Trades", [["trades","Trade Finder","trades","#46E6F5",{go:"trades"}], ["trade","Trade Check","swaps","#5CE1E6",{tool:"trade"}], ["offers","Offers","offers","#9B7BFF",{go:"offers"}], ["managers","Managers","managers","#FF9A5C",{go:"managers"}, 1], ["compare","Compare","compare","#F25CD4",{tool:"compare"}]]],
+  ["Trades", [["trade","Trade Check","swaps","#5CE1E6",{tool:"trade"}], ["trades","Trade Finder","trades","#46E6F5",{go:"trades"}], ["offers","Offers","offers","#9B7BFF",{go:"offers"}], ["managers","Managers","managers","#FF9A5C",{go:"managers"}, 1], ["compare","Compare","compare","#F25CD4",{tool:"compare"}]]],
   ["Teams", [["teams","Team Outlook","diagnose","#8B7BFF",{nav:"teams:value"}], ["edges","Scoring Edges","edges","#FFE066",{go:"edges"}, 1], ["exposure","Exposure","exposure","#FFB25C",{nav:"players:exposure"}], ["rankings","Rankings","rankings","#5CE1E6",{go:"rankings"}]]]
 ];
 function ccActive(){
@@ -6917,7 +6936,7 @@ document.addEventListener("change", e => {
    ===================================================================== */
 const HOME_V = { get(){ return store.get("homeV", "classic"); }, set(v){ store.set("homeV", v); } };
 (()=>{ const q = new URLSearchParams(location.search).get("home"); if(q && ["classic","focus","launcher","hub"].includes(q)) HOME_V.set(q); })();
-const TOOL_ORDER = ["fix","live","trades","trade","waivers","ask","offers","start","run","weather","teams","rankings","managers","edges","exposure","compare","brief"];
+const TOOL_ORDER = ["fix","live","trade","trades","waivers","ask","offers","start","run","weather","teams","rankings","managers","edges","exposure","compare","brief"];
 function toolDefs(){ const m = {}; for(const [, items] of CC_TOOLS) for(const [id, label, ic, col, how] of items) m[id] = {id, label, ic, col, how}; return m; }
 const USE = { all(){ return store.get("toolUse", {}); }, hit(id){ if(!id) return; const u = this.all(); u[id] = (u[id] || 0) + 1; store.set("toolUse", u); } };
 // count what people open, from the rail, the dock, the menu or a tool tile
@@ -8010,7 +8029,7 @@ document.addEventListener("click", e=>{
 document.addEventListener("input", e=>{ if(e.target.id === "optq"){ OPT.q = e.target.value; render(); } });
 
 /* ---------- entry points: menu, rail, home tools ---------- */
-{ const g = CC_TOOLS.find(x=>x[0] === "Trades"); if(g && !g[1].some(x=>x[0] === "optimizer")) g[1].unshift(["optimizer","Trade Optimizer","trades","#4BE3A0",{go:"optimizer"}, 1]); }
+{ const g = CC_TOOLS.find(x=>x[0] === "Trades"); if(g && !g[1].some(x=>x[0] === "optimizer")) g[1].splice(g[1].findIndex(x=>x[0] === "trade") + 1, 0, ["optimizer","Trade Optimizer","trades","#4BE3A0",{go:"optimizer"}, 1]); }
 if(!TOOL_ORDER.includes("optimizer")) TOOL_ORDER.splice(TOOL_ORDER.indexOf("trades") + 1, 0, "optimizer");
 { const _ts = toolStatus; toolStatus = function(id){ return id === "optimizer" ? {t:"Best offers in every league"} : _ts(id); }; }
 // fresh data from Sleeper invalidates the results
@@ -8271,7 +8290,7 @@ function viewWeather(){
 const WSTAGES = [
   {id:"in",    name:"Check in",    when:"Mon–Tue", hue:"#A08CFF", blurb:"See where every team stands",   tools:["brief","teams","edges"]},
   {id:"add",   name:"Pick up",     when:"Tue–Wed", hue:"#5FD6E6", blurb:"Fill holes before waivers run", tools:["waivers","rankings","exposure"]},
-  {id:"trade", name:"Trade",       when:"Wed–Fri", hue:"#4BE3A0", blurb:"Find and send fair offers",     tools:["optimizer","trades","trade","compare","managers","offers"]},
+  {id:"trade", name:"Trade",       when:"Wed–Fri", hue:"#4BE3A0", blurb:"Find and send fair offers",     tools:["trade","optimizer","trades","compare","managers","offers"]},
   {id:"set",   name:"Set lineups", when:"Thu–Sun", hue:"#FFC15C", blurb:"Start the right players",       tools:["fix","start","matchups"]},
   {id:"game",  name:"Game day",    when:"Sun–Mon", hue:"#FF7A9C", blurb:"Lock in and watch it play out", tools:["run","live","weather"]}
 ];
