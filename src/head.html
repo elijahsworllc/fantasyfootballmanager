@@ -1300,6 +1300,13 @@ main:has(> .optshell){max-width:1180px}
 .top.tuck .hfeed{opacity:0;pointer-events:none;height:0;margin-top:-8px}
 /* go-to tools: tiles on Home, a slim row on every other page (the row takes the feed's place there) */
 body.gopage .top .hfeed{display:none}
+.capped{display:none !important}
+/* a long name shrinks before its status tag does */
+b.nmrow{display:flex !important;align-items:center;gap:6px;min-width:0}
+b.nmrow .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+b.nmrow .tag{flex:none}
+@media (min-width:1100px){.optlgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));max-height:236px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}.optlg{max-width:none;min-width:0}}
+.capmore{align-self:center;justify-self:center;grid-column:1/-1;margin:6px auto 4px;display:block}
 .gorow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:1px 0 2px;transition:opacity .25s,height .3s,margin .3s}
 .gorow::-webkit-scrollbar{display:none}
 .gorow[hidden]{display:none}

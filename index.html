@@ -1300,6 +1300,13 @@ main:has(> .optshell){max-width:1180px}
 .top.tuck .hfeed{opacity:0;pointer-events:none;height:0;margin-top:-8px}
 /* go-to tools: tiles on Home, a slim row on every other page (the row takes the feed's place there) */
 body.gopage .top .hfeed{display:none}
+.capped{display:none !important}
+/* a long name shrinks before its status tag does */
+b.nmrow{display:flex !important;align-items:center;gap:6px;min-width:0}
+b.nmrow .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+b.nmrow .tag{flex:none}
+@media (min-width:1100px){.optlgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));max-height:236px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}.optlg{max-width:none;min-width:0}}
+.capmore{align-self:center;justify-self:center;grid-column:1/-1;margin:6px auto 4px;display:block}
 .gorow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:1px 0 2px;transition:opacity .25s,height .3s,margin .3s}
 .gorow::-webkit-scrollbar{display:none}
 .gorow[hidden]{display:none}
@@ -3906,15 +3913,15 @@ function promptIdeas(){
 /* ---------- weekly brief ---------- */
 function makeBrief(){
   const groups = outGroups().filter(g=>g.key !== "empty"), live = S.results.filter(r=>r.sev !== "off");
-  const matches = live.filter(r=>r.match), proj = r => r.moves ? r.match.meOpt : r.match.me, wins = matches.filter(r=>proj(r) > r.match.opp).length, flips = matches.filter(r=>Math.abs(proj(r) - r.match.opp) <= 5).length;
-  const fixes = live.filter(r=>r.sev === "crit").length, bench = live.reduce((s,r)=>s + (r.moves && r.gain > 0 ? r.gain : 0), 0);
+  const matches = live.filter(r=>r.match), proj = r => r.moves ? r.match.meOpt : r.match.me, wins = matches.filter(r=>proj(r) > r.match.opp).length, flips = matchupStats().close;
+  const fixes = live.filter(r=>r.sev === "crit").length, bench = benchLeft();
   const q = {}; for(const r of live){ if(!r.current) continue; for(const pid of r.current){ const f = r._c[pid]; if(f && !f.locked && f.status === "Questionable"){ (q[pid] ||= {f, n:0, subs:0}).n++; if((r.league.settings||{}).max_subs) q[pid].subs++; } } }
   const qTop = Object.values(q).sort((a,b)=>b.n-a.n)[0], top = groups.slice().sort((a,b)=>b.rows.length-a.rows.length)[0];
   const rate = matches.length ? wins/matches.length : 0;
   let title, story;
   if(top && top.rows.length >= 3){ title = `The ${lastNm(top.f.full)} fallout`; story = `${top.f.full} is ${statusLabel(top.f).toLowerCase()} and he starts in ${top.rows.length} of your lineups. That one name is the story of your week.`; }
   else if(fixes >= 4){ title = "Crunch-time cleanup"; story = `${fixes} lineups have a starter who can't play. None of it is hard, but all of it has a clock on it.`; }
-  else if(matches.length && flips >= matches.length/3){ title = "Coin-flip week"; story = `${flips} of your ${matches.length} matchups are projected within 5 points. Small edges on your benches decide this one.`; }
+  else if(matches.length && flips >= matches.length/3){ title = "Coin-flip week"; story = `${flips} of your ${matches.length} matchups are projected within 6 points. Small edges on your benches decide this one.`; }
   else if(rate >= .6){ title = "Favored and focused"; story = `You're projected to outscore your opponent in ${wins} of ${matches.length} matchups. Protect the leads: clean up the few problem lineups and let the favorites play.`; }
   else { title = "Grind week"; story = `You're projected to outscore your opponent in ${wins} of ${matches.length} matchups. Every bench point you move into a lineup matters this week.`; }
   story += ` ${fmt(bench)} projected points are sitting on your benches.`;
@@ -3927,7 +3934,7 @@ function makeBrief(){
   let long = null;
   const tl = teamList().filter(x=>x.b);
   if(tl.length){ const undecided = tl.filter(x=>x.dir === "none").length, rb = tl.filter(x=>x.dir === "rebuild").length, ct = tl.filter(x=>x.dir === "contend").length;
-    long = `${ct} teams are set up to contend, ${rb} to rebuild, and ${undecided} are undecided. Undecided teams lose value every season, so give each one a direction.`; }
+    long = `${ct} teams have a contend plan, ${rb} a rebuild plan, and ${undecided} have no plan yet. Teams without a plan lose value every season, so give each one a direction.`; }
   return {title, story, wins, n:matches.length, fixes, flips, items:items.slice(0,3), long, at:new Date()};
 }
 
@@ -4141,7 +4148,7 @@ function viewBrief(){
     <button class="primary" data-brief="1">Generate my week ${S.week} brief</button><p class="note">Built from your rosters, this week's projections and injury news. Regenerate any time news breaks.</p></section>`;
   h += `<section style="display:flex;flex-direction:column;gap:6px"><div class="sub">Week ${S.week} · generated ${B.at.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}</div><h1 class="h1" style="font-size:42px">${esc(B.title)}</h1></section>
     <p style="margin:0;color:#C9D2DB">${esc(B.story)}</p>
-    <section class="stats"><div><b>${B.wins}/${B.n}</b><span>projected to outscore your opponent</span></div><div><b style="color:var(--crit)">${B.fixes}</b><span>lineups with a starter who can't play</span></div><div><b style="color:var(--warn)">${B.flips}</b><span>matchups projected within 5 pts</span></div></section>
+    <section class="stats"><div><b>${B.wins}/${B.n}</b><span>projected to outscore your opponent</span></div><div><b style="color:var(--crit)">${B.fixes}</b><span>lineups with a starter who can't play</span></div><div><b style="color:var(--warn)">${B.flips}</b><span>matchups close enough to swing (within 6 pts)</span></div></section>
     <section style="display:flex;flex-direction:column;gap:10px"><h2 class="h2">What decides your week</h2>
     ${B.items.map((it,i)=>`<div class="brief-item"><span class="n">0${i+1}</span><span style="flex:1;min-width:0"><b>${esc(it.title)}</b><p>${esc(it.body)}</p><button class="ghost tint" style="margin-top:8px" data-go="${it.go}"${it.tab?` data-tab="${it.tab}"`:""}>${esc(it.cta)} →</button></span></div>`).join("")}</section>
     ${B.long ? `<section class="summary"><h3>The long game</h3><p>${esc(B.long)}</p><div><button class="ghost" data-go="home" data-dirf2="none">See undecided teams →</button></div></section>` : ""}
@@ -5135,7 +5142,7 @@ function rosterRow(r, pid, slot, ov, weakPos){
   const tags = f ? ov.tags(pid) : [];
   if(slot && f && weakPos.includes(f.pos) && !tags.length) tags.push(["crit", `Weak spot: ${f.pos} graded ${TEAMCTX.grades[f.pos]}`]);
   return `<div class="rrow">${slot ? `<span class="slotp s-${esc(slot.toLowerCase().replace(/[^a-z]/g,""))}">${esc(SLOT_LABEL[slot] || slot)}</span>` : ""}${f ? headshot(pid,"mini") : `<span class="mini pk">—</span>`}
-    <span class="t"><b>${f ? esc(f.full) : "Empty"}${f ? statusTag(f) : ""}</b><small>${f ? `${f.pos} · ${esc(f.team || "FA")}${f.game ? ` · ${esc(oppText(f))}` : ""}${k ? ` · ${esc(kickLabel(k))}` : f.reason ? ` · ${esc(f.reason)}` : ""}` : "Nobody in this slot"}</small>
+    <span class="t"><b class="nmrow"><span class="nm">${f ? esc(f.full) : "Empty"}</span>${f ? statusTag(f) : ""}</b><small>${f ? `${f.pos} · ${esc(f.team || "FA")}${f.game ? ` · ${esc(oppText(f))}` : ""}${k ? ` · ${esc(kickLabel(k))}` : f.reason ? ` · ${esc(f.reason)}` : ""}` : "Nobody in this slot"}</small>
     ${tags.length ? `<span class="otags">${tags.map(([c,l])=>`<i class="ot o-${c}">${esc(l)}</i>`).join("")}</span>` : ""}</span>
     <span class="rv"><b>${f ? fmt(f.eff) : "—"}</b><small>${val && val.v ? Math.round(val.v).toLocaleString() : ""}</small></span></div>`;
 }
@@ -6718,7 +6725,7 @@ function viewEdges(){
   if(!rows.length) h += `<div class="glass ccempty">Nothing here right now. Edges show up when a player scores at least 7% more or less in a league's rules than his trade price allows for.</div>`;
   else h += `<div class="cclist">${rows.map((e, i)=>{ const pct = Math.round(e.edge*100), best = e.at[0];
     const sgn = x => (x >= 0 ? "+" : "") + Math.round(x*100) + "%";
-    const where = e.at.slice(0, 3).map(x=>`${esc(x.lg)}: scores <span class="num">${sgn(x.rel - 1)}</span>${Math.abs(x.cost) >= .01 ? `, costs <span class="num">${sgn(x.cost)}</span>` : ""}${EDG.tab === "buy" ? ` · ${esc(x.team)}` : ""}`).join("<br>") + (e.at.length > 3 ? `<br><span class="sub">+${e.at.length - 3} more</span>` : "");
+    const where = e.at.slice(0, 3).map(x=>`${esc(x.lg)}: scores <span class="num">${Math.abs(Math.round((x.rel - 1)*100))}% ${x.rel >= 1 ? "more" : "less"}</span> here${Math.abs(x.cost) >= .01 ? `, trades <span class="num">${Math.abs(Math.round(x.cost*100))}% ${x.cost < 0 ? "below" : "above"}</span> market` : ""}${EDG.tab === "buy" ? ` · ${esc(x.team)}` : ""}`).join("<br>") + (e.at.length > 3 ? `<br><span class="sub">+${e.at.length - 3} more</span>` : "");
     const act = EDG.tab === "buy" ? `<button class="ghost tint" data-edbuild="${esc(JSON.stringify({lid:best.lid, rid:best.rid, get:[{uid:e.id, id:e.id}], give:[]}))}">Build offer</button>`
       : EDG.tab === "sell" ? `<button class="ghost tint" data-edbuild="${esc(JSON.stringify({lid:best.lid, rid:null, give:[{uid:e.id, id:e.id}], get:[]}))}">Shop him</button>` : "";
     return `<article class="glass ccrow" style="--i:${i}"><div class="ccrow-main"><b>${esc(e.name)} <small>${e.pos}${e.age ? " · " + Math.floor(e.age) : ""}</small></b><span class="sub">${where}</span></div>
@@ -7989,6 +7996,8 @@ function viewOptimizer(){
   if(!S.dir){ if(!S.dirLoading && !S.dirError) setTimeout(loadDirection, 0);
     return h + (S.dirError ? `<div class="err">${esc(S.dirError)}</div>` : `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>${typeof lgSimText === "function" ? lgSimText() : esc(S.dirPhase || "Simulating every season")}</div><div class="skel" aria-hidden="true"><i style="height:120px"></i><i style="height:220px"></i></div>`); }
   const all = optAllLeagues(), nRed = all.filter(optRedraft).length, nDyn = all.length - nRed;
+  // tab counts are leagues still open to trades, so they match the Optimize button
+  const oRed = all.filter(x=>optRedraft(x) && leagueOpen(x).ok).length, oDyn = all.filter(x=>!optRedraft(x) && leagueOpen(x).ok).length;
   if(optMode() === "red" && !nRed) store.set("optMode", "dyn");
   else if(optMode() !== "red" && !nDyn && nRed) store.set("optMode", "red");   // redraft-only accounts land on their redraft leagues
   const Ls = optLeagues(), openLs = Ls.filter(x=>leagueOpen(x).ok);   // Sleeper's league order (ui16.js), open leagues only
@@ -7998,7 +8007,7 @@ function viewOptimizer(){
   const sent = OFFERS.all(), acc = sent.filter(o=>o.status === "accepted").length, waiting = sent.filter(o=>o.status === "sent").length;
   let m = "";
   if(nRed){ const red = optMode() === "red";
-    m += `<div class="seg sm optmode" style="--n:2;--i:${red ? 1 : 0}" role="tablist" aria-label="League type"><i></i><button role="tab" data-optmode="dyn" aria-selected="${!red}">Dynasty &amp; keeper<span class="ct">${nDyn}</span></button><button role="tab" data-optmode="red" aria-selected="${red}">Redraft<span class="ct">${nRed}</span></button></div>`; }
+    m += `<div class="seg sm optmode" style="--n:2;--i:${red ? 1 : 0}" role="tablist" aria-label="League type"><i></i><button role="tab" data-optmode="dyn" aria-selected="${!red}">Dynasty &amp; keeper<span class="ct">${oDyn}</span></button><button role="tab" data-optmode="red" aria-selected="${red}">Redraft<span class="ct">${oRed}</span></button></div>`; }
   m += `<div class="optbar"><button class="primary" data-optrun="all" ${OPT.busy ? "disabled" : ""}>${ran ? "Re-run" : "Optimize"} all ${openLs.length} ${optMode() === "red" ? "redraft " : ""}leagues</button>
     ${sent.length ? `<button class="linkbtn" data-go="offers">${waiting} waiting · ${acc} accepted on your Offers page</button>` : ""}<span id="optStatus" class="statusline" ${OPT.busy ? "" : "hidden"}>${OPT.busy ? optStatusHTML() : ""}</span></div>`;
   m += optSideHTML("narrow");
@@ -8358,6 +8367,8 @@ function weekStage(){
 const sameETDay = (a, b) => ET(a).toDateString() === ET(b).toDateString();
 
 /* ---------- live status line for each tile ---------- */
+// points left on benches: the same number on the brief and Matchup Preview
+function benchLeft(){ return (S.results || []).filter(r => r.sev !== "off" && r.match).reduce((s, r) => s + Math.max(0, r.match.meOpt - r.match.me), 0); }
 function matchupStats(){
   const m = (S.results || []).filter(r => r.match && r.sev !== "off");
   const pr = r => r.moves ? r.match.meOpt : r.match.me;
@@ -8558,10 +8569,10 @@ function viewMatchups(){
   let h = `<section class="pagehead">${backBtn("home","Home")}<h1 class="h1">Matchup Preview</h1><div class="sub">Every head-to-head you're in this week, with your chance to win. Projections are rescored for each league and include game weather.</div></section>`;
   const rows = (S.results || []).filter(r => r.match && r.sev !== "off");
   if(!rows.length) return h + `<div class="glass ccempty">Matchups show up once Sleeper posts this week's schedule for your leagues.</div>`;
-  const pr = r => r.moves ? r.match.meOpt : r.match.me, s = matchupStats(), left = rows.reduce((t, r) => t + Math.max(0, r.match.meOpt - r.match.me), 0);
+  const pr = r => r.moves ? r.match.meOpt : r.match.me, s = matchupStats(), left = benchLeft();
   h += `<section class="glass lvsum"><span class="lvsoon">Week ${S.week}</span><div class="lvstats">
     <div><b class="num">${s.fav}<small>/${s.n}</small></b><span>matchups you're favored in</span></div>
-    <div><b class="num">${s.close}</b><span>close enough to swing</span></div>
+    <div><b class="num">${s.close}</b><span>close enough to swing (within 6 pts)</span></div>
     <div><b class="num">${left.toFixed(1)}</b><span>points your bench leaves out</span></div></div></section>`;
   rows.sort((a, b) => Math.abs(a.match.win - .5) - Math.abs(b.match.win - .5));
   h += `<section class="mplist">${rows.map(r => { const m = r.match, w = Math.round(m.win*100), gain = m.meOpt - m.me, tone = w >= 60 ? "up" : w <= 40 ? "dn" : "even";
@@ -8988,7 +8999,7 @@ function viewInjuries(){
   let h = `<section class="pagehead">${backBtn("home", "Home")}<h1 class="h1">Injury Watch</h1>
     <div class="sub">Every injured or questionable starter in your lineups this week, by kickoff. FFU re-checks Sleeper's injury tags every few minutes on game day while the app is open.</div></section>
     <div class="injlive"><span class="livedot"></span><span>${INJ.busy ? "Checking Sleeper…" : ago == null ? "Watching for changes" : `Checked ${ago === 0 ? "just now" : `${ago} min ago`}`}</span><button class="ghost sm" data-injcheck="1" ${INJ.busy ? "disabled" : ""}>Check now</button></div>`;
-  if(fixPlans.length) h += `<button class="cbtn wide injall" data-injfixall="1">Fix ${fixPlans.length} lineup${fixPlans.length > 1 ? "s" : ""}</button><p class="sub injnote" style="margin-top:0">Every lineup with an out or doubtful starter and a healthy bench swap.</p>`;
+  if(fixPlans.length) h += `<button class="cbtn wide injall" data-injfixall="1">Swap injured starters in ${fixPlans.length} lineup${fixPlans.length > 1 ? "s" : ""}</button><p class="sub injnote" style="margin-top:0">Every lineup with an out or doubtful starter and a healthy bench swap.</p>`;
   if(!all.length) h += `<div class="glass ccempty">No starter in any of your lineups has an injury tag right now.</div>`;
   for(const k of keys){
     const list = slots[k].sort((a, b) => (INJ_BAD(b.st) || b.f.marked) - (INJ_BAD(a.st) || a.f.marked) || b.leagues.length - a.leagues.length);
@@ -9730,7 +9741,7 @@ const nvStageOf = id => WSTAGES.findIndex(s => s.tools.includes(id));
 function nvNow(){
   const out = [], c = fixCounts();
   if(c.fix) out.push({id:"fix", label:"Lineups to fix", n:c.fix, lvl:"crit", attr:`data-go="fix" data-tab="fix"`, ic:"lineups"});
-  if(typeof injStarters === "function"){ const n = injStarters().filter(x => INJ_BAD(x.st) || x.f.marked).length; if(n) out.push({id:"injuries", label:"Injured starters", n, lvl:"crit", attr:`data-go="injuries"`, ic:"injury"}); }
+  if(typeof injStarters === "function"){ const n = injStarters().filter(x => INJ_BAD(x.st) || x.f.marked).length; if(n) out.push({id:"injuries", label:"Starters ruled out", n, lvl:"crit", attr:`data-go="injuries"`, ic:"injury"}); }
   if(typeof LIVE !== "undefined" && LIVE.anyLive) out.push({id:"live", label:"Games live", n:"Live", lvl:"live", attr:`data-go="live"`, ic:"live"});
   const inb = INBOX.all().filter(x => x.status === "open").length;
   if(inb) out.push({id:"offers", label:"Offers waiting", n:inb, lvl:"info", attr:`data-go="offers"`, ic:"offers"});
@@ -9888,7 +9899,7 @@ function plLockHTML(){
   return `<section class="glass ccs plcard pllock${nl.fix && ms < 864e5 ? " hot" : ""}"><div class="plh"><h2>Next lock</h2><span class="plcd">${esc(cd)}</span></div>
     <b class="pltime">${esc(kickLabel(nl.k))}</b>
     <div class="plbar" role="img" aria-label="${ready} of ${nl.n} lineups ready"><i class="ok" style="flex:${ready || 0.0001}"></i>${nl.fix ? `<i class="crit" style="flex:${nl.fix}"></i>` : ""}</div>
-    <div class="plrow"><span><b>${ready}</b> of ${nl.n} lineup${nl.n === 1 ? "" : "s"} ready</span>${nl.fix ? `<button class="plbtn crit" data-go="fix" data-tab="fix">Fix ${nl.fix} →</button>` : `<span class="plok">All set</span>`}</div>
+    <div class="plrow"><span><b>${ready}</b> of ${nl.n} ${esc(kickLabel(nl.k).split(" ")[0])} lineup${nl.n === 1 ? "" : "s"} ready</span>${nl.fix ? `<button class="plbtn crit" data-go="fix" data-tab="fix">Fix ${nl.fix} →</button>` : `<span class="plok">All set</span>`}</div>
     ${nl.total > nl.n ? `<small class="plsub">${nl.total - nl.n} more league${nl.total - nl.n === 1 ? "" : "s"} lock later this week</small>` : ""}</section>`;
 }
 function plMovers(){
@@ -9926,7 +9937,7 @@ function plFirstMovesHTML(){
   const busy = Object.values(S.dir.leagues).some(L => L.detailBusy) || rows.some(R => R.L && !R.L.detail);
   if(!items.length && !busy) return "";
   setTimeout(lgWork, 0);
-  return `<section class="glass ccs plcard"><div class="plh"><h2>First moves</h2><span class="plcd">${rows.length} in the middle</span></div>
+  return `<section class="glass ccs plcard"><div class="plh"><h2>First moves</h2><span class="plcd">${rows.length} open to trades</span></div>
     ${items.join("") || `<p class="plsub"><i class="lgspin" aria-hidden="true"></i>Testing trades for your middle teams…</p>`}
     <button class="pllink" data-nvleagues="1">All leagues →</button></section>`;
 }
@@ -10042,6 +10053,28 @@ function goRowSync(){
 { const _vh = viewHome; viewHome = function(){ const h = _vh.apply(this, arguments), at = h.indexOf("</h1></section>");
     return at < 0 ? goTilesHTML() + h : h.slice(0, at + 15) + goTilesHTML() + h.slice(at + 15); }; }
 { const _rc = renderChrome; renderChrome = function(){ const r = _rc.apply(this, arguments); try{ goRowSync(); }catch(_){ } return r; }; }
+
+/* =====================================================================
+   Long lists on phones (Dec 5, 2026): the busiest pages ran 15 to 40 screens tall.
+   On narrow screens each long list shows its first 15 entries, then "Show N more".
+   ===================================================================== */
+const CAPS = {n:15, open:{}, view:null};
+const CAP_LISTS = {direction:["main", "article.card"], waivers:["main", "article.card"], rankings:[".rklist", ":scope > *"], live:[".lvgrid", ":scope > *"], matchups:[".mplist", ":scope > *"], managers:[".ccgrid", ":scope > *"]};
+function capLists(){
+  const v = S.view; if(v !== CAPS.view){ CAPS.view = v; CAPS.open = {}; }
+  const spec = CAP_LISTS[v]; if(!spec) return;
+  const box = spec[0] === "main" ? document.querySelector("main") : document.querySelector("main " + spec[0]); if(!box) return;
+  box.querySelectorAll(":scope > .capmore").forEach(b => b.remove());
+  const items = [...box.querySelectorAll(":scope > " + (spec[1].startsWith(":scope") ? "*" : spec[1].split(",")[0].trim()))].filter(e => !e.classList.contains("capmore"));
+  const phone = window.innerWidth < 700, open = CAPS.open[v] || !phone;
+  items.forEach((e, i) => e.classList.toggle("capped", !open && i >= CAPS.n));
+  if(!open && items.length > CAPS.n){
+    const b = document.createElement("button"); b.className = "ghost capmore"; b.dataset.capmore = v;
+    b.textContent = `Show ${items.length - CAPS.n} more`; items[CAPS.n - 1].after(b);
+  }
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-capmore]"); if(!b) return; CAPS.open[b.dataset.capmore] = true; capLists(); });
+{ const _r = render; render = function(){ const out = _r.apply(this, arguments); try{ capLists(); }catch(_){ } return out; }; }
 
 SPACE.init();
 ORB.init();
