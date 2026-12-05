@@ -8,3 +8,8 @@
 .ffrtext{width:100%;min-height:110px;border-radius:12px;border:1px solid var(--hair-3);background:rgba(6,10,22,.6);color:var(--ink);padding:10px 12px;font:inherit;resize:vertical}
 .ffrchk{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--ink-2)}
 .ffrbtns{display:flex;gap:10px}.ffrbtns button{flex:1;justify-content:center;text-align:center}
+
+/* welcome and loading screens: the same hologram wordmark as the header, sized to fit beside the logo */
+.connect .brandrow{min-width:0}
+.connect .brandrow .holo{min-width:0}
+.connect .brandrow .holo .hl{font-size:clamp(14px,calc((100vw - 96px) / 15),34px)}
