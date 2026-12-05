@@ -240,6 +240,11 @@ function go(view, opts={}){
   if(opts.anchor){ window.scrollTo(0, 0); setTimeout(()=>{ const a = document.getElementById(opts.anchor); if(a) a.scrollIntoView({behavior: reduceMotion() ? "auto" : "smooth", block:"start"}); }, 120); }
   else window.scrollTo(0, 0);
 }
+// surname for tight spots: "Deebo Samuel Sr." -> "Samuel", not "Sr."
+function lastNm(full){ const w = String(full || "").trim().split(/\s+/); while(w.length > 1 && /^(jr|sr|ii|iii|iv|v)\.?$/i.test(w[w.length - 1])) w.pop(); return w[w.length - 1] || ""; }
+function openTradeCheck(){ if(typeof TOOL !== "undefined") TOOL.mode = "trade"; if(CB.mode !== "trade"){ CB.mode = "trade"; CB.a = []; CB.b = []; CB.qa = ""; } go("ask"); }
+document.addEventListener("click", e => { const b = e.target.closest('.navb[data-go="trades"]'); if(!b) return;
+  e.preventDefault(); e.stopImmediatePropagation(); try{ USE.hit("trade"); }catch(_){} openTradeCheck(); }, true);
 function openCB(){ go("ask"); }
 function closeCB(){ go("home"); }
 
@@ -340,7 +345,7 @@ function makeBrief(){
   const qTop = Object.values(q).sort((a,b)=>b.n-a.n)[0], top = groups.slice().sort((a,b)=>b.rows.length-a.rows.length)[0];
   const rate = matches.length ? wins/matches.length : 0;
   let title, story;
-  if(top && top.rows.length >= 3){ title = `The ${top.f.full.split(" ").slice(-1)[0]} fallout`; story = `${top.f.full} is ${statusLabel(top.f).toLowerCase()} and he starts in ${top.rows.length} of your lineups. That one name is the story of your week.`; }
+  if(top && top.rows.length >= 3){ title = `The ${lastNm(top.f.full)} fallout`; story = `${top.f.full} is ${statusLabel(top.f).toLowerCase()} and he starts in ${top.rows.length} of your lineups. That one name is the story of your week.`; }
   else if(fixes >= 4){ title = "Crunch-time cleanup"; story = `${fixes} lineups have a starter who can't play. None of it is hard, but all of it has a clock on it.`; }
   else if(matches.length && flips >= matches.length/3){ title = "Coin-flip week"; story = `${flips} of your ${matches.length} matchups are projected within 5 points. Small edges on your benches decide this one.`; }
   else if(rate >= .6){ title = "Favored and focused"; story = `You're projected to outscore your opponent in ${wins} of ${matches.length} matchups. Protect the leads: clean up the few problem lineups and let the favorites play.`; }
@@ -559,7 +564,7 @@ function viewFix(){
 }
 function viewAsk(){
   if(!cbLeagues().length) return `<div class="askhead">${orbCanvas(300)}</div><div class="empty">The crystal ball needs at least one in-season league to read.</div>`;
-  return `<div class="askhead">${orbCanvas(Math.min(250, window.innerWidth - 60))}<div class="sub" id="orbline">${S.thinking ? "Reading your leagues…" : "Pick a tool, then flick the ball to spin it and ask."}</div></div><div id="askBody"></div>`;
+  return `<div class="askhead">${orbCanvas(TOOL.mode === "trade" ? 150 : Math.min(250, window.innerWidth - 60))}<div class="sub" id="orbline">${S.thinking ? "Reading your leagues…" : "Pick a tool, then flick the ball to spin it and ask."}</div></div><div id="askBody"></div>`;
 }
 function viewBrief(){
   const B = S.brief[S.week];
@@ -660,7 +665,7 @@ function render(){
   if(S.week) $("wklabel").textContent = "WK " + S.week;
   const acs = $("acslot"); if(acs){ const ah = accountChipHTML(); if(acs.innerHTML !== ah) acs.innerHTML = ah; }
   document.querySelectorAll("[data-go]").forEach(b=>{ if(!b.classList.contains("navb") && b.id !== "orbBtn") return;
-    const on = b.dataset.go === v || (b.dataset.go === "home" && (["brief","waivers","players","rankings"].includes(v) || (v === "team" && !S.navFrom))) || (b.dataset.go === "trades" && (v === "offers" || (v === "team" && S.navFrom === "trades"))) || (b.dataset.go === "direction" && v === "team" && S.navFrom === "teams"); if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
+    const on = b.dataset.go === v || (b.dataset.go === "home" && (["brief","waivers","players","rankings"].includes(v) || (v === "team" && !S.navFrom))) || (b.dataset.go === "trades" && (["offers","optimizer","managers"].includes(v) || (v === "ask" && CB.mode === "trade") || (v === "team" && S.navFrom === "trades"))) || (b.dataset.go === "direction" && v === "team" && S.navFrom === "teams"); if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   const c = ready ? fixCounts().fix : 0, bd = $("fixBadge"); bd.hidden = !c; bd.textContent = c;
   SPACE.target = v === "connect" || v === "loading" || v === "ask" ? .95 : .7;
   SPACE.warpTarget = v === "loading" ? .22 : 0;
