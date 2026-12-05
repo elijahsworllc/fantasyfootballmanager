@@ -481,8 +481,8 @@ function optOfferHTML(L, o, i, showLeague){
   const sv = optPm(o.give), gv = optPm(o.get), tot = sv + gv || 1;
   const chips = [];
   if(o.r < .98) chips.push(`<span class="ochip ed">Leans your way ${Math.round((1 - o.r)*100)}%</span>`);
-  for(const a of o.give){ if(a.flags.includes("fading")) chips.push(`<span class="ochip dn">Selling ${esc(optName(a).split(" ").pop())} before it drops</span>`); if(a.flags.includes("sellHigh")) chips.push(`<span class="ochip hot">Sell high: ${esc(optName(a).split(" ").pop())}</span>`); }
-  for(const a of o.get){ if(a.flags.includes("buyLow")) chips.push(`<span class="ochip up">Buy low: ${esc(optName(a).split(" ").pop())}</span>`); if(a.flags.includes("fading")) chips.push(`<span class="ochip dn">${esc(optName(a).split(" ").pop())} is a rental</span>`); }
+  for(const a of o.give){ if(a.flags.includes("fading")) chips.push(`<span class="ochip dn">Selling ${esc(lastNm(optName(a)))} before it drops</span>`); if(a.flags.includes("sellHigh")) chips.push(`<span class="ochip hot">Sell high: ${esc(lastNm(optName(a)))}</span>`); }
+  for(const a of o.get){ if(a.flags.includes("buyLow")) chips.push(`<span class="ochip up">Buy low: ${esc(lastNm(optName(a)))}</span>`); if(a.flags.includes("fading")) chips.push(`<span class="ochip dn">${esc(lastNm(optName(a)))} is a rental</span>`); }
   const meStat = ev && o.M.dir !== "Rebuild" ? `<b>Title ${pct(ev.me.t0)} → ${pct(ev.me.t1)}</b><small>Lineup ${sgn(ev.dMe)}/wk · playoffs ${pct(ev.me.po0)} → ${pct(ev.me.po1)}</small>`
     : `<b>Later value ${sgn((optPmF(o.get)/optPmF(o.give) - 1)*100, 0)}%</b><small>${ev ? `Lineup ${sgn(ev.dMe)}/wk this season` : ""}</small>`;
   const thStat = o.P.dir === "Rebuild" ? `<b>Younger: ${o.give.filter(a=>a.pos === "PICK" || (a.age && a.age <= 25)).length} of ${o.give.length} pieces</b><small>Market ${Math.round(o.r*100)}% of what they give</small>`

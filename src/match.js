@@ -46,7 +46,7 @@ function whyThem(L, ev){
   const recv = main(ev.give), sent = main(ev.get);
   if(recv && thinAt(t, recv.pos, N)) out.push(`Thin at ${recv.pos}`);
   if(sent && deepAt(t, sent.pos, N)) out.push(`deep at ${sent.pos}`);
-  else if(sent && !t.starters.has(sent.id)) out.push(`${sent.name.replace(" (via trade)", "").split(" ").slice(-1)[0]} is on their bench`);
+  else if(sent && !t.starters.has(sent.id)) out.push(`${lastNm(sent.name.replace(" (via trade)", ""))} is on their bench`);
   if(out.length < 2) out.push(isContending(t) ? "Playing for this year" : (t.dir === "rebuild" || t.dir === "teardown") ? "Rebuilding" : "On the bubble");
   const pf = ev.pf;
   if(pf && pf.n >= 8) out.push("trades often");

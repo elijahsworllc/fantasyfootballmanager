@@ -192,6 +192,7 @@ main.flow > *:nth-child(5){animation-delay:.24s} main.flow > *:nth-child(6){anim
 .seg button{position:relative;z-index:1;background:none;border:0;height:36px;border-radius:12px;font-weight:600;font-size:13.5px;color:var(--ink-2)}
 .seg button[aria-selected="true"]{color:var(--ink)}
 .seg i{position:absolute;top:4px;left:4px;bottom:4px;width:calc((100% - 8px)/var(--n));border-radius:12px;background:rgba(170,190,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);transform:translateX(calc(var(--i)*100%));transition:transform .45s var(--ease)}
+.seg button{white-space:nowrap;padding:0 4px}
 .seg button .ct{font-family:var(--mono);font-size:11px;margin-left:4px;color:var(--ink-3)}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:2px 16px}
 .chips::-webkit-scrollbar{display:none}
@@ -2813,7 +2814,7 @@ function renderWaivers(){
     <div class="chips">${[["all","All"],["holes","Lineup holes"],["open","Open spots"],["value","Stashes"]].map(([k,l])=>`<button class="chip" data-wf="${k}" aria-pressed="${f===k}">${l}</button>`).join("")}</div>
     <details class="explain"><summary>How bids are set</summary><p>From ${W.bids.toLocaleString()} winning FAAB claims across your leagues this season (${W.txSource}). A typical winning bid is ${W.tierMed.map((m,i)=>`${Math.round(m*100)}% of budget for ${TIER_NAME[i].toLowerCase()} players`).join(", ")}. Each league's number is then scaled by how that league actually bids.</p></details>`;
   if(W.hot.length && f==="all") h += `<section class="summary"><h3>Best adds everywhere</h3><div class="plist">${W.hot.map(x=>`<div class="prow"><div class="ptop">${faLine({f:x.f})}<span class="num">×${x.need+x.value}</span></div>
-      <div class="pstat">${fmt(x.f.eff)} pts this week (PPR, league scoring varies)${x.v?` · dynasty value ${x.v.toLocaleString()}`:""} · fills a hole in ${x.need}, stash in ${x.value}${x.trend?` · ${x.trend>=1e6?(x.trend/1e6).toFixed(1)+"M":x.trend>=1e3?Math.round(x.trend/1e3)+"K":x.trend} Sleeper adds in 24h`:""}</div></div>`).join("")}</div></section>`;
+      <div class="pstat">${fmt(x.f.eff)} PPR pts this week${x.v?` · dynasty value ${Math.round(x.v).toLocaleString()}`:""}${x.need?` · fills a hole in ${x.need}`:""}${x.value?` · stash in ${x.value}`:""}${x.trend?` · ${x.trend>=1e6?(x.trend/1e6).toFixed(1)+"M":x.trend>=1e3?Math.round(x.trend/1e3)+"K":x.trend} Sleeper adds in 24h`:""}</div></div>`).join("")}</div></section>`;
   h += list.map(l=>{
     const lg = l.x.lg, id = lg.league_id;
     const sev = l.prio===0 ? "crit" : l.prio===1 ? "warn" : "up";
@@ -3783,6 +3784,8 @@ function go(view, opts={}){
   if(opts.anchor){ window.scrollTo(0, 0); setTimeout(()=>{ const a = document.getElementById(opts.anchor); if(a) a.scrollIntoView({behavior: reduceMotion() ? "auto" : "smooth", block:"start"}); }, 120); }
   else window.scrollTo(0, 0);
 }
+// surname for tight spots: "Deebo Samuel Sr." -> "Samuel", not "Sr."
+function lastNm(full){ const w = String(full || "").trim().split(/\s+/); while(w.length > 1 && /^(jr|sr|ii|iii|iv|v)\.?$/i.test(w[w.length - 1])) w.pop(); return w[w.length - 1] || ""; }
 function openCB(){ go("ask"); }
 function closeCB(){ go("home"); }
 
@@ -3883,7 +3886,7 @@ function makeBrief(){
   const qTop = Object.values(q).sort((a,b)=>b.n-a.n)[0], top = groups.slice().sort((a,b)=>b.rows.length-a.rows.length)[0];
   const rate = matches.length ? wins/matches.length : 0;
   let title, story;
-  if(top && top.rows.length >= 3){ title = `The ${top.f.full.split(" ").slice(-1)[0]} fallout`; story = `${top.f.full} is ${statusLabel(top.f).toLowerCase()} and he starts in ${top.rows.length} of your lineups. That one name is the story of your week.`; }
+  if(top && top.rows.length >= 3){ title = `The ${lastNm(top.f.full)} fallout`; story = `${top.f.full} is ${statusLabel(top.f).toLowerCase()} and he starts in ${top.rows.length} of your lineups. That one name is the story of your week.`; }
   else if(fixes >= 4){ title = "Crunch-time cleanup"; story = `${fixes} lineups have a starter who can't play. None of it is hard, but all of it has a clock on it.`; }
   else if(matches.length && flips >= matches.length/3){ title = "Coin-flip week"; story = `${flips} of your ${matches.length} matchups are projected within 5 points. Small edges on your benches decide this one.`; }
   else if(rate >= .6){ title = "Favored and focused"; story = `You're projected to outscore your opponent in ${wins} of ${matches.length} matchups. Protect the leads: clean up the few problem lineups and let the favorites play.`; }
@@ -4602,7 +4605,7 @@ function startSitHTML(){
       const s = z.s, line = f.pos === "QB" ? `${Math.round(s.pass_yd||0)} py · ${s.pass_td||0} td` : f.pos === "RB" ? `${s.rush_att||0}-${Math.round(s.rush_yd||0)} · ${s.rec||0} rec` : `${s.rec||0}/${s.rec_tgt||0} · ${Math.round(s.rec_yd||0)} yd`;
       return `<td><b>${fmt(s.pts_ppr||0)}</b><small>${z.away?"@":"vs"} ${esc(z.opp||"")} · ${line}</small></td>`; };
     h += (!CTX.logs[A.id] || !CTX.logs[A.id].weeks || !CTX.logs[B.id] || !CTX.logs[B.id].weeks) && !(CTX.logs[A.id]||{}).err ? `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>Loading game logs…</div>`
-      : weeks.length ? `<div class="lineup" style="margin:0"><table class="logs"><thead><tr><th>Wk</th><th>${esc(A.name.split(" ").slice(-1)[0])}</th><th>${esc(B.name.split(" ").slice(-1)[0])}</th></tr></thead><tbody>${weeks.map(w=>`<tr><td class="slot">${w}</td>${cell(wa,w,fa)}${cell(wb,w,fb)}</tr>`).join("")}</tbody></table></div>` : `<div class="empty">No games logged yet this season.</div>`;
+      : weeks.length ? `<div class="lineup" style="margin:0"><table class="logs"><thead><tr><th>Wk</th><th>${esc(lastNm(A.name))}</th><th>${esc(lastNm(B.name))}</th></tr></thead><tbody>${weeks.map(w=>`<tr><td class="slot">${w}</td>${cell(wa,w,fa)}${cell(wb,w,fb)}</tr>`).join("")}</tbody></table></div>` : `<div class="empty">No games logged yet this season.</div>`;
     h += `<p class="src">PPR points and box scores from Sleeper's weekly stats.</p></section>`;
     return h;
   }
@@ -4611,7 +4614,7 @@ function startSitHTML(){
   if(!x){
     const shared = cbLeagues().filter(y=>[A.id,B.id].every(id=>(y.mine.players||[]).includes(id)));
     if(shared.length){ const per = shared.map(y=>{ const rr = rankStart([A.id,B.id], y); return {y, pick:rr.w.id, p:rr.p, gap:Math.abs(rr.w.f.eff - rr.s.f.eff)}; });
-      h += `<div class="lineup" style="margin:0"><table class="mini"><thead><tr><th>Your league</th><th>Start</th><th>Margin</th></tr></thead><tbody>${per.map(z=>`<tr${z.pick!==ra.w.id?' class="me"':""}><td>${esc(z.y.lg.name)}</td><td>${esc(pname(z.pick).split(" ").slice(-1)[0])}</td><td class="num">+${fmt(z.gap)}</td></tr>`).join("")}</tbody></table></div>`;
+      h += `<div class="lineup" style="margin:0"><table class="mini"><thead><tr><th>Your league</th><th>Start</th><th>Margin</th></tr></thead><tbody>${per.map(z=>`<tr${z.pick!==ra.w.id?' class="me"':""}><td>${esc(z.y.lg.name)}</td><td>${esc(lastNm(pname(z.pick)))}</td><td class="num">+${fmt(z.gap)}</td></tr>`).join("")}</tbody></table></div>`;
       if(per.some(z=>z.pick !== ra.w.id)) h += `<p class="note" style="margin:0">Highlighted leagues flip the call because of their scoring settings.</p>`; }
   }
   h += `<p class="src">Projections: Sleeper (Rotowire)${x ? ", rescored with this league's settings" : ", PPR"}; Questionable counts at 85%, Doubtful at 20%. Matchups: PPR points allowed per game through week ${CTX.def && CTX.def.weeks || "—"}, Sleeper stats. Kickoff and roof: ESPN. Weather: National Weather Service hourly forecast for the stadium (Open-Meteo abroad), already applied to projected points; full forecasts and roof calls at <a href="${MSW}" target="_blank" rel="noopener">mysportsweather.com</a>. Model confidence assumes each projection can miss by about 45%.</p></section>`;
@@ -5096,7 +5099,7 @@ function rosterRow(r, pid, slot, ov, weakPos){
   return `<div class="rrow">${slot ? `<span class="slotp s-${esc(slot.toLowerCase().replace(/[^a-z]/g,""))}">${esc(SLOT_LABEL[slot] || slot)}</span>` : ""}${f ? headshot(pid,"mini") : `<span class="mini pk">—</span>`}
     <span class="t"><b>${f ? esc(f.full) : "Empty"}${f ? statusTag(f) : ""}</b><small>${f ? `${f.pos} · ${esc(f.team || "FA")}${f.game ? ` · ${esc(oppText(f))}` : ""}${k ? ` · ${esc(kickLabel(k))}` : f.reason ? ` · ${esc(f.reason)}` : ""}` : "Nobody in this slot"}</small>
     ${tags.length ? `<span class="otags">${tags.map(([c,l])=>`<i class="ot o-${c}">${esc(l)}</i>`).join("")}</span>` : ""}</span>
-    <span class="rv"><b>${f ? fmt(f.eff) : "—"}</b><small>${val && val.v ? val.v.toLocaleString() : ""}</small></span></div>`;
+    <span class="rv"><b>${f ? fmt(f.eff) : "—"}</b><small>${val && val.v ? Math.round(val.v).toLocaleString() : ""}</small></span></div>`;
 }
 const TEAMCTX = {byId:{}, grades:{}};
 function viewTeam(){
@@ -5643,7 +5646,7 @@ function viewTrades(){
 function marketHTML(){
   const q = (S.mq||"").trim().toLowerCase();
   let h = `<section id="market" style="display:flex;flex-direction:column;gap:10px;scroll-margin-top:190px"><div class="sec"><h2 class="h2">Trade market</h2><span class="sub">Real trades in your leagues</span></div>
-    <input class="search" id="mq" type="search" placeholder="What did a player cost? (e.g. ${esc((nameIndex().filter(p=>p.mine).sort((a,b)=>b.pts-a.pts)[0]||{full:"jeanty"}).full.split(" ").slice(-1)[0])})" value="${esc(S.mq||"")}" autocomplete="off">`;
+    <input class="search" id="mq" type="search" placeholder="What did a player cost? (e.g. ${esc(lastNm((nameIndex().filter(p=>p.mine).sort((a,b)=>b.pts-a.pts)[0]||{full:"jeanty"}).full))})" value="${esc(S.mq||"")}" autocomplete="off">`;
   if(q.length >= 3){
     if(!S.tx){ if(!S.txP) loadTx().then(()=>render()).catch(()=>{}); return h + `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>Reading this season's trades…</div></section>`; }
     const ids = Object.keys(S.proj).filter(id=>pname(id).toLowerCase().includes(q)).slice(0, 6);
@@ -5796,8 +5799,12 @@ function interpret(raw){
       : n === 1 ? {icon:"compare", label:`Compare ${A.name} with…`, detail:"Long-term value side by side", run:()=>runTool("compare", P)} : {icon:"compare", label:"Open Compare", detail:"Two players over the long run", run:()=>runTool("compare", [])},
     trade: ()=>{
       if(n >= 2){ const lgs = lg ? cbLeagues().filter(x=>x.lg.league_id === lg.league_id) : cbLeagues();
-        for(const x of lgs){ const mine = new Set(x.mine.players||[]), give = P.filter(p=>mine.has(p.id)), get = P.filter(p=>!mine.has(p.id) && ownerIn(x, p.id));
-          if(give.length && get.length){ const flipped = /\b(give|send|trade)\b/.test(low) && give[0].id !== A.id;
+        const sideOf = x => { const mine = new Set(x.mine.players||[]); return {x, give:P.filter(p=>mine.has(p.id)), get:P.filter(p=>!mine.has(p.id) && ownerIn(x, p.id))}; };
+        const said = /\b(give|send|trade|sell)\b/.test(low), cands = lgs.map(sideOf).filter(c=>c.give.length && c.get.length);
+        // "trade A for B": a league where you have A beats the first league that matches either way
+        if(said) cands.sort((a,b)=>(b.give[0].id === A.id) - (a.give[0].id === A.id));
+        for(const {x, give, get} of cands){
+          { const flipped = /\b(give|send|trade)\b/.test(low) && give[0].id !== A.id;
             return {icon:"trades", label:`Trade check: ${give.map(p=>p.name).join(" + ")} for ${get.map(p=>p.name).join(" + ")}`, detail: flipped ? `You have ${give[0].name} in ${x.lg.name}, so he's your side` : `${x.lg.name} · fair value, fit for both teams, playoff odds`, run:()=>cbPrefillTrade({lid:x.lg.league_id, give, get})}; } }
         return {icon:"trades", label:`Trade check with ${A.name} and ${B.name}`, detail:"They're not on opposite sides in one of your leagues. Open the builder.", run:()=>{ TOOL.mode = "trade"; CB.mode = "trade"; go("ask"); }}; }
       if(n === 1) return ownedIn(A.id).length ? B_.sell() : B_.buy();
@@ -6722,7 +6729,7 @@ async function buildManagers(){
           buyPm = prof[8] && prof[8][1] >= 2 ? prof[8][0]/1000 : null; src = "db"; }
         const act = Math.min(1, n/(src === "db" ? 16 : 6)), rec = !last ? 0 : (Date.now() - last) < 30*864e5 ? 1 : (Date.now() - last) < 90*864e5 ? .5 : .2;
         const comp = (myDir === "Contender" && dir === "Rebuilder") || (myDir === "Rebuilder" && dir === "Contender") ? 1 : myDir === dir && dir !== "Middle" ? .25 : .6;
-        const surplus = buys && buys !== "Picks" ? b.me.posRank[buys] <= Math.ceil(b.N/3) : buys === "Picks" ? b.me.picks.length > 0 : false;
+        const surplus = buys && buys !== "Picks" ? b.me.posRank[buys] <= Math.ceil(b.N/3) : buys === "Picks" ? myDir === "Contender" && b.me.picks.length > 0 : false;
         const fit = Math.round(100*(.35*act + .3*comp + .15*rec + .2*(surplus ? 1 : 0)));
         // the pitch: something of yours they keep paying for, without giving up your best at that spot
         let pitch = null;
@@ -6742,11 +6749,13 @@ function viewManagers(){
     return h + `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>Reading this season's trades in ${(S.raw||[]).filter(x=>x.mine).length} leagues…</div><div class="skel" aria-hidden="true"><i style="height:120px"></i><i style="height:320px"></i></div>`; }
   const sorts = [["fit","Best fit"], ["n","Most active"], ["pm","Pays the most"]], si = sorts.findIndex(x=>x[0] === MG.sort);
   h += `<div class="seg" role="tablist" style="--n:3;--i:${si}">${sorts.map(([k,l])=>`<button role="tab" data-mgsort="${k}" aria-selected="${MG.sort === k}">${l}</button>`).join("")}<i aria-hidden="true"></i></div>`;
-  const rows = MG.data.slice().sort((a,b)=> MG.sort === "n" ? b.n - a.n || b.fit - a.fit : MG.sort === "pm" ? ((b.pm ?? -9) - (a.pm ?? -9)) : b.fit - a.fit).slice(0, 30);
+  // one card per manager: the league where they fit best (the card already says how many of your leagues they're in)
+  const seen = new Set(), rows = MG.data.slice().sort((a,b)=> MG.sort === "n" ? b.n - a.n || b.fit - a.fit : MG.sort === "pm" ? ((b.pm ?? -9) - (a.pm ?? -9)) || b.fit - a.fit : b.fit - a.fit)
+    .filter(m => { const k = m.name.toLowerCase(); if(seen.has(k)) return false; seen.add(k); return true; }).slice(0, 30);
   const price = pm => pm == null ? "No trades to judge yet" : pm > .05 ? `Pays ~${Math.round(pm*100)}% over` : pm < -.05 ? `Wins trades by ~${Math.round(-pm*100)}%` : "Trades near even";
   h += `<div class="ccgrid">${rows.map((m, i)=>{ const col = m.fit >= 70 ? "var(--ok)" : m.fit >= 45 ? "var(--warn)" : "var(--crit)";
     return `<article class="glass ccmgr" style="--i:${i}"><div class="ccmgr-h"><div><b>${esc(m.name)}</b><small>${esc(m.lg)} · ${m.dir}${m.rec ? " · " + esc(m.rec) : ""}${m.more ? ` · in ${m.more + 1} of your leagues` : ""}</small>${m.ex ? `<small class="ccx">High-volume account: ${m.ex[0]} trades in ${m.ex[1]} leagues this season, so it's left out of FFU values</small>` : ""}</div><div class="ccfit"><b class="num" style="color:${col}">${m.fit}</b><small>trade fit</small></div></div>
-      <dl><dt>Trades this season</dt><dd class="num">${m.n}${m.src === "db" && m.lgs > 1 ? ` in ${m.lgs} leagues` : ""}${m.last ? ` · last ${esc(ago(m.last))}` : ""}</dd><dt>Buys</dt><dd>${m.buys ? m.buys + (m.buyShare ? ` · ${m.buyShare}% of what they get` : "") : "–"}</dd><dt>Sells</dt><dd>${m.sells || "–"}</dd><dt>Pricing</dt><dd>${price(m.pm)}${m.pmN ? ` <small class="sub">(${m.pmN})</small>` : ""}</dd>${m.buyPm != null && m.buys ? `<dt>Buying ${m.buys}</dt><dd>${price(m.buyPm)}</dd>` : ""}</dl>
+      <dl><dt>Trades this season</dt><dd class="num">${m.n}${m.src === "db" && m.lgs > 1 ? ` in ${m.lgs} leagues` : ""}${m.last ? ` · last ${esc(ago(m.last))}` : ""}</dd><dt>Buys</dt><dd>${m.buys ? m.buys + (m.buyShare ? ` · ${m.buyShare}% of what they get` : "") : "–"}</dd><dt>Sells</dt><dd>${m.sells || "–"}</dd><dt>Pricing</dt><dd>${price(m.pm)}${m.pmN ? ` <small class="sub">(${m.pmN})</small>` : ""}</dd>${m.buyPm != null && m.buys && price(m.buyPm) !== price(m.pm) ? `<dt>Buying ${m.buys}</dt><dd>${price(m.buyPm)}</dd>` : ""}</dl>
       <div class="ccpitch">${m.pitch ? `<span><small>Best pitch</small>${esc(m.pitch.txt)}</span><button class="ghost tint" data-edbuild="${esc(JSON.stringify({lid:m.lid, rid:m.rid, give:m.pitch.give, get:[]}))}">Build it</button>` : `<span><small>Best pitch</small>${m.n ? "Nothing of yours lines up with what they buy" : "No trades this season: low odds"}</span><button class="ghost" data-edbuild="${esc(JSON.stringify({lid:m.lid, rid:m.rid, give:[], get:[]}))}">Open</button>`}</div></article>`; }).join("")}</div>`;
   h += `<div class="glass ccnote"><b>How this is worked out</b><span>${MG.db ? `Trades: every completed trade this season in the FFU database (${MG.db.trades.toLocaleString()} trades, ${MG.db.n.toLocaleString()} managers), not just your leagues. Pricing: the median gap in their trades, each valued with the market on the day it happened, so later value swings don't count against them (number in brackets = trades priced). Managers we haven't crawled yet fall back to your leagues at today's values.` : `Trades: completed trades this season in your leagues. Pricing: the median gap in their trades at today's values.`} Buys and sells: the positions (or picks) they've taken in and sent out most, by value. Accounts trading at extreme volume (hundreds of trades across dozens of leagues) are left out of FFU values and profiles; their card uses your leagues only. Trade fit (0–100): 35% how often they trade, 30% whether their direction complements yours, 20% whether you're strong where they buy, 15% how recently they traded.</span></div>`;
   return h;
@@ -6796,6 +6805,7 @@ async function liveRefresh(manual){
     const leagues = (S.raw || []).filter(x => !x.error && x.mine && x.lg.status === "in_season");
     const [games, proj] = await Promise.all([liveGames(season, week).catch(()=>({by:{}, any:false, next:null})),
       week === S.week ? Promise.resolve(S.proj) : LIVE.proj[week] ? Promise.resolve(LIVE.proj[week]) : getJSON(`${API}/projections/nfl/${season}/${week}?season_type=regular&${["QB","RB","WR","TE","K","DEF","DL","LB","DB"].map(p=>"position%5B%5D="+p).join("&")}`, {cache:"prefer"}).then(a=>{ const m = {}; for(const e of a) m[e.player_id] = e; return LIVE.proj[week] = m; }).catch(()=>({}))]);
+    const noClock = !Object.keys(games.by).length;
     const rows = (await pool(leagues, 10, async x => {
       const lid = x.lg.league_id, [mu, users] = await Promise.all([getJSON(`/v1/league/${lid}/matchups/${week}`, {cache:"network"}), LIVE.users[lid] || getJSON(`/v1/league/${lid}/users`, {cache:"prefer"}).catch(()=>[])]);
       LIVE.users[lid] = users;
@@ -6803,11 +6813,14 @@ async function liveRefresh(manual){
       const opp = me.matchup_id != null ? mu.find(m => m.matchup_id === me.matchup_id && m.roster_id !== me.roster_id) : null;
       const side = m => { if(!m) return null; let rem = 0, v = 0, live = 0, yet = 0, done = 0; const top = [];
         (m.starters || []).forEach((pid, i) => { if(!pid || pid === "0") return;
-          const e = proj[pid], pos = e && e.player ? e.player.position : null, team = e && e.player ? e.player.team : null, g = team ? games.by[team] : null;
+          const e = proj[pid], pos = e && e.player ? e.player.position : null, team = e && e.player ? e.player.team : null;
+          const pts0 = (m.players_points || {})[pid] ?? (m.starters_points || [])[i] ?? 0;
+          // no game clocks (ESPN down): a starter with no points yet is treated as still to play, never as a final 0
+          const g = team ? (games.by[team] || (noClock && !pts0 ? {state:"pre", left:1} : null)) : null;
           const full = e && e.stats ? leagueScore(e.stats, x.lg.scoring_settings || {}, pos) * ((FACTOR[(e.player || {}).injury_status] ?? 1)) : 0;
           const f = g ? g.left : 0, r = Math.max(0, full*f); rem += r; v += f > 0 ? Math.pow((.7*full + 1.5), 2)*f : 0;
           if(!g || g.state === "post") done++; else if(g.state === "in") live++; else yet++;
-          const pts = (m.players_points || {})[pid] ?? (m.starters_points || [])[i] ?? 0; top.push({pid, pts, state: g ? g.state : "post"}); });
+          top.push({pid, pts:pts0, state: g ? g.state : "post"}); });
         top.sort((a, b) => b.pts - a.pts);
         const pts = m.points != null ? m.points : top.reduce((s, t) => s + t.pts, 0);
         const u = users.find(u => { const r = x.rosters && x.rosters.find(r => r.roster_id === m.roster_id); return r && u.user_id === r.owner_id; });
@@ -6819,7 +6832,7 @@ async function liveRefresh(manual){
     // big moments since the last refresh: a starter's points jumping 6+ in one of your matchups
     const jumps = []; if(LIVE.prev) for(const r of rows){ const p = LIVE.prev[r.lid]; if(p != null && r.me.pts - p >= 6) jumps.push({r, d:r.me.pts - p}); }
     LIVE.prev = Object.fromEntries(rows.map(r => [r.lid, r.me.pts]));
-    LIVE.data = {week, season, rows, games, at:Date.now()}; LIVE.anyLive = games.any; LIVE.at = Date.now();
+    LIVE.data = {week, season, rows, games, noClock, at:Date.now()}; LIVE.anyLive = games.any; LIVE.at = Date.now();
     const ws = rows.filter(r => r.win != null);
     SKY.mood(ws.length && (games.any || ws.some(r => r.left)) ? ws.reduce((s, r) => s + r.win, 0)/ws.length : null);
     if(jumps.length){ const big = jumps.sort((a, b) => b.d - a.d)[0];
@@ -6839,7 +6852,7 @@ document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState 
 function liveCard(r, i){
   const A = r.me, B = r.opp, p = r.win, pc = p == null ? null : Math.round(p*100), cls = p == null ? "" : p >= .5 ? "up" : "dn";
   const close = p != null && p > .3 && p < .7 && r.left > 0;
-  const who = s => s.top.map(t => `${esc(pname(t.pid).split(" ").slice(-1)[0])} <span class="num">${t.pts.toFixed(1)}</span>${t.state === "in" ? '<i class="lvdot" aria-label="playing"></i>' : ""}`).join(" · ");
+  const who = s => s.top.map(t => `${esc(lastNm(pname(t.pid)))} <span class="num">${t.pts.toFixed(1)}</span>${t.state === "in" ? '<i class="lvdot" aria-label="playing"></i>' : ""}`).join(" · ");
   const status = s => [s.live ? `${s.live} playing` : "", s.yet ? `${s.yet} to play` : "", !s.live && !s.yet ? "all done" : ""].filter(Boolean).join(" · ");
   return `<article class="glass lvcard${close ? " close" : ""}" style="--i:${i}">
     <div class="lvtop"><b class="lvlg">${esc(r.name)}</b>${pc != null ? `<span class="lvp num ${cls}">${r.left ? pc + "% to win" : p >= .5 ? "Won" : "Lost"}</span>` : ""}</div>
@@ -6862,7 +6875,7 @@ function viewLive(){
     <div><b class="num">${exp.toFixed(1)}</b><span>expected wins</span></div>
     <div><b class="num">${close}</b><span>coin flips</span></div></div>
     <button class="ghost" data-liverefresh="1" ${LIVE.busy ? "disabled" : ""}>${LIVE.busy ? "Refreshing…" : "Refresh"}</button>
-    <small class="lvat">Updated ${new Date(d.at).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}${d.games.any ? " · every minute while games are on" : ""}</small></section>`;
+    <small class="lvat">Updated ${new Date(d.at).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}${d.games.any ? " · every minute while games are on" : ""}${d.noClock ? " · game clocks unavailable, projections assume unscored starters haven't played" : ""}</small></section>`;
   // the matchups that need watching first: closest to a coin flip, then the rest by margin
   const order = d.rows.slice().sort((a, b) => (a.win == null) - (b.win == null) || (b.left > 0) - (a.left > 0) || Math.abs((a.win ?? .5) - .5) - Math.abs((b.win ?? .5) - .5));
   if(!order.length) h += `<div class="glass ccempty">No matchups this week in your in-season leagues.</div>`;
@@ -7884,8 +7897,8 @@ function optOfferHTML(L, o, i, showLeague){
   const sv = optPm(o.give), gv = optPm(o.get), tot = sv + gv || 1;
   const chips = [];
   if(o.r < .98) chips.push(`<span class="ochip ed">Leans your way ${Math.round((1 - o.r)*100)}%</span>`);
-  for(const a of o.give){ if(a.flags.includes("fading")) chips.push(`<span class="ochip dn">Selling ${esc(optName(a).split(" ").pop())} before it drops</span>`); if(a.flags.includes("sellHigh")) chips.push(`<span class="ochip hot">Sell high: ${esc(optName(a).split(" ").pop())}</span>`); }
-  for(const a of o.get){ if(a.flags.includes("buyLow")) chips.push(`<span class="ochip up">Buy low: ${esc(optName(a).split(" ").pop())}</span>`); if(a.flags.includes("fading")) chips.push(`<span class="ochip dn">${esc(optName(a).split(" ").pop())} is a rental</span>`); }
+  for(const a of o.give){ if(a.flags.includes("fading")) chips.push(`<span class="ochip dn">Selling ${esc(lastNm(optName(a)))} before it drops</span>`); if(a.flags.includes("sellHigh")) chips.push(`<span class="ochip hot">Sell high: ${esc(lastNm(optName(a)))}</span>`); }
+  for(const a of o.get){ if(a.flags.includes("buyLow")) chips.push(`<span class="ochip up">Buy low: ${esc(lastNm(optName(a)))}</span>`); if(a.flags.includes("fading")) chips.push(`<span class="ochip dn">${esc(lastNm(optName(a)))} is a rental</span>`); }
   const meStat = ev && o.M.dir !== "Rebuild" ? `<b>Title ${pct(ev.me.t0)} → ${pct(ev.me.t1)}</b><small>Lineup ${sgn(ev.dMe)}/wk · playoffs ${pct(ev.me.po0)} → ${pct(ev.me.po1)}</small>`
     : `<b>Later value ${sgn((optPmF(o.get)/optPmF(o.give) - 1)*100, 0)}%</b><small>${ev ? `Lineup ${sgn(ev.dMe)}/wk this season` : ""}</small>`;
   const thStat = o.P.dir === "Rebuild" ? `<b>Younger: ${o.give.filter(a=>a.pos === "PICK" || (a.age && a.age <= 25)).length} of ${o.give.length} pieces</b><small>Market ${Math.round(o.r*100)}% of what they give</small>`
@@ -9258,7 +9271,7 @@ function whyThem(L, ev){
   const recv = main(ev.give), sent = main(ev.get);
   if(recv && thinAt(t, recv.pos, N)) out.push(`Thin at ${recv.pos}`);
   if(sent && deepAt(t, sent.pos, N)) out.push(`deep at ${sent.pos}`);
-  else if(sent && !t.starters.has(sent.id)) out.push(`${sent.name.replace(" (via trade)", "").split(" ").slice(-1)[0]} is on their bench`);
+  else if(sent && !t.starters.has(sent.id)) out.push(`${lastNm(sent.name.replace(" (via trade)", ""))} is on their bench`);
   if(out.length < 2) out.push(isContending(t) ? "Playing for this year" : (t.dir === "rebuild" || t.dir === "teardown") ? "Rebuilding" : "On the bubble");
   const pf = ev.pf;
   if(pf && pf.n >= 8) out.push("trades often");

@@ -240,6 +240,8 @@ function go(view, opts={}){
   if(opts.anchor){ window.scrollTo(0, 0); setTimeout(()=>{ const a = document.getElementById(opts.anchor); if(a) a.scrollIntoView({behavior: reduceMotion() ? "auto" : "smooth", block:"start"}); }, 120); }
   else window.scrollTo(0, 0);
 }
+// surname for tight spots: "Deebo Samuel Sr." -> "Samuel", not "Sr."
+function lastNm(full){ const w = String(full || "").trim().split(/\s+/); while(w.length > 1 && /^(jr|sr|ii|iii|iv|v)\.?$/i.test(w[w.length - 1])) w.pop(); return w[w.length - 1] || ""; }
 function openCB(){ go("ask"); }
 function closeCB(){ go("home"); }
 
@@ -340,7 +342,7 @@ function makeBrief(){
   const qTop = Object.values(q).sort((a,b)=>b.n-a.n)[0], top = groups.slice().sort((a,b)=>b.rows.length-a.rows.length)[0];
   const rate = matches.length ? wins/matches.length : 0;
   let title, story;
-  if(top && top.rows.length >= 3){ title = `The ${top.f.full.split(" ").slice(-1)[0]} fallout`; story = `${top.f.full} is ${statusLabel(top.f).toLowerCase()} and he starts in ${top.rows.length} of your lineups. That one name is the story of your week.`; }
+  if(top && top.rows.length >= 3){ title = `The ${lastNm(top.f.full)} fallout`; story = `${top.f.full} is ${statusLabel(top.f).toLowerCase()} and he starts in ${top.rows.length} of your lineups. That one name is the story of your week.`; }
   else if(fixes >= 4){ title = "Crunch-time cleanup"; story = `${fixes} lineups have a starter who can't play. None of it is hard, but all of it has a clock on it.`; }
   else if(matches.length && flips >= matches.length/3){ title = "Coin-flip week"; story = `${flips} of your ${matches.length} matchups are projected within 5 points. Small edges on your benches decide this one.`; }
   else if(rate >= .6){ title = "Favored and focused"; story = `You're projected to outscore your opponent in ${wins} of ${matches.length} matchups. Protect the leads: clean up the few problem lineups and let the favorites play.`; }

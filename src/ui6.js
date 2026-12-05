@@ -211,7 +211,7 @@ function viewTrades(){
 function marketHTML(){
   const q = (S.mq||"").trim().toLowerCase();
   let h = `<section id="market" style="display:flex;flex-direction:column;gap:10px;scroll-margin-top:190px"><div class="sec"><h2 class="h2">Trade market</h2><span class="sub">Real trades in your leagues</span></div>
-    <input class="search" id="mq" type="search" placeholder="What did a player cost? (e.g. ${esc((nameIndex().filter(p=>p.mine).sort((a,b)=>b.pts-a.pts)[0]||{full:"jeanty"}).full.split(" ").slice(-1)[0])})" value="${esc(S.mq||"")}" autocomplete="off">`;
+    <input class="search" id="mq" type="search" placeholder="What did a player cost? (e.g. ${esc(lastNm((nameIndex().filter(p=>p.mine).sort((a,b)=>b.pts-a.pts)[0]||{full:"jeanty"}).full))})" value="${esc(S.mq||"")}" autocomplete="off">`;
   if(q.length >= 3){
     if(!S.tx){ if(!S.txP) loadTx().then(()=>render()).catch(()=>{}); return h + `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>Reading this season's trades…</div></section>`; }
     const ids = Object.keys(S.proj).filter(id=>pname(id).toLowerCase().includes(q)).slice(0, 6);
@@ -364,8 +364,12 @@ function interpret(raw){
       : n === 1 ? {icon:"compare", label:`Compare ${A.name} with…`, detail:"Long-term value side by side", run:()=>runTool("compare", P)} : {icon:"compare", label:"Open Compare", detail:"Two players over the long run", run:()=>runTool("compare", [])},
     trade: ()=>{
       if(n >= 2){ const lgs = lg ? cbLeagues().filter(x=>x.lg.league_id === lg.league_id) : cbLeagues();
-        for(const x of lgs){ const mine = new Set(x.mine.players||[]), give = P.filter(p=>mine.has(p.id)), get = P.filter(p=>!mine.has(p.id) && ownerIn(x, p.id));
-          if(give.length && get.length){ const flipped = /\b(give|send|trade)\b/.test(low) && give[0].id !== A.id;
+        const sideOf = x => { const mine = new Set(x.mine.players||[]); return {x, give:P.filter(p=>mine.has(p.id)), get:P.filter(p=>!mine.has(p.id) && ownerIn(x, p.id))}; };
+        const said = /\b(give|send|trade|sell)\b/.test(low), cands = lgs.map(sideOf).filter(c=>c.give.length && c.get.length);
+        // "trade A for B": a league where you have A beats the first league that matches either way
+        if(said) cands.sort((a,b)=>(b.give[0].id === A.id) - (a.give[0].id === A.id));
+        for(const {x, give, get} of cands){
+          { const flipped = /\b(give|send|trade)\b/.test(low) && give[0].id !== A.id;
             return {icon:"trades", label:`Trade check: ${give.map(p=>p.name).join(" + ")} for ${get.map(p=>p.name).join(" + ")}`, detail: flipped ? `You have ${give[0].name} in ${x.lg.name}, so he's your side` : `${x.lg.name} · fair value, fit for both teams, playoff odds`, run:()=>cbPrefillTrade({lid:x.lg.league_id, give, get})}; } }
         return {icon:"trades", label:`Trade check with ${A.name} and ${B.name}`, detail:"They're not on opposite sides in one of your leagues. Open the builder.", run:()=>{ TOOL.mode = "trade"; CB.mode = "trade"; go("ask"); }}; }
       if(n === 1) return ownedIn(A.id).length ? B_.sell() : B_.buy();
