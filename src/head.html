@@ -192,6 +192,7 @@ main.flow > *:nth-child(5){animation-delay:.24s} main.flow > *:nth-child(6){anim
 .seg button{position:relative;z-index:1;background:none;border:0;height:36px;border-radius:12px;font-weight:600;font-size:13.5px;color:var(--ink-2)}
 .seg button[aria-selected="true"]{color:var(--ink)}
 .seg i{position:absolute;top:4px;left:4px;bottom:4px;width:calc((100% - 8px)/var(--n));border-radius:12px;background:rgba(170,190,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);transform:translateX(calc(var(--i)*100%));transition:transform .45s var(--ease)}
+.seg button{white-space:nowrap;padding:0 4px}
 .seg button .ct{font-family:var(--mono);font-size:11px;margin-left:4px;color:var(--ink-3)}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:2px 16px}
 .chips::-webkit-scrollbar{display:none}
@@ -288,6 +289,9 @@ main.flow > *:nth-child(5){animation-delay:.24s} main.flow > *:nth-child(6){anim
 /* Ask */
 .askhead{display:flex;flex-direction:column;align-items:center;gap:4px;margin:-6px 0 -10px}
 .askhead canvas{display:block;touch-action:none;cursor:grab}
+.trmore{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-2px 0 2px;padding-bottom:2px}
+.trmore::-webkit-scrollbar{display:none}
+.trmore .ghost{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .askhead .sub{margin-top:-18px}
 #askBody{display:flex;flex-direction:column;gap:14px}
 .cbbox{border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px}
@@ -1294,6 +1298,27 @@ main:has(> .optshell){max-width:1180px}
 /* scrolling down tucks the control row and the name away, leaving the ask bar */
 .top.tuck{transform:translateY(calc(-1 * var(--tuckY,48px)))}
 .top.tuck .hfeed{opacity:0;pointer-events:none;height:0;margin-top:-8px}
+/* go-to tools: tiles on Home, a slim row on every other page (the row takes the feed's place there) */
+body.gopage .top .hfeed{display:none}
+.gorow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:1px 0 2px;transition:opacity .25s,height .3s,margin .3s}
+.gorow::-webkit-scrollbar{display:none}
+.gorow[hidden]{display:none}
+.gorow button{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;padding:7px 12px 7px 9px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:color-mix(in srgb,var(--c) 12%,rgba(14,16,34,.78));color:var(--ink);font-weight:600;font-size:13px;line-height:1;white-space:nowrap;cursor:pointer}
+.gorow button i{color:var(--c);display:grid;place-items:center}
+.gorow button[aria-current]{background:color-mix(in srgb,var(--c) 30%,rgba(14,16,34,.78));border-color:var(--c)}
+.gorow .gl{font:600 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);align-self:center;white-space:nowrap;margin-right:2px}
+.top.tuck .gorow{opacity:0;pointer-events:none;height:0;margin-top:-8px}
+.gotools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:2px 0 4px}
+.gotools .lab{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.gotools .lab small{letter-spacing:0;text-transform:none;font-family:inherit;font-size:11px}
+.gt{position:relative;display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;padding:14px 13px 13px;border-radius:18px;border:1px solid rgba(255,255,255,.10);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),rgba(18,20,40,.72) 60%);color:var(--ink);min-height:118px;box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 18%,transparent) inset;cursor:pointer}
+.gt i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 26%,transparent);color:var(--c)}
+.gt b{font-size:15.5px;line-height:1.15}
+.gt small{font-size:12px;line-height:1.3;color:var(--ink-2)}
+.gt em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--c);margin-top:auto}
+.gt .ffu{position:absolute;top:11px;right:11px;font:700 9.5px/1 var(--mono);letter-spacing:.08em;padding:4px 6px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--ink-2)}
+@media (max-width:600px){.gotools{gap:8px}.gt{min-height:132px;padding:12px 10px}.gt b{font-size:14px}.gt small{font-size:11.5px}.gt .ffu{display:none}.gorow .gl{display:none}.gorow button{padding:7px 11px 7px 9px;font-size:12.5px}}
+@media (min-width:1100px){body.cc.cc-ready .top .gorow{order:7;flex:1 0 100%}}
 @media (min-width:1100px){
   body.cc.cc-ready .top{flex-wrap:wrap;row-gap:10px}
   body.cc.cc-ready .top .mark{order:0;flex:1 0 100%;padding:2px 0 12px}

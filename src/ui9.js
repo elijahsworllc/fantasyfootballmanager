@@ -29,6 +29,7 @@ async function liveRefresh(manual){
     const leagues = (S.raw || []).filter(x => !x.error && x.mine && x.lg.status === "in_season");
     const [games, proj] = await Promise.all([liveGames(season, week).catch(()=>({by:{}, any:false, next:null})),
       week === S.week ? Promise.resolve(S.proj) : LIVE.proj[week] ? Promise.resolve(LIVE.proj[week]) : getJSON(`${API}/projections/nfl/${season}/${week}?season_type=regular&${["QB","RB","WR","TE","K","DEF","DL","LB","DB"].map(p=>"position%5B%5D="+p).join("&")}`, {cache:"prefer"}).then(a=>{ const m = {}; for(const e of a) m[e.player_id] = e; return LIVE.proj[week] = m; }).catch(()=>({}))]);
+    const noClock = !Object.keys(games.by).length;
     const rows = (await pool(leagues, 10, async x => {
       const lid = x.lg.league_id, [mu, users] = await Promise.all([getJSON(`/v1/league/${lid}/matchups/${week}`, {cache:"network"}), LIVE.users[lid] || getJSON(`/v1/league/${lid}/users`, {cache:"prefer"}).catch(()=>[])]);
       LIVE.users[lid] = users;
@@ -36,11 +37,14 @@ async function liveRefresh(manual){
       const opp = me.matchup_id != null ? mu.find(m => m.matchup_id === me.matchup_id && m.roster_id !== me.roster_id) : null;
       const side = m => { if(!m) return null; let rem = 0, v = 0, live = 0, yet = 0, done = 0; const top = [];
         (m.starters || []).forEach((pid, i) => { if(!pid || pid === "0") return;
-          const e = proj[pid], pos = e && e.player ? e.player.position : null, team = e && e.player ? e.player.team : null, g = team ? games.by[team] : null;
+          const e = proj[pid], pos = e && e.player ? e.player.position : null, team = e && e.player ? e.player.team : null;
+          const pts0 = (m.players_points || {})[pid] ?? (m.starters_points || [])[i] ?? 0;
+          // no game clocks (ESPN down): a starter with no points yet is treated as still to play, never as a final 0
+          const g = team ? (games.by[team] || (noClock && !pts0 ? {state:"pre", left:1} : null)) : null;
           const full = e && e.stats ? leagueScore(e.stats, x.lg.scoring_settings || {}, pos) * ((FACTOR[(e.player || {}).injury_status] ?? 1)) : 0;
           const f = g ? g.left : 0, r = Math.max(0, full*f); rem += r; v += f > 0 ? Math.pow((.7*full + 1.5), 2)*f : 0;
           if(!g || g.state === "post") done++; else if(g.state === "in") live++; else yet++;
-          const pts = (m.players_points || {})[pid] ?? (m.starters_points || [])[i] ?? 0; top.push({pid, pts, state: g ? g.state : "post"}); });
+          top.push({pid, pts:pts0, state: g ? g.state : "post"}); });
         top.sort((a, b) => b.pts - a.pts);
         const pts = m.points != null ? m.points : top.reduce((s, t) => s + t.pts, 0);
         const u = users.find(u => { const r = x.rosters && x.rosters.find(r => r.roster_id === m.roster_id); return r && u.user_id === r.owner_id; });
@@ -52,7 +56,7 @@ async function liveRefresh(manual){
     // big moments since the last refresh: a starter's points jumping 6+ in one of your matchups
     const jumps = []; if(LIVE.prev) for(const r of rows){ const p = LIVE.prev[r.lid]; if(p != null && r.me.pts - p >= 6) jumps.push({r, d:r.me.pts - p}); }
     LIVE.prev = Object.fromEntries(rows.map(r => [r.lid, r.me.pts]));
-    LIVE.data = {week, season, rows, games, at:Date.now()}; LIVE.anyLive = games.any; LIVE.at = Date.now();
+    LIVE.data = {week, season, rows, games, noClock, at:Date.now()}; LIVE.anyLive = games.any; LIVE.at = Date.now();
     const ws = rows.filter(r => r.win != null);
     SKY.mood(ws.length && (games.any || ws.some(r => r.left)) ? ws.reduce((s, r) => s + r.win, 0)/ws.length : null);
     if(jumps.length){ const big = jumps.sort((a, b) => b.d - a.d)[0];
@@ -72,7 +76,7 @@ document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState 
 function liveCard(r, i){
   const A = r.me, B = r.opp, p = r.win, pc = p == null ? null : Math.round(p*100), cls = p == null ? "" : p >= .5 ? "up" : "dn";
   const close = p != null && p > .3 && p < .7 && r.left > 0;
-  const who = s => s.top.map(t => `${esc(pname(t.pid).split(" ").slice(-1)[0])} <span class="num">${t.pts.toFixed(1)}</span>${t.state === "in" ? '<i class="lvdot" aria-label="playing"></i>' : ""}`).join(" · ");
+  const who = s => s.top.map(t => `${esc(lastNm(pname(t.pid)))} <span class="num">${t.pts.toFixed(1)}</span>${t.state === "in" ? '<i class="lvdot" aria-label="playing"></i>' : ""}`).join(" · ");
   const status = s => [s.live ? `${s.live} playing` : "", s.yet ? `${s.yet} to play` : "", !s.live && !s.yet ? "all done" : ""].filter(Boolean).join(" · ");
   return `<article class="glass lvcard${close ? " close" : ""}" style="--i:${i}">
     <div class="lvtop"><b class="lvlg">${esc(r.name)}</b>${pc != null ? `<span class="lvp num ${cls}">${r.left ? pc + "% to win" : p >= .5 ? "Won" : "Lost"}</span>` : ""}</div>
@@ -95,7 +99,7 @@ function viewLive(){
     <div><b class="num">${exp.toFixed(1)}</b><span>expected wins</span></div>
     <div><b class="num">${close}</b><span>coin flips</span></div></div>
     <button class="ghost" data-liverefresh="1" ${LIVE.busy ? "disabled" : ""}>${LIVE.busy ? "Refreshing…" : "Refresh"}</button>
-    <small class="lvat">Updated ${new Date(d.at).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}${d.games.any ? " · every minute while games are on" : ""}</small></section>`;
+    <small class="lvat">Updated ${new Date(d.at).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}${d.games.any ? " · every minute while games are on" : ""}${d.noClock ? " · game clocks unavailable, projections assume unscored starters haven't played" : ""}</small></section>`;
   // the matchups that need watching first: closest to a coin flip, then the rest by margin
   const order = d.rows.slice().sort((a, b) => (a.win == null) - (b.win == null) || (b.left > 0) - (a.left > 0) || Math.abs((a.win ?? .5) - .5) - Math.abs((b.win ?? .5) - .5));
   if(!order.length) h += `<div class="glass ccempty">No matchups this week in your in-season leagues.</div>`;
