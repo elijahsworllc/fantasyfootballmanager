@@ -32,7 +32,7 @@ const nvStageOf = id => WSTAGES.findIndex(s => s.tools.includes(id));
 function nvNow(){
   const out = [], c = fixCounts();
   if(c.fix) out.push({id:"fix", label:"Lineups to fix", n:c.fix, lvl:"crit", attr:`data-go="fix" data-tab="fix"`, ic:"lineups"});
-  if(typeof injStarters === "function"){ const n = injStarters().filter(x => INJ_BAD(x.st) || x.f.marked).length; if(n) out.push({id:"injuries", label:"Injured starters", n, lvl:"crit", attr:`data-go="injuries"`, ic:"injury"}); }
+  if(typeof injStarters === "function"){ const n = injStarters().filter(x => INJ_BAD(x.st) || x.f.marked).length; if(n) out.push({id:"injuries", label:"Starters ruled out", n, lvl:"crit", attr:`data-go="injuries"`, ic:"injury"}); }
   if(typeof LIVE !== "undefined" && LIVE.anyLive) out.push({id:"live", label:"Games live", n:"Live", lvl:"live", attr:`data-go="live"`, ic:"live"});
   const inb = INBOX.all().filter(x => x.status === "open").length;
   if(inb) out.push({id:"offers", label:"Offers waiting", n:inb, lvl:"info", attr:`data-go="offers"`, ic:"offers"});

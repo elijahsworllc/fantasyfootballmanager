@@ -181,7 +181,7 @@ function viewEdges(){
   if(!rows.length) h += `<div class="glass ccempty">Nothing here right now. Edges show up when a player scores at least 7% more or less in a league's rules than his trade price allows for.</div>`;
   else h += `<div class="cclist">${rows.map((e, i)=>{ const pct = Math.round(e.edge*100), best = e.at[0];
     const sgn = x => (x >= 0 ? "+" : "") + Math.round(x*100) + "%";
-    const where = e.at.slice(0, 3).map(x=>`${esc(x.lg)}: scores <span class="num">${sgn(x.rel - 1)}</span>${Math.abs(x.cost) >= .01 ? `, costs <span class="num">${sgn(x.cost)}</span>` : ""}${EDG.tab === "buy" ? ` · ${esc(x.team)}` : ""}`).join("<br>") + (e.at.length > 3 ? `<br><span class="sub">+${e.at.length - 3} more</span>` : "");
+    const where = e.at.slice(0, 3).map(x=>`${esc(x.lg)}: scores <span class="num">${Math.abs(Math.round((x.rel - 1)*100))}% ${x.rel >= 1 ? "more" : "less"}</span> here${Math.abs(x.cost) >= .01 ? `, trades <span class="num">${Math.abs(Math.round(x.cost*100))}% ${x.cost < 0 ? "below" : "above"}</span> market` : ""}${EDG.tab === "buy" ? ` · ${esc(x.team)}` : ""}`).join("<br>") + (e.at.length > 3 ? `<br><span class="sub">+${e.at.length - 3} more</span>` : "");
     const act = EDG.tab === "buy" ? `<button class="ghost tint" data-edbuild="${esc(JSON.stringify({lid:best.lid, rid:best.rid, get:[{uid:e.id, id:e.id}], give:[]}))}">Build offer</button>`
       : EDG.tab === "sell" ? `<button class="ghost tint" data-edbuild="${esc(JSON.stringify({lid:best.lid, rid:null, give:[{uid:e.id, id:e.id}], get:[]}))}">Shop him</button>` : "";
     return `<article class="glass ccrow" style="--i:${i}"><div class="ccrow-main"><b>${esc(e.name)} <small>${e.pos}${e.age ? " · " + Math.floor(e.age) : ""}</small></b><span class="sub">${where}</span></div>

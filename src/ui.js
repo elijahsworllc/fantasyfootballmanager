@@ -339,15 +339,15 @@ function promptIdeas(){
 /* ---------- weekly brief ---------- */
 function makeBrief(){
   const groups = outGroups().filter(g=>g.key !== "empty"), live = S.results.filter(r=>r.sev !== "off");
-  const matches = live.filter(r=>r.match), proj = r => r.moves ? r.match.meOpt : r.match.me, wins = matches.filter(r=>proj(r) > r.match.opp).length, flips = matches.filter(r=>Math.abs(proj(r) - r.match.opp) <= 5).length;
-  const fixes = live.filter(r=>r.sev === "crit").length, bench = live.reduce((s,r)=>s + (r.moves && r.gain > 0 ? r.gain : 0), 0);
+  const matches = live.filter(r=>r.match), proj = r => r.moves ? r.match.meOpt : r.match.me, wins = matches.filter(r=>proj(r) > r.match.opp).length, flips = matchupStats().close;
+  const fixes = live.filter(r=>r.sev === "crit").length, bench = benchLeft();
   const q = {}; for(const r of live){ if(!r.current) continue; for(const pid of r.current){ const f = r._c[pid]; if(f && !f.locked && f.status === "Questionable"){ (q[pid] ||= {f, n:0, subs:0}).n++; if((r.league.settings||{}).max_subs) q[pid].subs++; } } }
   const qTop = Object.values(q).sort((a,b)=>b.n-a.n)[0], top = groups.slice().sort((a,b)=>b.rows.length-a.rows.length)[0];
   const rate = matches.length ? wins/matches.length : 0;
   let title, story;
   if(top && top.rows.length >= 3){ title = `The ${lastNm(top.f.full)} fallout`; story = `${top.f.full} is ${statusLabel(top.f).toLowerCase()} and he starts in ${top.rows.length} of your lineups. That one name is the story of your week.`; }
   else if(fixes >= 4){ title = "Crunch-time cleanup"; story = `${fixes} lineups have a starter who can't play. None of it is hard, but all of it has a clock on it.`; }
-  else if(matches.length && flips >= matches.length/3){ title = "Coin-flip week"; story = `${flips} of your ${matches.length} matchups are projected within 5 points. Small edges on your benches decide this one.`; }
+  else if(matches.length && flips >= matches.length/3){ title = "Coin-flip week"; story = `${flips} of your ${matches.length} matchups are projected within 6 points. Small edges on your benches decide this one.`; }
   else if(rate >= .6){ title = "Favored and focused"; story = `You're projected to outscore your opponent in ${wins} of ${matches.length} matchups. Protect the leads: clean up the few problem lineups and let the favorites play.`; }
   else { title = "Grind week"; story = `You're projected to outscore your opponent in ${wins} of ${matches.length} matchups. Every bench point you move into a lineup matters this week.`; }
   story += ` ${fmt(bench)} projected points are sitting on your benches.`;
@@ -360,7 +360,7 @@ function makeBrief(){
   let long = null;
   const tl = teamList().filter(x=>x.b);
   if(tl.length){ const undecided = tl.filter(x=>x.dir === "none").length, rb = tl.filter(x=>x.dir === "rebuild").length, ct = tl.filter(x=>x.dir === "contend").length;
-    long = `${ct} teams are set up to contend, ${rb} to rebuild, and ${undecided} are undecided. Undecided teams lose value every season, so give each one a direction.`; }
+    long = `${ct} teams have a contend plan, ${rb} a rebuild plan, and ${undecided} have no plan yet. Teams without a plan lose value every season, so give each one a direction.`; }
   return {title, story, wins, n:matches.length, fixes, flips, items:items.slice(0,3), long, at:new Date()};
 }
 
@@ -574,7 +574,7 @@ function viewBrief(){
     <button class="primary" data-brief="1">Generate my week ${S.week} brief</button><p class="note">Built from your rosters, this week's projections and injury news. Regenerate any time news breaks.</p></section>`;
   h += `<section style="display:flex;flex-direction:column;gap:6px"><div class="sub">Week ${S.week} · generated ${B.at.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}</div><h1 class="h1" style="font-size:42px">${esc(B.title)}</h1></section>
     <p style="margin:0;color:#C9D2DB">${esc(B.story)}</p>
-    <section class="stats"><div><b>${B.wins}/${B.n}</b><span>projected to outscore your opponent</span></div><div><b style="color:var(--crit)">${B.fixes}</b><span>lineups with a starter who can't play</span></div><div><b style="color:var(--warn)">${B.flips}</b><span>matchups projected within 5 pts</span></div></section>
+    <section class="stats"><div><b>${B.wins}/${B.n}</b><span>projected to outscore your opponent</span></div><div><b style="color:var(--crit)">${B.fixes}</b><span>lineups with a starter who can't play</span></div><div><b style="color:var(--warn)">${B.flips}</b><span>matchups close enough to swing (within 6 pts)</span></div></section>
     <section style="display:flex;flex-direction:column;gap:10px"><h2 class="h2">What decides your week</h2>
     ${B.items.map((it,i)=>`<div class="brief-item"><span class="n">0${i+1}</span><span style="flex:1;min-width:0"><b>${esc(it.title)}</b><p>${esc(it.body)}</p><button class="ghost tint" style="margin-top:8px" data-go="${it.go}"${it.tab?` data-tab="${it.tab}"`:""}>${esc(it.cta)} →</button></span></div>`).join("")}</section>
     ${B.long ? `<section class="summary"><h3>The long game</h3><p>${esc(B.long)}</p><div><button class="ghost" data-go="home" data-dirf2="none">See undecided teams →</button></div></section>` : ""}

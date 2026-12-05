@@ -533,6 +533,8 @@ function viewOptimizer(){
   if(!S.dir){ if(!S.dirLoading && !S.dirError) setTimeout(loadDirection, 0);
     return h + (S.dirError ? `<div class="err">${esc(S.dirError)}</div>` : `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>${typeof lgSimText === "function" ? lgSimText() : esc(S.dirPhase || "Simulating every season")}</div><div class="skel" aria-hidden="true"><i style="height:120px"></i><i style="height:220px"></i></div>`); }
   const all = optAllLeagues(), nRed = all.filter(optRedraft).length, nDyn = all.length - nRed;
+  // tab counts are leagues still open to trades, so they match the Optimize button
+  const oRed = all.filter(x=>optRedraft(x) && leagueOpen(x).ok).length, oDyn = all.filter(x=>!optRedraft(x) && leagueOpen(x).ok).length;
   if(optMode() === "red" && !nRed) store.set("optMode", "dyn");
   else if(optMode() !== "red" && !nDyn && nRed) store.set("optMode", "red");   // redraft-only accounts land on their redraft leagues
   const Ls = optLeagues(), openLs = Ls.filter(x=>leagueOpen(x).ok);   // Sleeper's league order (ui16.js), open leagues only
@@ -542,7 +544,7 @@ function viewOptimizer(){
   const sent = OFFERS.all(), acc = sent.filter(o=>o.status === "accepted").length, waiting = sent.filter(o=>o.status === "sent").length;
   let m = "";
   if(nRed){ const red = optMode() === "red";
-    m += `<div class="seg sm optmode" style="--n:2;--i:${red ? 1 : 0}" role="tablist" aria-label="League type"><i></i><button role="tab" data-optmode="dyn" aria-selected="${!red}">Dynasty &amp; keeper<span class="ct">${nDyn}</span></button><button role="tab" data-optmode="red" aria-selected="${red}">Redraft<span class="ct">${nRed}</span></button></div>`; }
+    m += `<div class="seg sm optmode" style="--n:2;--i:${red ? 1 : 0}" role="tablist" aria-label="League type"><i></i><button role="tab" data-optmode="dyn" aria-selected="${!red}">Dynasty &amp; keeper<span class="ct">${oDyn}</span></button><button role="tab" data-optmode="red" aria-selected="${red}">Redraft<span class="ct">${oRed}</span></button></div>`; }
   m += `<div class="optbar"><button class="primary" data-optrun="all" ${OPT.busy ? "disabled" : ""}>${ran ? "Re-run" : "Optimize"} all ${openLs.length} ${optMode() === "red" ? "redraft " : ""}leagues</button>
     ${sent.length ? `<button class="linkbtn" data-go="offers">${waiting} waiting · ${acc} accepted on your Offers page</button>` : ""}<span id="optStatus" class="statusline" ${OPT.busy ? "" : "hidden"}>${OPT.busy ? optStatusHTML() : ""}</span></div>`;
   m += optSideHTML("narrow");
