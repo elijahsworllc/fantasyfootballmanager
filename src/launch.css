@@ -13,3 +13,22 @@
 .connect .brandrow{min-width:0}
 .connect .brandrow .holo{min-width:0}
 .connect .brandrow .holo .hl{font-size:clamp(14px,calc((100vw - 96px) / 15),34px)}
+
+/* Welcome: the crystal ball is the hero. One centered column on every screen, a touch larger, filling the first screen */
+.connect.hero1{gap:16px;width:100%;max-width:520px;margin-inline:auto;min-height:calc(100svh - 40px);justify-content:center;padding-bottom:12px}
+.connect.hero1 .orbwrap{margin:-26px 0 -34px}
+.connect.hero1 .h1{font-size:clamp(44px,13vw,52px);line-height:1.02}
+.connect.hero1 .lead{font-size:17px;max-width:32ch}
+.connect.hero1 #setupform{gap:12px;margin-top:4px}
+.connect.hero1 .lab{text-align:center}
+.connect.hero1 .trust{justify-content:center;font-size:13px}
+.connect.hero1 .unamebox{height:66px}
+.connect.hero1 .unamebox input{font-size:18px}
+@media (min-width:760px){
+  .connect.hero1{max-width:560px;gap:18px}
+  .connect.hero1 .brandrow .ffum{width:54px;height:54px}
+  .connect.hero1 .brandrow .holo .hl{font-size:32px}
+  .connect.hero1 .h1{font-size:64px}
+  .connect.hero1 .lead{font-size:19px}
+  .connect.hero1 .orbwrap{margin:-34px 0 -44px}
+}
