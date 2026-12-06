@@ -235,6 +235,17 @@ function lgDetailHTML(R, P, dec, cat){
   return h + `</div>`;
 }
 
+// one overall number across the direction build's phases (schedules, then the season sims), kept live by renderStatus
+function lgSimText(){
+  const ph = S.dirPhase || "", p = S.dirProgress || 0;
+  const all = /^Building/.test(ph) ? (S.bpProgress || 0)*.4 : /^Reading/.test(ph) ? .4 : /^Loading every/.test(ph) ? .4 + p*.3 : /^Simulating/.test(ph) ? .7 + p*.3 : 0;
+  return `Simulating seasons ${Math.round(all*100)}%${/^Reading/.test(ph) ? " · reading trades" : ""}`;
+}
+{ const _rs = renderStatus; renderStatus = function(){ _rs.apply(this, arguments); const el = $("lgstatus"); if(el && S.dirLoading){ const t = lgSimText(); if(el.lastChild && el.lastChild.nodeType === 3){ if(el.lastChild.nodeValue !== t) el.lastChild.nodeValue = t; } } }; }
+
+// the side menu counts every league; pre-draft ones have no team to plan yet, so say why the numbers differ
+const lgPreDraft = () => (S.results || []).filter(r => r.roster && r.league && r.league.status === "pre_draft").length;
+
 function leaguesHTML(){
   if(!S.results.length) return "";
   setTimeout(lgWork, 0);
@@ -247,11 +258,11 @@ function leaguesHTML(){
   const rows = lgSortRows(all.filter(test[LGP.filt]), s);
   const seg = (k, lab, col) => k !== "all" && !n[k] ? "" : `<button class="lgseg${LGP.filt === k ? " on" : ""}" data-lgf="${k}" style="--lc:${col}" aria-pressed="${LGP.filt === k}"><b>${n[k]}</b><span>${lab}</span></button>`;
   const bar = ["contend", "middle", "rebuild"].map(k => n[k] ? `<i style="flex:${n[k]};background:${LANE[k].col}" title="${n[k]} ${LANE[k].label.toLowerCase()}"></i>` : "").join("");
-  const status = S.dirLoading ? `<span class="lgstatus"><i class="lgspin" aria-hidden="true"></i>Simulating seasons ${Math.round((S.dirProgress || 0) * 100)}%</span>`
+  const status = S.dirLoading ? `<span class="lgstatus" id="lgstatus"><i class="lgspin" aria-hidden="true"></i>${lgSimText()}</span>`
     : S.dir ? (() => { const busy = Object.values(S.dir.leagues).some(L => L.detailBusy); return busy ? `<span class="lgstatus"><i class="lgspin" aria-hidden="true"></i>Finding first moves</span>` : ""; })() : "";
   const more = rows.length > LG_ROWS;
   return `<section class="lgpanel glass" id="myleagues" aria-label="Your leagues">
-    <div class="lghd"><div class="lgtt"><h2 class="h2">Your leagues</h2><span class="sub">${all.length} league${all.length === 1 ? "" : "s"}${n.middle ? ` · <b style="color:${LANE.middle.col}">${n.middle} in the middle</b>` : ""}</span>${status}</div>
+    <div class="lghd"><div class="lgtt"><h2 class="h2">Your leagues</h2><span class="sub">${all.length} league${all.length === 1 ? "" : "s"}${lgPreDraft() ? ` · ${lgPreDraft()} not drafted yet` : ""}${n.middle && S.dir ? ` · <b style="color:${LANE.middle.col}">${n.middle} in the middle</b>` : ""}</span>${status}</div>
       ${chipSelect("Sort", "lgsort", LG_SORTS, s)}</div>
     <div class="lgbar" aria-hidden="true">${bar}</div>
     <div class="lgsegs" role="group" aria-label="Show">${seg("all", "All", "#DCE2F4")}${seg("contend", "Contending", LANE.contend.col)}${seg("middle", "In the middle", LANE.middle.col)}${seg("rebuild", "Rebuilding", LANE.rebuild.col)}${n.issues ? seg("issues", "Lineup issues", "#FF5C7A") : ""}</div>

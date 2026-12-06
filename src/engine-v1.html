@@ -855,7 +855,7 @@ async function loadBlueprints(){
   try{
     const list = (S.raw||[]).filter(x=>!x.error && x.mine && x.rosters && x.lg.roster_positions && (x.mine.players||[]).length >= 8 && x.lg.status !== "pre_draft");
     let done = 0;
-    const out = await pool(list, 6, async x=>{
+    const out = await pool(list, 10, async x=>{
       const [users, traded, fc] = await Promise.all([
         getJSON(`/v1/league/${x.lg.league_id}/users`).catch(()=>[]),
         getJSON(`/v1/league/${x.lg.league_id}/traded_picks`).catch(()=>[]),
@@ -1024,8 +1024,7 @@ async function answerCompare(){
 }
 async function answerTrade(){
   const x = cbLg(); if(!x) throw new Error("Pick a league");
-  if(!S.bp) await loadBlueprints();
-  const b = (S.bp||[]).find(z=>z.lg.league_id===x.lg.league_id); if(!b) throw new Error("No Blueprint for this league yet");
+  const b = (S.bp||[]).find(z=>z.lg.league_id===x.lg.league_id) || await bpOne(x.lg.league_id); if(!b) throw new Error("No Blueprint for this league yet");
   const fc = await fcValues(fcKey(x.lg)); const me = b.me;
   // picks carry the value the builder showed (tiered by the original team's strength); players use FantasyCalc
   const val = o => o.id.startsWith("PICK:") ? (o.v != null ? o.v : (fc.picks[o.id.slice(5)]||0)) : ((adjPlayer(x.lg, fc, o.id)||{}).v||0);
@@ -1225,7 +1224,7 @@ function renderWaivers(){
     <div class="chips">${[["all","All"],["holes","Lineup holes"],["open","Open spots"],["value","Stashes"]].map(([k,l])=>`<button class="chip" data-wf="${k}" aria-pressed="${f===k}">${l}</button>`).join("")}</div>
     <details class="explain"><summary>How bids are set</summary><p>From ${W.bids.toLocaleString()} winning FAAB claims across your leagues this season (${W.txSource}). A typical winning bid is ${W.tierMed.map((m,i)=>`${Math.round(m*100)}% of budget for ${TIER_NAME[i].toLowerCase()} players`).join(", ")}. Each league's number is then scaled by how that league actually bids.</p></details>`;
   if(W.hot.length && f==="all") h += `<section class="summary"><h3>Best adds everywhere</h3><div class="plist">${W.hot.map(x=>`<div class="prow"><div class="ptop">${faLine({f:x.f})}<span class="num">×${x.need+x.value}</span></div>
-      <div class="pstat">${fmt(x.f.eff)} pts this week (PPR, league scoring varies)${x.v?` · dynasty value ${x.v.toLocaleString()}`:""} · fills a hole in ${x.need}, stash in ${x.value}${x.trend?` · ${x.trend>=1e6?(x.trend/1e6).toFixed(1)+"M":x.trend>=1e3?Math.round(x.trend/1e3)+"K":x.trend} Sleeper adds in 24h`:""}</div></div>`).join("")}</div></section>`;
+      <div class="pstat">${fmt(x.f.eff)} PPR pts this week${x.v?` · dynasty value ${Math.round(x.v).toLocaleString()}`:""}${x.need?` · fills a hole in ${x.need}`:""}${x.value?` · stash in ${x.value}`:""}${x.trend?` · ${x.trend>=1e6?(x.trend/1e6).toFixed(1)+"M":x.trend>=1e3?Math.round(x.trend/1e3)+"K":x.trend} Sleeper adds in 24h`:""}</div></div>`).join("")}</div></section>`;
   h += list.map(l=>{
     const lg = l.x.lg, id = lg.league_id;
     const sev = l.prio===0 ? "crit" : l.prio===1 ? "warn" : "up";

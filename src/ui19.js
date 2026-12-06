@@ -105,7 +105,7 @@ function viewInjuries(){
   let h = `<section class="pagehead">${backBtn("home", "Home")}<h1 class="h1">Injury Watch</h1>
     <div class="sub">Every injured or questionable starter in your lineups this week, by kickoff. FFU re-checks Sleeper's injury tags every few minutes on game day while the app is open.</div></section>
     <div class="injlive"><span class="livedot"></span><span>${INJ.busy ? "Checking Sleeper…" : ago == null ? "Watching for changes" : `Checked ${ago === 0 ? "just now" : `${ago} min ago`}`}</span><button class="ghost sm" data-injcheck="1" ${INJ.busy ? "disabled" : ""}>Check now</button></div>`;
-  if(fixPlans.length) h += `<button class="cbtn wide injall" data-injfixall="1">Fix ${fixPlans.length} lineup${fixPlans.length > 1 ? "s" : ""}</button><p class="sub injnote" style="margin-top:0">Every lineup with an out or doubtful starter and a healthy bench swap.</p>`;
+  if(fixPlans.length) h += `<button class="cbtn wide injall" data-injfixall="1">Swap injured starters in ${fixPlans.length} lineup${fixPlans.length > 1 ? "s" : ""}</button><p class="sub injnote" style="margin-top:0">Every lineup with an out or doubtful starter and a healthy bench swap.</p>`;
   if(!all.length) h += `<div class="glass ccempty">No starter in any of your lineups has an injury tag right now.</div>`;
   for(const k of keys){
     const list = slots[k].sort((a, b) => (INJ_BAD(b.st) || b.f.marked) - (INJ_BAD(a.st) || a.f.marked) || b.leagues.length - a.leagues.length);

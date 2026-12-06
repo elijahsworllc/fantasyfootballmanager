@@ -472,7 +472,7 @@ function optAssetRow(a){
   const chips = [];
   if(Math.abs(a.tr) >= .05) chips.push(`<span class="ochip ${a.tr > 0 ? "hot" : "cold"}" title="30-day change in market price">${a.tr > 0 ? "▲" : "▼"} ${Math.round(Math.abs(a.tr)*100)}% 30d</span>`);
   if(a.prod >= .04) chips.push(`<span class="ochip up" title="Recent production lifts his price">Hot</span>`); else if(a.prod <= -.04) chips.push(`<span class="ochip cold" title="Recent production lowers his price">Cold</span>`);
-  if(a.n >= 5) chips.push(`<span class="ochip" title="Real trades behind his FFU Index price">${a.n} trades</span>`);
+  if(a.n >= 5) chips.push(`<span class="ochip" title="Real trades behind his FFU Index price">based on ${a.n.toLocaleString()} trades</span>`);
   const later = a.fwd != null && a.fwd !== a.now ? `<small>later ${onum(a.fwd)}</small>` : "";
   return `<div class="oasset"><span class="t">${esc(optName(a))}<small>${esc(bits.join(" · "))}</small></span><i>${onum(a.now)}${later}</i><span class="sig">${chips.join("")}</span></div>`;
 }
@@ -481,8 +481,8 @@ function optOfferHTML(L, o, i, showLeague){
   const sv = optPm(o.give), gv = optPm(o.get), tot = sv + gv || 1;
   const chips = [];
   if(o.r < .98) chips.push(`<span class="ochip ed">Leans your way ${Math.round((1 - o.r)*100)}%</span>`);
-  for(const a of o.give){ if(a.flags.includes("fading")) chips.push(`<span class="ochip dn">Selling ${esc(optName(a).split(" ").pop())} before it drops</span>`); if(a.flags.includes("sellHigh")) chips.push(`<span class="ochip hot">Sell high: ${esc(optName(a).split(" ").pop())}</span>`); }
-  for(const a of o.get){ if(a.flags.includes("buyLow")) chips.push(`<span class="ochip up">Buy low: ${esc(optName(a).split(" ").pop())}</span>`); if(a.flags.includes("fading")) chips.push(`<span class="ochip dn">${esc(optName(a).split(" ").pop())} is a rental</span>`); }
+  for(const a of o.give){ if(a.flags.includes("fading")) chips.push(`<span class="ochip dn">Selling ${esc(lastNm(optName(a)))} before it drops</span>`); if(a.flags.includes("sellHigh")) chips.push(`<span class="ochip hot">Sell high: ${esc(lastNm(optName(a)))}</span>`); }
+  for(const a of o.get){ if(a.flags.includes("buyLow")) chips.push(`<span class="ochip up">Buy low: ${esc(lastNm(optName(a)))}</span>`); if(a.flags.includes("fading")) chips.push(`<span class="ochip dn">${esc(lastNm(optName(a)))} is a rental</span>`); }
   const meStat = ev && o.M.dir !== "Rebuild" ? `<b>Title ${pct(ev.me.t0)} → ${pct(ev.me.t1)}</b><small>Lineup ${sgn(ev.dMe)}/wk · playoffs ${pct(ev.me.po0)} → ${pct(ev.me.po1)}</small>`
     : `<b>Later value ${sgn((optPmF(o.get)/optPmF(o.give) - 1)*100, 0)}%</b><small>${ev ? `Lineup ${sgn(ev.dMe)}/wk this season` : ""}</small>`;
   const thStat = o.P.dir === "Rebuild" ? `<b>Younger: ${o.give.filter(a=>a.pos === "PICK" || (a.age && a.age <= 25)).length} of ${o.give.length} pieces</b><small>Market ${Math.round(o.r*100)}% of what they give</small>`
@@ -510,7 +510,7 @@ function optSituationHTML(L, r){
   const weak = ["QB","RB","WR","TE"].slice().sort((x, y)=>b.posRank[y] - b.posRank[x]), open = leagueOpen(L);
   return `<section class="glass optcard"><div class="opthd"><div><b class="h2">${esc(L.lg.name)}</b><div class="sub">${esc(b.name)} · ${esc(b.rec)}${red ? " · redraft" : ""}${open.deadline ? ` · trade deadline week ${open.deadline}` : ""}</div></div>
       ${red ? "" : chipSelect("Optimize for", "optdir", [["", `Auto: ${OPT_DIRTXT[M.dir]}`], ["contend","Contend"], ["rebuild","Rebuild"]], set || "")}</div>
-    <div class="optstats"><div><small>Playoff odds</small><b>${pct(M.po)}</b></div><div><small>Title odds</small><b>${pct(M.ti)}</b></div><div><small>Direction</small><b>${esc(OPT_DIRTXT[M.dir])}</b></div><div><small>Weakest spot</small><b>${weak[0]} · ${ord(b.posRank[weak[0]])}</b></div></div>
+    <div class="optstats"><div><small>Playoff odds</small><b>${pct(M.po)}</b></div><div><small>Title odds</small><b>${pct(M.ti)}</b></div><div><small>Direction</small><b>${esc(set || !DIR[me.dir] ? OPT_DIRTXT[M.dir] : DIR[me.dir].label)}</b></div><div><small>Weakest spot</small><b>${weak[0]} · ${ord(b.posRank[weak[0]])}</b></div></div>
     <div class="sub">${M.dir === "Contender" ? "Offers are judged on your title odds first; they may spend later value." : M.dir === "Rebuild" ? "Offers are judged on later value; your four best young players are never offered." : "Offers balance this season's odds and later value."}</div></section>`;
 }
 function optTagsHTML(L, cfg){
@@ -531,9 +531,12 @@ function optTagsHTML(L, cfg){
 function viewOptimizer(){
   let h = `<section class="pagehead">${backBtn("trades","Trades")}<h1 class="h1">Trade optimizer</h1><div class="sub">Offers priced on the FFU trade database and the market right now, matched to every league-mate's direction. They lean a little your way, because trading is a numbers game.</div></section>`;
   if(!S.dir){ if(!S.dirLoading && !S.dirError) setTimeout(loadDirection, 0);
-    return h + (S.dirError ? `<div class="err">${esc(S.dirError)}</div>` : `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>${esc(S.dirPhase || "Simulating every season")} · ${Math.round((S.dirProgress || 0)*100)}%</div><div class="skel" aria-hidden="true"><i style="height:120px"></i><i style="height:220px"></i></div>`); }
+    return h + (S.dirError ? `<div class="err">${esc(S.dirError)}</div>` : `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>${typeof lgSimText === "function" ? lgSimText() : esc(S.dirPhase || "Simulating every season")}</div><div class="skel" aria-hidden="true"><i style="height:120px"></i><i style="height:220px"></i></div>`); }
   const all = optAllLeagues(), nRed = all.filter(optRedraft).length, nDyn = all.length - nRed;
+  // tab counts are leagues still open to trades, so they match the Optimize button
+  const oRed = all.filter(x=>optRedraft(x) && leagueOpen(x).ok).length, oDyn = all.filter(x=>!optRedraft(x) && leagueOpen(x).ok).length;
   if(optMode() === "red" && !nRed) store.set("optMode", "dyn");
+  else if(optMode() !== "red" && !nDyn && nRed) store.set("optMode", "red");   // redraft-only accounts land on their redraft leagues
   const Ls = optLeagues(), openLs = Ls.filter(x=>leagueOpen(x).ok);   // Sleeper's league order (ui16.js), open leagues only
   if(!Ls.length) return h + `<div class="empty">${all.length ? `No ${optMode() === "red" ? "redraft" : "dynasty or keeper"} leagues in season.` : "No in-season leagues with enough roster data yet."}</div>`;
   if(!OPT.lid || !Ls.some(x=>x.lg.league_id === OPT.lid)) OPT.lid = (openLs[0] || Ls[0]).lg.league_id;
@@ -541,7 +544,7 @@ function viewOptimizer(){
   const sent = OFFERS.all(), acc = sent.filter(o=>o.status === "accepted").length, waiting = sent.filter(o=>o.status === "sent").length;
   let m = "";
   if(nRed){ const red = optMode() === "red";
-    m += `<div class="seg sm optmode" style="--n:2;--i:${red ? 1 : 0}" role="tablist" aria-label="League type"><i></i><button role="tab" data-optmode="dyn" aria-selected="${!red}">Dynasty &amp; keeper<span class="ct">${nDyn}</span></button><button role="tab" data-optmode="red" aria-selected="${red}">Redraft<span class="ct">${nRed}</span></button></div>`; }
+    m += `<div class="seg sm optmode" style="--n:2;--i:${red ? 1 : 0}" role="tablist" aria-label="League type"><i></i><button role="tab" data-optmode="dyn" aria-selected="${!red}">Dynasty &amp; keeper<span class="ct">${oDyn}</span></button><button role="tab" data-optmode="red" aria-selected="${red}">Redraft<span class="ct">${oRed}</span></button></div>`; }
   m += `<div class="optbar"><button class="primary" data-optrun="all" ${OPT.busy ? "disabled" : ""}>${ran ? "Re-run" : "Optimize"} all ${openLs.length} ${optMode() === "red" ? "redraft " : ""}leagues</button>
     ${sent.length ? `<button class="linkbtn" data-go="offers">${waiting} waiting · ${acc} accepted on your Offers page</button>` : ""}<span id="optStatus" class="statusline" ${OPT.busy ? "" : "hidden"}>${OPT.busy ? optStatusHTML() : ""}</span></div>`;
   m += optSideHTML("narrow");
@@ -593,7 +596,7 @@ document.addEventListener("click", e=>{
 document.addEventListener("input", e=>{ if(e.target.id === "optq"){ OPT.q = e.target.value; render(); } });
 
 /* ---------- entry points: menu, rail, home tools ---------- */
-{ const g = CC_TOOLS.find(x=>x[0] === "Trades"); if(g && !g[1].some(x=>x[0] === "optimizer")) g[1].unshift(["optimizer","Trade Optimizer","trades","#4BE3A0",{go:"optimizer"}, 1]); }
+{ const g = CC_TOOLS.find(x=>x[0] === "Trades"); if(g && !g[1].some(x=>x[0] === "optimizer")) g[1].splice(g[1].findIndex(x=>x[0] === "trade") + 1, 0, ["optimizer","Trade Optimizer","trades","#4BE3A0",{go:"optimizer"}, 1]); }
 if(!TOOL_ORDER.includes("optimizer")) TOOL_ORDER.splice(TOOL_ORDER.indexOf("trades") + 1, 0, "optimizer");
 { const _ts = toolStatus; toolStatus = function(id){ return id === "optimizer" ? {t:"Best offers in every league"} : _ts(id); }; }
 // fresh data from Sleeper invalidates the results
