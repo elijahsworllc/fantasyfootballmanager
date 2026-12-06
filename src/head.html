@@ -34,8 +34,8 @@
 <!-- Vercel Web Analytics (cookieless). Does nothing until Analytics is enabled for the project in the Vercel dashboard. -->
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=3">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1658,6 +1658,14 @@ main.flow > *{animation-duration:.55s}
 ::view-transition-new(root){animation:vtIn .6s cubic-bezier(.2,.8,.2,1) both}
 @keyframes vtOut{to{opacity:0;transform:scale(1.06)}}
 @keyframes vtIn{from{opacity:0;transform:scale(.985)}}
+
+/* crystal ball v2: small marks drawn on canvas (src/orb.js); the old CSS orbs step aside */
+canvas.ffmark{display:block;flex:none;width:var(--mk,34px);height:var(--mk,34px)}
+.ballv2 .miniorb.mk2,.ballv2 .top button.miniorb.mk2,.ballv2 .orbbtn.mk2{background:none;box-shadow:none;animation:none;overflow:visible;position:relative}
+.ballv2 .miniorb.mk2::before,.ballv2 .miniorb.mk2::after{display:none}
+.ballv2 .miniorb.mk2 > canvas,.ballv2 .orbbtn.mk2 > canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+.ballv2 .orbbtn.mk2 > canvas{filter:drop-shadow(0 8px 18px rgba(95,214,230,.4))}
+.ballv2 .orbbtn.mk2[aria-current="page"] > canvas{filter:drop-shadow(0 0 10px rgba(143,234,245,.75)) drop-shadow(0 8px 20px rgba(95,214,230,.5))}
 </style>
 </head>
 <body>
