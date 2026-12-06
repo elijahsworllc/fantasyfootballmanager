@@ -426,9 +426,11 @@ const ICON = {
 const LOGO = `<svg class="ffum" width="44" height="44" viewBox="0 0 120 120" aria-hidden="true"><use href="#ffu-lite"/></svg>`;
 const brandRow = spin => `<div class="brandrow">${spin ? LOGO.replace('class="ffum"', 'class="ffum spin"') : LOGO}<span class="holo"><span class="hl">Fantasy Football Universe</span></span></div>`;
 
+// welcome ball: the hero of the first screen, as big as the screen allows (rings included) without pushing the username box off it
+const welcomeOrbSize = () => Math.round(Math.max(260, Math.min(window.innerWidth - 8, window.innerHeight*.46, 470)));
 function viewConnect(){
-  return `<section class="connect">${brandRow()}
-    <div class="orbwrap">${orbCanvas(300)}</div>
+  return `<section class="connect hero1">${brandRow()}
+    <div class="orbwrap">${orbCanvas(welcomeOrbSize())}</div>
     <h1 class="h1">Every league.<br>One screen.</h1>
     <p class="lead">Type your Sleeper username. In about ten seconds every lineup, roster and trade question you have is in one place.</p>
     <form id="setupform" style="display:flex;flex-direction:column;gap:10px">
@@ -436,12 +438,7 @@ function viewConnect(){
       <div class="unamebox"><span class="at" aria-hidden="true">@</span><input id="uname" value="${esc(S.username)}" placeholder="your username" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" required><button class="cbtn" id="connectBtn" type="submit"${S.username ? "" : " disabled"}>Connect<span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg></span></button></div>
       <div class="trust"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>No password. Read-only. Your data stays private.</div>
       ${S.error ? `<div class="err">${esc(S.error)}</div>` : ""}
-    </form>${accountsOn() && !ACC.session ? `<button class="acsign" data-acopen="signin">Have an account? <b>Sign in</b></button>` : ""}
-    <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px"><div class="lab">What you get</div><div class="feat">
-      <div class="glass"><span class="badge red"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5C4.5 11 11 4.5 19.5 4.5c0 8.5-6.5 15-15 15z" stroke="#FFB4B6" stroke-width="1.7"/><path d="M8.5 15.5l7-7" stroke="#fff" stroke-width="1.5"/><path d="M10 12.6l1.4 1.4M11.9 10.7l1.4 1.4M13.8 8.8l1.4 1.4" stroke="#fff" stroke-width="1.2"/><circle cx="19" cy="17.5" r="3" fill="#F26468" stroke="#141C26" stroke-width="1.4"/></svg></span>Every OUT starter, with a one-tap fix</div>
-      <div class="glass"><span class="badge cy"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5" stroke="#8FEAF5" stroke-width="1.6"/><path d="M6.8 7l2.6 2.6M9.4 7L6.8 9.6" stroke="#fff" stroke-width="1.6"/><circle cx="16.2" cy="16.2" r="2" stroke="#fff" stroke-width="1.6"/><path d="M9.5 11.5c0 4 2 5 4.2 4.8" stroke="#B9A6FF" stroke-width="1.6" stroke-dasharray="1.6 1.8"/></svg></span>Trade recs built for each team</div>
-      <div class="glass"><span class="badge"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10.5" r="6.5" stroke="#C9B8FF" stroke-width="1.6"/><path d="M7.5 20.5h9l-1.6-3.2H9.1z" stroke="#8FEAF5" stroke-width="1.6"/><path d="M12 7.2v6.6M8.7 10.5h6.6" stroke="#fff" stroke-width="1.3"/></svg></span>Ask start/sit or trades</div>
-    </div></div></section>`;
+    </form>${accountsOn() && !ACC.session ? `<button class="acsign" data-acopen="signin">Have an account? <b>Sign in</b></button>` : ""}</section>`;
 }
 function viewLoading(){
   return `<section class="connect scan">${brandRow(true)}
