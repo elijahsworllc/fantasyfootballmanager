@@ -8,7 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { getJSON, pool } from "./sleeper.mjs";
-import { upsert, remove, safely, dbOn, readJSON, writeGz } from "./db.mjs";
+import { upsert, remove, safely, dbOn, readJSON, writeGz, rest } from "./db.mjs";
 import { decide } from "./clean.mjs";
 import { trim, tradeCutoff } from "./db-trim.mjs";
 
@@ -100,6 +100,9 @@ db.owners = {}; for (const lid of tradeLids) if (state.leagues[lid] && state.lea
 // 5b) cleaning: discard extreme-volume accounts (clean.mjs); their trades leave the database
 const seeds = new Set(Object.entries(state.users).filter(([, u]) => u.seed).map(([id]) => id));
 const prevEx = read("excluded.json", {}), ex = decide(market.tx.concat(db.trades), db.owners, seeds, prevEx);
+// opt-outs (privacy policy): Sleeper user ids in the private ffu_optout table leave the database like excluded accounts,
+// but without a profile row. Add one in Supabase → Table editor → ffu_optout.
+if (dbOn) { try { const r = await rest("ffu_optout?select=user_id"); if (r.ok) for (const { user_id } of await r.json()) if (user_id) ex.users[String(user_id)] = { trades: 0, leagues: 0, optout: true, at: new Date().toISOString().slice(0, 10), why: "asked to be left out" }; } catch {} }
 fs.writeFileSync(path.join(OUT, "excluded.json"), JSON.stringify(ex));
 const isOut = t => (t.rids || []).some(r => ex.users[((db.owners[t.lid] || {})[r])]);
 const before = db.trades.length; db.trades = db.trades.filter(t => !isOut(t));

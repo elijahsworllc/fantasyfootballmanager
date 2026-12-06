@@ -11,7 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { getJSON } from "./sleeper.mjs";
-import { readJSON, upsert, safely } from "./db.mjs";
+import { readJSON, upsert, remove, safely } from "./db.mjs";
 import { tradeFilter, lopsided } from "./clean.mjs";
 
 const DIR = process.env.DATA_DIR || process.argv[2] || "data-branch";
@@ -68,7 +68,10 @@ for (const [uid, u] of U) {
   users[uid] = [u.n, Math.floor(u.last / 864e5), u.lg.size, u.pt.size, u.prem.length ? Math.round(median(u.prem) * 1000) : null, u.prem.length, buy, share(u.sent), bp.length ? [Math.round(median(bp) * 1000), bp.length] : null];
 }
 const exf = readJSON(DIR, "excluded.json", { users: {} });
-const excluded = Object.fromEntries(Object.entries(exf.users || {}).map(([u, x]) => [u, [x.trades, x.leagues]]));
+// accounts that asked to be left out (privacy policy) get no row at all; extreme-volume accounts get a row saying why
+const optout = Object.entries(exf.users || {}).filter(([, x]) => x.optout).map(([u]) => u);
+for (const u of optout) delete users[u];
+const excluded = Object.fromEntries(Object.entries(exf.users || {}).filter(([, x]) => !x.optout).map(([u, x]) => [u, [x.trades, x.leagues]]));
 const out = { built: Date.now(), season: crawled.season || market.season, trades: used, priced, cats: CATS, users, excluded, cleaning: { excludedTrades: dropEx, lopsidedUnpriced: dropLop } };
 fs.writeFileSync(path.join(DIR, "managers.json"), JSON.stringify(out));
 fs.writeFileSync(path.join(DIR, "managers-meta.json"), JSON.stringify({ built: out.built, season: out.season, trades: used, priced, total: Object.keys(users).length, excluded: Object.keys(excluded).length, cats: CATS }));
@@ -77,6 +80,8 @@ await safely("database: manager profiles", async () => {
   const rows = Object.entries(users).map(([user_id, u]) => ({ user_id, season, trades: u[0], profile: { lastDay: u[1], leagues: u[2], partners: u[3], pricing: u[4], pricedN: u[5], buy: u[6], sell: u[7], buyPricing: u[8] }, updated_at: now }));
   // excluded accounts get a row too, so the app and partners can see why a busy account has no profile
   for (const [user_id, x] of Object.entries(excluded)) if (!users[user_id]) rows.push({ user_id, season, trades: 0, profile: { excluded: { trades: x[0], leagues: x[1] } }, updated_at: now });
-  return `${await upsert("ffu_managers", rows, { onConflict: "user_id" })} upserted`;
+  const n = await upsert("ffu_managers", rows, { onConflict: "user_id" });
+  for (let i = 0; i < optout.length; i += 100) await remove("ffu_managers", `user_id=in.(${optout.slice(i, i + 100).join(",")})`);
+  return `${n} upserted${optout.length ? `; ${optout.length} opted-out profiles removed` : ""}`;
 });
 console.log(`managers.json: ${Object.keys(users).length} managers from ${used} trades (${priced} priced at trade-day values); owners known for ${Object.keys(owners).length} leagues`);

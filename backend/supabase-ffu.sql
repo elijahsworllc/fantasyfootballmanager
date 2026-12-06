@@ -106,6 +106,27 @@ language sql stable security definer set search_path = ''
 as $$ select pg_database_size(current_database()) $$;
 revoke all on function public.ffu_db_bytes() from public, anon, authenticated;
 
+-- Sleeper user ids that asked to be left out of the FFU database (privacy policy). The crawl treats them like
+-- excluded accounts (their trades leave the database and every fit) and the nightly job removes their profile.
+create table if not exists public.ffu_optout (
+  user_id  text primary key,
+  added_at timestamptz not null default now(),
+  note     text
+);
+alter table public.ffu_optout enable row level security;
+
+-- Launch waitlist (waitlist.html → /api/app/waitlist). Server-only like everything else here.
+create table if not exists public.waitlist (
+  email      text primary key,
+  sleeper    text,
+  platforms  text[] not null default '{}',
+  ref        text,
+  ip_hash    text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.waitlist enable row level security;
+
 alter table public.ffu_leagues  enable row level security;
 alter table public.ffu_trades   enable row level security;
 alter table public.ffu_values   enable row level security;
