@@ -23,7 +23,7 @@ document.addEventListener("change", e => {
    ===================================================================== */
 const HOME_V = { get(){ return store.get("homeV", "classic"); }, set(v){ store.set("homeV", v); } };
 (()=>{ const q = new URLSearchParams(location.search).get("home"); if(q && ["classic","focus","launcher","hub"].includes(q)) HOME_V.set(q); })();
-const TOOL_ORDER = ["fix","live","trades","trade","waivers","ask","offers","start","run","weather","teams","rankings","managers","edges","exposure","compare","brief"];
+const TOOL_ORDER = ["fix","live","trade","trades","waivers","ask","offers","start","run","weather","teams","rankings","managers","edges","exposure","compare","brief"];
 function toolDefs(){ const m = {}; for(const [, items] of CC_TOOLS) for(const [id, label, ic, col, how] of items) m[id] = {id, label, ic, col, how}; return m; }
 const USE = { all(){ return store.get("toolUse", {}); }, hit(id){ if(!id) return; const u = this.all(); u[id] = (u[id] || 0) + 1; store.set("toolUse", u); } };
 // count what people open, from the rail, the dock, the menu or a tool tile

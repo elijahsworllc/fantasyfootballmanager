@@ -283,9 +283,9 @@ function rosterRow(r, pid, slot, ov, weakPos){
   const tags = f ? ov.tags(pid) : [];
   if(slot && f && weakPos.includes(f.pos) && !tags.length) tags.push(["crit", `Weak spot: ${f.pos} graded ${TEAMCTX.grades[f.pos]}`]);
   return `<div class="rrow">${slot ? `<span class="slotp s-${esc(slot.toLowerCase().replace(/[^a-z]/g,""))}">${esc(SLOT_LABEL[slot] || slot)}</span>` : ""}${f ? headshot(pid,"mini") : `<span class="mini pk">—</span>`}
-    <span class="t"><b>${f ? esc(f.full) : "Empty"}${f ? statusTag(f) : ""}</b><small>${f ? `${f.pos} · ${esc(f.team || "FA")}${f.game ? ` · ${esc(oppText(f))}` : ""}${k ? ` · ${esc(kickLabel(k))}` : f.reason ? ` · ${esc(f.reason)}` : ""}` : "Nobody in this slot"}</small>
+    <span class="t"><b class="nmrow"><span class="nm">${f ? esc(f.full) : "Empty"}</span>${f ? statusTag(f) : ""}</b><small>${f ? `${f.pos} · ${esc(f.team || "FA")}${f.game ? ` · ${esc(oppText(f))}` : ""}${k ? ` · ${esc(kickLabel(k))}` : f.reason ? ` · ${esc(f.reason)}` : ""}` : "Nobody in this slot"}</small>
     ${tags.length ? `<span class="otags">${tags.map(([c,l])=>`<i class="ot o-${c}">${esc(l)}</i>`).join("")}</span>` : ""}</span>
-    <span class="rv"><b>${f ? fmt(f.eff) : "—"}</b><small>${val && val.v ? val.v.toLocaleString() : ""}</small></span></div>`;
+    <span class="rv"><b>${f ? fmt(f.eff) : "—"}</b><small>${val && val.v ? Math.round(val.v).toLocaleString() : ""}</small></span></div>`;
 }
 const TEAMCTX = {byId:{}, grades:{}};
 function viewTeam(){

@@ -11,7 +11,7 @@
 const WSTAGES = [
   {id:"in",    name:"Check in",    when:"Mon–Tue", hue:"#A08CFF", blurb:"See where every team stands",   tools:["brief","teams","edges"]},
   {id:"add",   name:"Pick up",     when:"Tue–Wed", hue:"#5FD6E6", blurb:"Fill holes before waivers run", tools:["waivers","rankings","exposure"]},
-  {id:"trade", name:"Trade",       when:"Wed–Fri", hue:"#4BE3A0", blurb:"Find and send fair offers",     tools:["optimizer","trades","trade","compare","managers","offers"]},
+  {id:"trade", name:"Trade",       when:"Wed–Fri", hue:"#4BE3A0", blurb:"Find and send fair offers",     tools:["trade","optimizer","trades","compare","managers","offers"]},
   {id:"set",   name:"Set lineups", when:"Thu–Sun", hue:"#FFC15C", blurb:"Start the right players",       tools:["fix","start","matchups"]},
   {id:"game",  name:"Game day",    when:"Sun–Mon", hue:"#FF7A9C", blurb:"Lock in and watch it play out", tools:["run","live","weather"]}
 ];
@@ -58,6 +58,8 @@ function weekStage(){
 const sameETDay = (a, b) => ET(a).toDateString() === ET(b).toDateString();
 
 /* ---------- live status line for each tile ---------- */
+// points left on benches: the same number on the brief and Matchup Preview
+function benchLeft(){ return (S.results || []).filter(r => r.sev !== "off" && r.match).reduce((s, r) => s + Math.max(0, r.match.meOpt - r.match.me), 0); }
 function matchupStats(){
   const m = (S.results || []).filter(r => r.match && r.sev !== "off");
   const pr = r => r.moves ? r.match.meOpt : r.match.me;
@@ -258,10 +260,10 @@ function viewMatchups(){
   let h = `<section class="pagehead">${backBtn("home","Home")}<h1 class="h1">Matchup Preview</h1><div class="sub">Every head-to-head you're in this week, with your chance to win. Projections are rescored for each league and include game weather.</div></section>`;
   const rows = (S.results || []).filter(r => r.match && r.sev !== "off");
   if(!rows.length) return h + `<div class="glass ccempty">Matchups show up once Sleeper posts this week's schedule for your leagues.</div>`;
-  const pr = r => r.moves ? r.match.meOpt : r.match.me, s = matchupStats(), left = rows.reduce((t, r) => t + Math.max(0, r.match.meOpt - r.match.me), 0);
+  const pr = r => r.moves ? r.match.meOpt : r.match.me, s = matchupStats(), left = benchLeft();
   h += `<section class="glass lvsum"><span class="lvsoon">Week ${S.week}</span><div class="lvstats">
     <div><b class="num">${s.fav}<small>/${s.n}</small></b><span>matchups you're favored in</span></div>
-    <div><b class="num">${s.close}</b><span>close enough to swing</span></div>
+    <div><b class="num">${s.close}</b><span>close enough to swing (within 6 pts)</span></div>
     <div><b class="num">${left.toFixed(1)}</b><span>points your bench leaves out</span></div></div></section>`;
   rows.sort((a, b) => Math.abs(a.match.win - .5) - Math.abs(b.match.win - .5));
   h += `<section class="mplist">${rows.map(r => { const m = r.match, w = Math.round(m.win*100), gain = m.meOpt - m.me, tone = w >= 60 ? "up" : w <= 40 ? "dn" : "even";
