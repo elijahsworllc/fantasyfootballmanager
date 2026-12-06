@@ -98,16 +98,16 @@ async function accSubmit(kind){
       if(kind === "create" && pw.length < 8) throw new Error("Use at least 8 characters for your password.");
       if(kind === "create"){
         const j = await sb("/auth/v1/signup?redirect_to=" + encodeURIComponent(location.origin + location.pathname), {method:"POST", auth:false, body:{...who, password:pw}});
-        if(j && j.access_token){ setSession(j); await accSignedIn("Account created. Your command center now follows you."); return; }
+        if(j && j.access_token){ setSession(j); await accSignedIn("Account created. Your FFU setup now follows you."); return; }
         if(who.phone){ ACC.pendingPhone = who.phone; ACC.sheet = "verify"; ACC.msg = `We texted a 6-digit code to ${who.phone}.`; ACC.msgKind = "info"; }
         else { ACC.sheet = "signin"; ACC.msg = `Almost there: open the link we sent to ${who.email} to confirm, then sign in.`; ACC.msgKind = "info"; }
       } else {
         const j = await sb("/auth/v1/token?grant_type=password", {method:"POST", auth:false, body:{...who, password:pw}});
-        setSession(j); await accSignedIn("Signed in. Your command center is synced."); return;
+        setSession(j); await accSignedIn("Signed in. Your FFU setup is synced."); return;
       }
     } else if(kind === "verify"){
       const j = await sb("/auth/v1/verify", {method:"POST", auth:false, body:{type:"sms", phone: ACC.pendingPhone, token: $("acCode").value.trim()}});
-      setSession(j); await accSignedIn("Phone verified. Your command center now follows you."); return;
+      setSession(j); await accSignedIn("Phone verified. Your FFU setup now follows you."); return;
     } else if(kind === "reset"){
       const who = loginId(idEl.value); if(!who || !who.email) throw new Error("Enter the email on your account.");
       await sb("/auth/v1/recover?redirect_to=" + encodeURIComponent(location.origin + location.pathname), {method:"POST", auth:false, body:{email: who.email}});
@@ -151,7 +151,7 @@ function renderSheet(){
   const msg = ACC.msg ? `<div class="acmsg ${ACC.msgKind}" role="${ACC.msgKind === "err" ? "alert" : "status"}">${esc(ACC.msg)}</div>` : "";
   let h = `<div class="sheet-bg" data-acclose="1"></div><section class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="acTitle"><button class="sheet-x" data-acclose="1" aria-label="Close">✕</button>`;
   if(m === "account"){
-    h += `<div class="achead">${LOGO}<div><h2 id="acTitle" class="h2" style="font-size:22px">Your command center</h2><div class="sub">Signed in as <b style="color:var(--ink)">${esc(accName())}</b></div></div></div>
+    h += `<div class="achead">${LOGO}<div><h2 id="acTitle" class="h2" style="font-size:22px">Your FFU account</h2><div class="sub">Signed in as <b style="color:var(--ink)">${esc(accName())}</b></div></div></div>
       <ul class="acperks"><li>Rankings, team directions, done checks and settings sync to this account.</li><li>${ACC.syncedAt ? `Last synced ${ACC.syncedAt.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}.` : "Syncs a moment after every change."}</li></ul>
       ${msg}<button class="cbtn wide" data-acsync="1" ${busy?"disabled":""}>Sync now</button>
       <div class="acrow"><button class="ghost" data-acout="1">Sign out</button><button class="ghost danger" data-acdel="1" ${busy?"disabled":""}>${ACC.delArm ? "Tap again to delete for good" : "Delete account"}</button></div>`;
@@ -171,7 +171,7 @@ function renderSheet(){
       <button class="cbtn wide" data-acgo="newpw" ${busy?"disabled":""}>${busy ? "Saving…" : "Save password"}</button>`;
   } else {
     const create = m === "create";
-    h += `<div class="achead">${LOGO}<div><h2 id="acTitle" class="h2" style="font-size:20px">${create ? "Take control of your command center" : "Welcome back"}</h2><div class="sub">${create ? "Free. Your rankings, team directions and settings on every device." : "Sign in to pick up where you left off."}</div></div></div>
+    h += `<div class="achead">${LOGO}<div><h2 id="acTitle" class="h2" style="font-size:20px">${create ? "Create your FFU account" : "Welcome back"}</h2><div class="sub">${create ? "Free. Your rankings, team directions and settings on every device." : "Sign in to pick up where you left off."}</div></div></div>
       <div class="seg" role="tablist" style="--n:2;--i:${create?0:1}"><button role="tab" data-acmode="create" aria-selected="${create}">Create account</button><button role="tab" data-acmode="signin" aria-selected="${!create}">Sign in</button><i aria-hidden="true"></i></div>
       ${msg}
       <label class="lab" for="acId">Email or phone</label><input class="acin" id="acId" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="you@email.com or (555) 123-4567" value="${esc(keep.id)}">
@@ -233,7 +233,7 @@ async function accInit(){
     history.replaceState(null, "", location.pathname + location.search);
     try{ ACC.session.user = await sb("/auth/v1/user"); authSave(ACC.session); }catch(_){}
     if(type === "recovery"){ ACC.sheet = "newpw"; ACC.msg = "Choose a new password for " + accName() + "."; ACC.msgKind = "info"; renderSheet(); }
-    else toast("Email confirmed. Your command center now follows you.");
+    else toast("Email confirmed. Your FFU setup now follows you.");
     try{ await pullState(); }catch(_){}
     return;
   }
@@ -251,7 +251,7 @@ function renderSettings(){
     <div class="srow"><label for="thr">Flag upgrades worth at least</label><select id="thr">${[0.5,1,1.5,2,3,5].map(v=>`<option value="${v}" ${+S.threshold===v?"selected":""}>${v} pts</option>`).join("")}</select></div>
     <div class="srow"><label for="hd">Hide leagues marked done</label><input type="checkbox" id="hd" ${S.hideDone?"checked":""}></div>
     <div class="srow"><label for="homeSel">Home layout <small style="display:block;color:var(--ink-3)">Week Path keeps tools in a fixed weekly order</small></label><select id="homeSel">${[["week","Week Path: tools in weekly order"],["classic","Classic"],["focus","Focus: up next + top tools"],["launcher","Launcher: tools first"],["hub","League hub: your leagues first"]].map(([v,l])=>`<option value="${v}" ${HOME_V.get()===v?"selected":""}>${l}</option>`).join("")}</select></div>
-    <div class="srow"><label for="lookSel">Look</label><select id="lookSel"><option value="cc" ${store.get("look","cc")!=="classic"?"selected":""}>Command center (photographic sky)</option><option value="classic" ${store.get("look","cc")==="classic"?"selected":""}>Classic</option></select></div>
+    <div class="srow"><label for="lookSel">Look</label><select id="lookSel"><option value="cc" ${store.get("look","cc")!=="classic"?"selected":""}>Universe (photographic sky)</option><option value="classic" ${store.get("look","cc")==="classic"?"selected":""}>Classic</option></select></div>
     <div class="srow"><label for="valSrc">Trade values</label><select id="valSrc"><option value="ffu" ${store.get("valSrc","ffu")==="ffu"?"selected":""}>FFU in-house (from real trades)</option><option value="market" ${store.get("valSrc","ffu")==="market"?"selected":""}>Market only (FantasyCalc)</option></select></div>
     <div class="srow"><label for="adjOn">Price trades by league scoring <small style="display:block;color:var(--ink-3)">Off is recommended: your leagues trade at market prices</small></label><input type="checkbox" id="adjOn" ${store.get("adjPrice", false) ? "checked" : ""}></div>
     <div class="srow"><label for="lkm">Open in Sleeper goes to <small style="display:block;color:var(--ink-3)">Automatic: your team page on sleeper.com</small></label><select id="lkm">${[["auto","Automatic"],["app","Sleeper app (from the link test)"],["web","Sleeper website (team page)"]].map(([v,l])=>`<option value="${v}" ${LINK.pref()===v?"selected":""}>${l}</option>`).join("")}</select></div>

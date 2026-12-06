@@ -62,7 +62,7 @@ function twBanner(){
   if(all.length && !open.length) return `<p class="twquiet">Trading is closed in all ${all.length} of your leagues.</p>`;
   if(!soon.length) return "";
   const now = soon.some(x => x.w.urg === "now");
-  return `<details class="twquiet${now ? " now" : ""}"><summary><i aria-hidden="true"></i>${soon.length === 1 ? `${esc(soon[0].name)} closes to trades in ${soon[0].w.left != null ? twLeft(soon[0].w.left) : "this week"}` : `${soon.length} leagues close to trades ${now ? "within 2 days" : "this week"}`}</summary>
+  return `<details class="twquiet${now ? " now" : ""}"><summary><i aria-hidden="true"></i>${soon.length === 1 ? `${esc(soon[0].name)} closes to trades in ${soon[0].w.left != null ? twLeft(soon[0].w.left) : "this week"}` : `${soon.length} leagues stop taking trades ${now ? "within 2 days" : "this week"}`}</summary>
     <div>${soon.map(x => `<button class="twq" data-team="${esc(x.id)}" data-anchor="trades" data-from="trades"><b>${esc(x.name)}</b><span>${x.w.left != null ? twLeft(x.w.left) : "this week"}</span></button>`).join("")}</div></details>`;
 }
 const twClosedList = closed => !closed.length ? "" : `<details class="twclosed"><summary>${closed.length} league${closed.length > 1 ? "s" : ""} closed to trades</summary><div>${closed.map(x => `<span><b>${esc(x.name)}</b> · ${esc(x.w.why)}</span>`).join("")}</div></details>`;

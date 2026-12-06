@@ -132,7 +132,7 @@ function startSitHTML(){
       const s = z.s, line = f.pos === "QB" ? `${Math.round(s.pass_yd||0)} py · ${s.pass_td||0} td` : f.pos === "RB" ? `${s.rush_att||0}-${Math.round(s.rush_yd||0)} · ${s.rec||0} rec` : `${s.rec||0}/${s.rec_tgt||0} · ${Math.round(s.rec_yd||0)} yd`;
       return `<td><b>${fmt(s.pts_ppr||0)}</b><small>${z.away?"@":"vs"} ${esc(z.opp||"")} · ${line}</small></td>`; };
     h += (!CTX.logs[A.id] || !CTX.logs[A.id].weeks || !CTX.logs[B.id] || !CTX.logs[B.id].weeks) && !(CTX.logs[A.id]||{}).err ? `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>Loading game logs…</div>`
-      : weeks.length ? `<div class="lineup" style="margin:0"><table class="logs"><thead><tr><th>Wk</th><th>${esc(A.name.split(" ").slice(-1)[0])}</th><th>${esc(B.name.split(" ").slice(-1)[0])}</th></tr></thead><tbody>${weeks.map(w=>`<tr><td class="slot">${w}</td>${cell(wa,w,fa)}${cell(wb,w,fb)}</tr>`).join("")}</tbody></table></div>` : `<div class="empty">No games logged yet this season.</div>`;
+      : weeks.length ? `<div class="lineup" style="margin:0"><table class="logs"><thead><tr><th>Wk</th><th>${esc(lastNm(A.name))}</th><th>${esc(lastNm(B.name))}</th></tr></thead><tbody>${weeks.map(w=>`<tr><td class="slot">${w}</td>${cell(wa,w,fa)}${cell(wb,w,fb)}</tr>`).join("")}</tbody></table></div>` : `<div class="empty">No games logged yet this season.</div>`;
     h += `<p class="src">PPR points and box scores from Sleeper's weekly stats.</p></section>`;
     return h;
   }
@@ -141,7 +141,7 @@ function startSitHTML(){
   if(!x){
     const shared = cbLeagues().filter(y=>[A.id,B.id].every(id=>(y.mine.players||[]).includes(id)));
     if(shared.length){ const per = shared.map(y=>{ const rr = rankStart([A.id,B.id], y); return {y, pick:rr.w.id, p:rr.p, gap:Math.abs(rr.w.f.eff - rr.s.f.eff)}; });
-      h += `<div class="lineup" style="margin:0"><table class="mini"><thead><tr><th>Your league</th><th>Start</th><th>Margin</th></tr></thead><tbody>${per.map(z=>`<tr${z.pick!==ra.w.id?' class="me"':""}><td>${esc(z.y.lg.name)}</td><td>${esc(pname(z.pick).split(" ").slice(-1)[0])}</td><td class="num">+${fmt(z.gap)}</td></tr>`).join("")}</tbody></table></div>`;
+      h += `<div class="lineup" style="margin:0"><table class="mini"><thead><tr><th>Your league</th><th>Start</th><th>Margin</th></tr></thead><tbody>${per.map(z=>`<tr${z.pick!==ra.w.id?' class="me"':""}><td>${esc(z.y.lg.name)}</td><td>${esc(lastNm(pname(z.pick)))}</td><td class="num">+${fmt(z.gap)}</td></tr>`).join("")}</tbody></table></div>`;
       if(per.some(z=>z.pick !== ra.w.id)) h += `<p class="note" style="margin:0">Highlighted leagues flip the call because of their scoring settings.</p>`; }
   }
   h += `<p class="src">Projections: Sleeper (Rotowire)${x ? ", rescored with this league's settings" : ", PPR"}; Questionable counts at 85%, Doubtful at 20%. Matchups: PPR points allowed per game through week ${CTX.def && CTX.def.weeks || "—"}, Sleeper stats. Kickoff and roof: ESPN. Weather: National Weather Service hourly forecast for the stadium (Open-Meteo abroad), already applied to projected points; full forecasts and roof calls at <a href="${MSW}" target="_blank" rel="noopener">mysportsweather.com</a>. Model confidence assumes each projection can miss by about 45%.</p></section>`;
@@ -149,14 +149,23 @@ function startSitHTML(){
 }
 
 /* ---------- Trade: side 1 vs side 2, built from the real rosters in one league ---------- */
+// one league's roster/value read, so Trade check opens without waiting for every league to be scored
+const BP1 = {};
+function bpOne(lid){
+  const hit = (S.bp||[]).find(z=>z.lg.league_id === lid); if(hit) return Promise.resolve(hit);
+  if(BP1[lid]) return BP1[lid];
+  const x = (S.raw||[]).find(y=>!y.error && y.mine && y.rosters && y.lg.roster_positions && y.lg.league_id === lid); if(!x) return Promise.resolve(null);
+  return BP1[lid] = Promise.all([getJSON(`/v1/league/${lid}/users`).catch(()=>[]), getJSON(`/v1/league/${lid}/traded_picks`).catch(()=>[]), fcValues(fcKey(x.lg))])
+    .then(([users, traded, fc]) => { const b = buildBlueprint(x, users, traded, fc); BP1[lid] = Promise.resolve(b && !b.error ? b : null); BP1[lid].v = b && !b.error ? b : null; return BP1[lid].v; })
+    .catch(() => { delete BP1[lid]; return null; });
+}
 async function trEnsure(){
   if(!TR.lid) return;
-  while(S.bpLoading) await sleep(200);
-  if(!S.bp) await loadBlueprints();
-  const b = (S.bp||[]).find(z=>z.lg.league_id === TR.lid); if(!b) return;
-  if(!TR.fc || TR.fcFor !== TR.lid){ TR.fc = await fcValues(fcKey(b.lg)); TR.fcFor = TR.lid; renderCB(); }
+  const b = await bpOne(TR.lid); if(!b) return;
+  if(!TR.fc || TR.fcFor !== TR.lid){ TR.fc = await fcValues(fcKey(b.lg)); TR.fcFor = TR.lid; }
+  renderCB();
 }
-function trBp(){ return (S.bp||[]).find(z=>z.lg.league_id === TR.lid) || null; }
+function trBp(){ return (S.bp||[]).find(z=>z.lg.league_id === TR.lid) || (BP1[TR.lid] && BP1[TR.lid].v) || null; }
 function trAssets(team, fcIn){
   const fc = fcIn || TR.fc; if(!team || !fc) return [];
   if(team._tra && team._tra.fc === fc) return team._tra.list;
@@ -280,8 +289,11 @@ function renderCB(){
   const ae = document.activeElement, fid = ae && ["cbqa","trq"].includes(ae.id) ? ae.id : null, caret = fid ? ae.selectionStart : null;
   const mode = TOOL.mode;
   let h = `<div class="tools" role="tablist">${TOOLS.map(([k,l,s])=>`<button role="tab" class="tool${mode===k?" on":""}" data-tool="${k}" aria-selected="${mode===k}"><b>${l}</b><small>${s}</small></button>`).join("")}</div>`;
+  // the other trade tools, one tap from Trade check
+  if(mode === "trade") h += `<nav class="trmore" aria-label="More trade tools"><button class="ghost sm" data-go="optimizer">${svgI("trades",15)}Optimizer</button><button class="ghost sm" data-go="trades">${svgI("trades",15)}Trade finder</button><button class="ghost sm" data-go="offers">${svgI("offers",15)}Offers</button><button class="ghost sm" data-go="managers">${svgI("managers",15)}Managers</button></nav>`;
   h += mode === "start" ? startSitHTML() : mode === "trade" ? tradeHTML() : compareHTML();
   body.innerHTML = h;
+  const mn = document.querySelector("main"); if(mn) mn.classList.toggle("tradeask", mode === "trade");
   if(fid && $(fid)){ const el = $(fid); el.focus({preventScroll:true}); try{ el.setSelectionRange(caret, caret); }catch(e){} }
   // pull in context for whoever is on screen
   if((mode === "start" || mode === "compare") && CB.a.length === 2){

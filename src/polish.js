@@ -53,7 +53,7 @@ function plLockHTML(){
   return `<section class="glass ccs plcard pllock${nl.fix && ms < 864e5 ? " hot" : ""}"><div class="plh"><h2>Next lock</h2><span class="plcd">${esc(cd)}</span></div>
     <b class="pltime">${esc(kickLabel(nl.k))}</b>
     <div class="plbar" role="img" aria-label="${ready} of ${nl.n} lineups ready"><i class="ok" style="flex:${ready || 0.0001}"></i>${nl.fix ? `<i class="crit" style="flex:${nl.fix}"></i>` : ""}</div>
-    <div class="plrow"><span><b>${ready}</b> of ${nl.n} lineup${nl.n === 1 ? "" : "s"} ready</span>${nl.fix ? `<button class="plbtn crit" data-go="fix" data-tab="fix">Fix ${nl.fix} →</button>` : `<span class="plok">All set</span>`}</div>
+    <div class="plrow"><span><b>${ready}</b> of ${nl.n} ${esc(kickLabel(nl.k).split(" ")[0])} lineup${nl.n === 1 ? "" : "s"} ready</span>${nl.fix ? `<button class="plbtn crit" data-go="fix" data-tab="fix">Fix ${nl.fix} →</button>` : `<span class="plok">All set</span>`}</div>
     ${nl.total > nl.n ? `<small class="plsub">${nl.total - nl.n} more league${nl.total - nl.n === 1 ? "" : "s"} lock later this week</small>` : ""}</section>`;
 }
 function plMovers(){
@@ -91,7 +91,7 @@ function plFirstMovesHTML(){
   const busy = Object.values(S.dir.leagues).some(L => L.detailBusy) || rows.some(R => R.L && !R.L.detail);
   if(!items.length && !busy) return "";
   setTimeout(lgWork, 0);
-  return `<section class="glass ccs plcard"><div class="plh"><h2>First moves</h2><span class="plcd">${rows.length} in the middle</span></div>
+  return `<section class="glass ccs plcard"><div class="plh"><h2>First moves</h2><span class="plcd">${rows.length} open to trades</span></div>
     ${items.join("") || `<p class="plsub"><i class="lgspin" aria-hidden="true"></i>Testing trades for your middle teams…</p>`}
     <button class="pllink" data-nvleagues="1">All leagues →</button></section>`;
 }

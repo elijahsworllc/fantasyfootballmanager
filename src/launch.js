@@ -7,6 +7,8 @@ function legalFootHTML(){
 }
 // the footer closes the Home layouts built on homeFoot (Week Path, Focus, Launcher, League hub; not the old Classic one)
 { const _hf = homeFoot; homeFoot = function(){ return _hf.apply(this, arguments) + legalFootHTML(); }; }
+// the welcome (connect) screen gets the same footer, so Privacy and Terms are one tap away before anyone types a username
+{ const _vc = viewConnect; viewConnect = function(){ return _vc.apply(this, arguments) + legalFootHTML(); }; }
 // two rows at the end of Settings
 { const _rs = renderSettings; renderSettings = function(){
   const rows = `<div class="srow"><span>Something not working?</span><button class="ghost" data-ffreport="1">Report a problem</button></div>

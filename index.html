@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#05070F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Command Center">
+<meta name="apple-mobile-web-app-title" content="FFU">
 <title>Fantasy Football Universe | Lineups, Trades &amp; Alerts for Sleeper</title>
 <meta name="description" content="Scan every Sleeper league at once. Fix lineups before kickoff, find fair trades backed by real trade data, and get injury alerts on your phone. Free.">
 <link rel="canonical" href="https://fantasyfootballuniverse.com/">
@@ -34,8 +34,8 @@
 <!-- Vercel Web Analytics (cookieless). Does nothing until Analytics is enabled for the project in the Vercel dashboard. -->
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=3">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -192,6 +192,7 @@ main.flow > *:nth-child(5){animation-delay:.24s} main.flow > *:nth-child(6){anim
 .seg button{position:relative;z-index:1;background:none;border:0;height:36px;border-radius:12px;font-weight:600;font-size:13.5px;color:var(--ink-2)}
 .seg button[aria-selected="true"]{color:var(--ink)}
 .seg i{position:absolute;top:4px;left:4px;bottom:4px;width:calc((100% - 8px)/var(--n));border-radius:12px;background:rgba(170,190,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);transform:translateX(calc(var(--i)*100%));transition:transform .45s var(--ease)}
+.seg button{white-space:nowrap;padding:0 4px}
 .seg button .ct{font-family:var(--mono);font-size:11px;margin-left:4px;color:var(--ink-3)}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:2px 16px}
 .chips::-webkit-scrollbar{display:none}
@@ -288,6 +289,9 @@ main.flow > *:nth-child(5){animation-delay:.24s} main.flow > *:nth-child(6){anim
 /* Ask */
 .askhead{display:flex;flex-direction:column;align-items:center;gap:4px;margin:-6px 0 -10px}
 .askhead canvas{display:block;touch-action:none;cursor:grab}
+.trmore{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-2px 0 2px;padding-bottom:2px}
+.trmore::-webkit-scrollbar{display:none}
+.trmore .ghost{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .askhead .sub{margin-top:-18px}
 #askBody{display:flex;flex-direction:column;gap:14px}
 .cbbox{border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px}
@@ -1294,6 +1298,34 @@ main:has(> .optshell){max-width:1180px}
 /* scrolling down tucks the control row and the name away, leaving the ask bar */
 .top.tuck{transform:translateY(calc(-1 * var(--tuckY,48px)))}
 .top.tuck .hfeed{opacity:0;pointer-events:none;height:0;margin-top:-8px}
+/* go-to tools: tiles on Home, a slim row on every other page (the row takes the feed's place there) */
+body.gopage .top .hfeed{display:none}
+.capped{display:none !important}
+/* a long name shrinks before its status tag does */
+b.nmrow{display:flex !important;align-items:center;gap:6px;min-width:0}
+b.nmrow .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+b.nmrow .tag{flex:none}
+@media (min-width:1100px){.optlgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));max-height:236px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}.optlg{max-width:none;min-width:0}}
+.capmore{align-self:center;justify-self:center;grid-column:1/-1;margin:6px auto 4px;display:block}
+.gorow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:1px 0 2px;transition:opacity .25s,height .3s,margin .3s}
+.gorow::-webkit-scrollbar{display:none}
+.gorow[hidden]{display:none}
+.gorow button{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;padding:7px 12px 7px 9px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:color-mix(in srgb,var(--c) 12%,rgba(14,16,34,.78));color:var(--ink);font-weight:600;font-size:13px;line-height:1;white-space:nowrap;cursor:pointer}
+.gorow button i{color:var(--c);display:grid;place-items:center}
+.gorow button[aria-current]{background:color-mix(in srgb,var(--c) 30%,rgba(14,16,34,.78));border-color:var(--c)}
+.gorow .gl{font:600 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);align-self:center;white-space:nowrap;margin-right:2px}
+.top.tuck .gorow{opacity:0;pointer-events:none;height:0;margin-top:-8px}
+.gotools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:2px 0 4px}
+.gotools .lab{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.gotools .lab small{letter-spacing:0;text-transform:none;font-family:inherit;font-size:11px}
+.gt{position:relative;display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;padding:14px 13px 13px;border-radius:18px;border:1px solid rgba(255,255,255,.10);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),rgba(18,20,40,.72) 60%);color:var(--ink);min-height:118px;box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 18%,transparent) inset;cursor:pointer}
+.gt i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 26%,transparent);color:var(--c)}
+.gt b{font-size:15.5px;line-height:1.15}
+.gt small{font-size:12px;line-height:1.3;color:var(--ink-2)}
+.gt em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--c);margin-top:auto}
+.gt .ffu{position:absolute;top:11px;right:11px;font:700 9.5px/1 var(--mono);letter-spacing:.08em;padding:4px 6px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--ink-2)}
+@media (max-width:600px){.gotools{gap:8px}.gt{min-height:132px;padding:12px 10px}.gt b{font-size:14px}.gt small{font-size:11.5px}.gt .ffu{display:none}.gorow .gl{display:none}.gorow button{padding:7px 11px 7px 9px;font-size:12.5px}}
+@media (min-width:1100px){body.cc.cc-ready .top .gorow{order:7;flex:1 0 100%}}
 @media (min-width:1100px){
   body.cc.cc-ready .top{flex-wrap:wrap;row-gap:10px}
   body.cc.cc-ready .top .mark{order:0;flex:1 0 100%;padding:2px 0 12px}
@@ -1641,6 +1673,14 @@ main.flow > *{animation-duration:.55s}
 ::view-transition-new(root){animation:vtIn .6s cubic-bezier(.2,.8,.2,1) both}
 @keyframes vtOut{to{opacity:0;transform:scale(1.06)}}
 @keyframes vtIn{from{opacity:0;transform:scale(.985)}}
+
+/* crystal ball v2: small marks drawn on canvas (src/orb.js); the old CSS orbs step aside */
+canvas.ffmark{display:block;flex:none;width:var(--mk,34px);height:var(--mk,34px)}
+.ballv2 .miniorb.mk2,.ballv2 .top button.miniorb.mk2,.ballv2 .orbbtn.mk2{background:none;box-shadow:none;animation:none;overflow:visible;position:relative}
+.ballv2 .miniorb.mk2::before,.ballv2 .miniorb.mk2::after{display:none}
+.ballv2 .miniorb.mk2 > canvas,.ballv2 .orbbtn.mk2 > canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+.ballv2 .orbbtn.mk2 > canvas{filter:drop-shadow(0 8px 18px rgba(95,214,230,.4))}
+.ballv2 .orbbtn.mk2[aria-current="page"] > canvas{filter:drop-shadow(0 0 10px rgba(143,234,245,.75)) drop-shadow(0 8px 20px rgba(95,214,230,.5))}
 /* ===== Your leagues panel on Home (Dec 2, src/leagues.js) ===== */
 .lgpanel{display:flex;flex-direction:column;gap:12px;padding:18px 18px 14px;border-radius:20px;margin:6px 0 4px}
 .lghd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -1908,6 +1948,30 @@ body .top .askbar input::placeholder{color:#8F98BA}
 .ffrtext{width:100%;min-height:110px;border-radius:12px;border:1px solid var(--hair-3);background:rgba(6,10,22,.6);color:var(--ink);padding:10px 12px;font:inherit;resize:vertical}
 .ffrchk{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--ink-2)}
 .ffrbtns{display:flex;gap:10px}.ffrbtns button{flex:1;justify-content:center;text-align:center}
+
+/* welcome and loading screens: the same hologram wordmark as the header, sized to fit beside the logo */
+.connect .brandrow{min-width:0}
+.connect .brandrow .holo{min-width:0}
+.connect .brandrow .holo .hl{font-size:clamp(14px,calc((100vw - 96px) / 15),34px)}
+
+/* Welcome: the crystal ball is the hero. One centered column on every screen, a touch larger, filling the first screen */
+.connect.hero1{gap:16px;width:100%;max-width:520px;margin-inline:auto;min-height:calc(100svh - 40px);justify-content:center;padding-bottom:12px}
+.connect.hero1 .orbwrap{margin:-26px 0 -34px}
+.connect.hero1 .h1{font-size:clamp(44px,13vw,52px);line-height:1.02}
+.connect.hero1 .lead{font-size:17px;max-width:32ch}
+.connect.hero1 #setupform{gap:12px;margin-top:4px}
+.connect.hero1 .lab{text-align:center}
+.connect.hero1 .trust{justify-content:center;font-size:13px}
+.connect.hero1 .unamebox{height:66px}
+.connect.hero1 .unamebox input{font-size:18px}
+@media (min-width:760px){
+  .connect.hero1{max-width:560px;gap:18px}
+  .connect.hero1 .brandrow .ffum{width:54px;height:54px}
+  .connect.hero1 .brandrow .holo .hl{font-size:32px}
+  .connect.hero1 .h1{font-size:64px}
+  .connect.hero1 .lead{font-size:19px}
+  .connect.hero1 .orbwrap{margin:-34px 0 -44px}
+}
 </style>
 </head>
 <body>
@@ -2459,7 +2523,7 @@ async function loadBlueprints(){
   try{
     const list = (S.raw||[]).filter(x=>!x.error && x.mine && x.rosters && x.lg.roster_positions && (x.mine.players||[]).length >= 8 && x.lg.status !== "pre_draft");
     let done = 0;
-    const out = await pool(list, 6, async x=>{
+    const out = await pool(list, 10, async x=>{
       const [users, traded, fc] = await Promise.all([
         getJSON(`/v1/league/${x.lg.league_id}/users`).catch(()=>[]),
         getJSON(`/v1/league/${x.lg.league_id}/traded_picks`).catch(()=>[]),
@@ -2628,8 +2692,7 @@ async function answerCompare(){
 }
 async function answerTrade(){
   const x = cbLg(); if(!x) throw new Error("Pick a league");
-  if(!S.bp) await loadBlueprints();
-  const b = (S.bp||[]).find(z=>z.lg.league_id===x.lg.league_id); if(!b) throw new Error("No Blueprint for this league yet");
+  const b = (S.bp||[]).find(z=>z.lg.league_id===x.lg.league_id) || await bpOne(x.lg.league_id); if(!b) throw new Error("No Blueprint for this league yet");
   const fc = await fcValues(fcKey(x.lg)); const me = b.me;
   // picks carry the value the builder showed (tiered by the original team's strength); players use FantasyCalc
   const val = o => o.id.startsWith("PICK:") ? (o.v != null ? o.v : (fc.picks[o.id.slice(5)]||0)) : ((adjPlayer(x.lg, fc, o.id)||{}).v||0);
@@ -2829,7 +2892,7 @@ function renderWaivers(){
     <div class="chips">${[["all","All"],["holes","Lineup holes"],["open","Open spots"],["value","Stashes"]].map(([k,l])=>`<button class="chip" data-wf="${k}" aria-pressed="${f===k}">${l}</button>`).join("")}</div>
     <details class="explain"><summary>How bids are set</summary><p>From ${W.bids.toLocaleString()} winning FAAB claims across your leagues this season (${W.txSource}). A typical winning bid is ${W.tierMed.map((m,i)=>`${Math.round(m*100)}% of budget for ${TIER_NAME[i].toLowerCase()} players`).join(", ")}. Each league's number is then scaled by how that league actually bids.</p></details>`;
   if(W.hot.length && f==="all") h += `<section class="summary"><h3>Best adds everywhere</h3><div class="plist">${W.hot.map(x=>`<div class="prow"><div class="ptop">${faLine({f:x.f})}<span class="num">×${x.need+x.value}</span></div>
-      <div class="pstat">${fmt(x.f.eff)} pts this week (PPR, league scoring varies)${x.v?` · dynasty value ${x.v.toLocaleString()}`:""} · fills a hole in ${x.need}, stash in ${x.value}${x.trend?` · ${x.trend>=1e6?(x.trend/1e6).toFixed(1)+"M":x.trend>=1e3?Math.round(x.trend/1e3)+"K":x.trend} Sleeper adds in 24h`:""}</div></div>`).join("")}</div></section>`;
+      <div class="pstat">${fmt(x.f.eff)} PPR pts this week${x.v?` · dynasty value ${Math.round(x.v).toLocaleString()}`:""}${x.need?` · fills a hole in ${x.need}`:""}${x.value?` · stash in ${x.value}`:""}${x.trend?` · ${x.trend>=1e6?(x.trend/1e6).toFixed(1)+"M":x.trend>=1e3?Math.round(x.trend/1e3)+"K":x.trend} Sleeper adds in 24h`:""}</div></div>`).join("")}</div></section>`;
   h += list.map(l=>{
     const lg = l.x.lg, id = lg.league_id;
     const sev = l.prio===0 ? "crit" : l.prio===1 ? "warn" : "up";
@@ -3799,6 +3862,11 @@ function go(view, opts={}){
   if(opts.anchor){ window.scrollTo(0, 0); setTimeout(()=>{ const a = document.getElementById(opts.anchor); if(a) a.scrollIntoView({behavior: reduceMotion() ? "auto" : "smooth", block:"start"}); }, 120); }
   else window.scrollTo(0, 0);
 }
+// surname for tight spots: "Deebo Samuel Sr." -> "Samuel", not "Sr."
+function lastNm(full){ const w = String(full || "").trim().split(/\s+/); while(w.length > 1 && /^(jr|sr|ii|iii|iv|v)\.?$/i.test(w[w.length - 1])) w.pop(); return w[w.length - 1] || ""; }
+function openTradeCheck(){ if(typeof TOOL !== "undefined") TOOL.mode = "trade"; if(CB.mode !== "trade"){ CB.mode = "trade"; CB.a = []; CB.b = []; CB.qa = ""; } go("ask"); }
+document.addEventListener("click", e => { const b = e.target.closest('.navb[data-go="trades"]'); if(!b) return;
+  e.preventDefault(); e.stopImmediatePropagation(); try{ USE.hit("trade"); }catch(_){} openTradeCheck(); }, true);
 function openCB(){ go("ask"); }
 function closeCB(){ go("home"); }
 
@@ -3893,15 +3961,15 @@ function promptIdeas(){
 /* ---------- weekly brief ---------- */
 function makeBrief(){
   const groups = outGroups().filter(g=>g.key !== "empty"), live = S.results.filter(r=>r.sev !== "off");
-  const matches = live.filter(r=>r.match), proj = r => r.moves ? r.match.meOpt : r.match.me, wins = matches.filter(r=>proj(r) > r.match.opp).length, flips = matches.filter(r=>Math.abs(proj(r) - r.match.opp) <= 5).length;
-  const fixes = live.filter(r=>r.sev === "crit").length, bench = live.reduce((s,r)=>s + (r.moves && r.gain > 0 ? r.gain : 0), 0);
+  const matches = live.filter(r=>r.match), proj = r => r.moves ? r.match.meOpt : r.match.me, wins = matches.filter(r=>proj(r) > r.match.opp).length, flips = matchupStats().close;
+  const fixes = live.filter(r=>r.sev === "crit").length, bench = benchLeft();
   const q = {}; for(const r of live){ if(!r.current) continue; for(const pid of r.current){ const f = r._c[pid]; if(f && !f.locked && f.status === "Questionable"){ (q[pid] ||= {f, n:0, subs:0}).n++; if((r.league.settings||{}).max_subs) q[pid].subs++; } } }
   const qTop = Object.values(q).sort((a,b)=>b.n-a.n)[0], top = groups.slice().sort((a,b)=>b.rows.length-a.rows.length)[0];
   const rate = matches.length ? wins/matches.length : 0;
   let title, story;
-  if(top && top.rows.length >= 3){ title = `The ${top.f.full.split(" ").slice(-1)[0]} fallout`; story = `${top.f.full} is ${statusLabel(top.f).toLowerCase()} and he starts in ${top.rows.length} of your lineups. That one name is the story of your week.`; }
+  if(top && top.rows.length >= 3){ title = `The ${lastNm(top.f.full)} fallout`; story = `${top.f.full} is ${statusLabel(top.f).toLowerCase()} and he starts in ${top.rows.length} of your lineups. That one name is the story of your week.`; }
   else if(fixes >= 4){ title = "Crunch-time cleanup"; story = `${fixes} lineups have a starter who can't play. None of it is hard, but all of it has a clock on it.`; }
-  else if(matches.length && flips >= matches.length/3){ title = "Coin-flip week"; story = `${flips} of your ${matches.length} matchups are projected within 5 points. Small edges on your benches decide this one.`; }
+  else if(matches.length && flips >= matches.length/3){ title = "Coin-flip week"; story = `${flips} of your ${matches.length} matchups are projected within 6 points. Small edges on your benches decide this one.`; }
   else if(rate >= .6){ title = "Favored and focused"; story = `You're projected to outscore your opponent in ${wins} of ${matches.length} matchups. Protect the leads: clean up the few problem lineups and let the favorites play.`; }
   else { title = "Grind week"; story = `You're projected to outscore your opponent in ${wins} of ${matches.length} matchups. Every bench point you move into a lineup matters this week.`; }
   story += ` ${fmt(bench)} projected points are sitting on your benches.`;
@@ -3914,7 +3982,7 @@ function makeBrief(){
   let long = null;
   const tl = teamList().filter(x=>x.b);
   if(tl.length){ const undecided = tl.filter(x=>x.dir === "none").length, rb = tl.filter(x=>x.dir === "rebuild").length, ct = tl.filter(x=>x.dir === "contend").length;
-    long = `${ct} teams are set up to contend, ${rb} to rebuild, and ${undecided} are undecided. Undecided teams lose value every season, so give each one a direction.`; }
+    long = `${ct} teams have a contend plan, ${rb} a rebuild plan, and ${undecided} have no plan yet. Teams without a plan lose value every season, so give each one a direction.`; }
   return {title, story, wins, n:matches.length, fixes, flips, items:items.slice(0,3), long, at:new Date()};
 }
 
@@ -3978,29 +4046,26 @@ const ICON = {
   brief:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" stroke="#C9B8FF" stroke-width="1.7"/><path d="M14 3v5h5" stroke="#C9B8FF" stroke-width="1.7"/><path d="M9 13h7M9 17h5" stroke="#8FEAF5" stroke-width="1.7"/></svg>`
 };
 const LOGO = `<svg class="ffum" width="44" height="44" viewBox="0 0 120 120" aria-hidden="true"><use href="#ffu-lite"/></svg>`;
-const brandRow = spin => `<div class="brandrow">${spin ? LOGO.replace('class="ffum"', 'class="ffum spin"') : LOGO}<span class="wm"><span class="a">Command</span> <span class="b">Center</span></span></div>`;
+const brandRow = spin => `<div class="brandrow">${spin ? LOGO.replace('class="ffum"', 'class="ffum spin"') : LOGO}<span class="holo"><span class="hl">Fantasy Football Universe</span></span></div>`;
 
+// welcome ball: the hero of the first screen, as big as the screen allows (rings included) without pushing the username box off it
+const welcomeOrbSize = () => Math.round(Math.max(260, Math.min(window.innerWidth - 8, window.innerHeight*.46, 470)));
 function viewConnect(){
-  return `<section class="connect">${brandRow()}
-    <div class="orbwrap">${orbCanvas(300)}</div>
+  return `<section class="connect hero1">${brandRow()}
+    <div class="orbwrap">${orbCanvas(welcomeOrbSize())}</div>
     <h1 class="h1">Every league.<br>One screen.</h1>
     <p class="lead">Type your Sleeper username. In about ten seconds every lineup, roster and trade question you have is in one place.</p>
     <form id="setupform" style="display:flex;flex-direction:column;gap:10px">
       <label for="uname" class="lab">Sleeper username</label>
       <div class="unamebox"><span class="at" aria-hidden="true">@</span><input id="uname" value="${esc(S.username)}" placeholder="your username" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" required><button class="cbtn" id="connectBtn" type="submit"${S.username ? "" : " disabled"}>Connect<span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg></span></button></div>
-      <div class="trust"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>No password. Read-only. Your data stays on your phone.</div>
+      <div class="trust"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>No password. Read-only. Your data stays private.</div>
       ${S.error ? `<div class="err">${esc(S.error)}</div>` : ""}
-    </form>${accountsOn() && !ACC.session ? `<button class="acsign" data-acopen="signin">Have an account? <b>Sign in</b></button>` : ""}
-    <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px"><div class="lab">What you get</div><div class="feat">
-      <div class="glass"><span class="badge red"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5C4.5 11 11 4.5 19.5 4.5c0 8.5-6.5 15-15 15z" stroke="#FFB4B6" stroke-width="1.7"/><path d="M8.5 15.5l7-7" stroke="#fff" stroke-width="1.5"/><path d="M10 12.6l1.4 1.4M11.9 10.7l1.4 1.4M13.8 8.8l1.4 1.4" stroke="#fff" stroke-width="1.2"/><circle cx="19" cy="17.5" r="3" fill="#F26468" stroke="#141C26" stroke-width="1.4"/></svg></span>Every OUT starter, with a one-tap fix</div>
-      <div class="glass"><span class="badge cy"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5" stroke="#8FEAF5" stroke-width="1.6"/><path d="M6.8 7l2.6 2.6M9.4 7L6.8 9.6" stroke="#fff" stroke-width="1.6"/><circle cx="16.2" cy="16.2" r="2" stroke="#fff" stroke-width="1.6"/><path d="M9.5 11.5c0 4 2 5 4.2 4.8" stroke="#B9A6FF" stroke-width="1.6" stroke-dasharray="1.6 1.8"/></svg></span>Trade recs built for each team</div>
-      <div class="glass"><span class="badge"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10.5" r="6.5" stroke="#C9B8FF" stroke-width="1.6"/><path d="M7.5 20.5h9l-1.6-3.2H9.1z" stroke="#8FEAF5" stroke-width="1.6"/><path d="M12 7.2v6.6M8.7 10.5h6.6" stroke="#fff" stroke-width="1.3"/></svg></span>Ask start/sit or trades</div>
-    </div></div></section>`;
+    </form>${accountsOn() && !ACC.session ? `<button class="acsign" data-acopen="signin">Have an account? <b>Sign in</b></button>` : ""}</section>`;
 }
 function viewLoading(){
   return `<section class="connect scan">${brandRow(true)}
     <div class="orbwrap${S.arrive ? " arrive" : ""}">${orbCanvas(220)}</div>
-    <div><div class="sub">Welcome${S.displayName ? ", <b style=\"color:var(--ink)\">"+esc(S.displayName)+"</b>" : ""}</div><h1 class="h1" style="text-align:left;font-size:40px">Building your command center…</h1></div>
+    <div><div class="sub">Welcome${S.displayName ? ", <b style=\"color:var(--ink)\">"+esc(S.displayName)+"</b>" : ""}</div><h1 class="h1" style="text-align:left;font-size:40px">Building your universe…</h1></div>
     <div style="display:flex;align-items:baseline;gap:10px"><span class="bignum" id="scanN">0</span><span class="sub">of <span id="scanT">your</span> leagues scanned</span></div>
     <div class="bar" id="scanBar"><i></i></div>
     <div class="lab">Just scanned</div><div class="log" id="scanLog"></div></section>`;
@@ -4118,7 +4183,7 @@ function viewFix(){
 }
 function viewAsk(){
   if(!cbLeagues().length) return `<div class="askhead">${orbCanvas(300)}</div><div class="empty">The crystal ball needs at least one in-season league to read.</div>`;
-  return `<div class="askhead">${orbCanvas(Math.min(250, window.innerWidth - 60))}<div class="sub" id="orbline">${S.thinking ? "Reading your leagues…" : "Pick a tool, then flick the ball to spin it and ask."}</div></div><div id="askBody"></div>`;
+  return `<div class="askhead">${orbCanvas(TOOL.mode === "trade" ? 150 : Math.min(250, window.innerWidth - 60))}<div class="sub" id="orbline">${S.thinking ? "Reading your leagues…" : "Pick a tool, then flick the ball to spin it and ask."}</div></div><div id="askBody"></div>`;
 }
 function viewBrief(){
   const B = S.brief[S.week];
@@ -4128,7 +4193,7 @@ function viewBrief(){
     <button class="primary" data-brief="1">Generate my week ${S.week} brief</button><p class="note">Built from your rosters, this week's projections and injury news. Regenerate any time news breaks.</p></section>`;
   h += `<section style="display:flex;flex-direction:column;gap:6px"><div class="sub">Week ${S.week} · generated ${B.at.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}</div><h1 class="h1" style="font-size:42px">${esc(B.title)}</h1></section>
     <p style="margin:0;color:#C9D2DB">${esc(B.story)}</p>
-    <section class="stats"><div><b>${B.wins}/${B.n}</b><span>projected to outscore your opponent</span></div><div><b style="color:var(--crit)">${B.fixes}</b><span>lineups with a starter who can't play</span></div><div><b style="color:var(--warn)">${B.flips}</b><span>matchups projected within 5 pts</span></div></section>
+    <section class="stats"><div><b>${B.wins}/${B.n}</b><span>projected to outscore your opponent</span></div><div><b style="color:var(--crit)">${B.fixes}</b><span>lineups with a starter who can't play</span></div><div><b style="color:var(--warn)">${B.flips}</b><span>matchups close enough to swing (within 6 pts)</span></div></section>
     <section style="display:flex;flex-direction:column;gap:10px"><h2 class="h2">What decides your week</h2>
     ${B.items.map((it,i)=>`<div class="brief-item"><span class="n">0${i+1}</span><span style="flex:1;min-width:0"><b>${esc(it.title)}</b><p>${esc(it.body)}</p><button class="ghost tint" style="margin-top:8px" data-go="${it.go}"${it.tab?` data-tab="${it.tab}"`:""}>${esc(it.cta)} →</button></span></div>`).join("")}</section>
     ${B.long ? `<section class="summary"><h3>The long game</h3><p>${esc(B.long)}</p><div><button class="ghost" data-go="home" data-dirf2="none">See undecided teams →</button></div></section>` : ""}
@@ -4219,7 +4284,7 @@ function render(){
   if(S.week) $("wklabel").textContent = "WK " + S.week;
   const acs = $("acslot"); if(acs){ const ah = accountChipHTML(); if(acs.innerHTML !== ah) acs.innerHTML = ah; }
   document.querySelectorAll("[data-go]").forEach(b=>{ if(!b.classList.contains("navb") && b.id !== "orbBtn") return;
-    const on = b.dataset.go === v || (b.dataset.go === "home" && (["brief","waivers","players","rankings"].includes(v) || (v === "team" && !S.navFrom))) || (b.dataset.go === "trades" && (v === "offers" || (v === "team" && S.navFrom === "trades"))) || (b.dataset.go === "direction" && v === "team" && S.navFrom === "teams"); if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
+    const on = b.dataset.go === v || (b.dataset.go === "home" && (["brief","waivers","players","rankings"].includes(v) || (v === "team" && !S.navFrom))) || (b.dataset.go === "trades" && (["offers","optimizer","managers"].includes(v) || (v === "ask" && CB.mode === "trade") || (v === "team" && S.navFrom === "trades"))) || (b.dataset.go === "direction" && v === "team" && S.navFrom === "teams"); if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   const c = ready ? fixCounts().fix : 0, bd = $("fixBadge"); bd.hidden = !c; bd.textContent = c;
   SPACE.target = v === "connect" || v === "loading" || v === "ask" ? .95 : .7;
   SPACE.warpTarget = v === "loading" ? .22 : 0;
@@ -4618,7 +4683,7 @@ function startSitHTML(){
       const s = z.s, line = f.pos === "QB" ? `${Math.round(s.pass_yd||0)} py · ${s.pass_td||0} td` : f.pos === "RB" ? `${s.rush_att||0}-${Math.round(s.rush_yd||0)} · ${s.rec||0} rec` : `${s.rec||0}/${s.rec_tgt||0} · ${Math.round(s.rec_yd||0)} yd`;
       return `<td><b>${fmt(s.pts_ppr||0)}</b><small>${z.away?"@":"vs"} ${esc(z.opp||"")} · ${line}</small></td>`; };
     h += (!CTX.logs[A.id] || !CTX.logs[A.id].weeks || !CTX.logs[B.id] || !CTX.logs[B.id].weeks) && !(CTX.logs[A.id]||{}).err ? `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>Loading game logs…</div>`
-      : weeks.length ? `<div class="lineup" style="margin:0"><table class="logs"><thead><tr><th>Wk</th><th>${esc(A.name.split(" ").slice(-1)[0])}</th><th>${esc(B.name.split(" ").slice(-1)[0])}</th></tr></thead><tbody>${weeks.map(w=>`<tr><td class="slot">${w}</td>${cell(wa,w,fa)}${cell(wb,w,fb)}</tr>`).join("")}</tbody></table></div>` : `<div class="empty">No games logged yet this season.</div>`;
+      : weeks.length ? `<div class="lineup" style="margin:0"><table class="logs"><thead><tr><th>Wk</th><th>${esc(lastNm(A.name))}</th><th>${esc(lastNm(B.name))}</th></tr></thead><tbody>${weeks.map(w=>`<tr><td class="slot">${w}</td>${cell(wa,w,fa)}${cell(wb,w,fb)}</tr>`).join("")}</tbody></table></div>` : `<div class="empty">No games logged yet this season.</div>`;
     h += `<p class="src">PPR points and box scores from Sleeper's weekly stats.</p></section>`;
     return h;
   }
@@ -4627,7 +4692,7 @@ function startSitHTML(){
   if(!x){
     const shared = cbLeagues().filter(y=>[A.id,B.id].every(id=>(y.mine.players||[]).includes(id)));
     if(shared.length){ const per = shared.map(y=>{ const rr = rankStart([A.id,B.id], y); return {y, pick:rr.w.id, p:rr.p, gap:Math.abs(rr.w.f.eff - rr.s.f.eff)}; });
-      h += `<div class="lineup" style="margin:0"><table class="mini"><thead><tr><th>Your league</th><th>Start</th><th>Margin</th></tr></thead><tbody>${per.map(z=>`<tr${z.pick!==ra.w.id?' class="me"':""}><td>${esc(z.y.lg.name)}</td><td>${esc(pname(z.pick).split(" ").slice(-1)[0])}</td><td class="num">+${fmt(z.gap)}</td></tr>`).join("")}</tbody></table></div>`;
+      h += `<div class="lineup" style="margin:0"><table class="mini"><thead><tr><th>Your league</th><th>Start</th><th>Margin</th></tr></thead><tbody>${per.map(z=>`<tr${z.pick!==ra.w.id?' class="me"':""}><td>${esc(z.y.lg.name)}</td><td>${esc(lastNm(pname(z.pick)))}</td><td class="num">+${fmt(z.gap)}</td></tr>`).join("")}</tbody></table></div>`;
       if(per.some(z=>z.pick !== ra.w.id)) h += `<p class="note" style="margin:0">Highlighted leagues flip the call because of their scoring settings.</p>`; }
   }
   h += `<p class="src">Projections: Sleeper (Rotowire)${x ? ", rescored with this league's settings" : ", PPR"}; Questionable counts at 85%, Doubtful at 20%. Matchups: PPR points allowed per game through week ${CTX.def && CTX.def.weeks || "—"}, Sleeper stats. Kickoff and roof: ESPN. Weather: National Weather Service hourly forecast for the stadium (Open-Meteo abroad), already applied to projected points; full forecasts and roof calls at <a href="${MSW}" target="_blank" rel="noopener">mysportsweather.com</a>. Model confidence assumes each projection can miss by about 45%.</p></section>`;
@@ -4635,14 +4700,23 @@ function startSitHTML(){
 }
 
 /* ---------- Trade: side 1 vs side 2, built from the real rosters in one league ---------- */
+// one league's roster/value read, so Trade check opens without waiting for every league to be scored
+const BP1 = {};
+function bpOne(lid){
+  const hit = (S.bp||[]).find(z=>z.lg.league_id === lid); if(hit) return Promise.resolve(hit);
+  if(BP1[lid]) return BP1[lid];
+  const x = (S.raw||[]).find(y=>!y.error && y.mine && y.rosters && y.lg.roster_positions && y.lg.league_id === lid); if(!x) return Promise.resolve(null);
+  return BP1[lid] = Promise.all([getJSON(`/v1/league/${lid}/users`).catch(()=>[]), getJSON(`/v1/league/${lid}/traded_picks`).catch(()=>[]), fcValues(fcKey(x.lg))])
+    .then(([users, traded, fc]) => { const b = buildBlueprint(x, users, traded, fc); BP1[lid] = Promise.resolve(b && !b.error ? b : null); BP1[lid].v = b && !b.error ? b : null; return BP1[lid].v; })
+    .catch(() => { delete BP1[lid]; return null; });
+}
 async function trEnsure(){
   if(!TR.lid) return;
-  while(S.bpLoading) await sleep(200);
-  if(!S.bp) await loadBlueprints();
-  const b = (S.bp||[]).find(z=>z.lg.league_id === TR.lid); if(!b) return;
-  if(!TR.fc || TR.fcFor !== TR.lid){ TR.fc = await fcValues(fcKey(b.lg)); TR.fcFor = TR.lid; renderCB(); }
+  const b = await bpOne(TR.lid); if(!b) return;
+  if(!TR.fc || TR.fcFor !== TR.lid){ TR.fc = await fcValues(fcKey(b.lg)); TR.fcFor = TR.lid; }
+  renderCB();
 }
-function trBp(){ return (S.bp||[]).find(z=>z.lg.league_id === TR.lid) || null; }
+function trBp(){ return (S.bp||[]).find(z=>z.lg.league_id === TR.lid) || (BP1[TR.lid] && BP1[TR.lid].v) || null; }
 function trAssets(team, fcIn){
   const fc = fcIn || TR.fc; if(!team || !fc) return [];
   if(team._tra && team._tra.fc === fc) return team._tra.list;
@@ -4766,8 +4840,11 @@ function renderCB(){
   const ae = document.activeElement, fid = ae && ["cbqa","trq"].includes(ae.id) ? ae.id : null, caret = fid ? ae.selectionStart : null;
   const mode = TOOL.mode;
   let h = `<div class="tools" role="tablist">${TOOLS.map(([k,l,s])=>`<button role="tab" class="tool${mode===k?" on":""}" data-tool="${k}" aria-selected="${mode===k}"><b>${l}</b><small>${s}</small></button>`).join("")}</div>`;
+  // the other trade tools, one tap from Trade check
+  if(mode === "trade") h += `<nav class="trmore" aria-label="More trade tools"><button class="ghost sm" data-go="optimizer">${svgI("trades",15)}Optimizer</button><button class="ghost sm" data-go="trades">${svgI("trades",15)}Trade finder</button><button class="ghost sm" data-go="offers">${svgI("offers",15)}Offers</button><button class="ghost sm" data-go="managers">${svgI("managers",15)}Managers</button></nav>`;
   h += mode === "start" ? startSitHTML() : mode === "trade" ? tradeHTML() : compareHTML();
   body.innerHTML = h;
+  const mn = document.querySelector("main"); if(mn) mn.classList.toggle("tradeask", mode === "trade");
   if(fid && $(fid)){ const el = $(fid); el.focus({preventScroll:true}); try{ el.setSelectionRange(caret, caret); }catch(e){} }
   // pull in context for whoever is on screen
   if((mode === "start" || mode === "compare") && CB.a.length === 2){
@@ -5110,9 +5187,9 @@ function rosterRow(r, pid, slot, ov, weakPos){
   const tags = f ? ov.tags(pid) : [];
   if(slot && f && weakPos.includes(f.pos) && !tags.length) tags.push(["crit", `Weak spot: ${f.pos} graded ${TEAMCTX.grades[f.pos]}`]);
   return `<div class="rrow">${slot ? `<span class="slotp s-${esc(slot.toLowerCase().replace(/[^a-z]/g,""))}">${esc(SLOT_LABEL[slot] || slot)}</span>` : ""}${f ? headshot(pid,"mini") : `<span class="mini pk">—</span>`}
-    <span class="t"><b>${f ? esc(f.full) : "Empty"}${f ? statusTag(f) : ""}</b><small>${f ? `${f.pos} · ${esc(f.team || "FA")}${f.game ? ` · ${esc(oppText(f))}` : ""}${k ? ` · ${esc(kickLabel(k))}` : f.reason ? ` · ${esc(f.reason)}` : ""}` : "Nobody in this slot"}</small>
+    <span class="t"><b class="nmrow"><span class="nm">${f ? esc(f.full) : "Empty"}</span>${f ? statusTag(f) : ""}</b><small>${f ? `${f.pos} · ${esc(f.team || "FA")}${f.game ? ` · ${esc(oppText(f))}` : ""}${k ? ` · ${esc(kickLabel(k))}` : f.reason ? ` · ${esc(f.reason)}` : ""}` : "Nobody in this slot"}</small>
     ${tags.length ? `<span class="otags">${tags.map(([c,l])=>`<i class="ot o-${c}">${esc(l)}</i>`).join("")}</span>` : ""}</span>
-    <span class="rv"><b>${f ? fmt(f.eff) : "—"}</b><small>${val && val.v ? val.v.toLocaleString() : ""}</small></span></div>`;
+    <span class="rv"><b>${f ? fmt(f.eff) : "—"}</b><small>${val && val.v ? Math.round(val.v).toLocaleString() : ""}</small></span></div>`;
 }
 const TEAMCTX = {byId:{}, grades:{}};
 function viewTeam(){
@@ -5284,16 +5361,16 @@ async function accSubmit(kind){
       if(kind === "create" && pw.length < 8) throw new Error("Use at least 8 characters for your password.");
       if(kind === "create"){
         const j = await sb("/auth/v1/signup?redirect_to=" + encodeURIComponent(location.origin + location.pathname), {method:"POST", auth:false, body:{...who, password:pw}});
-        if(j && j.access_token){ setSession(j); await accSignedIn("Account created. Your command center now follows you."); return; }
+        if(j && j.access_token){ setSession(j); await accSignedIn("Account created. Your FFU setup now follows you."); return; }
         if(who.phone){ ACC.pendingPhone = who.phone; ACC.sheet = "verify"; ACC.msg = `We texted a 6-digit code to ${who.phone}.`; ACC.msgKind = "info"; }
         else { ACC.sheet = "signin"; ACC.msg = `Almost there: open the link we sent to ${who.email} to confirm, then sign in.`; ACC.msgKind = "info"; }
       } else {
         const j = await sb("/auth/v1/token?grant_type=password", {method:"POST", auth:false, body:{...who, password:pw}});
-        setSession(j); await accSignedIn("Signed in. Your command center is synced."); return;
+        setSession(j); await accSignedIn("Signed in. Your FFU setup is synced."); return;
       }
     } else if(kind === "verify"){
       const j = await sb("/auth/v1/verify", {method:"POST", auth:false, body:{type:"sms", phone: ACC.pendingPhone, token: $("acCode").value.trim()}});
-      setSession(j); await accSignedIn("Phone verified. Your command center now follows you."); return;
+      setSession(j); await accSignedIn("Phone verified. Your FFU setup now follows you."); return;
     } else if(kind === "reset"){
       const who = loginId(idEl.value); if(!who || !who.email) throw new Error("Enter the email on your account.");
       await sb("/auth/v1/recover?redirect_to=" + encodeURIComponent(location.origin + location.pathname), {method:"POST", auth:false, body:{email: who.email}});
@@ -5337,7 +5414,7 @@ function renderSheet(){
   const msg = ACC.msg ? `<div class="acmsg ${ACC.msgKind}" role="${ACC.msgKind === "err" ? "alert" : "status"}">${esc(ACC.msg)}</div>` : "";
   let h = `<div class="sheet-bg" data-acclose="1"></div><section class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="acTitle"><button class="sheet-x" data-acclose="1" aria-label="Close">✕</button>`;
   if(m === "account"){
-    h += `<div class="achead">${LOGO}<div><h2 id="acTitle" class="h2" style="font-size:22px">Your command center</h2><div class="sub">Signed in as <b style="color:var(--ink)">${esc(accName())}</b></div></div></div>
+    h += `<div class="achead">${LOGO}<div><h2 id="acTitle" class="h2" style="font-size:22px">Your FFU account</h2><div class="sub">Signed in as <b style="color:var(--ink)">${esc(accName())}</b></div></div></div>
       <ul class="acperks"><li>Rankings, team directions, done checks and settings sync to this account.</li><li>${ACC.syncedAt ? `Last synced ${ACC.syncedAt.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}.` : "Syncs a moment after every change."}</li></ul>
       ${msg}<button class="cbtn wide" data-acsync="1" ${busy?"disabled":""}>Sync now</button>
       <div class="acrow"><button class="ghost" data-acout="1">Sign out</button><button class="ghost danger" data-acdel="1" ${busy?"disabled":""}>${ACC.delArm ? "Tap again to delete for good" : "Delete account"}</button></div>`;
@@ -5357,7 +5434,7 @@ function renderSheet(){
       <button class="cbtn wide" data-acgo="newpw" ${busy?"disabled":""}>${busy ? "Saving…" : "Save password"}</button>`;
   } else {
     const create = m === "create";
-    h += `<div class="achead">${LOGO}<div><h2 id="acTitle" class="h2" style="font-size:20px">${create ? "Take control of your command center" : "Welcome back"}</h2><div class="sub">${create ? "Free. Your rankings, team directions and settings on every device." : "Sign in to pick up where you left off."}</div></div></div>
+    h += `<div class="achead">${LOGO}<div><h2 id="acTitle" class="h2" style="font-size:20px">${create ? "Create your FFU account" : "Welcome back"}</h2><div class="sub">${create ? "Free. Your rankings, team directions and settings on every device." : "Sign in to pick up where you left off."}</div></div></div>
       <div class="seg" role="tablist" style="--n:2;--i:${create?0:1}"><button role="tab" data-acmode="create" aria-selected="${create}">Create account</button><button role="tab" data-acmode="signin" aria-selected="${!create}">Sign in</button><i aria-hidden="true"></i></div>
       ${msg}
       <label class="lab" for="acId">Email or phone</label><input class="acin" id="acId" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="you@email.com or (555) 123-4567" value="${esc(keep.id)}">
@@ -5419,7 +5496,7 @@ async function accInit(){
     history.replaceState(null, "", location.pathname + location.search);
     try{ ACC.session.user = await sb("/auth/v1/user"); authSave(ACC.session); }catch(_){}
     if(type === "recovery"){ ACC.sheet = "newpw"; ACC.msg = "Choose a new password for " + accName() + "."; ACC.msgKind = "info"; renderSheet(); }
-    else toast("Email confirmed. Your command center now follows you.");
+    else toast("Email confirmed. Your FFU setup now follows you.");
     try{ await pullState(); }catch(_){}
     return;
   }
@@ -5437,7 +5514,7 @@ function renderSettings(){
     <div class="srow"><label for="thr">Flag upgrades worth at least</label><select id="thr">${[0.5,1,1.5,2,3,5].map(v=>`<option value="${v}" ${+S.threshold===v?"selected":""}>${v} pts</option>`).join("")}</select></div>
     <div class="srow"><label for="hd">Hide leagues marked done</label><input type="checkbox" id="hd" ${S.hideDone?"checked":""}></div>
     <div class="srow"><label for="homeSel">Home layout <small style="display:block;color:var(--ink-3)">Week Path keeps tools in a fixed weekly order</small></label><select id="homeSel">${[["week","Week Path: tools in weekly order"],["classic","Classic"],["focus","Focus: up next + top tools"],["launcher","Launcher: tools first"],["hub","League hub: your leagues first"]].map(([v,l])=>`<option value="${v}" ${HOME_V.get()===v?"selected":""}>${l}</option>`).join("")}</select></div>
-    <div class="srow"><label for="lookSel">Look</label><select id="lookSel"><option value="cc" ${store.get("look","cc")!=="classic"?"selected":""}>Command center (photographic sky)</option><option value="classic" ${store.get("look","cc")==="classic"?"selected":""}>Classic</option></select></div>
+    <div class="srow"><label for="lookSel">Look</label><select id="lookSel"><option value="cc" ${store.get("look","cc")!=="classic"?"selected":""}>Universe (photographic sky)</option><option value="classic" ${store.get("look","cc")==="classic"?"selected":""}>Classic</option></select></div>
     <div class="srow"><label for="valSrc">Trade values</label><select id="valSrc"><option value="ffu" ${store.get("valSrc","ffu")==="ffu"?"selected":""}>FFU in-house (from real trades)</option><option value="market" ${store.get("valSrc","ffu")==="market"?"selected":""}>Market only (FantasyCalc)</option></select></div>
     <div class="srow"><label for="adjOn">Price trades by league scoring <small style="display:block;color:var(--ink-3)">Off is recommended: your leagues trade at market prices</small></label><input type="checkbox" id="adjOn" ${store.get("adjPrice", false) ? "checked" : ""}></div>
     <div class="srow"><label for="lkm">Open in Sleeper goes to <small style="display:block;color:var(--ink-3)">Automatic: your team page on sleeper.com</small></label><select id="lkm">${[["auto","Automatic"],["app","Sleeper app (from the link test)"],["web","Sleeper website (team page)"]].map(([v,l])=>`<option value="${v}" ${LINK.pref()===v?"selected":""}>${l}</option>`).join("")}</select></div>
@@ -5567,8 +5644,8 @@ function renderMenu(){
       ${menuItem("brief",`Week ${S.week} brief`,"The story of your week",`data-go="brief"`)}
     </div>
     <div class="mgroup"><div class="lab">Trades</div><div class="mgrid">
-      <button class="mtile" data-go="trades">${svgI("trades",18)}Trade finder</button>
       <button class="mtile" data-opentool="trade">${svgI("swaps",18)}Trade check</button>
+      <button class="mtile" data-go="trades">${svgI("trades",18)}Trade finder</button>
       <button class="mtile" data-opentool="compare">${svgI("compare",18)}Compare players</button>
       <button class="mtile" data-go="offers">${svgI("offers",18)}Offer tracker${INBOX.all().filter(x=>x.status === "open").length ? ` <span class="ct warn">${INBOX.all().filter(x=>x.status === "open").length}</span>` : ""}</button>
       <button class="mtile" data-nav="trades:market">${svgI("market",18)}Trade market</button>
@@ -5636,7 +5713,8 @@ function viewTrades(){
   const tl = teamList(), o = offerStats();
   const L = S.dir && S.dir.leagues;
   const tw = {}; for(const x of tl) tw[x.id] = tradeWin(lgOf(x.id));
-  const all = tl.filter(x=>x.b), closed = all.filter(x=>!tw[x.id].open).map(x=>({name:x.name, w:tw[x.id]}));
+  // list every league straight away; playoff odds and lanes fill in as each team is scored
+  const all = tl, closed = all.filter(x=>!tw[x.id].open).map(x=>({name:x.name, w:tw[x.id]}));
   const list = all.filter(x=>tw[x.id].open).sort((a,b)=>slpCmp(a.id, b.id));
   let h = `<section class="pagehead"><h1 class="h1">Trades</h1><div class="sub">Pick a team for recs built around its direction, check any offer, or see what a player actually cost.</div></section>
     <button class="optcta glass" data-go="optimizer">${svgI("trades",24)}<span class="t"><b>Trade optimizer</b><small>The best value-backed offers in every league, matched to each league-mate's direction</small></span><span class="chev" aria-hidden="true">›</span></button>
@@ -5648,8 +5726,9 @@ function viewTrades(){
     </section>
     <section style="display:flex;flex-direction:column;gap:10px"><div class="sec"><h2 class="h2">Trade finder</h2><span class="sub">In your Sleeper order</span></div>
       <div class="teamrow-list">${list.map(x=>{ const z = L && L[x.id] && L[x.id].me;
-        const tag = z ? `<span class="dtag d-${DIR[z.dir].mode === "buy" ? "contend" : "rebuild"}">${DIR[z.dir].short}</span>` : `<span class="dtag d-${x.dir}">${DIR3[x.dir]}</span>`;
-        return `<button class="trow" data-team="${x.id}" data-anchor="trades" data-from="trades"><span class="t"><span class="nm">${esc(x.name)}</span><span class="mt">${esc(x.rec)}${z ? ` · ${pct(z.odds.po)} playoff odds` : ""} · ${x.dir === "none" ? "no direction set" : DIR3[x.dir].toLowerCase()}</span></span>${tag}<span class="chev" aria-hidden="true">›</span></button>`; }).join("") || `<div class="empty" style="margin:0">${closed.length && all.length === closed.length ? "Trading is closed in every league." : ""}${S.bpLoading ? "Scoring your teams…" : "No dynasty teams with enough data yet."}</div>`}</div>
+        const scored = z || x.b || x.userSet;   // no lane tag until the team is scored, so it doesn't flip a second later
+        const tag = z ? `<span class="dtag d-${DIR[z.dir].mode === "buy" ? "contend" : "rebuild"}">${DIR[z.dir].short}</span>` : scored ? `<span class="dtag d-${x.dir}">${DIR3[x.dir]}</span>` : "";
+        return `<button class="trow" data-team="${x.id}" data-anchor="trades" data-from="trades"><span class="t"><span class="nm">${esc(x.name)}</span><span class="mt">${esc(x.rec)}${z ? ` · ${pct(z.odds.po)} playoff odds` : ""} · ${!scored ? "scoring…" : x.dir === "none" ? "no direction set" : DIR3[x.dir].toLowerCase()}</span></span>${tag}<span class="chev" aria-hidden="true">›</span></button>`; }).join("") || `<div class="empty" style="margin:0">${closed.length && all.length === closed.length ? "Trading is closed in every league." : ""}${S.bpLoading ? "Scoring your teams…" : "No dynasty teams with enough data yet."}</div>`}</div>
       ${twClosedList(closed)}
       ${!L ? `<button class="ghost tint" data-go="direction" style="align-self:flex-start">${svgI("diagnose",16)} Simulate every season for playoff odds</button>` : ""}</section>`;
   h += recentTradesHTML();
@@ -5659,7 +5738,7 @@ function viewTrades(){
 function marketHTML(){
   const q = (S.mq||"").trim().toLowerCase();
   let h = `<section id="market" style="display:flex;flex-direction:column;gap:10px;scroll-margin-top:190px"><div class="sec"><h2 class="h2">Trade market</h2><span class="sub">Real trades in your leagues</span></div>
-    <input class="search" id="mq" type="search" placeholder="What did a player cost? (e.g. ${esc((nameIndex().filter(p=>p.mine).sort((a,b)=>b.pts-a.pts)[0]||{full:"jeanty"}).full.split(" ").slice(-1)[0])})" value="${esc(S.mq||"")}" autocomplete="off">`;
+    <input class="search" id="mq" type="search" placeholder="What did a player cost? (e.g. ${esc(lastNm((nameIndex().filter(p=>p.mine).sort((a,b)=>b.pts-a.pts)[0]||{full:"jeanty"}).full))})" value="${esc(S.mq||"")}" autocomplete="off">`;
   if(q.length >= 3){
     if(!S.tx){ if(!S.txP) loadTx().then(()=>render()).catch(()=>{}); return h + `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>Reading this season's trades…</div></section>`; }
     const ids = Object.keys(S.proj).filter(id=>pname(id).toLowerCase().includes(q)).slice(0, 6);
@@ -5812,8 +5891,12 @@ function interpret(raw){
       : n === 1 ? {icon:"compare", label:`Compare ${A.name} with…`, detail:"Long-term value side by side", run:()=>runTool("compare", P)} : {icon:"compare", label:"Open Compare", detail:"Two players over the long run", run:()=>runTool("compare", [])},
     trade: ()=>{
       if(n >= 2){ const lgs = lg ? cbLeagues().filter(x=>x.lg.league_id === lg.league_id) : cbLeagues();
-        for(const x of lgs){ const mine = new Set(x.mine.players||[]), give = P.filter(p=>mine.has(p.id)), get = P.filter(p=>!mine.has(p.id) && ownerIn(x, p.id));
-          if(give.length && get.length){ const flipped = /\b(give|send|trade)\b/.test(low) && give[0].id !== A.id;
+        const sideOf = x => { const mine = new Set(x.mine.players||[]); return {x, give:P.filter(p=>mine.has(p.id)), get:P.filter(p=>!mine.has(p.id) && ownerIn(x, p.id))}; };
+        const said = /\b(give|send|trade|sell)\b/.test(low), cands = lgs.map(sideOf).filter(c=>c.give.length && c.get.length);
+        // "trade A for B": a league where you have A beats the first league that matches either way
+        if(said) cands.sort((a,b)=>(b.give[0].id === A.id) - (a.give[0].id === A.id));
+        for(const {x, give, get} of cands){
+          { const flipped = /\b(give|send|trade)\b/.test(low) && give[0].id !== A.id;
             return {icon:"trades", label:`Trade check: ${give.map(p=>p.name).join(" + ")} for ${get.map(p=>p.name).join(" + ")}`, detail: flipped ? `You have ${give[0].name} in ${x.lg.name}, so he's your side` : `${x.lg.name} · fair value, fit for both teams, playoff odds`, run:()=>cbPrefillTrade({lid:x.lg.league_id, give, get})}; } }
         return {icon:"trades", label:`Trade check with ${A.name} and ${B.name}`, detail:"They're not on opposite sides in one of your leagues. Open the builder.", run:()=>{ TOOL.mode = "trade"; CB.mode = "trade"; go("ask"); }}; }
       if(n === 1) return ownedIn(A.id).length ? B_.sell() : B_.buy();
@@ -6591,7 +6674,7 @@ function skyInit(){
 const CC_TOOLS = [
   ["Overview", [["home","Home","home","#46E6F5",{go:"home"}], ["ask","Crystal Ball","orb","#B9A6FF",{go:"ask"}]]],
   ["Game day", [["live","Live","live","#FF4D6D",{go:"live"}, 1], ["fix","Lineups","lineups","#FF5C7A",{go:"fix"}], ["start","Start / Sit","start","#5CB8FF",{tool:"start"}], ["waivers","Waivers","waivers","#4BE3A0",{go:"waivers"}], ["run","Game-day Run","run","#FFC15C",{run:1}], ["weather","Weather Watch","weather","#FF7A9C",{go:"weather"}], ["brief","Weekly Brief","brief","#7BE38F",{go:"brief"}]]],
-  ["Trades", [["trades","Trade Finder","trades","#46E6F5",{go:"trades"}], ["trade","Trade Check","swaps","#5CE1E6",{tool:"trade"}], ["offers","Offers","offers","#9B7BFF",{go:"offers"}], ["managers","Managers","managers","#FF9A5C",{go:"managers"}, 1], ["compare","Compare","compare","#F25CD4",{tool:"compare"}]]],
+  ["Trades", [["trade","Trade Check","swaps","#5CE1E6",{tool:"trade"}], ["trades","Trade Finder","trades","#46E6F5",{go:"trades"}], ["offers","Offers","offers","#9B7BFF",{go:"offers"}], ["managers","Managers","managers","#FF9A5C",{go:"managers"}, 1], ["compare","Compare","compare","#F25CD4",{tool:"compare"}]]],
   ["Teams", [["teams","Team Outlook","diagnose","#8B7BFF",{nav:"teams:value"}], ["edges","Scoring Edges","edges","#FFE066",{go:"edges"}, 1], ["exposure","Exposure","exposure","#FFB25C",{nav:"players:exposure"}], ["rankings","Rankings","rankings","#5CE1E6",{go:"rankings"}]]]
 ];
 function ccActive(){
@@ -6687,7 +6770,7 @@ function viewEdges(){
   if(!rows.length) h += `<div class="glass ccempty">Nothing here right now. Edges show up when a player scores at least 7% more or less in a league's rules than his trade price allows for.</div>`;
   else h += `<div class="cclist">${rows.map((e, i)=>{ const pct = Math.round(e.edge*100), best = e.at[0];
     const sgn = x => (x >= 0 ? "+" : "") + Math.round(x*100) + "%";
-    const where = e.at.slice(0, 3).map(x=>`${esc(x.lg)}: scores <span class="num">${sgn(x.rel - 1)}</span>${Math.abs(x.cost) >= .01 ? `, costs <span class="num">${sgn(x.cost)}</span>` : ""}${EDG.tab === "buy" ? ` · ${esc(x.team)}` : ""}`).join("<br>") + (e.at.length > 3 ? `<br><span class="sub">+${e.at.length - 3} more</span>` : "");
+    const where = e.at.slice(0, 3).map(x=>`${esc(x.lg)}: scores <span class="num">${Math.abs(Math.round((x.rel - 1)*100))}% ${x.rel >= 1 ? "more" : "less"}</span> here${Math.abs(x.cost) >= .01 ? `, trades <span class="num">${Math.abs(Math.round(x.cost*100))}% ${x.cost < 0 ? "below" : "above"}</span> market` : ""}${EDG.tab === "buy" ? ` · ${esc(x.team)}` : ""}`).join("<br>") + (e.at.length > 3 ? `<br><span class="sub">+${e.at.length - 3} more</span>` : "");
     const act = EDG.tab === "buy" ? `<button class="ghost tint" data-edbuild="${esc(JSON.stringify({lid:best.lid, rid:best.rid, get:[{uid:e.id, id:e.id}], give:[]}))}">Build offer</button>`
       : EDG.tab === "sell" ? `<button class="ghost tint" data-edbuild="${esc(JSON.stringify({lid:best.lid, rid:null, give:[{uid:e.id, id:e.id}], get:[]}))}">Shop him</button>` : "";
     return `<article class="glass ccrow" style="--i:${i}"><div class="ccrow-main"><b>${esc(e.name)} <small>${e.pos}${e.age ? " · " + Math.floor(e.age) : ""}</small></b><span class="sub">${where}</span></div>
@@ -6738,7 +6821,7 @@ async function buildManagers(){
           buyPm = prof[8] && prof[8][1] >= 2 ? prof[8][0]/1000 : null; src = "db"; }
         const act = Math.min(1, n/(src === "db" ? 16 : 6)), rec = !last ? 0 : (Date.now() - last) < 30*864e5 ? 1 : (Date.now() - last) < 90*864e5 ? .5 : .2;
         const comp = (myDir === "Contender" && dir === "Rebuilder") || (myDir === "Rebuilder" && dir === "Contender") ? 1 : myDir === dir && dir !== "Middle" ? .25 : .6;
-        const surplus = buys && buys !== "Picks" ? b.me.posRank[buys] <= Math.ceil(b.N/3) : buys === "Picks" ? b.me.picks.length > 0 : false;
+        const surplus = buys && buys !== "Picks" ? b.me.posRank[buys] <= Math.ceil(b.N/3) : buys === "Picks" ? myDir === "Contender" && b.me.picks.length > 0 : false;
         const fit = Math.round(100*(.35*act + .3*comp + .15*rec + .2*(surplus ? 1 : 0)));
         // the pitch: something of yours they keep paying for, without giving up your best at that spot
         let pitch = null;
@@ -6758,11 +6841,13 @@ function viewManagers(){
     return h + `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>Reading this season's trades in ${(S.raw||[]).filter(x=>x.mine).length} leagues…</div><div class="skel" aria-hidden="true"><i style="height:120px"></i><i style="height:320px"></i></div>`; }
   const sorts = [["fit","Best fit"], ["n","Most active"], ["pm","Pays the most"]], si = sorts.findIndex(x=>x[0] === MG.sort);
   h += `<div class="seg" role="tablist" style="--n:3;--i:${si}">${sorts.map(([k,l])=>`<button role="tab" data-mgsort="${k}" aria-selected="${MG.sort === k}">${l}</button>`).join("")}<i aria-hidden="true"></i></div>`;
-  const rows = MG.data.slice().sort((a,b)=> MG.sort === "n" ? b.n - a.n || b.fit - a.fit : MG.sort === "pm" ? ((b.pm ?? -9) - (a.pm ?? -9)) : b.fit - a.fit).slice(0, 30);
+  // one card per manager: the league where they fit best (the card already says how many of your leagues they're in)
+  const seen = new Set(), rows = MG.data.slice().sort((a,b)=> MG.sort === "n" ? b.n - a.n || b.fit - a.fit : MG.sort === "pm" ? ((b.pm ?? -9) - (a.pm ?? -9)) || b.fit - a.fit : b.fit - a.fit)
+    .filter(m => { const k = m.name.toLowerCase(); if(seen.has(k)) return false; seen.add(k); return true; }).slice(0, 30);
   const price = pm => pm == null ? "No trades to judge yet" : pm > .05 ? `Pays ~${Math.round(pm*100)}% over` : pm < -.05 ? `Wins trades by ~${Math.round(-pm*100)}%` : "Trades near even";
   h += `<div class="ccgrid">${rows.map((m, i)=>{ const col = m.fit >= 70 ? "var(--ok)" : m.fit >= 45 ? "var(--warn)" : "var(--crit)";
     return `<article class="glass ccmgr" style="--i:${i}"><div class="ccmgr-h"><div><b>${esc(m.name)}</b><small>${esc(m.lg)} · ${m.dir}${m.rec ? " · " + esc(m.rec) : ""}${m.more ? ` · in ${m.more + 1} of your leagues` : ""}</small>${m.ex ? `<small class="ccx">High-volume account: ${m.ex[0]} trades in ${m.ex[1]} leagues this season, so it's left out of FFU values</small>` : ""}</div><div class="ccfit"><b class="num" style="color:${col}">${m.fit}</b><small>trade fit</small></div></div>
-      <dl><dt>Trades this season</dt><dd class="num">${m.n}${m.src === "db" && m.lgs > 1 ? ` in ${m.lgs} leagues` : ""}${m.last ? ` · last ${esc(ago(m.last))}` : ""}</dd><dt>Buys</dt><dd>${m.buys ? m.buys + (m.buyShare ? ` · ${m.buyShare}% of what they get` : "") : "–"}</dd><dt>Sells</dt><dd>${m.sells || "–"}</dd><dt>Pricing</dt><dd>${price(m.pm)}${m.pmN ? ` <small class="sub">(${m.pmN})</small>` : ""}</dd>${m.buyPm != null && m.buys ? `<dt>Buying ${m.buys}</dt><dd>${price(m.buyPm)}</dd>` : ""}</dl>
+      <dl><dt>Trades this season</dt><dd class="num">${m.n}${m.src === "db" && m.lgs > 1 ? ` in ${m.lgs} leagues` : ""}${m.last ? ` · last ${esc(ago(m.last))}` : ""}</dd><dt>Buys</dt><dd>${m.buys ? m.buys + (m.buyShare ? ` · ${m.buyShare}% of what they get` : "") : "–"}</dd><dt>Sells</dt><dd>${m.sells || "–"}</dd><dt>Pricing</dt><dd>${price(m.pm)}${m.pmN ? ` <small class="sub">(${m.pmN})</small>` : ""}</dd>${m.buyPm != null && m.buys && price(m.buyPm) !== price(m.pm) ? `<dt>Buying ${m.buys}</dt><dd>${price(m.buyPm)}</dd>` : ""}</dl>
       <div class="ccpitch">${m.pitch ? `<span><small>Best pitch</small>${esc(m.pitch.txt)}</span><button class="ghost tint" data-edbuild="${esc(JSON.stringify({lid:m.lid, rid:m.rid, give:m.pitch.give, get:[]}))}">Build it</button>` : `<span><small>Best pitch</small>${m.n ? "Nothing of yours lines up with what they buy" : "No trades this season: low odds"}</span><button class="ghost" data-edbuild="${esc(JSON.stringify({lid:m.lid, rid:m.rid, give:[], get:[]}))}">Open</button>`}</div></article>`; }).join("")}</div>`;
   h += `<div class="glass ccnote"><b>How this is worked out</b><span>${MG.db ? `Trades: every completed trade this season in the FFU database (${MG.db.trades.toLocaleString()} trades, ${MG.db.n.toLocaleString()} managers), not just your leagues. Pricing: the median gap in their trades, each valued with the market on the day it happened, so later value swings don't count against them (number in brackets = trades priced). Managers we haven't crawled yet fall back to your leagues at today's values.` : `Trades: completed trades this season in your leagues. Pricing: the median gap in their trades at today's values.`} Buys and sells: the positions (or picks) they've taken in and sent out most, by value. Accounts trading at extreme volume (hundreds of trades across dozens of leagues) are left out of FFU values and profiles; their card uses your leagues only. Trade fit (0–100): 35% how often they trade, 30% whether their direction complements yours, 20% whether you're strong where they buy, 15% how recently they traded.</span></div>`;
   return h;
@@ -6812,6 +6897,7 @@ async function liveRefresh(manual){
     const leagues = (S.raw || []).filter(x => !x.error && x.mine && x.lg.status === "in_season");
     const [games, proj] = await Promise.all([liveGames(season, week).catch(()=>({by:{}, any:false, next:null})),
       week === S.week ? Promise.resolve(S.proj) : LIVE.proj[week] ? Promise.resolve(LIVE.proj[week]) : getJSON(`${API}/projections/nfl/${season}/${week}?season_type=regular&${["QB","RB","WR","TE","K","DEF","DL","LB","DB"].map(p=>"position%5B%5D="+p).join("&")}`, {cache:"prefer"}).then(a=>{ const m = {}; for(const e of a) m[e.player_id] = e; return LIVE.proj[week] = m; }).catch(()=>({}))]);
+    const noClock = !Object.keys(games.by).length;
     const rows = (await pool(leagues, 10, async x => {
       const lid = x.lg.league_id, [mu, users] = await Promise.all([getJSON(`/v1/league/${lid}/matchups/${week}`, {cache:"network"}), LIVE.users[lid] || getJSON(`/v1/league/${lid}/users`, {cache:"prefer"}).catch(()=>[])]);
       LIVE.users[lid] = users;
@@ -6819,11 +6905,14 @@ async function liveRefresh(manual){
       const opp = me.matchup_id != null ? mu.find(m => m.matchup_id === me.matchup_id && m.roster_id !== me.roster_id) : null;
       const side = m => { if(!m) return null; let rem = 0, v = 0, live = 0, yet = 0, done = 0; const top = [];
         (m.starters || []).forEach((pid, i) => { if(!pid || pid === "0") return;
-          const e = proj[pid], pos = e && e.player ? e.player.position : null, team = e && e.player ? e.player.team : null, g = team ? games.by[team] : null;
+          const e = proj[pid], pos = e && e.player ? e.player.position : null, team = e && e.player ? e.player.team : null;
+          const pts0 = (m.players_points || {})[pid] ?? (m.starters_points || [])[i] ?? 0;
+          // no game clocks (ESPN down): a starter with no points yet is treated as still to play, never as a final 0
+          const g = team ? (games.by[team] || (noClock && !pts0 ? {state:"pre", left:1} : null)) : null;
           const full = e && e.stats ? leagueScore(e.stats, x.lg.scoring_settings || {}, pos) * ((FACTOR[(e.player || {}).injury_status] ?? 1)) : 0;
           const f = g ? g.left : 0, r = Math.max(0, full*f); rem += r; v += f > 0 ? Math.pow((.7*full + 1.5), 2)*f : 0;
           if(!g || g.state === "post") done++; else if(g.state === "in") live++; else yet++;
-          const pts = (m.players_points || {})[pid] ?? (m.starters_points || [])[i] ?? 0; top.push({pid, pts, state: g ? g.state : "post"}); });
+          top.push({pid, pts:pts0, state: g ? g.state : "post"}); });
         top.sort((a, b) => b.pts - a.pts);
         const pts = m.points != null ? m.points : top.reduce((s, t) => s + t.pts, 0);
         const u = users.find(u => { const r = x.rosters && x.rosters.find(r => r.roster_id === m.roster_id); return r && u.user_id === r.owner_id; });
@@ -6835,7 +6924,7 @@ async function liveRefresh(manual){
     // big moments since the last refresh: a starter's points jumping 6+ in one of your matchups
     const jumps = []; if(LIVE.prev) for(const r of rows){ const p = LIVE.prev[r.lid]; if(p != null && r.me.pts - p >= 6) jumps.push({r, d:r.me.pts - p}); }
     LIVE.prev = Object.fromEntries(rows.map(r => [r.lid, r.me.pts]));
-    LIVE.data = {week, season, rows, games, at:Date.now()}; LIVE.anyLive = games.any; LIVE.at = Date.now();
+    LIVE.data = {week, season, rows, games, noClock, at:Date.now()}; LIVE.anyLive = games.any; LIVE.at = Date.now();
     const ws = rows.filter(r => r.win != null);
     SKY.mood(ws.length && (games.any || ws.some(r => r.left)) ? ws.reduce((s, r) => s + r.win, 0)/ws.length : null);
     if(jumps.length){ const big = jumps.sort((a, b) => b.d - a.d)[0];
@@ -6855,7 +6944,7 @@ document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState 
 function liveCard(r, i){
   const A = r.me, B = r.opp, p = r.win, pc = p == null ? null : Math.round(p*100), cls = p == null ? "" : p >= .5 ? "up" : "dn";
   const close = p != null && p > .3 && p < .7 && r.left > 0;
-  const who = s => s.top.map(t => `${esc(pname(t.pid).split(" ").slice(-1)[0])} <span class="num">${t.pts.toFixed(1)}</span>${t.state === "in" ? '<i class="lvdot" aria-label="playing"></i>' : ""}`).join(" · ");
+  const who = s => s.top.map(t => `${esc(lastNm(pname(t.pid)))} <span class="num">${t.pts.toFixed(1)}</span>${t.state === "in" ? '<i class="lvdot" aria-label="playing"></i>' : ""}`).join(" · ");
   const status = s => [s.live ? `${s.live} playing` : "", s.yet ? `${s.yet} to play` : "", !s.live && !s.yet ? "all done" : ""].filter(Boolean).join(" · ");
   return `<article class="glass lvcard${close ? " close" : ""}" style="--i:${i}">
     <div class="lvtop"><b class="lvlg">${esc(r.name)}</b>${pc != null ? `<span class="lvp num ${cls}">${r.left ? pc + "% to win" : p >= .5 ? "Won" : "Lost"}</span>` : ""}</div>
@@ -6878,7 +6967,7 @@ function viewLive(){
     <div><b class="num">${exp.toFixed(1)}</b><span>expected wins</span></div>
     <div><b class="num">${close}</b><span>coin flips</span></div></div>
     <button class="ghost" data-liverefresh="1" ${LIVE.busy ? "disabled" : ""}>${LIVE.busy ? "Refreshing…" : "Refresh"}</button>
-    <small class="lvat">Updated ${new Date(d.at).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}${d.games.any ? " · every minute while games are on" : ""}</small></section>`;
+    <small class="lvat">Updated ${new Date(d.at).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}${d.games.any ? " · every minute while games are on" : ""}${d.noClock ? " · game clocks unavailable, projections assume unscored starters haven't played" : ""}</small></section>`;
   // the matchups that need watching first: closest to a coin flip, then the rest by margin
   const order = d.rows.slice().sort((a, b) => (a.win == null) - (b.win == null) || (b.left > 0) - (a.left > 0) || Math.abs((a.win ?? .5) - .5) - Math.abs((b.win ?? .5) - .5));
   if(!order.length) h += `<div class="glass ccempty">No matchups this week in your in-season leagues.</div>`;
@@ -6920,7 +7009,7 @@ document.addEventListener("change", e => {
    ===================================================================== */
 const HOME_V = { get(){ return store.get("homeV", "classic"); }, set(v){ store.set("homeV", v); } };
 (()=>{ const q = new URLSearchParams(location.search).get("home"); if(q && ["classic","focus","launcher","hub"].includes(q)) HOME_V.set(q); })();
-const TOOL_ORDER = ["fix","live","trades","trade","waivers","ask","offers","start","run","weather","teams","rankings","managers","edges","exposure","compare","brief"];
+const TOOL_ORDER = ["fix","live","trade","trades","waivers","ask","offers","start","run","weather","teams","rankings","managers","edges","exposure","compare","brief"];
 function toolDefs(){ const m = {}; for(const [, items] of CC_TOOLS) for(const [id, label, ic, col, how] of items) m[id] = {id, label, ic, col, how}; return m; }
 const USE = { all(){ return store.get("toolUse", {}); }, hit(id){ if(!id) return; const u = this.all(); u[id] = (u[id] || 0) + 1; store.set("toolUse", u); } };
 // count what people open, from the rail, the dock, the menu or a tool tile
@@ -7891,7 +7980,7 @@ function optAssetRow(a){
   const chips = [];
   if(Math.abs(a.tr) >= .05) chips.push(`<span class="ochip ${a.tr > 0 ? "hot" : "cold"}" title="30-day change in market price">${a.tr > 0 ? "▲" : "▼"} ${Math.round(Math.abs(a.tr)*100)}% 30d</span>`);
   if(a.prod >= .04) chips.push(`<span class="ochip up" title="Recent production lifts his price">Hot</span>`); else if(a.prod <= -.04) chips.push(`<span class="ochip cold" title="Recent production lowers his price">Cold</span>`);
-  if(a.n >= 5) chips.push(`<span class="ochip" title="Real trades behind his FFU Index price">${a.n} trades</span>`);
+  if(a.n >= 5) chips.push(`<span class="ochip" title="Real trades behind his FFU Index price">based on ${a.n.toLocaleString()} trades</span>`);
   const later = a.fwd != null && a.fwd !== a.now ? `<small>later ${onum(a.fwd)}</small>` : "";
   return `<div class="oasset"><span class="t">${esc(optName(a))}<small>${esc(bits.join(" · "))}</small></span><i>${onum(a.now)}${later}</i><span class="sig">${chips.join("")}</span></div>`;
 }
@@ -7900,8 +7989,8 @@ function optOfferHTML(L, o, i, showLeague){
   const sv = optPm(o.give), gv = optPm(o.get), tot = sv + gv || 1;
   const chips = [];
   if(o.r < .98) chips.push(`<span class="ochip ed">Leans your way ${Math.round((1 - o.r)*100)}%</span>`);
-  for(const a of o.give){ if(a.flags.includes("fading")) chips.push(`<span class="ochip dn">Selling ${esc(optName(a).split(" ").pop())} before it drops</span>`); if(a.flags.includes("sellHigh")) chips.push(`<span class="ochip hot">Sell high: ${esc(optName(a).split(" ").pop())}</span>`); }
-  for(const a of o.get){ if(a.flags.includes("buyLow")) chips.push(`<span class="ochip up">Buy low: ${esc(optName(a).split(" ").pop())}</span>`); if(a.flags.includes("fading")) chips.push(`<span class="ochip dn">${esc(optName(a).split(" ").pop())} is a rental</span>`); }
+  for(const a of o.give){ if(a.flags.includes("fading")) chips.push(`<span class="ochip dn">Selling ${esc(lastNm(optName(a)))} before it drops</span>`); if(a.flags.includes("sellHigh")) chips.push(`<span class="ochip hot">Sell high: ${esc(lastNm(optName(a)))}</span>`); }
+  for(const a of o.get){ if(a.flags.includes("buyLow")) chips.push(`<span class="ochip up">Buy low: ${esc(lastNm(optName(a)))}</span>`); if(a.flags.includes("fading")) chips.push(`<span class="ochip dn">${esc(lastNm(optName(a)))} is a rental</span>`); }
   const meStat = ev && o.M.dir !== "Rebuild" ? `<b>Title ${pct(ev.me.t0)} → ${pct(ev.me.t1)}</b><small>Lineup ${sgn(ev.dMe)}/wk · playoffs ${pct(ev.me.po0)} → ${pct(ev.me.po1)}</small>`
     : `<b>Later value ${sgn((optPmF(o.get)/optPmF(o.give) - 1)*100, 0)}%</b><small>${ev ? `Lineup ${sgn(ev.dMe)}/wk this season` : ""}</small>`;
   const thStat = o.P.dir === "Rebuild" ? `<b>Younger: ${o.give.filter(a=>a.pos === "PICK" || (a.age && a.age <= 25)).length} of ${o.give.length} pieces</b><small>Market ${Math.round(o.r*100)}% of what they give</small>`
@@ -7929,7 +8018,7 @@ function optSituationHTML(L, r){
   const weak = ["QB","RB","WR","TE"].slice().sort((x, y)=>b.posRank[y] - b.posRank[x]), open = leagueOpen(L);
   return `<section class="glass optcard"><div class="opthd"><div><b class="h2">${esc(L.lg.name)}</b><div class="sub">${esc(b.name)} · ${esc(b.rec)}${red ? " · redraft" : ""}${open.deadline ? ` · trade deadline week ${open.deadline}` : ""}</div></div>
       ${red ? "" : chipSelect("Optimize for", "optdir", [["", `Auto: ${OPT_DIRTXT[M.dir]}`], ["contend","Contend"], ["rebuild","Rebuild"]], set || "")}</div>
-    <div class="optstats"><div><small>Playoff odds</small><b>${pct(M.po)}</b></div><div><small>Title odds</small><b>${pct(M.ti)}</b></div><div><small>Direction</small><b>${esc(OPT_DIRTXT[M.dir])}</b></div><div><small>Weakest spot</small><b>${weak[0]} · ${ord(b.posRank[weak[0]])}</b></div></div>
+    <div class="optstats"><div><small>Playoff odds</small><b>${pct(M.po)}</b></div><div><small>Title odds</small><b>${pct(M.ti)}</b></div><div><small>Direction</small><b>${esc(set || !DIR[me.dir] ? OPT_DIRTXT[M.dir] : DIR[me.dir].label)}</b></div><div><small>Weakest spot</small><b>${weak[0]} · ${ord(b.posRank[weak[0]])}</b></div></div>
     <div class="sub">${M.dir === "Contender" ? "Offers are judged on your title odds first; they may spend later value." : M.dir === "Rebuild" ? "Offers are judged on later value; your four best young players are never offered." : "Offers balance this season's odds and later value."}</div></section>`;
 }
 function optTagsHTML(L, cfg){
@@ -7950,9 +8039,12 @@ function optTagsHTML(L, cfg){
 function viewOptimizer(){
   let h = `<section class="pagehead">${backBtn("trades","Trades")}<h1 class="h1">Trade optimizer</h1><div class="sub">Offers priced on the FFU trade database and the market right now, matched to every league-mate's direction. They lean a little your way, because trading is a numbers game.</div></section>`;
   if(!S.dir){ if(!S.dirLoading && !S.dirError) setTimeout(loadDirection, 0);
-    return h + (S.dirError ? `<div class="err">${esc(S.dirError)}</div>` : `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>${esc(S.dirPhase || "Simulating every season")} · ${Math.round((S.dirProgress || 0)*100)}%</div><div class="skel" aria-hidden="true"><i style="height:120px"></i><i style="height:220px"></i></div>`); }
+    return h + (S.dirError ? `<div class="err">${esc(S.dirError)}</div>` : `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>${typeof lgSimText === "function" ? lgSimText() : esc(S.dirPhase || "Simulating every season")}</div><div class="skel" aria-hidden="true"><i style="height:120px"></i><i style="height:220px"></i></div>`); }
   const all = optAllLeagues(), nRed = all.filter(optRedraft).length, nDyn = all.length - nRed;
+  // tab counts are leagues still open to trades, so they match the Optimize button
+  const oRed = all.filter(x=>optRedraft(x) && leagueOpen(x).ok).length, oDyn = all.filter(x=>!optRedraft(x) && leagueOpen(x).ok).length;
   if(optMode() === "red" && !nRed) store.set("optMode", "dyn");
+  else if(optMode() !== "red" && !nDyn && nRed) store.set("optMode", "red");   // redraft-only accounts land on their redraft leagues
   const Ls = optLeagues(), openLs = Ls.filter(x=>leagueOpen(x).ok);   // Sleeper's league order (ui16.js), open leagues only
   if(!Ls.length) return h + `<div class="empty">${all.length ? `No ${optMode() === "red" ? "redraft" : "dynasty or keeper"} leagues in season.` : "No in-season leagues with enough roster data yet."}</div>`;
   if(!OPT.lid || !Ls.some(x=>x.lg.league_id === OPT.lid)) OPT.lid = (openLs[0] || Ls[0]).lg.league_id;
@@ -7960,7 +8052,7 @@ function viewOptimizer(){
   const sent = OFFERS.all(), acc = sent.filter(o=>o.status === "accepted").length, waiting = sent.filter(o=>o.status === "sent").length;
   let m = "";
   if(nRed){ const red = optMode() === "red";
-    m += `<div class="seg sm optmode" style="--n:2;--i:${red ? 1 : 0}" role="tablist" aria-label="League type"><i></i><button role="tab" data-optmode="dyn" aria-selected="${!red}">Dynasty &amp; keeper<span class="ct">${nDyn}</span></button><button role="tab" data-optmode="red" aria-selected="${red}">Redraft<span class="ct">${nRed}</span></button></div>`; }
+    m += `<div class="seg sm optmode" style="--n:2;--i:${red ? 1 : 0}" role="tablist" aria-label="League type"><i></i><button role="tab" data-optmode="dyn" aria-selected="${!red}">Dynasty &amp; keeper<span class="ct">${oDyn}</span></button><button role="tab" data-optmode="red" aria-selected="${red}">Redraft<span class="ct">${oRed}</span></button></div>`; }
   m += `<div class="optbar"><button class="primary" data-optrun="all" ${OPT.busy ? "disabled" : ""}>${ran ? "Re-run" : "Optimize"} all ${openLs.length} ${optMode() === "red" ? "redraft " : ""}leagues</button>
     ${sent.length ? `<button class="linkbtn" data-go="offers">${waiting} waiting · ${acc} accepted on your Offers page</button>` : ""}<span id="optStatus" class="statusline" ${OPT.busy ? "" : "hidden"}>${OPT.busy ? optStatusHTML() : ""}</span></div>`;
   m += optSideHTML("narrow");
@@ -8012,7 +8104,7 @@ document.addEventListener("click", e=>{
 document.addEventListener("input", e=>{ if(e.target.id === "optq"){ OPT.q = e.target.value; render(); } });
 
 /* ---------- entry points: menu, rail, home tools ---------- */
-{ const g = CC_TOOLS.find(x=>x[0] === "Trades"); if(g && !g[1].some(x=>x[0] === "optimizer")) g[1].unshift(["optimizer","Trade Optimizer","trades","#4BE3A0",{go:"optimizer"}, 1]); }
+{ const g = CC_TOOLS.find(x=>x[0] === "Trades"); if(g && !g[1].some(x=>x[0] === "optimizer")) g[1].splice(g[1].findIndex(x=>x[0] === "trade") + 1, 0, ["optimizer","Trade Optimizer","trades","#4BE3A0",{go:"optimizer"}, 1]); }
 if(!TOOL_ORDER.includes("optimizer")) TOOL_ORDER.splice(TOOL_ORDER.indexOf("trades") + 1, 0, "optimizer");
 { const _ts = toolStatus; toolStatus = function(id){ return id === "optimizer" ? {t:"Best offers in every league"} : _ts(id); }; }
 // fresh data from Sleeper invalidates the results
@@ -8273,7 +8365,7 @@ function viewWeather(){
 const WSTAGES = [
   {id:"in",    name:"Check in",    when:"Mon–Tue", hue:"#A08CFF", blurb:"See where every team stands",   tools:["brief","teams","edges"]},
   {id:"add",   name:"Pick up",     when:"Tue–Wed", hue:"#5FD6E6", blurb:"Fill holes before waivers run", tools:["waivers","rankings","exposure"]},
-  {id:"trade", name:"Trade",       when:"Wed–Fri", hue:"#4BE3A0", blurb:"Find and send fair offers",     tools:["optimizer","trades","trade","compare","managers","offers"]},
+  {id:"trade", name:"Trade",       when:"Wed–Fri", hue:"#4BE3A0", blurb:"Find and send fair offers",     tools:["trade","optimizer","trades","compare","managers","offers"]},
   {id:"set",   name:"Set lineups", when:"Thu–Sun", hue:"#FFC15C", blurb:"Start the right players",       tools:["fix","start","matchups"]},
   {id:"game",  name:"Game day",    when:"Sun–Mon", hue:"#FF7A9C", blurb:"Lock in and watch it play out", tools:["run","live","weather"]}
 ];
@@ -8320,6 +8412,8 @@ function weekStage(){
 const sameETDay = (a, b) => ET(a).toDateString() === ET(b).toDateString();
 
 /* ---------- live status line for each tile ---------- */
+// points left on benches: the same number on the brief and Matchup Preview
+function benchLeft(){ return (S.results || []).filter(r => r.sev !== "off" && r.match).reduce((s, r) => s + Math.max(0, r.match.meOpt - r.match.me), 0); }
 function matchupStats(){
   const m = (S.results || []).filter(r => r.match && r.sev !== "off");
   const pr = r => r.moves ? r.match.meOpt : r.match.me;
@@ -8520,10 +8614,10 @@ function viewMatchups(){
   let h = `<section class="pagehead">${backBtn("home","Home")}<h1 class="h1">Matchup Preview</h1><div class="sub">Every head-to-head you're in this week, with your chance to win. Projections are rescored for each league and include game weather.</div></section>`;
   const rows = (S.results || []).filter(r => r.match && r.sev !== "off");
   if(!rows.length) return h + `<div class="glass ccempty">Matchups show up once Sleeper posts this week's schedule for your leagues.</div>`;
-  const pr = r => r.moves ? r.match.meOpt : r.match.me, s = matchupStats(), left = rows.reduce((t, r) => t + Math.max(0, r.match.meOpt - r.match.me), 0);
+  const pr = r => r.moves ? r.match.meOpt : r.match.me, s = matchupStats(), left = benchLeft();
   h += `<section class="glass lvsum"><span class="lvsoon">Week ${S.week}</span><div class="lvstats">
     <div><b class="num">${s.fav}<small>/${s.n}</small></b><span>matchups you're favored in</span></div>
-    <div><b class="num">${s.close}</b><span>close enough to swing</span></div>
+    <div><b class="num">${s.close}</b><span>close enough to swing (within 6 pts)</span></div>
     <div><b class="num">${left.toFixed(1)}</b><span>points your bench leaves out</span></div></div></section>`;
   rows.sort((a, b) => Math.abs(a.match.win - .5) - Math.abs(b.match.win - .5));
   h += `<section class="mplist">${rows.map(r => { const m = r.match, w = Math.round(m.win*100), gain = m.meOpt - m.me, tone = w >= 60 ? "up" : w <= 40 ? "dn" : "even";
@@ -8598,7 +8692,7 @@ function twBanner(){
   if(all.length && !open.length) return `<p class="twquiet">Trading is closed in all ${all.length} of your leagues.</p>`;
   if(!soon.length) return "";
   const now = soon.some(x => x.w.urg === "now");
-  return `<details class="twquiet${now ? " now" : ""}"><summary><i aria-hidden="true"></i>${soon.length === 1 ? `${esc(soon[0].name)} closes to trades in ${soon[0].w.left != null ? twLeft(soon[0].w.left) : "this week"}` : `${soon.length} leagues close to trades ${now ? "within 2 days" : "this week"}`}</summary>
+  return `<details class="twquiet${now ? " now" : ""}"><summary><i aria-hidden="true"></i>${soon.length === 1 ? `${esc(soon[0].name)} closes to trades in ${soon[0].w.left != null ? twLeft(soon[0].w.left) : "this week"}` : `${soon.length} leagues stop taking trades ${now ? "within 2 days" : "this week"}`}</summary>
     <div>${soon.map(x => `<button class="twq" data-team="${esc(x.id)}" data-anchor="trades" data-from="trades"><b>${esc(x.name)}</b><span>${x.w.left != null ? twLeft(x.w.left) : "this week"}</span></button>`).join("")}</div></details>`;
 }
 const twClosedList = closed => !closed.length ? "" : `<details class="twclosed"><summary>${closed.length} league${closed.length > 1 ? "s" : ""} closed to trades</summary><div>${closed.map(x => `<span><b>${esc(x.name)}</b> · ${esc(x.w.why)}</span>`).join("")}</div></details>`;
@@ -8950,7 +9044,7 @@ function viewInjuries(){
   let h = `<section class="pagehead">${backBtn("home", "Home")}<h1 class="h1">Injury Watch</h1>
     <div class="sub">Every injured or questionable starter in your lineups this week, by kickoff. FFU re-checks Sleeper's injury tags every few minutes on game day while the app is open.</div></section>
     <div class="injlive"><span class="livedot"></span><span>${INJ.busy ? "Checking Sleeper…" : ago == null ? "Watching for changes" : `Checked ${ago === 0 ? "just now" : `${ago} min ago`}`}</span><button class="ghost sm" data-injcheck="1" ${INJ.busy ? "disabled" : ""}>Check now</button></div>`;
-  if(fixPlans.length) h += `<button class="cbtn wide injall" data-injfixall="1">Fix ${fixPlans.length} lineup${fixPlans.length > 1 ? "s" : ""}</button><p class="sub injnote" style="margin-top:0">Every lineup with an out or doubtful starter and a healthy bench swap.</p>`;
+  if(fixPlans.length) h += `<button class="cbtn wide injall" data-injfixall="1">Swap injured starters in ${fixPlans.length} lineup${fixPlans.length > 1 ? "s" : ""}</button><p class="sub injnote" style="margin-top:0">Every lineup with an out or doubtful starter and a healthy bench swap.</p>`;
   if(!all.length) h += `<div class="glass ccempty">No starter in any of your lineups has an injury tag right now.</div>`;
   for(const k of keys){
     const list = slots[k].sort((a, b) => (INJ_BAD(b.st) || b.f.marked) - (INJ_BAD(a.st) || a.f.marked) || b.leagues.length - a.leagues.length);
@@ -9448,7 +9542,7 @@ function whyThem(L, ev){
   const recv = main(ev.give), sent = main(ev.get);
   if(recv && thinAt(t, recv.pos, N)) out.push(`Thin at ${recv.pos}`);
   if(sent && deepAt(t, sent.pos, N)) out.push(`deep at ${sent.pos}`);
-  else if(sent && !t.starters.has(sent.id)) out.push(`${sent.name.replace(" (via trade)", "").split(" ").slice(-1)[0]} is on their bench`);
+  else if(sent && !t.starters.has(sent.id)) out.push(`${lastNm(sent.name.replace(" (via trade)", ""))} is on their bench`);
   if(out.length < 2) out.push(isContending(t) ? "Playing for this year" : (t.dir === "rebuild" || t.dir === "teardown") ? "Rebuilding" : "On the bubble");
   const pf = ev.pf;
   if(pf && pf.n >= 8) out.push("trades often");
@@ -9777,6 +9871,17 @@ function lgDetailHTML(R, P, dec, cat){
   return h + `</div>`;
 }
 
+// one overall number across the direction build's phases (schedules, then the season sims), kept live by renderStatus
+function lgSimText(){
+  const ph = S.dirPhase || "", p = S.dirProgress || 0;
+  const all = /^Building/.test(ph) ? (S.bpProgress || 0)*.4 : /^Reading/.test(ph) ? .4 : /^Loading every/.test(ph) ? .4 + p*.3 : /^Simulating/.test(ph) ? .7 + p*.3 : 0;
+  return `Simulating seasons ${Math.round(all*100)}%${/^Reading/.test(ph) ? " · reading trades" : ""}`;
+}
+{ const _rs = renderStatus; renderStatus = function(){ _rs.apply(this, arguments); const el = $("lgstatus"); if(el && S.dirLoading){ const t = lgSimText(); if(el.lastChild && el.lastChild.nodeType === 3){ if(el.lastChild.nodeValue !== t) el.lastChild.nodeValue = t; } } }; }
+
+// the side menu counts every league; pre-draft ones have no team to plan yet, so say why the numbers differ
+const lgPreDraft = () => (S.results || []).filter(r => r.roster && r.league && r.league.status === "pre_draft").length;
+
 function leaguesHTML(){
   if(!S.results.length) return "";
   setTimeout(lgWork, 0);
@@ -9789,11 +9894,11 @@ function leaguesHTML(){
   const rows = lgSortRows(all.filter(test[LGP.filt]), s);
   const seg = (k, lab, col) => k !== "all" && !n[k] ? "" : `<button class="lgseg${LGP.filt === k ? " on" : ""}" data-lgf="${k}" style="--lc:${col}" aria-pressed="${LGP.filt === k}"><b>${n[k]}</b><span>${lab}</span></button>`;
   const bar = ["contend", "middle", "rebuild"].map(k => n[k] ? `<i style="flex:${n[k]};background:${LANE[k].col}" title="${n[k]} ${LANE[k].label.toLowerCase()}"></i>` : "").join("");
-  const status = S.dirLoading ? `<span class="lgstatus"><i class="lgspin" aria-hidden="true"></i>Simulating seasons ${Math.round((S.dirProgress || 0) * 100)}%</span>`
+  const status = S.dirLoading ? `<span class="lgstatus" id="lgstatus"><i class="lgspin" aria-hidden="true"></i>${lgSimText()}</span>`
     : S.dir ? (() => { const busy = Object.values(S.dir.leagues).some(L => L.detailBusy); return busy ? `<span class="lgstatus"><i class="lgspin" aria-hidden="true"></i>Finding first moves</span>` : ""; })() : "";
   const more = rows.length > LG_ROWS;
   return `<section class="lgpanel glass" id="myleagues" aria-label="Your leagues">
-    <div class="lghd"><div class="lgtt"><h2 class="h2">Your leagues</h2><span class="sub">${all.length} league${all.length === 1 ? "" : "s"}${n.middle ? ` · <b style="color:${LANE.middle.col}">${n.middle} in the middle</b>` : ""}</span>${status}</div>
+    <div class="lghd"><div class="lgtt"><h2 class="h2">Your leagues</h2><span class="sub">${all.length} league${all.length === 1 ? "" : "s"}${lgPreDraft() ? ` · ${lgPreDraft()} not drafted yet` : ""}${n.middle && S.dir ? ` · <b style="color:${LANE.middle.col}">${n.middle} in the middle</b>` : ""}</span>${status}</div>
       ${chipSelect("Sort", "lgsort", LG_SORTS, s)}</div>
     <div class="lgbar" aria-hidden="true">${bar}</div>
     <div class="lgsegs" role="group" aria-label="Show">${seg("all", "All", "#DCE2F4")}${seg("contend", "Contending", LANE.contend.col)}${seg("middle", "In the middle", LANE.middle.col)}${seg("rebuild", "Rebuilding", LANE.rebuild.col)}${n.issues ? seg("issues", "Lineup issues", "#FF5C7A") : ""}</div>
@@ -9851,12 +9956,12 @@ const RAILX = {
 };
 // under the wordmark: whose universe this is and where the season stands
 function nvBrandLine(){ const n = (S.results || []).filter(r => r.roster).length;
-  return [S.week ? `Week ${S.week}` : "", n ? `${n} league${n === 1 ? "" : "s"}` : "Command Center"].filter(Boolean).join(" · "); }
+  return [S.week ? `Week ${S.week}` : "", n ? `${n} league${n === 1 ? "" : "s"}` : "Fantasy Football Universe"].filter(Boolean).join(" · "); }
 const nvStageOf = id => WSTAGES.findIndex(s => s.tools.includes(id));
 function nvNow(){
   const out = [], c = fixCounts();
   if(c.fix) out.push({id:"fix", label:"Lineups to fix", n:c.fix, lvl:"crit", attr:`data-go="fix" data-tab="fix"`, ic:"lineups"});
-  if(typeof injStarters === "function"){ const n = injStarters().filter(x => INJ_BAD(x.st) || x.f.marked).length; if(n) out.push({id:"injuries", label:"Injured starters", n, lvl:"crit", attr:`data-go="injuries"`, ic:"injury"}); }
+  if(typeof injStarters === "function"){ const n = injStarters().filter(x => INJ_BAD(x.st) || x.f.marked).length; if(n) out.push({id:"injuries", label:"Starters ruled out", n, lvl:"crit", attr:`data-go="injuries"`, ic:"injury"}); }
   if(typeof LIVE !== "undefined" && LIVE.anyLive) out.push({id:"live", label:"Games live", n:"Live", lvl:"live", attr:`data-go="live"`, ic:"live"});
   const inb = INBOX.all().filter(x => x.status === "open").length;
   if(inb) out.push({id:"offers", label:"Offers waiting", n:inb, lvl:"info", attr:`data-go="offers"`, ic:"offers"});
@@ -10014,7 +10119,7 @@ function plLockHTML(){
   return `<section class="glass ccs plcard pllock${nl.fix && ms < 864e5 ? " hot" : ""}"><div class="plh"><h2>Next lock</h2><span class="plcd">${esc(cd)}</span></div>
     <b class="pltime">${esc(kickLabel(nl.k))}</b>
     <div class="plbar" role="img" aria-label="${ready} of ${nl.n} lineups ready"><i class="ok" style="flex:${ready || 0.0001}"></i>${nl.fix ? `<i class="crit" style="flex:${nl.fix}"></i>` : ""}</div>
-    <div class="plrow"><span><b>${ready}</b> of ${nl.n} lineup${nl.n === 1 ? "" : "s"} ready</span>${nl.fix ? `<button class="plbtn crit" data-go="fix" data-tab="fix">Fix ${nl.fix} →</button>` : `<span class="plok">All set</span>`}</div>
+    <div class="plrow"><span><b>${ready}</b> of ${nl.n} ${esc(kickLabel(nl.k).split(" ")[0])} lineup${nl.n === 1 ? "" : "s"} ready</span>${nl.fix ? `<button class="plbtn crit" data-go="fix" data-tab="fix">Fix ${nl.fix} →</button>` : `<span class="plok">All set</span>`}</div>
     ${nl.total > nl.n ? `<small class="plsub">${nl.total - nl.n} more league${nl.total - nl.n === 1 ? "" : "s"} lock later this week</small>` : ""}</section>`;
 }
 function plMovers(){
@@ -10052,7 +10157,7 @@ function plFirstMovesHTML(){
   const busy = Object.values(S.dir.leagues).some(L => L.detailBusy) || rows.some(R => R.L && !R.L.detail);
   if(!items.length && !busy) return "";
   setTimeout(lgWork, 0);
-  return `<section class="glass ccs plcard"><div class="plh"><h2>First moves</h2><span class="plcd">${rows.length} in the middle</span></div>
+  return `<section class="glass ccs plcard"><div class="plh"><h2>First moves</h2><span class="plcd">${rows.length} open to trades</span></div>
     ${items.join("") || `<p class="plsub"><i class="lgspin" aria-hidden="true"></i>Testing trades for your middle teams…</p>`}
     <button class="pllink" data-nvleagues="1">All leagues →</button></section>`;
 }
@@ -10097,6 +10202,8 @@ function legalFootHTML(){
 }
 // the footer closes the Home layouts built on homeFoot (Week Path, Focus, Launcher, League hub; not the old Classic one)
 { const _hf = homeFoot; homeFoot = function(){ return _hf.apply(this, arguments) + legalFootHTML(); }; }
+// the welcome (connect) screen gets the same footer, so Privacy and Terms are one tap away before anyone types a username
+{ const _vc = viewConnect; viewConnect = function(){ return _vc.apply(this, arguments) + legalFootHTML(); }; }
 // two rows at the end of Settings
 { const _rs = renderSettings; renderSettings = function(){
   const rows = `<div class="srow"><span>Something not working?</span><button class="ghost" data-ffreport="1">Report a problem</button></div>
@@ -10130,6 +10237,343 @@ document.addEventListener("click", e=>{ const el = e.target.closest("[data-ffrep
   if(el.dataset.ffrsend) return reportSend();
   const sh = $("sheet"); if(sh){ sh.hidden = true; sh.innerHTML = ""; sh.dataset.who = ""; }
 });
+
+/* =====================================================================
+   Go-to tools (Dec 5, 2026): the three FFU tools people use most, always close.
+   Home: three tiles under the headline, each with a live line.
+   Every other page: a slim row under the ask bar, in place of the scrolling feed.
+   ===================================================================== */
+const GOTOOLS = [
+  {id:"trade", label:"Trade check", short:"Trade check", ic:"swaps", col:"#5CE1E6", sub:"Grade any offer with FFU values", attr:'data-opentool="trade"'},
+  {id:"optimizer", label:"Trade optimizer", short:"Optimizer", ic:"trades", col:"#4BE3A0", sub:"Offers that lean your way", attr:'data-go="optimizer"'},
+  {id:"start", label:"Start / Sit", short:"Start/Sit", ic:"start", col:"#FFC15C", sub:"The call, scored for each league", attr:'data-opentool="start"'}
+];
+function goLive(id){
+  try{
+    if(id === "trade") return `Graded against ${CAL.n.toLocaleString()} real trades`;
+    if(id === "optimizer"){ const n = (typeof tradeLeagues === "function" ? tradeLeagues() : cbLeagues()).filter(y => typeof tradeWin !== "function" || tradeWin(y.lg).open).length; return n ? `${n} league${n > 1 ? "s" : ""} open to trades` : "Every league is closed to trades"; }
+    if(id === "start"){ const m = fixCounts().monitor; return m ? `${m} game-time call${m > 1 ? "s" : ""} to make` : "Settle any close call"; }
+  }catch(_){ }
+  return "";
+}
+function goOn(id){ const v = S.view; return id === "optimizer" ? v === "optimizer" : v === "ask" && typeof TOOL !== "undefined" && TOOL.mode === id; }
+function goTilesHTML(){
+  return `<section class="gotools" aria-label="Your go-to tools"><div class="lab">Your go-to tools<small>FFU originals</small></div>${GOTOOLS.map(t => `<button class="gt" style="--c:${t.col}" ${t.attr}><span class="ffu">FFU</span><i>${svgI(t.ic, 18)}</i><b>${t.label}</b><small>${t.sub}</small><em>${esc(goLive(t.id))} →</em></button>`).join("")}</section>`;
+}
+function goRowSync(){
+  const top = $("top"), feed = $("hfeed"); if(!top || !feed) return;
+  let row = $("gorow");
+  if(!row){ row = document.createElement("nav"); row.id = "gorow"; row.className = "gorow"; row.setAttribute("aria-label", "Go-to tools"); feed.after(row); }
+  const show = !!(S.results && S.results.length) && !["home","connect","loading"].includes(S.view);
+  document.body.classList.toggle("gopage", show);
+  row.hidden = !show; if(!show) return;
+  const h = `<span class="gl">Go-to</span>` + GOTOOLS.map(t => `<button style="--c:${t.col}" ${t.attr}${goOn(t.id) ? ' aria-current="page"' : ""}><i>${svgI(t.ic, 16)}</i>${t.short}</button>`).join("");
+  if(row.innerHTML !== h) row.innerHTML = h;
+}
+{ const _vh = viewHome; viewHome = function(){ const h = _vh.apply(this, arguments), at = h.indexOf("</h1></section>");
+    return at < 0 ? goTilesHTML() + h : h.slice(0, at + 15) + goTilesHTML() + h.slice(at + 15); }; }
+{ const _rc = renderChrome; renderChrome = function(){ const r = _rc.apply(this, arguments); try{ goRowSync(); }catch(_){ } return r; }; }
+
+/* =====================================================================
+   Long lists on phones (Dec 5, 2026): the busiest pages ran 15 to 40 screens tall.
+   On narrow screens each long list shows its first 15 entries, then "Show N more".
+   ===================================================================== */
+const CAPS = {n:15, open:{}, view:null};
+const CAP_LISTS = {direction:["main", "article.card"], waivers:["main", "article.card"], rankings:[".rklist", ":scope > *"], live:[".lvgrid", ":scope > *"], matchups:[".mplist", ":scope > *"], managers:[".ccgrid", ":scope > *"]};
+function capLists(){
+  const v = S.view; if(v !== CAPS.view){ CAPS.view = v; CAPS.open = {}; }
+  const spec = CAP_LISTS[v]; if(!spec) return;
+  const box = spec[0] === "main" ? document.querySelector("main") : document.querySelector("main " + spec[0]); if(!box) return;
+  box.querySelectorAll(":scope > .capmore").forEach(b => b.remove());
+  const items = [...box.querySelectorAll(":scope > " + (spec[1].startsWith(":scope") ? "*" : spec[1].split(",")[0].trim()))].filter(e => !e.classList.contains("capmore"));
+  const phone = window.innerWidth < 700, open = CAPS.open[v] || !phone;
+  items.forEach((e, i) => e.classList.toggle("capped", !open && i >= CAPS.n));
+  if(!open && items.length > CAPS.n){
+    const b = document.createElement("button"); b.className = "ghost capmore"; b.dataset.capmore = v;
+    b.textContent = `Show ${items.length - CAPS.n} more`; items[CAPS.n - 1].after(b);
+  }
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-capmore]"); if(!b) return; CAPS.open[b.dataset.capmore] = true; capLists(); });
+{ const _r = render; render = function(){ const out = _r.apply(this, arguments); try{ capLists(); }catch(_){ } return out; }; }
+
+/* ---------- the FFU crystal ball, v2 (Dec 2026 brand) ----------
+   The Ask-screen ball with the login screen's glass shell and a star-particle football (laces + FFU) in its core.
+   One engine for every big ball (login, loading, Ask) and a drawn small mark for the header, ask bar, dock, toasts,
+   pull-to-refresh and the app icons. The previous ball stays available: add ?orb=classic to the URL (remembered on
+   this device) and ?orb=new to come back. Runs before ORB.init(), so it only swaps ORB's particles and frame. */
+const ORB_CLASSIC = (() => { try{ const q = new URLSearchParams(location.search).get("orb"); if(q === "classic" || q === "new") localStorage.setItem("ffuOrb", q);
+  return localStorage.getItem("ffuOrb") === "classic"; }catch(e){ return false; } })();
+const ORB2_TAU = Math.PI*2;
+const ORB2_LUM = Array.from({length: 12}, (_, i) => { const lum = i/11, m = .25 + .75*lum, spec = Math.pow(lum, 10);
+  return `rgb(${Math.round(70 + 70*m + 110*spec)},${Math.round(60 + 110*m + 110*spec)},${Math.min(255, Math.round(200 + 55*m))})`; });
+function orb2Build(size){
+  const N = Math.round(Math.max(1000, Math.min(2600, size*5.2))), P = [], pick = a => a[Math.floor(Math.random()*a.length)];
+  const add = o => { const a = Math.random()*ORB2_TAU, r = 1.6 + Math.random()*1.8; o.sx = Math.cos(a)*r; o.sy = -1.4 + Math.random()*2.8; o.sz = Math.sin(a)*r; o.ph = Math.random()*ORB2_TAU; o.tw = .6 + Math.random()*.9; o.ox = o.oy = o.vx = o.vy = 0; o.q = Math.random(); P.push(o); return o; };
+  const ns = Math.max(1100, Math.round(N*.62));
+  for(let i = 0; i < ns; i++){ const y = 1 - 2*(i+.5)/ns, r = Math.sqrt(1-y*y), th = i*2.399963;
+    add({k:0, x:Math.cos(th)*r, y, z:Math.sin(th)*r, d:(y+1)*.25 + Math.random()*.12, c: y > .35 ? "#8FEAF5" : y < -.35 ? "#7B5CFF" : "#B9A6FF", s:1.5, al:.95}); }
+  for(let i = 0, n = Math.round(N*.36); i < n; i++){ const r0 = .08 + .74*Math.sqrt(Math.random()); if(r0 < .26 && Math.random() < .5) continue; const arm = Math.floor(Math.random()*3);
+    add({k:1, r0, a0: arm*ORB2_TAU/3 + r0*3.2 + (Math.random()-.5)*.7, w:.55/(.25+r0), y0:(Math.random()-.5)*.5*(1-r0*.7), d:.2 + Math.random()*.35, c: Math.random() < .06 ? "#FFFFFF" : pick(["#F2A9E8","#B9A6FF","#7B5CFF","#E07BFF"]), s:1.8, al:.75}); }
+  for(let i = 0, n = Math.round(N*.1); i < n; i++) add({k:2, r0:1.42 + (Math.random()-.5)*.05, a0:i/n*ORB2_TAU, d:.45 + Math.random()*.25, c:"#3CC4D6", s:1.3, al:.85});
+  for(let i = 0, n = Math.round(N*.05); i < n; i++){ const a0 = i/n*ORB2_TAU; if(Math.floor(a0/ORB2_TAU*28) % 2) continue; add({k:3, r0:1.62, a0, d:.55 + Math.random()*.15, c:"#7FDCE8", s:1.2, al:.7}); }
+  const lv = [[-1.1,.52],[-1.2,.68],[-1.32,.6]];
+  for(let i = 0, n = Math.round(N*.05); i < n; i++){ const l = lv[i%3], a = Math.random()*ORB2_TAU; add({k:4, x:Math.cos(a)*l[1], y:l[0], z:Math.sin(a)*l[1], d:Math.random()*.1, c:"#5A7CFF", s:1.3, al:.75}); }
+  for(let i = 0, n = Math.round(N*.05); i < n; i++){ const a = Math.random()*ORB2_TAU, r = 1.15 + Math.random()*.95; add({k:5, x:Math.cos(a)*r, y0:Math.random()*3.2, z:Math.sin(a)*r, d:.4 + Math.random()*.3, c:"#C9D2DB", s:1.1, al:.35}); }
+  // football: pointed spheroid of star particles, laces raised on top, a stripe near each tip, FFU on the far side
+  const A = .48, B = A*.56, prof = u => B*Math.pow(Math.max(0, 1 - u*u), .8), H2 = Math.PI/2, H6 = Math.PI*1.5, cnt = Math.round(N*.3);
+  const fb = (u, phi, kind, lift) => { const r = prof(u)*(lift || 1), x = u*A, y = Math.cos(phi)*r, z = Math.sin(phi)*r;
+    const dr = -B*.8*Math.pow(Math.max(.0001, 1 - u*u), -.2)*2*u/A, nl = Math.hypot(-dr, 1) || 1;
+    add({k:6, x, y, z, nx:(-dr)/nl, ny:Math.cos(phi)/nl, nz:Math.sin(phi)/nl, kind, d:.3 + Math.random()*.3, s: kind === 1 ? 1.75 : kind === 3 ? 1.25 : 1.6, al:1, c: kind === 3 ? "rgb(228,250,255)" : kind ? "rgb(244,246,255)" : null}); };
+  let made = 0; while(made < cnt){ const u = Math.random()*2 - 1; if(Math.random() > prof(u)/B) continue; const phi = Math.random()*ORB2_TAU;
+    if(Math.abs(Math.abs(u) - .66) < .035) continue;
+    if(Math.abs(u) < .28 && Math.abs(phi - H2) < .24) continue;
+    if(Math.abs(u) < .42 && Math.abs(phi - H6) < .42) continue;
+    fb(u, phi, 0); made++; }
+  for(const su of [-.66, .66]) for(let i = 0; i < 26; i++) fb(su + (Math.random() - .5)*.03, i/26*ORB2_TAU, 2);
+  for(let i = 0; i < 40; i++) fb(-.24 + i/39*.48, H2, 1, 1.05);
+  for(let j = 0; j < 8; j++){ const u = -.21 + j*.06; for(let i = 0; i < 6; i++) fb(u, H2 - .17 + i/5*.34, 1, 1.07); }
+  // FFU letters: a fixed set of particles placed from the brand typeface. Placed first with a system italic,
+  // then moved (not re-added) onto Barlow Condensed once it loads, so nothing pops in
+  const LET = [], NL = 460;
+  for(let i = 0; i < NL; i++){ fb(0, H6, 3, 1.04); LET.push(P[P.length - 1]); }
+  const placeLetters = font => { try{
+    const W = 150, Hh = 50, cv = document.createElement("canvas"); cv.width = W; cv.height = Hh; const g = cv.getContext("2d");
+    g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = font; g.fillText("FFU", W/2, Hh/2 + 2);
+    const d = g.getImageData(0, 0, W, Hh).data, pts = [];
+    for(let y = 0; y < Hh; y++) for(let x = 0; x < W; x++) if(d[(y*W + x)*4 + 3] > 150) pts.push([x, y]);
+    if(pts.length < 50) return;
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; pts.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+    LET.forEach((p, i) => { const [x, y] = pts[Math.floor(i/NL*pts.length)], u = ((x - x0)/(x1 - x0) - .5)*.64, phi = H6 + ((y - y0)/(y1 - y0) - .5)*.62;
+      const r = prof(u)*1.04, dr = -B*.8*Math.pow(Math.max(.0001, 1 - u*u), -.2)*2*u/A, nl = Math.hypot(-dr, 1) || 1;
+      p.x = u*A; p.y = Math.cos(phi)*r; p.z = Math.sin(phi)*r; p.nx = -dr/nl; p.ny = Math.cos(phi)/nl; p.nz = Math.sin(phi)/nl; });
+  }catch(e){} };
+  placeLetters('italic 900 40px Impact, "Arial Black", sans-serif');
+  if(document.fonts && document.fonts.load) document.fonts.load('italic 900 40px "Barlow Condensed"').then(() => placeLetters('italic 900 44px "Barlow Condensed", Impact, sans-serif'), () => {});
+  return P;
+}
+const ORB2_GALmk = n => Array.from({length: n}, (_, i) => { const r0 = .12 + .8*Math.sqrt(Math.random()), arm = i % 3; return {r0, a0: arm*ORB2_TAU/3 + r0*3.2 + (Math.random()-.5)*.6, c: ["#F2A9E8","#B9A6FF","#7B5CFF","#E07BFF"][i % 4], w: .5/(.25 + r0)}; });
+const ORB2_GAL = ORB2_GALmk(140), ORB2_GALD = ORB2_GALmk(800);
+const ORB2_FBPmk = (N, D) => { const P = [], B = .56, prof = u => B*Math.pow(Math.max(0, 1 - u*u), .8);
+  const add = (u, phi, k, lift) => { const rr = prof(u)*(lift || 1), dr = -B*.8*Math.pow(Math.max(.0001, 1 - u*u), -.2)*2*u, nl = Math.hypot(-dr, 1) || 1;
+    P.push({x:u, y:Math.cos(phi)*rr, z:Math.sin(phi)*rr, nx:-dr/nl, ny:Math.cos(phi)/nl, nz:Math.sin(phi)/nl, k}); };
+  let sd = 7; const sr = () => (sd = (sd*16807) % 2147483647)/2147483647;   // seeded, so the logo looks the same everywhere
+  for(let made = 0; made < N;){ const u = sr()*1.96 - .98; if(sr() > prof(u)/B) continue; const phi = sr()*ORB2_TAU; if(Math.abs(u) < .3 && Math.abs(phi - Math.PI/2) < .28) continue; add(u, phi, 0); made++; }
+  const ns = 14*D; for(const su of [-.62, .62]) for(let j = 0; j < ns; j++) add(su, j/ns*ORB2_TAU, 2);
+  for(let i = 0, n = 7*D; i < n; i++) add(-.24 + i*.48/(n - 1), Math.PI/2, 1, 1.06);
+  for(let j = 0; j < 4; j++) for(let i = 0; i < 2*D; i++) add(-.18 + j*.12, Math.PI/2 - .17 + i*.34/Math.max(1, 2*D - 1), 1, 1.08);
+  return P; };
+// small screens get a few big dots; icons and other big renders get many fine ones
+const ORB2_FBP = ORB2_FBPmk(190, 1), ORB2_FBPD = ORB2_FBPmk(1300, 3);
+function ffuMarkDraw(c, S, t, o){
+  const cx = S/2, cy = S*(o.icon ? .5 : .5), r = S*(o.icon ? .25 : .31), tiny = S < 24, small = S < 40;
+  c.clearRect(0, 0, S, S);
+  if(o.icon){ const bg = c.createLinearGradient(0, 0, S, S); bg.addColorStop(0, "#120d36"); bg.addColorStop(1, "#04060f"); c.fillStyle = bg; c.fillRect(0, 0, S, S);
+    for(let i = 0; i < 40; i++){ c.globalAlpha = .3 + .5*((i*37) % 10)/10; c.fillStyle = "#cfe3ff"; c.fillRect(((i*97) % 100)/100*S, ((i*53) % 100)/100*S, S/180, S/180); } c.globalAlpha = 1; }
+  // halo
+  let g = c.createRadialGradient(cx, cy, r*.2, cx, cy, r*1.9); g.addColorStop(0, "rgba(123,92,255,.45)"); g.addColorStop(.5, "rgba(60,196,214,.12)"); g.addColorStop(1, "rgba(0,0,0,0)");
+  c.fillStyle = g; c.fillRect(0, 0, S, S);
+  const ringT = -.28, rx = r*1.5, ry = r*.42, ringRot = o.live && !reduceMotion() ? t*.6 : 0;
+  const ring = front => { c.save(); c.translate(cx, cy); c.rotate(ringT); c.strokeStyle = "#5FD6E6"; c.lineCap = "round";
+    if(tiny){ c.lineWidth = Math.max(1, S/14); c.globalAlpha = front ? .95 : .4; c.beginPath(); c.ellipse(0, 0, rx, ry, 0, front ? 0 : Math.PI, front ? Math.PI : ORB2_TAU); c.stroke(); }
+    else { const big = S >= 100, n = small ? 26 : big ? 72 : 40, dot = big ? S/80 : Math.max(1, S/40); c.fillStyle = "#7FE6F2";
+      for(let i = 0; i < n; i++){ const a = i/n*ORB2_TAU + ringRot, s = Math.sin(a); if(front ? s < 0 : s >= 0) continue; c.globalAlpha = front ? .95 : .35; c.beginPath(); c.arc(Math.cos(a)*rx, s*ry, dot*(front ? 1 : .8), 0, ORB2_TAU); c.fill(); } }
+    c.restore(); c.globalAlpha = 1; };
+  ring(false);
+  // glass body
+  g = c.createRadialGradient(cx - r*.35, cy - r*.4, r*.1, cx, cy, r); g.addColorStop(0, "#3a2f8f"); g.addColorStop(.6, "#1a1458"); g.addColorStop(1, "#0a0a2a");
+  c.fillStyle = g; c.beginPath(); c.arc(cx, cy, r, 0, ORB2_TAU); c.fill();
+  // galaxy (back half), football of star dots, galaxy (front half): the football sits inside the swirl, not on top of it
+  const gt = o.live && !reduceMotion() ? t : 0, gdot = Math.max(.7, S >= 100 ? S/150 : S/64);
+  const galaxy = front => { if(tiny) return; c.save(); c.beginPath(); c.arc(cx, cy, r*.97, 0, ORB2_TAU); c.clip(); c.globalCompositeOperation = "lighter";
+    (S >= 100 ? ORB2_GALD : ORB2_GAL).forEach(p => { const a = p.a0 + gt*p.w, x = Math.cos(a)*p.r0, z = Math.sin(a)*p.r0; if(front ? z < 0 : z >= 0) return;
+      c.globalAlpha = front ? .45 + .3*z : .35 + .3*(1 + z); c.fillStyle = p.c; c.fillRect(cx + x*r*.95 - gdot/2, cy + z*r*.42 + r*.04 - gdot/2, gdot, gdot); });
+    c.restore(); c.globalAlpha = 1; };
+  galaxy(false);
+  const HL = r*.56, roll = gt ? gt*.55 : 1.05, tiltS = -.32 + (gt ? Math.sin(gt*.4)*.08 : 0), fy = gt ? Math.sin(gt*.8)*r*.03 : 0;
+  // soft violet light under the ball gives it a place to sit in the glass
+  g = c.createRadialGradient(cx, cy + fy, 0, cx, cy + fy, HL*1.25); g.addColorStop(0, "rgba(150,120,255,.55)"); g.addColorStop(1, "rgba(150,120,255,0)");
+  c.fillStyle = g; c.fillRect(cx - HL*1.3, cy - HL*1.3, HL*2.6, HL*2.6);
+  if(tiny){ c.save(); c.translate(cx, cy); c.rotate(tiltS); c.scale(1, .6); g = c.createRadialGradient(-HL*.3, -HL*.35, 0, 0, 0, HL);
+    g.addColorStop(0, "rgba(240,248,255,.95)"); g.addColorStop(.45, "rgba(170,150,255,.9)"); g.addColorStop(1, "rgba(90,70,220,.15)"); c.fillStyle = g; c.beginPath(); c.arc(0, 0, HL, 0, ORB2_TAU); c.fill(); c.restore(); }
+  else {
+    const cr = Math.cos(roll), sr = Math.sin(roll), ca = Math.cos(tiltS), sa = Math.sin(tiltS), dot = Math.max(.75, S/(small ? 34 : S >= 100 ? 120 : 54));
+    // a soft shadow behind the ball, so it sits in front of the galaxy
+    c.save(); c.translate(cx + HL*.08, cy + fy + HL*.12); c.rotate(tiltS); c.scale(1, .55); g = c.createRadialGradient(0, 0, 0, 0, 0, HL*1.05);
+    g.addColorStop(0, "rgba(8,6,30,.75)"); g.addColorStop(1, "rgba(8,6,30,0)"); c.fillStyle = g; c.beginPath(); c.arc(0, 0, HL*1.05, 0, ORB2_TAU); c.fill(); c.restore();
+    c.save();
+    const pts = [];
+    for(const p of S >= 100 ? ORB2_FBPD : ORB2_FBP){
+      const y1 = p.y*cr - p.z*sr, z1 = p.y*sr + p.z*cr, ny = p.ny*cr - p.nz*sr, nz = p.ny*sr + p.nz*cr;
+      if(z1 < -.05 && p.k !== 0) continue;
+      const lum = Math.max(0, p.nx*-.4 + ny*.6 + nz*.7), front = z1 > 0;
+      const X = p.x*HL, Y = -y1*HL, sx = cx + X*ca - Y*sa, sy = cy + fy + X*sa + Y*ca;
+      const rim = Math.max(0, 1 - Math.abs(nz)*2.2);
+      pts.push([z1, sx, sy, p.k ? .95 : front ? .45 + .5*lum + .3*rim : .14, p.k ? "#F4F6FF" : rim > .4 && front ? "#9FEFFF" : lum > .72 ? "#E3EDFF" : lum > .4 ? "#B3A0FF" : "#6F55F0", dot*(front ? .8 + .25*z1 : .65)*(p.k ? .85 : 1)]);
+    }
+    pts.sort((a, b) => a[0] - b[0]);
+    for(const q of pts){ c.globalAlpha = Math.min(1, q[3]); c.fillStyle = q[4]; c.beginPath(); c.arc(q[1], q[2], q[5]/1.7, 0, ORB2_TAU); c.fill(); }
+    // a rim of light along the silhouette keeps the pointed football shape readable at small sizes
+    c.fillStyle = "#A8EEFF"; const nO = small ? 26 : S >= 100 ? 110 : 38;
+    for(let i = 0; i < nO; i++){ const a = i/nO*ORB2_TAU, u = Math.cos(a), pr = .56*Math.pow(Math.max(0, 1 - u*u), .8)*Math.sign(Math.sin(a));
+      const X = u*HL, Y = -pr*HL, sx = cx + X*ca - Y*sa, sy = cy + fy + X*sa + Y*ca;
+      c.globalAlpha = Math.sin(a) < 0 ? .85 : .55; c.beginPath(); c.arc(sx, sy, dot*.42, 0, ORB2_TAU); c.fill(); }
+    c.restore(); c.globalAlpha = 1;
+  }
+  galaxy(true);
+  // glass front
+  g = c.createRadialGradient(cx, cy, r*.7, cx, cy, r); g.addColorStop(0, "rgba(200,230,255,0)"); g.addColorStop(1, "rgba(220,240,255,.45)");
+  c.fillStyle = g; c.beginPath(); c.arc(cx, cy, r, 0, ORB2_TAU); c.fill();
+  c.strokeStyle = "rgba(225,242,255,.75)"; c.lineWidth = Math.max(.8, S/64); c.beginPath(); c.arc(cx, cy, r, 0, ORB2_TAU); c.stroke();
+  if(!tiny){ c.save(); c.translate(cx - r*.42, cy - r*.48); c.rotate(-.62); c.scale(1, .42); g = c.createRadialGradient(0, 0, 0, 0, 0, r*.42); g.addColorStop(0, "rgba(255,255,255,.75)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r*.42, 0, ORB2_TAU); c.fill(); c.restore(); }
+  ring(true);
+}
+
+const orb2Ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+function orb2Frame(now){
+  const cv = $("orb"); this.cv = cv;
+  const dt = Math.min(.05, (now - this.last)/1000); this.last = now;
+  if(!cv){ this.raw = 0; this.phase = 0; return; }   // off screen: the next ball forms fresh
+  const dpr = Math.min(1.75, window.devicePixelRatio || 1), size = cv.clientWidth, W = Math.round(size*dpr), H = Math.round(cv.clientHeight*dpr);
+  if(!W || !H) return;
+  if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+  const ctx = cv.getContext("2d"), red = this.reduce, TAU = ORB2_TAU;
+  if(!red) this.t += dt;
+  const t = this.t, mode = this.mode, target = mode === "out" ? 0 : 1;
+  if(red) this.raw = target; else this.raw += Math.sign(target - this.raw)*Math.min(Math.abs(target - this.raw), dt/(mode === "out" ? 1.1 : 1.5));
+  const ph = mode === "out" ? this.raw : orb2Ease(this.raw); this.phase = ph;
+  this.think += ((mode === "think" ? 1 : 0) - this.think)*Math.min(1, dt*3);
+  this.pulse *= Math.pow(.03, dt);
+  if(!this.drag){ this.vel += (.0045*(1 + this.think*2 + this.boost*7 + (1 - ph)*3) - this.vel)*Math.min(1, dt*1.5); if(!red) this.rot += this.vel*dt*60; this.tilt += (-.28-this.tilt)*Math.min(1, dt*1.2); }
+  const th = this.think, cx = W/2, cy = H*.47, R = Math.min(W,H)*.235, sk = size < 200 ? .85 : 1;
+  ctx.setTransform(1,0,0,1,0,0); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.clearRect(0,0,W,H);
+  if(ph <= .001) return;
+  let g = ctx.createRadialGradient(cx,cy,R*.1,cx,cy,R*2.1);
+  g.addColorStop(0,`rgba(123,92,255,${(.34*ph*(1+th*.7)).toFixed(3)})`); g.addColorStop(.45,`rgba(60,196,214,${(.09*ph).toFixed(3)})`); g.addColorStop(1,"rgba(11,17,24,0)");
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  // HUD rings draw themselves on as the ball forms
+  ctx.save(); ctx.translate(cx,cy); ctx.strokeStyle = "#3CC4D6"; ctx.lineWidth = dpr;
+  ctx.globalAlpha = .5*ph; ctx.setLineDash([2*dpr,6*dpr]); ctx.beginPath(); ctx.arc(0,0,R*1.8,t*.15,t*.15+Math.PI*1.3*ph); ctx.stroke();
+  ctx.setLineDash([]); ctx.globalAlpha = .32*ph; ctx.beginPath(); ctx.arc(0,0,R*1.92,-t*.22,-t*.22+.9*ph); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,R*1.92,-t*.22+Math.PI,-t*.22+Math.PI+.5*ph); ctx.stroke();
+  ctx.beginPath(); for(let i = 0; i < 60*ph; i++){ if(i%5 === 0) continue; const a = i/60*TAU + t*.04; ctx.moveTo(Math.cos(a)*R*2.02, Math.sin(a)*R*2.02); ctx.lineTo(Math.cos(a)*(R*2.02+3*dpr), Math.sin(a)*(R*2.02+3*dpr)); }
+  ctx.globalAlpha = .18*ph; ctx.stroke();
+  ctx.beginPath(); for(let i = 0; i < 60*ph; i += 5){ const a = i/60*TAU + t*.04; ctx.moveTo(Math.cos(a)*R*2.02, Math.sin(a)*R*2.02); ctx.lineTo(Math.cos(a)*(R*2.02+6*dpr), Math.sin(a)*(R*2.02+6*dpr)); }
+  ctx.globalAlpha = .45*ph; ctx.stroke();
+  if(th > .02){ ctx.strokeStyle = "#B9A6FF"; ctx.lineWidth = 2*dpr; ctx.globalAlpha = .8*th;
+    ctx.beginPath(); ctx.arc(0,0,R*1.2,t*4,t*4+1.1); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,R*1.2,t*4+Math.PI,t*4+Math.PI+1.1); ctx.stroke(); }
+  ctx.restore();
+  const ga = .3*ph, Rg = R*1.1;
+  g = ctx.createRadialGradient(cx - R*.3, cy - R*.35, R*.1, cx, cy, Rg); g.addColorStop(0,`rgba(46,58,130,${(.3*ga).toFixed(3)})`); g.addColorStop(1,`rgba(6,8,26,${(.6*ga).toFixed(3)})`);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, Rg, 0, TAU); ctx.fill();
+  const cr = Math.cos(this.rot), sr = Math.sin(this.rot), ct = Math.cos(this.tilt), st = Math.sin(this.tilt);
+  const ptr = this.ptr ? {x:this.ptr.x*W, y:this.ptr.y*H} : null, rad = R*.62;
+  if(ptr){ if(this.pp){ const k = Math.min(1, dt*18); this.pvx += ((ptr.x-this.pp.x)/Math.max(dt,.001) - this.pvx)*k; this.pvy += ((ptr.y-this.pp.y)/Math.max(dt,.001) - this.pvy)*k; } this.pp = {x:ptr.x, y:ptr.y}; }
+  else { this.pp = null; this.pvx *= .8; this.pvy *= .8; }
+  const shock = this.shock ? {x:this.shock.x*W, y:this.shock.y*H} : null, srad = R*1.9; this.shock = null;
+  const pvx = this.pvx, pvy = this.pvy, pr = 1 + this.pulse*.12 + th*.025*Math.sin(t*9);
+  const c1 = Math.cos(.42), s1 = Math.sin(.42), c2 = Math.cos(-.22), s2 = Math.sin(-.22);
+  const sp = t*.26*(1 + th), cs = Math.cos(sp), ss = Math.sin(sp), pt = .22 + Math.sin(t*.09 + .5)*.28, cp = Math.cos(pt), spt = Math.sin(pt),
+    yw = Math.sin(t*.11)*.5 + Math.sin(t*.047 + 1)*.25, cy2 = Math.cos(yw), sy2 = Math.sin(yw),
+    bob = Math.sin(t*.17 + 2)*.06 + Math.sin(t*.41)*.02, dxw = Math.sin(t*.13)*.08 + Math.sin(t*.29 + 1)*.03, dzw = Math.sin(t*.08 + 3)*.09;
+  const L0 = -.45, L1 = .62, L2 = .64, Ln = Math.hypot(L0, L1, L2), Q = ORB2_Q.q;
+  ctx.globalCompositeOperation = "lighter";
+  let lastC = "";
+  for(const p of this.P){
+    if(p.q > Q && (p.k === 1 || p.k === 5)) continue;
+    let e = (ph*1.5 - p.d)/.5; if(e <= 0) continue; if(e > 1) e = 1; e = e*e*(3-2*e);
+    let x, y, z, col = p.c, a0 = 1;
+    const k = p.k;
+    if(k === 6){
+      const y1a = p.y*cs - p.z*ss, z1a = p.y*ss + p.z*cs, x2a = p.x*cp - y1a*spt, y2a = p.x*spt + y1a*cp;
+      const qx = x2a*cy2 + z1a*sy2 + dxw, qy = y2a + bob, qz = -x2a*sy2 + z1a*cy2 + dzw;
+      x = qx*cr - qz*sr; z = qx*sr + qz*cr; y = qy;
+      const ny1 = p.ny*cs - p.nz*ss, nz1 = p.ny*ss + p.nz*cs, nx2 = p.nx*cp - ny1*spt, ny2 = p.nx*spt + ny1*cp;
+      const nX = nx2*cy2 + nz1*sy2, nZ = -nx2*sy2 + nz1*cy2, ny = ny2*ct - nZ*st, nz = ny2*st + nZ*ct;
+      const lum = Math.max(0, (nX*L0 + ny*L1 + nz*L2)/Ln), facing = nz > -.15;
+      if(!col) col = ORB2_LUM[Math.round(lum*11)];
+      a0 = p.kind === 3 ? (nz > .1 ? .8 : .03) : (facing ? .6 + .5*lum + Math.pow(lum, 10)*.5 : p.kind ? .04 : .16)*1.25;
+    }
+    else if(k === 0){ x = p.x*pr; y = p.y*pr; z = p.z*pr; }
+    else if(k === 1){ const a = p.a0 + t*p.w*(1+th*2.5); x = Math.cos(a)*p.r0; z = Math.sin(a)*p.r0; y = p.y0 + Math.sin(t*.9+p.ph)*.06; }
+    else if(k === 2){ const a = p.a0 + t*.35*(1+th), rx = Math.cos(a)*p.r0, rz = Math.sin(a)*p.r0; x = rx; y = rz*s1; z = rz*c1; }
+    else if(k === 3){ const a = p.a0 - t*.2, rx = Math.cos(a)*p.r0, rz = Math.sin(a)*p.r0; x = rx*c2; y = rx*s2; z = rz; }
+    else if(k === 4){ x = p.x; y = p.y; z = p.z; }
+    else { x = p.x; z = p.z; y = ((p.y0 + t*.05*p.tw) % 3.2) - 1.6; }
+    if(e < 1){ const qq = (1-e)*2.2, cq = Math.cos(qq), sq = Math.sin(qq), scx = p.sx*cq - p.sz*sq, scz = p.sx*sq + p.sz*cq;
+      x = scx + (x-scx)*e; y = p.sy + (y-p.sy)*e; z = scz + (z-scz)*e; }
+    const x1 = x*cr + z*sr, z1 = -x*sr + z*cr, y1 = y*ct - z1*st, z2 = y*st + z1*ct;
+    const f = 3.6/(3.6 - (z2 > 2.4 ? 2.4 : z2 < -3 ? -3 : z2));
+    let sx = cx + x1*R*f, sy = cy - y1*R*f;
+    if(k !== 4 && !red && (ptr || shock || p.vx || p.vy || p.ox || p.oy)){
+      const px = sx + p.ox, py = sy + p.oy;
+      if(ptr){ const dx = px-ptr.x, dy = py-ptr.y, d2 = dx*dx + dy*dy;
+        if(d2 < rad*rad){ const d = Math.sqrt(d2) || 1, fall = 1 - d/rad, f2 = fall*fall;
+          p.vx += dx/d*5600*dpr*f2*dt + pvx*fall*.09; p.vy += dy/d*5600*dpr*f2*dt + pvy*fall*.09; } }
+      if(shock){ const dx = px-shock.x, dy = py-shock.y, d = Math.sqrt(dx*dx + dy*dy) || 1;
+        if(d < srad){ const fall = 1 - d/srad; p.vx += dx/d*620*dpr*fall; p.vy += dy/d*620*dpr*fall; } }
+      const kk = 30 + Math.min(120, Math.sqrt(p.ox*p.ox + p.oy*p.oy)/dpr*.6);
+      p.vx += (-kk*p.ox - 4.6*p.vx)*dt; p.vy += (-kk*p.oy - 4.6*p.vy)*dt; p.ox += p.vx*dt; p.oy += p.vy*dt;
+      if(Math.abs(p.ox) + Math.abs(p.oy) < .05 && Math.abs(p.vx) + Math.abs(p.vy) < .5){ p.ox = p.oy = p.vx = p.vy = 0; }
+      sx += p.ox; sy += p.oy;
+    }
+    const depth = Math.max(0, Math.min(1, (z2+1.2)/2.4));
+    let a = p.al*e*(.75 + .25*Math.sin(t*3*p.tw + p.ph))*a0;
+    if(k === 0){ const rim = 1 - Math.min(1, Math.abs(z2)); a *= .32 + .95*rim*rim; }
+    else if(k !== 6) a *= .3 + .7*depth;
+    if(z2 < 0 && k !== 0 && k !== 4 && k !== 6) a *= 1 - ga*.3;
+    const spd = p.vx || p.vy ? Math.abs(p.vx) + Math.abs(p.vy) : 0;
+    if(spd > 50) a = Math.min(1, a + spd/1200);
+    if(a < .01) continue;
+    const sz = p.s*dpr*f*(.7 + .5*depth)*(e < 1 ? 1 + (1-e)*.6 : 1)*sk;
+    ctx.globalAlpha = a > 1 ? 1 : a; if(col !== lastC){ ctx.fillStyle = col; lastC = col; } ctx.fillRect(sx - sz/2, sy - sz/2, sz, sz);
+  }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+  g = ctx.createRadialGradient(cx, cy, Rg*.72, cx, cy, Rg); g.addColorStop(0,"rgba(200,230,255,0)"); g.addColorStop(.85,`rgba(170,215,255,${(.16*ph).toFixed(3)})`); g.addColorStop(1,`rgba(230,245,255,${(.4*ph).toFixed(3)})`);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, Rg, 0, TAU); ctx.fill();
+  ctx.strokeStyle = `rgba(220,240,255,${(.45*ph).toFixed(3)})`; ctx.lineWidth = 1.1*dpr; ctx.beginPath(); ctx.arc(cx, cy, Rg, -Math.PI/2, -Math.PI/2 + TAU*ph); ctx.stroke();
+  ctx.save(); ctx.translate(cx - Rg*.4, cy - Rg*.46); ctx.rotate(-.62); ctx.scale(1, .42);
+  g = ctx.createRadialGradient(0,0,0,0,0,Rg*.42); g.addColorStop(0,`rgba(255,255,255,${(.38*ph).toFixed(3)})`); g.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, Rg*.42, 0, TAU); ctx.fill(); ctx.restore();
+  ctx.globalCompositeOperation = "lighter"; ctx.save(); ctx.translate(cx, cy + R*1.2); ctx.scale(1, .28); g = ctx.createRadialGradient(0,0,0,0,0,R*.9);
+  g.addColorStop(0,`rgba(95,214,230,${(.28*ph).toFixed(3)})`); g.addColorStop(1,"rgba(95,214,230,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R*.9, 0, TAU); ctx.fill(); ctx.restore();
+  ctx.globalCompositeOperation = "source-over";
+}
+// quality: if a slow phone can't keep up, quietly draw fewer galaxy and dust particles (never the shell, football or rings)
+const ORB2_Q = {q:1, ema:16, n:0, last:0, tick(now){ if(this.last){ const ms = now - this.last; if(ms < 200){ this.n++; this.ema += (ms - this.ema)*.08; if(this.n > 40 && this.ema > 21 && this.q > .7){ this.q -= .1; this.ema = 16; this.n = 20; } } } this.last = now; }};
+
+/* ---------- small mark: canvases that stand in for the old logo, ask-bar orb and dock button ---------- */
+const MARKS = {list:[], last:0,
+  // static marks redraw when their box changes size (the header logo grows on desktop, shrinks on small phones)
+  ro: new ResizeObserver(es => es.forEach(e => { const m = MARKS.list.find(x => x.cv === e.target), s = Math.round(e.contentRect.width); if(m && s && s !== m.S){ m.S = s; MARKS.draw(m, 0); } })),
+  mk(S, live, cls){ const cv = document.createElement("canvas"); cv.setAttribute("class", "ffmark" + (cls ? " " + cls : "")); cv.setAttribute("aria-hidden", "true");
+    cv.style.width = cv.style.height = S + "px"; const m = {cv, S, live, t:Math.random()*10, drawn:false}; this.list.push(m); return cv; },
+  draw(m, dt){ const d = Math.min(3, (window.devicePixelRatio || 1)*(m.S < 40 ? 1.5 : 1)), W = Math.round(m.S*d);
+    if(m.cv.width !== W){ m.cv.width = m.cv.height = W; } m.t += dt; const c = m.cv.getContext("2d"); c.setTransform(d, 0, 0, d, 0, 0); ffuMarkDraw(c, m.S, m.t, {live:m.live}); m.drawn = true; },
+  sweep(){
+    // header, welcome and pull-to-refresh logos: the planet SVG becomes the mark, keeping its classes so sizes and spins still apply
+    document.querySelectorAll("svg.ffum").forEach(svg => { const b = svg.getBoundingClientRect(), S = Math.round(b.width || +svg.getAttribute("width") || 34) || 34;
+      const cv = this.mk(S, false, svg.getAttribute("class")); cv.style.width = cv.style.height = ""; if(svg.getAttribute("width")) cv.style.setProperty("--mk", svg.getAttribute("width") + "px");
+      svg.replaceWith(cv); this.ro.observe(cv); });
+    document.querySelectorAll("#miniOrb:not(.mk2),.miniorb.sm:not(.mk2)").forEach(el => { el.classList.add("mk2"); const sm = el.classList.contains("sm"); el.appendChild(this.mk(sm ? 20 : 40, !sm)); });
+    const ob = $("orbBtn"); if(ob && !ob.classList.contains("mk2")){ ob.classList.add("mk2"); ob.appendChild(this.mk(70, true)); }
+    this.list = this.list.filter(m => m.cv.isConnected);
+    this.list.forEach(m => { if(!m.live && !m.drawn){ const s = Math.round(m.cv.getBoundingClientRect().width); if(!s) return; m.S = s; this.draw(m, 0); } });
+  },
+  loop(now){ requestAnimationFrame(t => this.loop(t)); if(document.hidden) return; ORB2_Q.tick(now);
+    if(now - this.last < 32) return; const dt = Math.min(.1, (now - this.last)/1000); this.last = now;   // small marks: 30fps is plenty
+    for(const m of this.list){ if(m.cv.offsetParent === null) continue;
+      if(!m.drawn){ const s = Math.round(m.cv.getBoundingClientRect().width); if(s){ m.S = s; this.draw(m, 0); } }
+      else if(m.live && !reduceMotion()) this.draw(m, dt); } }
+};
+if(!ORB_CLASSIC){
+  document.documentElement.classList.add("ballv2");
+  const oldInit = ORB.init;
+  ORB.init = function(){ oldInit.call(this); this.P = orb2Build(window.innerWidth < 500 ? 385 : 500); this.raw = 0; };
+  ORB.frame = orb2Frame;
+  let swT = 0; const queue = () => { if(swT) return; swT = requestAnimationFrame(() => { swT = 0; MARKS.sweep(); }); };
+  new MutationObserver(queue).observe(document.body, {childList:true, subtree:true});
+  queue();
+  requestAnimationFrame(t => { MARKS.last = t; MARKS.loop(t); });
+}
 
 SPACE.init();
 ORB.init();
