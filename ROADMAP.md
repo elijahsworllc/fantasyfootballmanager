@@ -301,6 +301,21 @@ Decision: FFU's own market values, built from trades in our users' leagues, repl
 - Data API: `src=index` rows are served by default; the attribution switches to the Index wording when most rows come from it. Developers page updated.
 - Not part of this: the app's own trade values still use market × in-house factor; switching those is a separate step once the API has run on the Index.
 
+## Playoff Prep, part 1: the race (Dec 7, 2026, `src/playoffs.js`, `src/playoffs.css`)
+A dedicated screen for the playoff push, one league at a time (switcher strip in Sleeper's order; arrows or ←/→ to cycle; leagues you're out of fold away at the end).
+- **The race in four tiers:** Clinched a bye, Clinched playoffs, In the hunt, Eliminated. Seeding follows Sleeper: record, points for, points against; division winners first.
+- **Clinched / eliminated are mathematical.** Every way the remaining regular-season games can go is played out (exact up to 18 games, run in slices so the screen never freezes). A tie in wins counts against the team, because points for can still move. Median leagues: each week's median wins are placed in the worst (or best) way for each team. Divisions handled exactly. Longer runs fall back to safe bounds. Verified against a brute force over every result, median split and tiebreak order (`node tools/pomath.js`).
+- **Scenarios for next week:** "Clinches with a win", "Clinches with a win and a loss by X", "Eliminated with a loss and a Y win", bye scenarios for teams already in, and a note when only a points-for tiebreak can keep a team out.
+- **Odds:** 6,000 simulated finishes on the real schedule: playoffs, bye, title, likeliest seed, and what this week's game moves (win vs loss).
+- **Your roster, Sleeper-style:** slot pills, headshots, injury tags, this week's projection, and each player's remaining and playoff-week opponents colored by points allowed to the position (soft top 8, tough bottom 8); a per-position playoff-schedule grade for your starters; first-round bye week greyed out once a bye is clinched. Tap a player for Player check.
+- Rail: Check in stage, "Playoff Prep". Ask bar: "have I clinched", "what do I need to make the playoffs". Deep link `?go=playoffs`.
+- Test: `node tools/playoffs.js <shots>` (late-season mock via `MOCK_LATE=1`: week 13 of 14, a median league, a division league).
+- **Dec 7, later (user's answers):** the league strip shows your playoff % on each league and is sorted by it (clinched byes, clinched spots, then the hunt by odds; eliminated folded at the end; arrows follow the same order).
+- **Live:** your matchup in the hero shows live scores, projected finals and win chance from Live once the week starts (Open Live button); race rows show each team's live score this week (refreshed each minute while games are on). Scenarios are not re-run on live scores (user decision).
+- **Playoffs:** the page stays on your team; the race tab becomes "Live playoff race": this round's bracket games with live scores, still alive, knocked out (from Sleeper's winners bracket). Bye teams see "First-round bye". Mobile tabs: Your team / Playoff race.
+- **Momentum (c):** "Heating up" / "Cooling off" for your roster: last 3 team games vs the rest of the season in this league's scoring: points per game (40%), targets + carries (25%), snap share (20%), playoff schedule (15%); injuries and missed games pull down. Reasons, a 6-game bar spark, a start/sit hint when a bench player is outscoring a fading starter, and ▲/▼ on roster rows. Mock: `MOCK_PO=1` adds a playoffs-started run.
+- Feature order agreed: momentum (done) → trade ideas for the playoff weeks → late-season waiver targets → easy rest-of-season schedule (player-level, by opponent rank vs position; no league-wide ranking).
+
 ## Next up (proposed order)
 1. **Payout spots per league** — read payouts from the league's early chat/description, or a per-league override, so bubble risk means "one spot out of the money."
 2. **Market data beyond your leagues** — FantasyCalc trade database (needs permission for commercial use) or our own crawl of public Sleeper dynasty leagues for comps.

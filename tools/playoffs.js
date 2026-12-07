@@ -1,0 +1,41 @@
+// Playoff Prep check (late-season mock): node tools/playoffs.js <shots dir>
+// Sets MOCK_LATE itself (week 13 of 14, a median league and a division league), opens the screen on a desktop and a phone,
+// cycles leagues, and checks the tiers and the roster render without errors.
+process.env.MOCK_LATE = "1";
+const { chromium } = require("/opt/npm-tools/node_modules/playwright");
+const { route, serveLocal } = require("./mock.js");
+const OUT = process.argv[2] || "/tmp/shots";
+async function run(browser, W, H, tag){
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: W < 600 ? 2 : 1 });
+  const page = await ctx.newPage(); const errs = [];
+  page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errs.push("console: " + m.text()); });
+  page.on("pageerror", e => errs.push("pageerror: " + e.message + "\n" + (e.stack || "").split("\n").slice(0, 4).join("\n")));
+  await ctx.route("**/*", async r => { const url = r.request().url();
+    if (url.startsWith("http://localhost") && !new URL(url).pathname.startsWith("/api/")) return serveLocal(r);
+    const data = route(url); if (data) return r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(data) });
+    if (url.includes("fonts.g")) return r.abort();
+    return r.fulfill({ status: 404, body: "", headers: { "access-control-allow-origin": "*" } }); });
+  await page.goto("http://localhost:8765/index.html?go=playoffs");
+  await page.waitForTimeout(1200);
+  await page.fill("#uname", "jahswor"); await page.click("#connectBtn");
+  await page.waitForSelector(".pohero", { timeout: 30000 });
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: `${OUT}/${tag}-1.png` });
+  await page.screenshot({ path: `${OUT}/${tag}-1full.png`, fullPage: true });
+  const info = await page.evaluate(() => Object.values(PO.L).map(D => D.err ? {err: D.err} : ({lg: D.lg.name, exact: D.R.exact, me: D.status[D.me], tiers: D.status.join(","), po: D.sim.map(s => Math.round(s.po*100)).join(",")})));
+  console.log(tag, JSON.stringify(info, null, 0));
+  const asks = await page.evaluate(() => ["have I clinched", "what do I need to make the playoffs", "who has a bye"].map(q => q + " → " + interpret(q).list[0].label));
+  console.log(tag, "ask bar:", asks.join(" | "));
+  for (const k of [1, 2]) { await page.click(`.polg:nth-child(${k + 1})`); await page.waitForTimeout(900); await page.screenshot({ path: `${OUT}/${tag}-lg${k + 1}.png`, fullPage: W < 600 }); }
+  if (W < 1100) { await page.click('[data-potab="roster"]'); await page.waitForTimeout(500); await page.screenshot({ path: `${OUT}/${tag}-roster.png`, fullPage: true }); }
+  const tiers = await page.$$eval(".ptierh", els => els.map(e => e.textContent.trim()));
+  console.log(tag, "tiers:", tiers.join(" | "));
+  console.log(errs.length ? errs.join("\n") : `${tag}: no errors`);
+  await ctx.close();
+}
+(async () => {
+  const browser = await chromium.launch();
+  await run(browser, 1440, 900, "po-desk");
+  await run(browser, 390, 844, "po-phone");
+  await browser.close();
+})();
