@@ -310,7 +310,11 @@ A dedicated screen for the playoff push, one league at a time (switcher strip in
 - **Your roster, Sleeper-style:** slot pills, headshots, injury tags, this week's projection, and each player's remaining and playoff-week opponents colored by points allowed to the position (soft top 8, tough bottom 8); a per-position playoff-schedule grade for your starters; first-round bye week greyed out once a bye is clinched. Tap a player for Player check.
 - Rail: Check in stage, "Playoff Prep". Ask bar: "have I clinched", "what do I need to make the playoffs". Deep link `?go=playoffs`.
 - Test: `node tools/playoffs.js <shots>` (late-season mock via `MOCK_LATE=1`: week 13 of 14, a median league, a division league).
-- Next (to plan): playoff schedule difficulty by position across the league, late-season waiver targets, momentum risers/fallers, trade ideas for the playoff weeks, live scores in this week's scenarios, bracket view once playoffs start.
+- **Dec 7, later (user's answers):** the league strip shows your playoff % on each league and is sorted by it (clinched byes, clinched spots, then the hunt by odds; eliminated folded at the end; arrows follow the same order).
+- **Live:** your matchup in the hero shows live scores, projected finals and win chance from Live once the week starts (Open Live button); race rows show each team's live score this week (refreshed each minute while games are on). Scenarios are not re-run on live scores (user decision).
+- **Playoffs:** the page stays on your team; the race tab becomes "Live playoff race": this round's bracket games with live scores, still alive, knocked out (from Sleeper's winners bracket). Bye teams see "First-round bye". Mobile tabs: Your team / Playoff race.
+- **Momentum (c):** "Heating up" / "Cooling off" for your roster: last 3 team games vs the rest of the season in this league's scoring: points per game (40%), targets + carries (25%), snap share (20%), playoff schedule (15%); injuries and missed games pull down. Reasons, a 6-game bar spark, a start/sit hint when a bench player is outscoring a fading starter, and ▲/▼ on roster rows. Mock: `MOCK_PO=1` adds a playoffs-started run.
+- Feature order agreed: momentum (done) → trade ideas for the playoff weeks → late-season waiver targets → easy rest-of-season schedule (player-level, by opponent rank vs position; no league-wide ranking).
 
 ## Next up (proposed order)
 1. **Payout spots per league** — read payouts from the league's early chat/description, or a per-league override, so bubble risk means "one spot out of the money."

@@ -1,7 +1,8 @@
 // Deterministic fake Sleeper + FantasyCalc data for exercising the app offline.
 let seed = 42;
 // MOCK_LATE=1: week 13 of 14 regular-season weeks (Playoff Prep): 12 games played, league 2 has a median game, league 3 has divisions
-const LATE = !!(typeof process !== "undefined" && process.env.MOCK_LATE), CUR = LATE ? 13 : 6; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+// MOCK_PO=1 (with MOCK_LATE): week 15, the regular season is over and the playoffs have started (winners bracket, live points)
+const LATE = !!(typeof process !== "undefined" && process.env.MOCK_LATE), POON = LATE && !!process.env.MOCK_PO, CUR = POON ? 15 : LATE ? 13 : 6; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const TEAMS = ["ARI","ATL","BAL","BUF","CAR","CHI","CIN","CLE","DAL","DEN","DET","GB","HOU","IND","JAX","KC","LV","LAC","LAR","MIA","MIN","NE","NO","NYG","NYJ","PHI","PIT","SF","SEA","TB","TEN","WAS"];
 const FIRST = ["Puka","Garrett","Bijan","Jaylen","Rashee","Kyren","Drake","Ladd","Bo","Derrick","Mike","Kenneth","Tyjae","Rome","Jayden","Xavier","Bucky","Dalton","George","Jonathan","Josh","Lamar","Jalen","Joe","CJ","Caleb","Malik","Tee","Zay","Amon","Nico","Brock","Sam","Trey","Breece","Saquon","Jahmyr","Travis","Davante","Cooper"];
 const LAST = ["Nacua","Wilson","Robinson","Waddle","Rice","Williams","London","McConkey","Nix","Henry","Evans","Walker","Spears","Odunze","Reed","Legette","Irving","Kincaid","Kittle","Taylor","Allen","Jackson","Hurts","Burrow","Stroud","Williams2","Nabers","Higgins","Flowers","St. Brown","Collins","Bowers","LaPorta","McBride","Hall","Barkley","Gibbs","Kelce","Adams","Kupp"];
@@ -59,7 +60,7 @@ function rostersFor(lg, li){
     // starters: take one per slot by position order
     const left = mine.slice(); const take = pos => { const j = left.findIndex(id => { const p = ALL.find(x=>x.id===id); return pos.includes(p.pos); }); return j < 0 ? "0" : left.splice(j,1)[0]; };
     const starters = ROSTER_POS.filter(s=>s!=="BN").map(s => take({QB:["QB"],RB:["RB"],WR:["WR"],TE:["TE"],FLEX:["RB","WR","TE"],SUPER_FLEX:["QB","RB","WR","TE"],K:["K"],DEF:["DEF"]}[s]));
-    const G = LATE ? (li === 1 ? 24 : 12) : 5, LW = [[11,10,9,8,8,7,6,6,5,4,3,2],[10,9,9,8,7,7,6,5,5,4,3,2],[9,9,8,8,7,6,6,5,5,4,3,2]];
+    const G = LATE ? (li === 1 ? 24 : 12) + (POON ? (li === 1 ? 4 : 2) : 0) : 5, LW = [[11,10,9,8,8,7,6,6,5,4,3,2],[10,9,9,8,7,7,6,5,5,4,3,2],[9,9,8,8,7,6,6,5,5,4,3,2]];
     const wins = LATE ? Math.round((LW[li % 3][(k + 3*li) % 12]) * (li === 1 ? 2 : 1) - (li === 1 ? k % 3 : 0)) : Math.floor(rnd()*6);
     out.push({roster_id: k+1, owner_id: k === 0 ? ME : "u" + li + "_" + k, players: mine, starters, reserve: [], taxi: [],
       settings: {wins, losses: G - wins, ties: 0, fpts: (LATE ? 1300 + wins*40 : 500) + Math.floor(rnd()*300), fpts_decimal: 0, fpts_against: LATE ? 1500 : 0, waiver_budget_used: Math.floor(rnd()*60), ...(LATE && li === 2 ? {division: 1 + (k % 2)} : {})}});
@@ -75,9 +76,16 @@ function matchups(lid, week){
   return ROSTERS[lid].map((r, i) => { const pp = {};
     if(global.MOCK_LIVE) (r.starters || []).forEach((pid, k) => { const p = pById(pid), ls = p && liveState(p.team, week); pp[pid] = ls ? Math.round(p.pts * ls.f * (0.7 + ((+pid + i) % 7)/10) * 10)/10 : 0; });
     if(global.MOCK_LIVE && r.owner_id === ME && global.MOCK_BUMP) pp[r.starters[0]] = (pp[r.starters[0]] || 0) + global.MOCK_BUMP;
-    const pts = Math.round(Object.values(pp).reduce((a, b) => a + b, 0)*100)/100;
+    let pts = Math.round(Object.values(pp).reduce((a, b) => a + b, 0)*100)/100;
+    if(POON && week === CUR && !pts){ pts = Math.round((70 + ((i*37 + (+lid % 7)*11) % 45))*10)/10; }
     const mid = LATE ? (week % 2 ? Math.floor(i/2) + 1 : 1 + Math.min(i, (i + 3) % 12 === i ? i : 0) % 6) : Math.floor(i/2) + 1;
     return {roster_id: r.roster_id, matchup_id: LATE && week % 2 === 0 ? [1,2,3,1,4,2,5,3,6,4,5,6][i] : mid, starters: r.starters, players: r.players, players_points: pp, points: pts}; });
+}
+// playoffs: seeds 3v6 and 4v5 in round 1, the top two waiting in round 2
+function winnersBracket(lid){
+  const R = ROSTERS[lid].slice().sort((a, b) => b.settings.wins - a.settings.wins || b.settings.fpts - a.settings.fpts), id = k => R[k].roster_id;
+  return [{r: 1, m: 1, t1: id(2), t2: id(5), w: null, l: null}, {r: 1, m: 2, t1: id(3), t2: id(4), w: null, l: null},
+    {r: 2, m: 3, t1: id(0), t2: null, t2_from: {w: 2}}, {r: 2, m: 4, t1: id(1), t2: null, t2_from: {w: 1}}];
 }
 function users(lid, li){ return ROSTERS[lid].map(r => ({user_id: r.owner_id, display_name: r.owner_id === ME ? "jahswor" : "Mgr " + r.roster_id, metadata: {team_name: r.owner_id === ME ? "My Team" : ["Win Now Willie","Rebuild Rangers","Tank Commander","Gridiron Gang","QB Hoarder","Taxi Kings","The Bench Mob","Sunday Funday","Waiver Wolves","Flex Appeal","Hail Marys"][r.roster_id-2]}})); }
 function transactions(lid, week){
@@ -145,6 +153,7 @@ function route(url){
   if((m = p.match(/^\/v1\/league\/(\d+)\/rosters$/))) return ROSTERS[m[1]];
   if((m = p.match(/^\/v1\/league\/(\d+)\/matchups\/(\d+)$/))) return matchups(m[1], +m[2]);
   if((m = p.match(/^\/v1\/league\/(\d+)\/users$/))) return users(m[1]);
+  if((m = p.match(/^\/v1\/league\/(\d+)\/winners_bracket$/))) return POON ? winnersBracket(m[1]) : [];
   if((m = p.match(/^\/v1\/league\/(\d+)\/traded_picks$/))) return [];
   if((m = p.match(/^\/v1\/league\/(\d+)\/transactions\/(\d+)$/))) return transactions(m[1], +m[2]);
   if(p.startsWith("/v1/players/nfl/trending")) return [];
@@ -153,7 +162,15 @@ function route(url){
       const pts = Math.max(0, pl.pts*(0.4 + rnd()*1.2)); o[w] = {week:w, team:pl.team, opponent: g.home===pl.team ? g.away : g.home, is_away_team: g.away===pl.team, date:g.date, stats:{gp:1, pts_ppr:+pts.toFixed(1), rec:Math.round(pts/3), rec_tgt:Math.round(pts/2.4), rec_yd:Math.round(pts*5), rush_att:pl.pos==="RB"?Math.round(pts):0, rush_yd:pl.pos==="RB"?Math.round(pts*4):0, pass_yd:pl.pos==="QB"?Math.round(pts*12):0, pass_td:pl.pos==="QB"?2:0, off_snp:40+Math.round(rnd()*25), tm_off_snp:68}}; }
     return o; }
   if((m = p.match(/^\/stats\/nfl\/\d+\/(\d+)$/))){ const w = +m[1], sch = schedule().filter(z=>z.week===w);
-    return players.filter(pl=>pl.team).map(pl=>{ const g = sch.find(z=>z.home===pl.team || z.away===pl.team); if(!g) return null; return {player_id:pl.id, team:pl.team, opponent: g.home===pl.team ? g.away : g.home, player:{position:pl.pos}, stats:{pts_ppr:+(pl.pts*(0.5+rnd())).toFixed(1)}}; }).filter(Boolean); }
+    return players.filter(pl=>pl.team).map(pl=>{ const g = sch.find(z=>z.home===pl.team || z.away===pl.team); if(!g) return null;
+      if(!LATE) return {player_id:pl.id, team:pl.team, opponent: g.home===pl.team ? g.away : g.home, player:{position:pl.pos}, stats:{pts_ppr:+(pl.pts*(0.5+rnd())).toFixed(1)}};
+      // late-season mock: every player has a role trend (some rising, some fading) in points, snaps and touches
+      const tr = (((+pl.id*13) % 7) - 3)/9, k = Math.max(.15, 1 + tr*(w - 7)/5), pts = Math.max(0, pl.pts*k*(0.75 + rnd()*0.5)), snp = Math.round(Math.max(8, Math.min(70, 44 + tr*(w - 7)*3.2 + rnd()*6)));
+      const st = {gp:1, pts_ppr:+pts.toFixed(1), off_snp:snp, tm_off_snp:70};
+      if(pl.pos === "QB"){ st.pass_yd = Math.round(pts*12); st.pass_td = +(pts/10).toFixed(1); st.pass_att = 34; st.rush_att = 3; }
+      else if(pl.pos === "RB"){ st.rush_yd = Math.round(pts*5); st.rush_att = Math.round(pts); st.rec = +(pts/6).toFixed(1); st.rec_tgt = Math.round(pts/5); }
+      else { st.rec = +(pts/3.2).toFixed(1); st.rec_yd = Math.round(pts*5); st.rec_tgt = Math.round(pts/2.4); }
+      return {player_id:pl.id, team:pl.team, opponent: g.home===pl.team ? g.away : g.home, player:{position:pl.pos}, stats:st}; }).filter(Boolean); }
   return null;
 }
 

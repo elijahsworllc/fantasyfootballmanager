@@ -1978,8 +1978,13 @@ body .top .askbar input::placeholder{color:#8F98BA}
 main:has(> .poshell){max-width:1180px}
 @media (min-width:1100px){body.cc.cc-ready main:has(> .poshell){--nvW:min(1180px,calc(100vw - var(--nvL) - var(--nvR)))}}
 .postrip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px;scroll-snap-type:x proximity;scrollbar-width:thin}
-.polg{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:150px;max-width:210px;padding:10px 13px;border:0;border-radius:14px;text-align:left;cursor:pointer;
+.polg{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:12px;min-width:170px;max-width:250px;padding:10px 13px;border:0;border-radius:14px;text-align:left;cursor:pointer;
   color:var(--ink);background:var(--glass-flat);box-shadow:inset 0 0 0 1px var(--hair-2)}
+.polg .pl{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;flex:1;overflow:hidden}
+.polg .pl small{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.polg .pp{flex:none;display:flex;flex-direction:column;align-items:flex-end;font-style:normal;font-family:var(--display);font-weight:700;font-size:19px;line-height:1;font-variant-numeric:tabular-nums}
+.polg .pp small{font-family:var(--body);font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);margin-top:3px}
+.polg.t-bye .pp{color:var(--t-bye)}.polg.t-in .pp{color:var(--t-in)}.polg.t-alive .pp{color:var(--t-alive)}
 .polg b{font-size:13.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .polg small{font-size:11.5px;color:var(--ink-2);display:flex;align-items:center;gap:6px;white-space:nowrap}
 .polg .dot{width:7px;height:7px;border-radius:50%;background:var(--ink-3);flex:none}
@@ -1999,7 +2004,7 @@ main:has(> .poshell){max-width:1180px}
   .poside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);max-height:calc(100vh - 32px);overflow:auto;scrollbar-width:thin;border-radius:18px}}
 .popane{display:none;min-width:0}.popane.on{display:block}
 /* hero */
-.pohero{position:relative;padding:14px 16px 16px;border-radius:20px;display:flex;flex-direction:column;gap:12px;overflow:hidden;--tc:var(--t-alive)}
+.pohero{container-type:inline-size;position:relative;padding:14px 16px 16px;border-radius:20px;display:flex;flex-direction:column;gap:12px;overflow:hidden;--tc:var(--t-alive)}
 .pohero::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,var(--tc),transparent);opacity:.9}
 .pohero.t-bye{--tc:var(--t-bye)}.pohero.t-in{--tc:var(--t-in)}.pohero.t-out{--tc:var(--t-out)}
 .phtop{display:flex;align-items:center;gap:10px}
@@ -2011,12 +2016,14 @@ main:has(> .poshell){max-width:1180px}
 .phme .t{flex:1;min-width:150px;display:flex;flex-direction:column}.phme .t b{font-size:18px;font-weight:700}.phme .t small{font-size:12.5px;color:var(--ink-2)}
 .ptier{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--tc);
   background:color-mix(in srgb,var(--tc) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 45%,transparent)}
-.pstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px}
+.pstats{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
+@container (max-width:470px){.pstats.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pstats.n5{grid-template-columns:repeat(6,minmax(0,1fr))}.pstats.n5 .pst{grid-column:span 2}.pstats.n5 .pst:nth-child(-n+2){grid-column:span 3}}
 .pst{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:14px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--hair)}
-.pst b{font-family:var(--display);font-weight:700;font-size:24px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pst b{font-family:var(--display);font-weight:700;font-size:clamp(18px,4.6cqi,24px);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pst small{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);text-align:center}
 .pst.hot b{color:var(--tc)}
-@media (max-width:440px){.pstats{grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}.pst b{font-size:21px}}
+
 .poscen{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .poscen li{position:relative;padding:9px 12px 9px 30px;border-radius:12px;background:rgba(160,175,255,.06);font-size:13.5px;line-height:1.4;color:var(--ink-2)}
 .poscen li b{color:var(--ink)}
@@ -2089,6 +2096,54 @@ main:has(> .poshell){max-width:1180px}
   .psec .pwk.hd{flex-basis:100%;margin:0 0 0 94px;justify-content:start}
 }
 @media (prefers-reduced-motion:reduce){.pospin{animation-duration:3s}}
+/* live */
+.lvtag{display:inline-flex;align-items:center;gap:5px;color:var(--ink-2);letter-spacing:.06em}
+.lvtag.on{color:#FF6B85}.lvtag i,.plt i{width:7px;height:7px;border-radius:50%;background:#FF4D6D;box-shadow:0 0 8px #FF4D6D;animation:polv 1.6s ease-in-out infinite}
+@keyframes polv{50%{opacity:.35}}
+.plvs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plv{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--hair)}
+.plv.op{align-items:flex-end;text-align:right}
+.plv small{font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.plv b{font-family:var(--display);font-size:28px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}.plv span{font-family:var(--mono);font-size:11.5px;color:var(--ink-2)}
+.plvf{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--ink-2)}.plvf b{color:var(--ink)}
+.ponext .lvbar{height:5px;border-radius:3px;background:rgba(255,77,109,.25);overflow:hidden}.ponext .lvbar i{display:block;height:100%;background:var(--grad);border-radius:3px}
+.plt{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:11px;color:var(--ink-2)}.plt.up{color:#8BE5AB}.plt.dn{color:#FF9A9D}
+.pbg{display:flex;flex-direction:column;gap:8px;margin:4px 0 6px}
+.pbgame{border-radius:14px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--hair);padding:4px}
+.pbgame.mine{box-shadow:inset 0 0 0 1.5px rgba(155,123,255,.55)}
+.pbs{display:grid;grid-template-columns:20px 30px minmax(0,1fr) auto;align-items:center;gap:9px;padding:6px 8px;border-radius:10px}
+.pbs + .pbs{box-shadow:0 -1px 0 var(--hair)}
+.pbs .seed{font-family:var(--mono);font-size:12px;color:var(--ink-3);text-align:right}
+.pbs b{font-size:13.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbs .pts{font-family:var(--mono);font-size:15px;font-variant-numeric:tabular-nums}
+.pbs.won .pts{color:#8BE5AB}.pbs.lost{opacity:.55}
+/* momentum */
+.pomom{padding:14px 14px 12px;border-radius:18px;display:flex;flex-direction:column;gap:6px;container-type:inline-size}
+.pmcols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@container (max-width:620px){.pmcols{grid-template-columns:1fr}}
+.pmcol{display:flex;flex-direction:column;min-width:0}
+.pmcol h4{margin:4px 2px 4px;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.pmcol h4.up{color:#8BE5AB}.pmcol h4.dn{color:#FF9A9D}.pmcol h4 small{font-family:var(--mono);color:var(--ink-3)}
+.pmrow{width:100%;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:start;padding:9px 4px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;border-radius:12px;cursor:pointer}
+.pmrow + .pmrow{box-shadow:0 -1px 0 var(--hair)}
+@media (hover:hover){.pmrow:hover{background:rgba(160,175,255,.07)}}
+.pmrow .hs.mini{width:34px;height:34px;font-size:30px}
+.pmn{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pmn b{font-size:13.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmn small{font-size:11px;color:var(--ink-3)}
+.pmrole{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 5px;border-radius:5px;background:rgba(160,175,255,.12);color:var(--ink-2);vertical-align:1px}
+.pmwhy{display:flex;flex-direction:column;gap:1px;font-size:11.5px;line-height:1.35;color:var(--ink-2)}
+.pmwhy .g{color:#9FE3B8}.pmwhy .r{color:#FFA7AA}
+.pmr{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.pmsc{font-style:normal;font-family:var(--mono);font-size:12px;font-weight:700;padding:1px 6px;border-radius:6px}
+.pmrow.up .pmsc{background:rgba(76,194,122,.2);color:#8BE5AB}.pmrow.dn .pmsc{background:rgba(242,100,104,.18);color:#FF9A9D}
+.pspark{display:flex;align-items:flex-end;gap:3px;height:26px}
+.pspark i{width:6px;height:calc(var(--h)*26px);border-radius:2px;background:rgba(160,175,255,.35)}
+.pspark i.rc{background:var(--cyan)}.pmrow.dn .pspark i.rc{background:#FF8A8E}.pmrow.up .pspark i.rc{background:#6FE0A0}
+.pspark i.dnp{height:4px;background:rgba(242,100,104,.5)}
+.pmo{font-style:normal;font-size:10px;margin-left:5px;vertical-align:1px}.pmo.up{color:#6FE0A0}.pmo.dn{color:#FF8A8E}
+.pmhint li{font-size:13px}
+.pospin.sm{display:inline-block;width:13px;height:13px;vertical-align:-2px;margin-right:6px}
 </style>
 </head>
 <body>
@@ -9385,7 +9440,7 @@ function poSim(M, n, seed){
 VIEWS.add("playoffs");
 NI.trophy = `<path d="M7.5 4h9v4.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.6a2.9 2.9 0 0 0 3.3 3.9M16.5 6h2.9a2.9 2.9 0 0 1-3.3 3.9"/><path d="M12 13v3.5M8.5 20.5h7l-.8-4h-5.4z"/>`;
 NI.prev = `<path d="M14.5 6l-6 6 6 6"/>`; NI.next = `<path d="M9.5 6l6 6-6 6"/>`;
-const PO = {lid: store.get("poLid", null), tab: store.get("poTab", "race"), L: {}, busy: {}, queued: false, showOut: false, nfl: null, nflP: null};
+const PO = {mu: {}, muBusy: {}, lid: store.get("poLid", null), tab: store.get("poTab", "roster"), L: {}, busy: {}, queued: false, showOut: false, nfl: null, nflP: null};
 const PO_TIER = {bye: {t: "Clinched a bye", s: "Clinched bye", c: "bye"}, in: {t: "Clinched a playoff spot", s: "Clinched playoffs", c: "in"},
   alive: {t: "In the hunt", s: "In the hunt", c: "alive"}, out: {t: "Eliminated", s: "Eliminated", c: "out"}};
 // leagues with a regular season or playoffs going on, in Sleeper's own order
@@ -9435,7 +9490,7 @@ async function poBuild(x){
   let R = poExactInit(M);
   if(R){ while(!poExactStep(R, 8192)) await new Promise(res => setTimeout(res, 0)); } else R = poBounds(M);
   const knocked = new Set(); if(Array.isArray(bracket)) for(const m of bracket) if(m.l != null) knocked.add(idx[m.l]);
-  const D = {lid, lg, x, M, R, teams, weekNums, live, ps, playoffsOn, knocked: playoffsOn && Array.isArray(bracket) ? knocked : null, me: idx[x.mine.roster_id], at: Date.now()};
+  const D = {lid, lg, x, M, R, teams, weekNums, live, ps, playoffsOn, bracket: Array.isArray(bracket) ? bracket : null, idx, knocked: playoffsOn && Array.isArray(bracket) ? knocked : null, me: idx[x.mine.roster_id], at: Date.now()};
   D.status = poStatus(M, R);
   D.sim = poSim(M, weekNums.length ? 6000 : 3000, 17);
   return D;
@@ -9524,16 +9579,26 @@ function poCur(lgs){
 function poAv(t, cls){ const ini = String(t.name || "?").replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "?";
   return `<span class="poav ${cls || ""}" data-i="${esc(ini)}" aria-hidden="true">${t.av ? `<img src="${esc(t.av)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>`; }
 // the switcher: every league in Sleeper's order; leagues you're out of go to the end, folded away
+// your playoff odds in a league (1 once clinched, 0 once out); during the playoffs, still alive in the bracket or not
+function poMine(y){ const D = PO.L[y.lg.league_id]; if(!D || D.err) return null;
+  const s = D.status[D.me], knock = D.knocked && D.knocked.has(D.me);
+  return {D, s: knock ? "out" : s, po: knock || s === "out" ? 0 : s === "bye" || s === "in" ? 1 : D.sim[D.me].po, knock}; }
+// leagues ordered by your playoff odds: clinched byes, clinched spots, then the hunt by odds; eliminated at the end.
+// Leagues still being worked out keep Sleeper's order behind the rest. Ties keep Sleeper's order.
+function poOrdered(){
+  const lgs = poLeagues(), key = y => { const m = poMine(y); if(!m) return 8; return m.s === "bye" ? 0 : m.s === "in" ? 1 : m.s === "out" ? 9 : 2 + (1 - m.po); };
+  return lgs.map((y, i) => [y, key(y), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(z => z[0]);
+}
+// the switcher: one card per league with your playoff %, best odds first; leagues you're out of fold away at the end
 function poStrip(lgs, cur){
-  const meSt = y => { const D = PO.L[y.lg.league_id]; return D && !D.err ? D.status[D.me] : null; };
-  const live = lgs.filter(y => meSt(y) !== "out"), out = lgs.filter(y => meSt(y) === "out");
-  const card = y => { const D = PO.L[y.lg.league_id], s = meSt(y), bb = (y.lg.settings || {}).best_ball === 1;
-    const sim = D && !D.err ? D.sim[D.me] : null, on = y === cur;
-    const line = !D ? "…" : D.err ? "Couldn't load" : D.knocked && D.status[D.me] !== "out" ? (D.knocked.has(D.me) ? "Knocked out" : "Alive in the bracket")
-      : s === "alive" ? `${poPct(sim.po)} playoffs` : s === "in" && D.M.B && D.R.best[D.me] <= D.M.B && D.R.worst[D.me] > D.M.B ? `In · ${poPct(sim.bye)} bye` : PO_TIER[s].s;
-    return `<button class="polg t-${s || "wait"}${on ? " on" : ""}" data-polg="${esc(y.lg.league_id)}"${on ? ' aria-current="true"' : ""}><b>${esc(y.lg.name)}</b><small><i class="dot"></i>${esc(poRec(y.mine))} · ${esc(line)}${bb ? " · best ball" : ""}</small></button>`; };
+  const live = lgs.filter(y => (poMine(y) || {}).s !== "out"), out = lgs.filter(y => (poMine(y) || {}).s === "out");
+  const card = y => { const m = poMine(y), D = m && m.D, s = m ? m.s : null, bb = (y.lg.settings || {}).best_ball === 1, on = y === cur;
+    const line = !PO.L[y.lg.league_id] ? "Working it out…" : !m ? "Couldn't load" : D.playoffsOn ? (m.knock ? "Knocked out" : s === "out" ? "Missed the playoffs" : "Alive in the bracket")
+      : s === "in" && D.M.B && D.R.best[D.me] <= D.M.B ? `Clinched · ${poPct(D.sim[D.me].bye)} bye` : PO_TIER[s].s;
+    const num = !m || D.playoffsOn ? "" : m.po === 1 ? "100%" : m.po === 0 ? "0%" : poPct(m.po);
+    return `<button class="polg t-${s || "wait"}${on ? " on" : ""}" data-polg="${esc(y.lg.league_id)}"${on ? ' aria-current="true"' : ""}><span class="pl"><b>${esc(y.lg.name)}</b><small><i class="dot"></i>${esc(poRec(y.mine))} · ${esc(line)}${bb ? " · best ball" : ""}</small></span>${num ? `<em class="pp">${num}<small>${D.playoffsOn ? "alive" : "playoffs"}</small></em>` : ""}</button>`; };
   const n = lgs.length, loaded = lgs.filter(y => PO.L[y.lg.league_id]).length;
-  return `<div class="postrip" role="list" aria-label="Your leagues">${live.map(card).join("")}${out.length ? (PO.showOut || out.includes(cur) ? out.map(card).join("") : `<button class="polg more" data-poshowout="1"><b>${out.length} eliminated</b><small>Show them</small></button>`) : ""}</div>
+  return `<div class="postrip" role="list" aria-label="Your leagues, best playoff odds first">${live.map(card).join("")}${out.length ? (PO.showOut || out.includes(cur) ? out.map(card).join("") : `<button class="polg more" data-poshowout="1"><span class="pl"><b>${out.length} eliminated</b><small>Show them</small></span></button>`) : ""}</div>
     ${loaded < n ? `<div class="poprog"><span>Working out ${loaded} of ${n} leagues</span><i style="--p:${(loaded/n).toFixed(3)}"></i></div>` : ""}`;
 }
 function poHero(D, lgs){
@@ -9550,29 +9615,82 @@ function poHero(D, lgs){
   if(M.weeks.length){ if(s !== "in" && s !== "bye") stats.push(stat(poPct(sim.po), "Playoffs", s === "alive" ? "hot" : ""));
     if(B && s !== "out") stats.push(stat(s === "bye" ? "Locked" : poPct(sim.bye), "Bye", s === "in" ? "hot" : ""));
     stats.push(stat(range || `#${likely}`, range ? "Seeds possible" : "Likeliest seed")); }
-  if(s !== "out" && !knock) stats.push(stat(poPct(sim.title), "Title odds"));
-  // this week's game and what it's worth
+  if(s !== "out" && !knock && !(D.knocked && D.knocked.size)) stats.push(stat(poPct(sim.title), "Title odds"));
+  // this week's game: live once it has started (from Live), otherwise the preview, and what it's worth
   let wkLine = "";
-  const g = poGameOf(D, x), n = sim.next;
+  const n = sim.next, lv = poLiveRow(D), pg = D.playoffsOn ? poMyGame(D) : null;
+  let swing = "", head = "", body = "";
   if(M.weeks.length && n && M.weeks[0]){ const pair = M.weeks[0].find(p => p.includes(x)), opp = pair ? (pair[0] === x ? pair[1] : pair[0]) : null;
     if(opp != null){ const k = s === "alive" || s === "out" ? ["poW", "poL", "playoff"] : B && s === "in" ? ["byW", "byL", "bye"] : ["tiW", "tiL", "title"];
       const sw = n[k[0]] - n[k[1]];
-      wkLine = `<div class="ponext"><span class="lab">Week ${D.weekNums[0]}${D.live ? " · in progress" : ""}</span>
-        <div class="pvs">${poAv(t, "sm")}<span class="t"><b>vs ${esc(D.teams[opp].name)}</b><small>${esc(D.teams[opp].rec)} · ${poPct(n.win)} to win${D.live ? " (from projections; live scores aren't counted yet)" : ""}</small></span>${poAv(D.teams[opp], "sm")}</div>
-        ${s !== "out" && Math.abs(sw) >= .005 ? `<div class="pswing"><span>Win: <b>${poPct(n[k[0]])}</b> ${k[2]}</span><span>Loss: <b>${poPct(n[k[1]])}</b> ${k[2]}</span><span class="sw">This one game moves your ${k[2]} odds by <b>${Math.round(sw*100)}%</b></span></div>` : ""}</div>`; } }
+      head = `Week ${D.weekNums[0]}`;
+      body = `<div class="pvs">${poAv(t, "sm")}<span class="t"><b>vs ${esc(D.teams[opp].name)}</b><small>${esc(D.teams[opp].rec)} · ${poPct(n.win)} to win by projection</small></span>${poAv(D.teams[opp], "sm")}</div>`;
+      if(s !== "out" && Math.abs(sw) >= .005) swing = `<div class="pswing"><span>Win: <b>${poPct(n[k[0]])}</b> ${k[2]}</span><span>Loss: <b>${poPct(n[k[1]])}</b> ${k[2]}</span><span class="sw">This one game moves your ${k[2]} odds by <b>${Math.round(sw*100)}%</b></span></div>`; } }
+  else if(pg){ head = `Playoffs · round ${pg.round}`; body = pg.opp != null ? `<div class="pvs">${poAv(t, "sm")}<span class="t"><b>vs ${esc(D.teams[pg.opp].name)}</b><small>#${pg.oppSeed} seed · ${esc(D.teams[pg.opp].rec)}</small></span>${poAv(D.teams[pg.opp], "sm")}</div>` : `<div class="pvs"><span class="t"><b>${pg.bye ? "First-round bye" : "Waiting on the bracket"}</b></span></div>`; }
+  if(lv && !(pg && pg.opp == null)){ head = (head || `Week ${S.week}`) + ` · <span class="lvtag${LIVE.anyLive ? " on" : ""}">${LIVE.anyLive ? "<i></i>Live" : lv.left ? "In progress" : "Final"}</span>`; body = poLiveHTML(lv); }
+  if(head) wkLine = `<div class="ponext"><span class="lab">${head}</span>${body}${swing}</div>`;
   const scen = poScen(D, x, false);
   return `<section class="pohero glass t-${tier.c}">
     <div class="phtop"><button class="ghost sm icon" data-polg="${esc(prev.lg.league_id)}" aria-label="Previous league">${svgI("prev", 16)}</button>
       <span class="phlg"><b>${esc(D.lg.name)}</b><small>${esc(wkTxt)}</small></span>
       <button class="ghost sm icon" data-polg="${esc(next.lg.league_id)}" aria-label="Next league">${svgI("next", 16)}</button></div>
     <div class="phme">${poAv(t, "lg")}<span class="t"><b>${esc(t.name)}</b><small>${esc(t.rec)} · ${poPF(M.pf[x])} PF${M.median ? " · median league" : ""}${M.D ? " · divisions" : ""}</small></span><span class="ptier">${svgI("trophy", 15)} ${esc(tier.t)}</span></div>
-    <div class="pstats" style="--n:${stats.length}">${stats.join("")}</div>
+    <div class="pstats n${stats.length}" style="--n:${stats.length}">${stats.join("")}</div>
     ${scen.length ? `<ul class="poscen">${scen.map(l => `<li>${l}</li>`).join("")}</ul>` : ""}
     ${wkLine}
   </section>`;
 }
+/* ---------- live ---------- */
+// your matchup in this league from Live (scores from Sleeper, game clocks from ESPN), once the week has started
+function poLiveRow(D){ const d = typeof LIVE !== "undefined" && LIVE.data; if(!d || d.week !== S.week) return null;
+  const r = d.rows.find(z => z.lid === D.lid); return r && (r.me.pts > 0 || r.me.live > 0 || (r.opp && (r.opp.pts > 0 || r.opp.live > 0))) ? r : null; }
+function poLiveHTML(r){
+  const A = r.me, B = r.opp, p = r.win, pc = p == null ? null : Math.round(p*100);
+  const side = (nm, X, cls) => `<div class="plv ${cls}"><small>${esc(nm)}</small><b>${X.pts.toFixed(1)}</b><span>${r.left ? "proj " + X.fin.toFixed(1) : "final"}</span></div>`;
+  return `<div class="plvs">${side("You", A, "me")}${B ? side(B.name, B, "op") : `<div class="plv op"><small>No opponent</small></div>`}</div>
+    ${pc != null ? `<div class="lvbar" role="img" aria-label="${pc}% chance to win"><i style="width:${pc}%"></i></div>` : ""}
+    <div class="plvf"><span>${pc != null ? (r.left ? `<b>${pc}%</b> to win` : p >= .5 ? "<b>Won</b>" : "<b>Lost</b>") : ""}${A.live ? ` · ${A.live} playing` : ""}${A.yet ? ` · ${A.yet} to play` : ""}</span><button class="ghost sm" data-go="live">Open Live</button></div>`;
+}
+// this week's scores for every team in the open league (refreshed each minute while games are on)
+function poMu(D){
+  const lid = D.lid, c = PO.mu[lid], stale = !c || (LIVE.anyLive && Date.now() - c.at > 55e3);
+  if(stale && !PO.muBusy[lid]){ PO.muBusy[lid] = true;
+    getJSON(`/v1/league/${lid}/matchups/${S.week}`, {cache: "network"}).then(arr => { const pts = {}, mid = {};
+      for(const m of arr || []){ pts[m.roster_id] = m.points || 0; mid[m.roster_id] = m.matchup_id; }
+      PO.mu[lid] = {at: Date.now(), pts, mid, any: Object.values(pts).some(v => v > 0)}; }).catch(() => { PO.mu[lid] = {at: Date.now(), pts: {}, mid: {}, any: false}; })
+      .finally(() => { PO.muBusy[lid] = false; if(S.view === "playoffs" && PO.lid === lid) render(); }); }
+  return c && c.any ? c : null;
+}
+function poLiveTxt(D, j, mu){ if(!mu) return ""; const rid = D.teams[j].rid, mid = mu.mid[rid]; if(mid == null) return "";
+  const o = Object.keys(mu.mid).find(k => mu.mid[k] === mid && +k !== rid); if(o == null) return "";
+  const a = mu.pts[rid] || 0, b = mu.pts[o] || 0, oi = D.idx[o];
+  return `<span class="plt ${a > b ? "up" : a < b ? "dn" : ""}">${LIVE.anyLive ? "<i></i>" : ""}${a.toFixed(1)}–${b.toFixed(1)} vs ${esc(oi != null ? D.teams[oi].name : "")}</span>`; }
+// once the playoffs start: your game in the bracket
+function poRound(D){ return Math.max(1, (S.week || D.ps) - D.ps + 1); }
+function poMyGame(D){ const br = D.bracket; if(!br) return null; const rr = poRound(D), rid = D.teams[D.me].rid;
+  const g = br.find(m => m.r === rr && (m.t1 === rid || m.t2 === rid) && (!m.p || m.p === 1));
+  const seedOf = r => D.M.stand.indexOf(D.idx[r]) + 1;
+  if(!g){ const later = br.some(m => m.r > rr && (m.t1 === rid || m.t2 === rid)), inR1 = br.some(m => m.r === 1 && (m.t1 === rid || m.t2 === rid));
+    return {round: rr, opp: null, bye: rr === 1 && !inR1 && D.M.stand.indexOf(D.me) < D.M.B || later}; }
+  const o = g.t1 === rid ? g.t2 : g.t1; return {round: rr, opp: o != null ? D.idx[o] : null, oppSeed: o != null ? seedOf(o) : null, g}; }
+// the live playoff race once the playoffs start: this round's games with live scores, then who's alive and who's out
+function poBracket(D){
+  const br = D.bracket || [], rr = poRound(D), mu = poMu(D), M = D.M, seed = i => M.stand.indexOf(i) + 1;
+  const games = br.filter(m => m.r === rr && (!m.p || m.p === 1) && m.t1 != null && m.t2 != null);
+  const side = (rid, g) => { const i = D.idx[rid]; if(i == null) return ""; const t = D.teams[i], pts = mu ? mu.pts[rid] : null, won = g.w === rid, lost = g.l === rid;
+    return `<div class="pbs${i === D.me ? " me" : ""}${won ? " won" : lost ? " lost" : ""}"><span class="seed">${seed(i)}</span>${poAv(t, "sm")}<b>${esc(t.name)}${i === D.me ? ` <em class="you">You</em>` : ""}</b><span class="pts">${pts != null ? pts.toFixed(1) : ""}</span></div>`; };
+  const alive = M.stand.filter(i => i < M.N && M.stand.indexOf(i) < M.P && !(D.knocked && D.knocked.has(i))), out = M.stand.filter(i => M.stand.indexOf(i) < M.P && D.knocked && D.knocked.has(i));
+  const rows = list => list.map(i => `<div class="porow t-${D.knocked.has(i) ? "out" : "in"}${i === D.me ? " me" : ""}"><span class="seed">${seed(i)}</span>${poAv(D.teams[i])}<span class="t"><b>${esc(D.teams[i].name)}${i === D.me ? ` <em class="you">You</em>` : ""}</b><small>${esc(D.teams[i].rec)} · ${poPF(M.pf[i])} PF</small></span><span class="odds"></span></div>`).join("");
+  return `<section class="porace glass"><div class="prh"><span class="lab">Live playoff race</span><small>Round ${rr} · week ${S.week}${mu && LIVE.anyLive ? ` · <span class="lvtag on"><i></i>Live</span>` : ""}</small></div>
+    ${games.length ? `<div class="pbg">${games.map(g => `<div class="pbgame${g.t1 === D.teams[D.me].rid || g.t2 === D.teams[D.me].rid ? " mine" : ""}">${side(g.t1, g)}${side(g.t2, g)}</div>`).join("")}</div>` : `<p class="pnone">This round's games aren't set yet.</p>`}
+    <div class="ptierh t-in"><span>Still alive</span><small>${alive.length}</small></div>${rows(alive)}
+    ${out.length ? `<div class="ptierh t-out"><span>Knocked out</span><small>${out.length}</small></div>${rows(out)}` : ""}
+    <p class="pnote">Scores from Sleeper${LIVE.anyLive ? ", refreshed every minute while games are on" : ""}. Seeds are the final regular-season standings.</p></section>`;
+}
 // the race: four tiers, Sleeper's seeding inside each
 function poRace(D){
+  if(D.playoffsOn && D.bracket) return poBracket(D);
+  const mu = D.weekNums[0] === S.week ? poMu(D) : null;
   const M = D.M, R = D.R, order = M.stand, P = M.P, B = M.B, fin = !M.weeks.length;
   const tiers = [["bye", B ? "Clinched a bye" : null], ["in", "Clinched playoffs"], ["alive", "In the hunt"], ["out", "Eliminated"]].filter(t => t[1]);
   const lineW = M.w[order[P - 1]], nextW = order[P] != null ? M.w[order[P]] : null;
@@ -9583,8 +9701,8 @@ function poRace(D){
     if(!fin && (s === "alive" || s === "out")){ const inNow = seed <= P, d = inNow ? (nextW == null ? null : M.w[j] - nextW) : lineW - M.w[j];
       gb = d == null ? "" : inNow ? (d > 0 ? `up ${d} on #${P + 1}` : `tied with #${P + 1}, ahead on points`) : (d > 0 ? `${d} back of #${P}` : `tied with #${P}, behind on points`); }
     const sc = poScen(D, j, true), rng = R.exact && !fin && s !== "out" ? `seeds ${R.best[j]}${Math.min(R.worst[j], M.N) > R.best[j] ? "–" + Math.min(R.worst[j], M.N) : ""}` : "";
-    const sub = [t.rec, poPF(M.pf[j]) + " PF", gb, rng].filter(Boolean).join(" · ");
-    return `<div class="porow t-${s}${me ? " me" : ""}${knock ? " knock" : ""}"><span class="seed">${seed}</span>${poAv(t)}<span class="t"><b>${esc(t.name)}${me ? ` <em class="you">You</em>` : ""}</b><small>${esc(sub)}</small>${sc ? `<span class="sc">${esc(sc)}</span>` : ""}</span>
+    const sub = [t.rec, poPF(M.pf[j]) + " PF", gb, rng].filter(Boolean).join(" · "), lt = poLiveTxt(D, j, mu);
+    return `<div class="porow t-${s}${me ? " me" : ""}${knock ? " knock" : ""}"><span class="seed">${seed}</span>${poAv(t)}<span class="t"><b>${esc(t.name)}${me ? ` <em class="you">You</em>` : ""}</b><small>${esc(sub)}</small>${lt}${sc ? `<span class="sc">${esc(sc)}</span>` : ""}</span>
       <span class="odds"><b>${odds[0]}</b><small>${odds[1]}</small></span>${s === "alive" ? `<i class="pbar" style="--p:${sim.po.toFixed(3)}"></i>` : ""}</div>`; };
   let h = `<section class="porace glass"><div class="prh"><span class="lab">Playoff race</span><small>${P} make it${B ? `, top ${B} get a bye` : ""}${M.D ? ` · ${M.D} divisions` : ""}${M.median ? " · median wins count" : ""}</small></div>`;
   for(const [k, label] of tiers){ const list = order.filter(j => D.status[j] === k || (k === "in" && !B && D.status[j] === "bye"));
@@ -9621,7 +9739,7 @@ function poPRow(D, pid, slot, cols){
   const tag = f.status ? (typeof INJ_TAG !== "undefined" && INJ_TAG[f.status]) || f.status : "", bad = f.status && f.status !== "Questionable";
   const wk = f.reason ? f.reason : oppText(f);
   return `<button class="prow" data-pcpick-open="${esc(pid)}"><span class="pslot s-${esc(sl)}">${esc(lab)}</span>${headshot(pid, "mini")}
-    <span class="pn"><b>${esc(f.full)}${tag ? ` <em class="ptag ${bad ? "bad" : "q"}">${esc(tag)}</em>` : ""}</b><small>${esc(f.pos)}${f.team ? " · " + esc(f.team) : ""} · <span class="${f.reason ? "bad" : ""}">${esc(wk)}</span></small></span>
+    <span class="pn"><b>${esc(f.full)}${tag ? ` <em class="ptag ${bad ? "bad" : "q"}">${esc(tag)}</em>` : ""}${PO.mom ? poArrow(poMom(pid, D)) : ""}</b><small>${esc(f.pos)}${f.team ? " · " + esc(f.team) : ""} · <span class="${f.reason ? "bad" : ""}">${esc(wk)}</span></small></span>
     <span class="pwk" style="--c:${cols.length}">${cols.map(c => poChip(f, c)).join("")}</span><span class="pproj">${f.eff > 0 ? fmt(f.eff) : "–"}</span></button>`;
 }
 function poRoster(D){
@@ -9642,18 +9760,98 @@ function poRoster(D){
       for(const c of poC){ const g = PO.nfl[f.team] && PO.nfl[f.team][c.w]; const k = g && poDef(g.opp, P); if(k) ranks.push(k); } }
     if(!ranks.length) continue; const avg = ranks.reduce((a, b) => a + b, 0)/ranks.length, tone = avg <= 12 ? "soft" : avg >= 21 ? "tough" : "mid";
     out.push(`<div class="pout ${tone}" title="Your ${P} starters face defenses that rank ${avg.toFixed(1)} on average (1 = gives up the most points to ${P}s)"><b>${P}</b><span>${tone === "soft" ? "Soft" : tone === "tough" ? "Tough" : "Neutral"}</span><small>avg ${ord(Math.round(avg))}</small></div>`); }
-  return `<section class="poroster glass"><div class="prh"><span class="lab">Your roster</span><small>${esc(ro && D.teams[D.me].name)} · ${fmt(total)} projected this week</small></div>
+  return poMomCard(D, starters, bench) + `<section class="poroster glass"><div class="prh"><span class="lab">Your roster</span><small>${esc(ro && D.teams[D.me].name)} · ${fmt(total)} projected this week</small></div>
     ${out.length ? `<div class="pouts"><span class="lab">Playoff schedule for your starters${poC.length ? `, weeks ${poC[0].w}–${poC[poC.length - 1].w}` : ""}</span><div class="pocells">${out.join("")}</div></div>` : ""}
     ${sec("Starters", starters, (p, k) => slots[k])}${sec("Bench", bench, () => "BN")}${sec("Injured reserve", [...res], () => "IR")}${sec("Taxi", [...tx], () => "TX")}
     <p class="pnote">Opponents after this week are colored by how many points that defense has given up to the position this season: <span class="pm soft">soft</span> top 8, <span class="pm tough">tough</span> bottom 8.${cols.some(c => c.bye) ? " You've clinched a bye, so the first playoff week is greyed out." : ""}</p></section>`;
 }
 
+
+/* ---------- momentum: who on your team is heating up or cooling off ----------
+   Last three team games against the rest of the season, scored with this league's settings: points per game,
+   playing time (snap share), opportunity (targets + carries) and target share, plus injuries, missed games
+   and the playoff schedule (how many points those defenses give up to his position). QB, RB, WR, TE. */
+function poMomLoad(){
+  if(PO.momP) return PO.momP;
+  return PO.momP = (typeof weekStats === "function" ? weekStats() : Promise.resolve([])).then(weeks => { const by = {}, tt = {};
+    const tm = r => r.team || (r.player && r.player.team);
+    weeks.forEach((rows, wi) => { if(!Array.isArray(rows)) return; const w = wi + 1;
+      for(const r of rows){ const s = r.stats || {}, t = tm(r); if(t && s.rec_tgt) tt[t + "|" + w] = (tt[t + "|" + w] || 0) + s.rec_tgt; }
+      for(const r of rows){ const s = r.stats || {}; if(!(s.gp > 0) && !s.off_snp) continue; const t = tm(r);
+        (by[r.player_id] ||= {})[w] = {s, tt: t ? tt[t + "|" + w] || 0 : 0}; } });
+    PO.mom = {by, last: weeks.length}; for(const D of Object.values(PO.L)) if(D) D.momC = null;
+    if(S.view === "playoffs") render();
+  }).catch(() => { PO.mom = {by: {}, last: 0}; });
+}
+function poMom(pid, D){ const c = D.momC ||= {}; if(!(pid in c)) c[pid] = PO.mom ? poMomCalc(pid, D) : null; return c[pid]; }
+function poMomCalc(pid, D){
+  const f = pinfo(pid, D.lg); if(!f || !["QB", "RB", "WR", "TE"].includes(f.pos)) return null;
+  const e = PO.mom.by[pid], last = PO.mom.last, sc = D.lg.scoring_settings || {}; if(last < 4) return null;
+  // his team's games so far: a bye never counts against anyone
+  const nfl = PO.nfl || {}, tw = [];
+  for(let w = 1; w <= last; w++) if((f.team && nfl[f.team] && nfl[f.team][w]) || (e && e[w])) tw.push(w);
+  const game = w => e && e[w] && (e[w].s.gp > 0 || e[w].s.off_snp > 0) ? e[w] : null;
+  const avg = a => a.length ? a.reduce((p, q) => p + q, 0)/a.length : null;
+  const agg = ws => { const g = ws.map(game).filter(Boolean);
+    return {n: g.length, ppg: avg(g.map(x => leagueScore(x.s, sc, f.pos))), opp: avg(g.map(x => (x.s.rec_tgt || 0) + (x.s.rush_att || 0))),
+      snap: avg(g.filter(x => x.s.tm_off_snp).map(x => x.s.off_snp/x.s.tm_off_snp)), ts: avg(g.filter(x => x.tt).map(x => (x.s.rec_tgt || 0)/x.tt))}; };
+  const recent = tw.slice(-3), A = agg(recent), B = agg(tw.slice(0, -3));
+  if(!A.n && !B.n) return null;
+  const weekly = tw.slice(-6).map(w => { const x = game(w); return {w, pts: x ? leagueScore(x.s, sc, f.pos) : null}; });
+  const missed = recent.filter(w => !game(w)).length;
+  const poW = (D.cols ||= poCols(D)).filter(c => c.po && !c.bye).map(c => c.w), ranks = [];
+  for(const w of poW){ const g = f.team && nfl[f.team] && nfl[f.team][w], r = g && poDef(g.opp, f.pos); if(r) ranks.push(r); }
+  const sch = avg(ranks), inj = f.status && !/^Questionable$/i.test(f.status) ? f.status : null;
+  const cl = v => Math.max(-1, Math.min(1, v)), parts = [], why = [], sg = v => (v > 0 ? "+" : "−") + Math.abs(v);
+  if(A.n && B.n >= 2){
+    parts.push([.4, cl((A.ppg - B.ppg)/Math.max(B.ppg, 6))]); why.push({k: "pts", t: `${A.ppg.toFixed(1)} pts/g last ${A.n} (was ${B.ppg.toFixed(1)})`, v: A.ppg - B.ppg});
+    if(f.pos !== "QB" && B.opp != null){ parts.push([.25, cl((A.opp - B.opp)/Math.max(B.opp, 4))]); const d = Math.round((A.opp - B.opp)*10)/10;
+      if(Math.abs(d) >= 1.5) why.push({k: "opp", t: `${A.opp.toFixed(1)} targets + carries/g (${sg(d)})`, v: d}); }
+    if(A.snap != null && B.snap != null){ parts.push([.2, cl((A.snap - B.snap)/.2)]); const d = Math.round((A.snap - B.snap)*100);
+      if(Math.abs(d) >= 5) why.push({k: "snap", t: `snaps ${Math.round(A.snap*100)}% (${sg(d)})`, v: d}); }
+    if((f.pos === "WR" || f.pos === "TE") && A.ts != null && B.ts != null){ const d = Math.round((A.ts - B.ts)*100); if(Math.abs(d) >= 4) why.push({k: "ts", t: `target share ${Math.round(A.ts*100)}% (${sg(d)})`, v: d}); }
+  } else if(A.n && !B.n) why.push({k: "new", t: `new role: ${A.ppg.toFixed(1)} pts/g in ${A.n} game${A.n > 1 ? "s" : ""}`, v: 1});
+  if(sch != null){ parts.push([.15, cl((16.5 - sch)/12)]); if(sch <= 12 || sch >= 21) why.push({k: "sch", t: `playoff matchups ${sch <= 12 ? "soft" : "tough"} (avg ${ord(Math.round(sch))} vs ${f.pos}s)`, v: 16.5 - sch}); }
+  let m = parts.length ? parts.reduce((t, [w, v]) => t + w*v, 0)/parts.reduce((t, [w]) => t + w, 0) : 0;
+  if(missed >= 2){ m -= .25; why.unshift({k: "miss", t: `missed ${missed} of his last 3 games`, v: -1}); }
+  if(inj){ m = Math.min(m, -.5); why.unshift({k: "inj", t: `${inj}${f.injury ? " (" + f.injury + ")" : ""}`, v: -1}); }
+  m = Math.max(-1, Math.min(1, m));
+  return {pid, f, m, tone: m >= .15 ? "up" : m <= -.15 ? "dn" : "flat", A, B, weekly, sch, missed, inj, why};
+}
+function poSpark(mo){
+  const ws = mo.weekly, max = Math.max(10, ...ws.map(x => x.pts || 0));
+  return `<span class="pspark" role="img" aria-label="Points in his last ${ws.length} games: ${ws.map(x => x.pts == null ? "did not play" : x.pts.toFixed(1)).join(", ")}">${ws.map((x, i) =>
+    x.pts == null ? `<i class="dnp" title="Week ${x.w}: did not play"></i>` : `<i class="${i >= ws.length - 3 ? "rc" : ""}" style="--h:${Math.max(.06, x.pts/max).toFixed(3)}" title="Week ${x.w}: ${x.pts.toFixed(1)}"></i>`).join("")}</span>`;
+}
+const poArrow = mo => !mo || mo.tone === "flat" ? "" : `<i class="pmo ${mo.tone}" title="${mo.tone === "up" ? "Heating up" : "Cooling off"}: ${esc(mo.why.slice(0, 2).map(w => w.t).join("; "))}">${mo.tone === "up" ? "▲" : "▼"}</i>`;
+function poMomCard(D, starters, bench){
+  if(!PO.mom){ poMomLoad(); return `<section class="pomom glass"><div class="prh"><span class="lab">Momentum</span></div><p class="pnone"><span class="pospin sm" aria-hidden="true"></span> Reading every game so far…</p></section>`; }
+  if(PO.mom.last < 4) return "";
+  const st = new Set(starters), all = starters.concat(bench).filter(p => p && p !== "0").map(p => poMom(p, D)).filter(Boolean);
+  const up = all.filter(x => x.tone === "up").sort((a, b) => b.m - a.m).slice(0, 4), dn = all.filter(x => x.tone === "dn").sort((a, b) => a.m - b.m).slice(0, 4);
+  const row = x => `<button class="pmrow ${x.tone}" data-pcpick-open="${esc(x.pid)}">${headshot(x.pid, "mini")}<span class="pmn"><b>${esc(x.f.full)} <em class="pmrole">${st.has(x.pid) ? "Starter" : "Bench"}</em></b>
+      <small>${esc(x.f.pos)}${x.f.team ? " · " + esc(x.f.team) : ""}</small><span class="pmwhy">${x.why.slice(0, 3).map(w => `<span class="${w.v > 0 ? "g" : w.v < 0 ? "r" : ""}">${esc(w.t)}</span>`).join("")}</span></span>
+      <span class="pmr">${poSpark(x)}<em class="pmsc">${x.m > 0 ? "+" : "−"}${Math.round(Math.abs(x.m)*100)}</em></span></button>`;
+  // a fading starter with a hotter bench player at the same position: worth a look for this week's lineup
+  const hints = [];
+  for(const d of dn){ if(!st.has(d.pid)) continue;
+    const alt = all.filter(u => !st.has(u.pid) && u.f.pos === d.f.pos && u.tone === "up" && !u.inj && u.A.ppg != null && d.A.ppg != null && u.A.ppg > d.A.ppg).sort((a, b) => b.A.ppg - a.A.ppg)[0];
+    if(alt) hints.push(`<b>${esc(alt.f.full)}</b> (${alt.A.ppg.toFixed(1)} pts/g lately) is outscoring your starter <b>${esc(d.f.full)}</b> (${d.A.ppg.toFixed(1)}). Worth a look before kickoff.`); }
+  if(!up.length && !dn.length) return `<section class="pomom glass"><div class="prh"><span class="lab">Momentum</span><small>last 3 games vs the rest of the season</small></div><p class="pnone">Nobody on your roster is trending hard either way.</p></section>`;
+  return `<section class="pomom glass"><div class="prh"><span class="lab">Momentum</span><small>last 3 games vs the rest of the season, in this league's scoring</small></div>
+    ${hints.length ? `<ul class="poscen pmhint">${hints.slice(0, 2).map(h => `<li>${h}</li>`).join("")}</ul>` : ""}
+    <div class="pmcols"><div class="pmcol"><h4 class="up">▲ Heating up <small>${up.length}</small></h4>${up.length ? up.map(row).join("") : `<p class="pnone">Nobody yet</p>`}</div>
+    <div class="pmcol"><h4 class="dn">▼ Cooling off <small>${dn.length}</small></h4>${dn.length ? dn.map(row).join("") : `<p class="pnone">Nobody</p>`}</div></div>
+    <p class="pnote">Score: points per game (40%), targets + carries (25%), snap share (20%) and the playoff schedule (15%), last 3 team games against the rest of the season. Injuries and missed games pull a player down. Bars: his last 6 games, the last 3 highlighted.</p></section>`;
+}
+
 /* ---------- the page ---------- */
 function viewPlayoffs(){
-  const lgs = poLeagues();
+  const lgs = poOrdered();
   let h = `<section class="pagehead">${backBtn("home", "Home")}<h1 class="h1">Playoff Prep</h1><div class="sub">One league at a time: who has clinched, what this week decides, and your roster against the playoff schedule.</div></section>`;
   if(!lgs.length) return h + `<div class="glass ccempty">None of your leagues has a season in progress.</div>`;
   const x = poCur(lgs); poEnsure(x, lgs);
+  if(typeof liveRefresh === "function" && !LIVE.busy && Date.now() - (PO.liveAsk || 0) > 5*60e3 && (!LIVE.data || Date.now() - LIVE.at > 5*60e3)){ PO.liveAsk = Date.now(); setTimeout(() => liveRefresh(), 0); }
   h += poStrip(lgs, x);
   const D = PO.L[x.lg.league_id];
   if(!D) return h + `<div class="glass poload"><span class="pospin" aria-hidden="true"></span>Playing out every remaining game in ${esc(x.lg.name)}…</div>`;
@@ -9661,7 +9859,7 @@ function viewPlayoffs(){
   const tab = PO.tab === "roster" ? "roster" : "race";
   setTimeout(() => { const on = document.querySelector(".polg.on"); if(on && on.scrollIntoView) on.scrollIntoView({block: "nearest", inline: "nearest"}); }, 0);
   return h + `<div class="poshell"><div class="pomain">${poHero(D, lgs)}
-    <div class="seg sm potabs" style="--n:2;--i:${tab === "race" ? 0 : 1}" role="tablist" aria-label="Show"><i></i><button role="tab" data-potab="race" aria-selected="${tab === "race"}">Playoff race</button><button role="tab" data-potab="roster" aria-selected="${tab === "roster"}">Your roster</button></div>
+    <div class="seg sm potabs" style="--n:2;--i:${tab === "race" ? 1 : 0}" role="tablist" aria-label="Show"><i></i><button role="tab" data-potab="roster" aria-selected="${tab === "roster"}">Your team</button><button role="tab" data-potab="race" aria-selected="${tab === "race"}">${D.playoffsOn ? "Live playoff race" : "Playoff race"}</button></div>
     <div class="popane${tab === "roster" ? " on" : ""}">${poRoster(D)}</div></div>
     <aside class="poside popane${tab === "race" ? " on" : ""}">${poRace(D)}</aside></div>`;
 }
@@ -9677,7 +9875,7 @@ document.addEventListener("click", e => {
 document.addEventListener("keydown", e => {
   if(S.view !== "playoffs" || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test((e.target.tagName || ""))) return;
   if(e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-  const lgs = poLeagues(), i = lgs.findIndex(y => y.lg.league_id === PO.lid); if(i < 0) return;
+  const lgs = poOrdered(), i = lgs.findIndex(y => y.lg.league_id === PO.lid); if(i < 0) return;
   poPick(lgs[(i + (e.key === "ArrowRight" ? 1 : -1) + lgs.length) % lgs.length].lg.league_id); e.preventDefault();
 });
 
