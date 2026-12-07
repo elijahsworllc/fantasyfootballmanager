@@ -15,6 +15,7 @@
 - `ui13.js`: Trade Optimizer v3 (FFU Index pricing, season sim per league, offers that lean your way, market panel)
 - `ui14.js`: hologram header: High priority red alert, mission feed, fly-bys
 - `ui15.js`: Week Path home (five weekly stages, Today's games, how-to popups, tour) and Matchup Preview
+- `playoffs.js` + `playoffs.css`: Playoff Prep (clinch math, scenarios, playoff odds, roster vs the playoff schedule); math checks in `tools/pomath.js`, screen test in `tools/playoffs.js`
 - `weather.js`: game weather (NWS forecast) and the projection multiplier it applies
 - `leagues.js`: Your leagues panel on Home (lanes, sorts, first move and trade capital for teams in the middle)
 - `nav.js` + `nav.css`: navigation rail V5 (wide / slim, Right now, the five week stages, leagues that need you); `nav.css` is added to the head's styles by `assemble.py`

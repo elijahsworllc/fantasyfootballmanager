@@ -1,5 +1,7 @@
 // Deterministic fake Sleeper + FantasyCalc data for exercising the app offline.
-let seed = 42; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+let seed = 42;
+// MOCK_LATE=1: week 13 of 14 regular-season weeks (Playoff Prep): 12 games played, league 2 has a median game, league 3 has divisions
+const LATE = !!(typeof process !== "undefined" && process.env.MOCK_LATE), CUR = LATE ? 13 : 6; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const TEAMS = ["ARI","ATL","BAL","BUF","CAR","CHI","CIN","CLE","DAL","DEN","DET","GB","HOU","IND","JAX","KC","LV","LAC","LAR","MIA","MIN","NE","NO","NYG","NYJ","PHI","PIT","SF","SEA","TB","TEN","WAS"];
 const FIRST = ["Puka","Garrett","Bijan","Jaylen","Rashee","Kyren","Drake","Ladd","Bo","Derrick","Mike","Kenneth","Tyjae","Rome","Jayden","Xavier","Bucky","Dalton","George","Jonathan","Josh","Lamar","Jalen","Joe","CJ","Caleb","Malik","Tee","Zay","Amon","Nico","Brock","Sam","Trey","Breece","Saquon","Jahmyr","Travis","Davante","Cooper"];
 const LAST = ["Nacua","Wilson","Robinson","Waddle","Rice","Williams","London","McConkey","Nix","Henry","Evans","Walker","Spears","Odunze","Reed","Legette","Irving","Kincaid","Kittle","Taylor","Allen","Jackson","Hurts","Burrow","Stroud","Williams2","Nabers","Higgins","Flowers","St. Brown","Collins","Bowers","LaPorta","McBride","Hall","Barkley","Gibbs","Kelce","Adams","Kupp"];
@@ -31,10 +33,10 @@ function projections(week){
 function schedule(){
   const g = [];
   for(let w = 1; w <= 18; w++){
-    const ts = TEAMS.filter(t => !(w === 6 && BYE.has(t)));
+    const ts = TEAMS.filter(t => !(w === CUR && BYE.has(t)));
     for(let i = 0; i + 1 < ts.length; i += 2){
-      const day = w === 6 ? (i === 0 ? WK6.thu : i < 24 ? WK6.sun : WK6.mon) : `2026-${String(9 + Math.floor((w+5)/5)).padStart(2,"0")}-${String(((w*7)%28)+1).padStart(2,"0")}`;
-      g.push({week:w, home:ts[i], away:ts[(i + w) % ts.length === i ? i+1 : i+1], date:day, status: w < 6 ? "complete" : "pre_game"});
+      const day = w === CUR ? (i === 0 ? WK6.thu : i < 24 ? WK6.sun : WK6.mon) : `2026-${String(9 + Math.floor((w+5)/5)).padStart(2,"0")}-${String(((w*7)%28)+1).padStart(2,"0")}`;
+      g.push({week:w, home:ts[i], away:ts[(i + w) % ts.length === i ? i+1 : i+1], date:day, status: w < CUR ? "complete" : "pre_game"});
     }
   }
   return g;
@@ -47,7 +49,7 @@ const NAMES = ["Gridiron Dynasty SF","Devy Dreamers","The Taxi Squad League","Dy
   const n = +(typeof process !== "undefined" && process.env.MOCK_LEAGUES || 0); for(let i = 6; i < n; i++) NAMES.push(extra[(i - 6) % extra.length] + (i - 6 >= extra.length ? " " + (i - 5) : "")); }
 const leagues = NAMES.map((name, i) => ({league_id: String(900000 + i), name, season:"2026", status:"in_season", total_rosters:12,
   roster_positions: ROSTER_POS, scoring_settings: SC,
-  settings: {type: 2, max_subs: i % 2 ? 0 : 2, waiver_type: 2, waiver_budget: 100, waiver_bid_min: 0, playoff_teams: 6, playoff_week_start: 15, start_week: 1, draft_rounds: 4, best_ball: i === 5 ? 1 : 0, trade_deadline: [6, 7, 5, 99, 11, 9][i % 6], disable_trades: i === 7 ? 1 : 0}}));
+  settings: {...(LATE && i === 1 ? {league_average_match: 1} : {}), ...(LATE && i === 2 ? {divisions: 2} : {}), type: 2, max_subs: i % 2 ? 0 : 2, waiver_type: 2, waiver_budget: 100, waiver_bid_min: 0, playoff_teams: 6, playoff_week_start: 15, start_week: 1, draft_rounds: 4, best_ball: i === 5 ? 1 : 0, trade_deadline: [6, 7, 5, 99, 11, 9][i % 6], disable_trades: i === 7 ? 1 : 0}}));
 const ME = "1064668485038567424";
 function rostersFor(lg, li){
   const pool = players.slice().sort(() => rnd() - 0.5), defs = DEFS.slice().sort(() => rnd() - 0.5);
@@ -57,9 +59,10 @@ function rostersFor(lg, li){
     // starters: take one per slot by position order
     const left = mine.slice(); const take = pos => { const j = left.findIndex(id => { const p = ALL.find(x=>x.id===id); return pos.includes(p.pos); }); return j < 0 ? "0" : left.splice(j,1)[0]; };
     const starters = ROSTER_POS.filter(s=>s!=="BN").map(s => take({QB:["QB"],RB:["RB"],WR:["WR"],TE:["TE"],FLEX:["RB","WR","TE"],SUPER_FLEX:["QB","RB","WR","TE"],K:["K"],DEF:["DEF"]}[s]));
-    const wins = Math.floor(rnd()*6);
+    const G = LATE ? (li === 1 ? 24 : 12) : 5, LW = [[11,10,9,8,8,7,6,6,5,4,3,2],[10,9,9,8,7,7,6,5,5,4,3,2],[9,9,8,8,7,6,6,5,5,4,3,2]];
+    const wins = LATE ? Math.round((LW[li % 3][(k + 3*li) % 12]) * (li === 1 ? 2 : 1) - (li === 1 ? k % 3 : 0)) : Math.floor(rnd()*6);
     out.push({roster_id: k+1, owner_id: k === 0 ? ME : "u" + li + "_" + k, players: mine, starters, reserve: [], taxi: [],
-      settings: {wins, losses: 5 - wins, ties: 0, fpts: 500 + Math.floor(rnd()*300), fpts_decimal: 0, waiver_budget_used: Math.floor(rnd()*60)}});
+      settings: {wins, losses: G - wins, ties: 0, fpts: (LATE ? 1300 + wins*40 : 500) + Math.floor(rnd()*300), fpts_decimal: 0, fpts_against: LATE ? 1500 : 0, waiver_budget_used: Math.floor(rnd()*60), ...(LATE && li === 2 ? {division: 1 + (k % 2)} : {})}});
   }
   return out;
 }
@@ -73,11 +76,12 @@ function matchups(lid, week){
     if(global.MOCK_LIVE) (r.starters || []).forEach((pid, k) => { const p = pById(pid), ls = p && liveState(p.team, week); pp[pid] = ls ? Math.round(p.pts * ls.f * (0.7 + ((+pid + i) % 7)/10) * 10)/10 : 0; });
     if(global.MOCK_LIVE && r.owner_id === ME && global.MOCK_BUMP) pp[r.starters[0]] = (pp[r.starters[0]] || 0) + global.MOCK_BUMP;
     const pts = Math.round(Object.values(pp).reduce((a, b) => a + b, 0)*100)/100;
-    return {roster_id: r.roster_id, matchup_id: Math.floor(i/2) + 1, starters: r.starters, players: r.players, players_points: pp, points: pts}; });
+    const mid = LATE ? (week % 2 ? Math.floor(i/2) + 1 : 1 + Math.min(i, (i + 3) % 12 === i ? i : 0) % 6) : Math.floor(i/2) + 1;
+    return {roster_id: r.roster_id, matchup_id: LATE && week % 2 === 0 ? [1,2,3,1,4,2,5,3,6,4,5,6][i] : mid, starters: r.starters, players: r.players, players_points: pp, points: pts}; });
 }
 function users(lid, li){ return ROSTERS[lid].map(r => ({user_id: r.owner_id, display_name: r.owner_id === ME ? "jahswor" : "Mgr " + r.roster_id, metadata: {team_name: r.owner_id === ME ? "My Team" : ["Win Now Willie","Rebuild Rangers","Tank Commander","Gridiron Gang","QB Hoarder","Taxi Kings","The Bench Mob","Sunday Funday","Waiver Wolves","Flex Appeal","Hail Marys"][r.roster_id-2]}})); }
 function transactions(lid, week){
-  if(week > 5) return [];
+  if(week > CUR - 1) return [];
   const R = ROSTERS[lid]; const out = [];
   for(let k = 0; k < 3; k++){ const a = R[(week*3 + k) % 12], b = R[(week*5 + k + 1) % 12]; if(a === b) continue;
     out.push({transaction_id: lid + "-" + week + "-" + k, type:"trade", status:"complete", created: Date.now() - (6-week)*7*864e5, status_updated: Date.now() - (6-week)*7*864e5, leg: week,
@@ -134,7 +138,7 @@ function route(url){
   if(u.hostname !== "api.sleeper.app") return null;
   let m;
   if((m = p.match(/^\/v1\/user\/([^/]+)$/))) return {user_id: ME, username: "jahswor", display_name: "jahswor"};
-  if(p === "/v1/state/nfl") return {season: "2026", week: 6, season_type: "regular"};
+  if(p === "/v1/state/nfl") return {season: "2026", week: CUR, season_type: "regular"};
   if(p.startsWith("/schedule/nfl/")) return schedule();
   if((m = p.match(/^\/projections\/nfl\/\d+\/(\d+)/))) return projections(+m[1]);
   if(p.match(/^\/v1\/user\/[^/]+\/leagues\/nfl\/\d+$/)) return leagues;
