@@ -10,6 +10,7 @@
 <meta property="og:image" content="https://fantasyfootballuniverse.com/brand/app-icon-1024.png">
 <link rel="canonical" href="https://fantasyfootballuniverse.com/trade-database">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/api/app/tradedb" as="fetch" crossorigin="anonymous">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
@@ -112,6 +113,10 @@ h1{margin:0;font:700 30px/1.1 "Space Grotesk",Inter,sans-serif;letter-spacing:-.
 @keyframes sk{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.skel{animation:none}}
 .sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.vol{display:flex;align-items:flex-end;gap:3px;height:40px;margin-top:6px}.vol i{flex:1;background:#2A3368;border-radius:2px 2px 0 0;min-height:2px}.vol i.now{background:var(--violet)}
+.volx{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink4);margin-top:3px}
+.th{display:grid;grid-template-columns:72px minmax(0,1fr) 18px minmax(0,1fr) minmax(180px,.9fr) auto;gap:10px 18px;padding:8px 20px;border-bottom:1px solid var(--rule);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink4);font-weight:600}
+@media (max-width:860px){.th{display:none}}
 .err{padding:12px 16px;border-radius:12px;border:1px solid #5a2a3a;background:rgba(90,30,50,.35);color:#FFC2CF;font-size:13px}
 footer{font-size:12px;color:var(--ink4);display:flex;flex-wrap:wrap;gap:6px 16px}footer a{color:var(--ink3)}
 @media (max-width:860px){
@@ -165,10 +170,11 @@ const T = {
 
 /* ---------- assets ---------- */
 function nameOf(k){
+  if(k[0] === "F") return `$${k.slice(1)} FAAB`;
   if(k[0] === "K"){ const m = /^K(\d{4})-(\d)([EML]?)$/.exec(k); return m ? `${m[1]} ${ROUND[+m[2]]}${m[3] ? ` (${SLOT[m[3]]})` : ""}` : k; }
   const n = T.meta && T.meta.names[k]; return n ? n[0] : (/^[A-Z]{2,3}$/.test(k) ? k + " D/ST" : "Player " + k);
 }
-function posOf(k){ if(k[0] === "K") return "PK"; const n = T.meta && T.meta.names[k]; return n ? n[1] : ""; }
+function posOf(k){ if(k[0] === "F") return "$"; if(k[0] === "K") return "PK"; const n = T.meta && T.meta.names[k]; return n ? n[1] : ""; }
 const baseKey = k => k[0] === "K" ? k.replace(/[EML]$/, "") : k;
 function tag(k){ const p = posOf(k); return `<span class="pos" style="color:var(--${["QB","RB","WR","TE","PK","K","DEF"].includes(p) ? p : "ink3"})">${esc(p || "")}</span>`; }
 function searchList(){
@@ -190,14 +196,23 @@ function matches(q, exclude){
 /* ---------- data ---------- */
 async function getJSON(url){ const r = await fetch(url); if(!r.ok) throw new Error(r.status === 503 ? "The trade database isn't switched on here yet." : `The trade database didn't answer (${r.status}).`); return r.json(); }
 async function loadMeta(){
-  try{ T.meta = await getJSON(API); if(!T.meta) throw new Error("The trade database is still being built. Check back after the next crawl."); }
-  catch(e){ T.err = e.message; }
+  // last visit's copy paints at once; the fresh one (preloaded in <head>) replaces it
+  try{ const c = JSON.parse(localStorage.getItem("tdb:meta") || "null"); if(c && c.built && Date.now() - c.built < 3 * 864e5){ T.meta = c; T._list = null; render(); } }catch(e){}
+  try{ const m = await getJSON(API); if(!m) throw new Error("The trade database is still being built. Check back after the next crawl.");
+    T.meta = m; T.err = null; try{ localStorage.setItem("tdb:meta", JSON.stringify(m)); }catch(e){} }
+  catch(e){ if(!T.meta) T.err = e.message; }
   T._list = null; render();
 }
+const inflight = {};
+function fetchAsset(k){   // shared by searches and prefetches; answers are kept for the visit
+  k = baseKey(k); if(T.data[k]) return Promise.resolve(T.data[k]);
+  return inflight[k] ||= getJSON(`${API}?a=${encodeURIComponent(k)}`).then(d => (T.data[k] = d)).finally(() => { delete inflight[k]; });
+}
+const prefetch = k => { if(k && !T.data[baseKey(k)]) fetchAsset(k).catch(() => {}); };
 async function loadAsset(k){
-  k = baseKey(k); if(T.data[k] || T.loading[k]) return;
+  k = baseKey(k); if(T.data[k]) return render();
   T.loading[k] = true; render();
-  try{ T.data[k] = await getJSON(`${API}?a=${encodeURIComponent(k)}`); }
+  try{ await fetchAsset(k); }
   catch(e){ T.err = e.message; }
   T.loading[k] = false; render();
 }
@@ -276,6 +291,11 @@ function spark(vals){
   const pts = vals.map((x, i) => x > 0 ? `${Math.round(i / (vals.length - 1) * W)},${Math.round(H - 4 - (x - lo) / span * (H - 8))}` : null).filter(Boolean).join(" ");
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="FFU value over the last 90 days"><polyline points="${pts}" fill="none" stroke="#9B7BFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><line x1="0" y1="${H - 1}" x2="${W}" y2="${H - 1}" stroke="#1E2550"/></svg>`;
 }
+function volBars(v, label, from, to){
+  if(!v || !v.some(x => x > 0)) return "";
+  const hi = Math.max(...v);
+  return `<div class="fact wide" role="img" aria-label="${esc(label || "Trades a week")}: ${v.join(", ")}">${label ? `<small>${esc(label)}</small>` : ""}<div class="vol">${v.map((x, i) => `<i class="${i === v.length - 1 ? "now" : ""}" style="height:${Math.max(4, Math.round(x / hi * 100))}%" title="${x.toLocaleString()} trades"></i>`).join("")}</div>${from ? `<div class="volx"><span>Week of ${esc(new Date(from + "T12:00:00Z").toLocaleDateString(undefined, {month: "short", day: "numeric"}))}</span><span>${esc(to)}</span></div>` : ""}</div>`;
+}
 function marketCard(){
   if(!T.meta || (T.P.length !== 1 && !(T.P.length === 0 && T.F.length === 1))) return "";
   const k = baseKey(T.P[0] || T.F[0]), d = T.data[k]; if(!d || k[0] === "K") return "";
@@ -291,7 +311,7 @@ function marketCard(){
     <div class="val"><b>${s.v.toLocaleString()}</b>${tr}</div><div class="meta">FFU value (from real trades only)</div></div>${spark(s.spark)}
     <div class="facts"><div class="fact"><small>Trades · 30 days</small><b>${s.n30.toLocaleString()}</b></div><div class="fact"><small>Most-traded rank</small><b>${rank >= 0 ? "#" + (rank + 1) : "–"}</b></div>
     <div class="fact"><small>Clears at</small><b>${s.paid ? Math.round(s.paid * 100) + "% of value" : "–"}</b></div><div class="fact"><small>Price checks</small><b>${s.comps}</b></div>
-    <div class="fact wide"><small>Typical deal</small><b>${esc(typText)}</b></div></div></section>`;
+    <div class="fact wide"><small>Typical deal</small><b>${esc(typText)}</b></div>${volBars(s.vol, "Trades a week · last 12 weeks")}</div></section>`;
 }
 function filtersHTML(){
   return GROUPS.map(g => `<div class="fg" role="group" aria-label="${g.label}"><span>${g.label}</span><div class="seg">${g.opts.map(([v, l]) => `<button type="button" data-f="${g.k}" data-v="${v}" aria-pressed="${T.f[g.k] === v}">${l}</button>`).join("")}</div></div>`).join("");
@@ -303,7 +323,9 @@ function sideHTMLPanel(){
     return `<button class="row" data-add="${esc(k)}"><span class="rk">${i + 1}</span><span class="nm">${esc(nameOf(k))} ${tag(k)}</span><span class="c">${n}</span><span class="d ${d == null ? "ev" : d >= 0 ? "up" : "dn"}">${d == null ? "new" : pct(d)}</span></button>`; }).join("");
   const mv = T.f.type === "r" ? null : (T.meta.movers || {})[shape()];
   const mvRows = mv ? mv.up.slice(0, 4).concat(mv.down.slice(0, 4)).map(([k, t]) => `<button class="row" data-add="${esc(k)}"><span class="nm">${esc(nameOf(k))} ${tag(k)}</span><span class="d ${t >= 0 ? "up" : "dn"}" style="width:64px">${t >= 0 ? "▲" : "▼"} ${Math.abs(Math.round(t * 1000) / 10)}%</span></button>`).join("") : "";
-  return `<section class="card"><h2>Most traded · 7 days</h2><div class="hint">${sh === "redraft" ? "Redraft leagues" : shape() === "sf" ? "Superflex dynasty" : "1QB dynasty"}. Tap to search. Change is vs the week before.</div>${rows || `<p class="hint">No trades yet.</p>`}</section>
+  const st = T.meta.stats, wk = st ? Object.entries(st.weeks).slice(-12) : [];
+  const volCard = wk.length ? `<section class="card"><h2>Market volume</h2><div class="hint">${st.total.toLocaleString()} trades from ${st.leagues.toLocaleString()} leagues in the FFU database. Trades a week by trade date${st.avgWeek ? `, about ${st.avgWeek.toLocaleString()} a week lately` : ""}.</div>${volBars(wk.map(([, v]) => v[0] + v[1]), "", wk[0][0], "This week")}</section>` : "";
+  return volCard + `<section class="card"><h2>Most traded · 7 days</h2><div class="hint">${sh === "redraft" ? "Redraft leagues" : shape() === "sf" ? "Superflex dynasty" : "1QB dynasty"}. Tap to search. Change is vs the week before.</div>${rows || `<p class="hint">No trades yet.</p>`}</section>
     ${mvRows ? `<section class="card"><h2>Biggest moves · 30 days</h2><div class="hint">FFU value change, players worth a roster spot.</div>${mvRows}</section>` : ""}`;
 }
 function chipsHTML(list, which){ return list.map(k => `<button type="button" class="chip" data-rm="${which}:${esc(k)}" aria-label="Remove ${esc(nameOf(k))}">${esc(nameOf(k))}<span aria-hidden="true">×</span></button>`).join(""); }
@@ -311,7 +333,7 @@ function render(){
   $("chipsP").innerHTML = chipsHTML(T.P, "P"); $("chipsF").innerHTML = chipsHTML(T.F, "F");
   $("filters").innerHTML = filtersHTML();
   const m = T.meta;
-  $("stats").innerHTML = m ? `<span class="pill"><b>${m.counts.d30.toLocaleString()}</b> dynasty trades · 30 days</span><span class="pill"><b>${m.counts.d24.toLocaleString()}</b> in the last 24 hours</span><span class="pill">Updated ${esc(ago(m.built / 1000))}</span>` : T.err ? "" : $("stats").innerHTML;
+  $("stats").innerHTML = m ? `<span class="pill"><b>${m.counts.d30.toLocaleString()}</b> dynasty trades · 30 days</span>${m.stats && m.stats.avgWeek ? `<span class="pill"><b>${m.stats.avgWeek.toLocaleString()}</b> trades a week</span>` : ""}<span class="pill"><b>${m.counts.d24.toLocaleString()}</b> in the last 24 hours</span><span class="pill">Updated ${esc(ago(m.built / 1000))}</span>` : T.err ? "" : $("stats").innerHTML;
   $("matchBtn").classList.toggle("on", !!T.league); $("matchBtn").textContent = T.league ? `Matched: ${T.league.name}` : "Match my league";
   $("matchBtn").setAttribute("aria-expanded", String(T.lgOpen));
   renderLeaguePick();
@@ -324,7 +346,8 @@ function render(){
   if(!R) body = Array.from({length: 5}, () => `<div class="trade"><div class="skel"></div><div class="skel"></div><div></div><div class="skel"></div><div class="skel"></div><div></div></div>`).join("");
   else if(!R.rows.length) body = `<div class="empty">${R.source === "recent" ? "No recent trades match these filters." : "No trades match. Try a wider window, Any on the filters, or fewer players."}</div>`;
   else body = R.rows.slice(0, T.shown).map(tradeHTML).join("") + (R.rows.length > T.shown ? `<div class="more"><button type="button" id="moreBtn">Show more (${(R.rows.length - T.shown).toLocaleString()} left)</button></div>` : "");
-  h += `<section class="card list" aria-live="polite"><div class="lh"><h2>${esc(title)}${R ? `<span class="n">${R.rows.length.toLocaleString()} trade${R.rows.length === 1 ? "" : "s"}</span>` : ""}</h2>${sorts}</div>${body}
+  const th = R && R.source === "search" && R.rows.length && (T.P[0] || T.F[0]) ? `<div class="th" aria-hidden="true"><span>When</span><span>${T.P.length ? `Team that got ${esc(nameOf(T.P[0]))}` : "One team got"}</span><span></span><span>${T.P.length ? "Other team got" : `Team that got ${esc(nameOf(T.F[0]))}`}</span><span>Value on the day</span><span></span></div>` : "";
+  h += `<section class="card list" aria-live="polite"><div class="lh"><h2>${esc(title)}${R ? `<span class="n">${R.rows.length.toLocaleString()} trade${R.rows.length === 1 ? "" : "s"}</span>` : ""}</h2>${sorts}</div>${th}${body}
     <div class="foot">Bars show each side's FFU value on the day of the trade (left side in cyan). "Since" appears when today's values tell a different story.${R && R.source === "recent" ? " Search a player or pick to see up to 90 days of trades." : ""}</div></section>`;
   $("main").innerHTML = h;
   $("side").innerHTML = sideHTMLPanel();
@@ -371,6 +394,7 @@ function wireBox(which){
     sel = Math.min(sel, opts.length - 1);
     drop.innerHTML = opts.map((o, i) => `<li role="option" id="opt${which}${i}" aria-selected="${i === sel}" data-i="${i}">${tag(o.k)}<span>${esc(o.n)}<br><small>${esc(o.sub)}</small></span></li>`).join("");
     drop.hidden = false; input.setAttribute("aria-expanded", "true"); input.setAttribute("aria-activedescendant", `opt${which}${sel}`);
+    if(which === "P" && !T.P.length || which === "F" && !T.P.length && !T.F.length) prefetch(opts[sel].k);   // the likely pick starts loading before Enter
   };
   const pick = i => { const o = opts[i]; if(!o) return; input.value = ""; close(); add(which, o.k); input.focus(); };
   input.addEventListener("input", () => { sel = 0; show(); });
@@ -416,6 +440,7 @@ document.addEventListener("click", e => {
   if(b.id === "slpGo"){ const u = $("slpU").value.trim(); if(u) loadLeagues(u); return; }
   if(b.id === "slpClear"){ T.league = null; store.set("league", null); T.lgOpen = false; render(); return; }
 });
+document.addEventListener("pointerover", e => { const b = e.target.closest && e.target.closest("[data-add]"); if(b) prefetch(b.dataset.add); });
 document.addEventListener("change", e => { if(e.target.id === "slpL"){ const L = (T.leagues || []).find(l => l.id === e.target.value); if(L) applyLeague(L); } });
 document.addEventListener("keydown", e => { if(e.target.id === "slpU" && e.key === "Enter"){ const u = e.target.value.trim(); if(u) loadLeagues(u); } });
 wireBox("P"); wireBox("F");

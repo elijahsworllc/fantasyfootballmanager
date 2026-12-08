@@ -16,7 +16,7 @@ const OUT = process.env.OUT_DIR || "out";
 const SEEDS = (process.env.SEED_USERS || process.env.SLEEPER_USERNAME || "jahswor").split(",").map(s => s.trim()).filter(Boolean);
 const NEW_USERS = +(process.env.CRAWL_USERS || 500);     // new people whose leagues we look up per run
 const MAX_LEAGUES = +(process.env.CRAWL_LEAGUES || 3000);  // leagues whose trades we refresh per run (the time budget usually stops first)
-let GAP_MS = +(process.env.CRAWL_GAP_MS || 90);              // ms between Sleeper calls across all workers: 90 ms ≈ 670/min (Sleeper: under ~1,000/min); grows if Sleeper pushes back
+let GAP_MS = +(process.env.CRAWL_GAP_MS || 72);              // ms between Sleeper calls across all workers: 72 ms ≈ 830/min (Sleeper: under ~1,000/min; 90 ms ran with 0 pushback Nov 30–Dec 8); grows if Sleeper pushes back
 const DEADLINE = Date.now() + +(process.env.CRAWL_MINUTES || 40) * 60e3; // stop starting new calls after this; the rest waits for the next run
 const late = () => Date.now() > DEADLINE;
 const read = (f, d) => readJSON(OUT, f, d);
@@ -63,23 +63,39 @@ await pool(needMates, 8, async ([lid, l]) => {
   for (const u of us || []) if (u.user_id && !state.users[u.user_id]) state.users[u.user_id] = { at: 0 };
   l.mates = true;
 });
-// 4) trades: every week once, then keep refreshing the last two weeks
+// 4) trades: every week once, then keep refreshing the last two weeks.
+// Dec 8: the line used to put every unscanned league first, and new leagues kept arriving from the user walk, so leagues
+// already scanned were almost never re-read: their new trades waited weeks. Now the calls are shared: CRAWL_REFRESH_SHARE
+// (half) re-reads the current and last week of scanned leagues, stalest first, with leagues that traded in the last
+// 21 days counting as 3× as stale and redraft leagues as ¼; the rest discovers and backfills new leagues (dynasty, then
+// keeper, then redraft). Either side's spare room goes to the other.
 const jobs = [], foundBy = {}, readBy = {};
-// new leagues first (dynasty, then keeper, then redraft: dynasty leagues trade the most and feed the Index),
-// then the ones refreshed longest ago
-const scanned = l => (Object.keys(l.weeks).length ? 1 : 0);
-const pick = Object.entries(state.leagues).sort((a, b) => scanned(a[1]) - scanned(b[1])
-  || (scanned(a[1]) ? 0 : ((b[1].shape || {}).type || 0) - ((a[1].shape || {}).type || 0)) || (a[1].ref || 0) - (b[1].ref || 0)).slice(0, MAX_LEAGUES);
-for (const [lid, l] of pick) for (let w = 1; w <= week; w++) if (!l.weeks[w] || w >= week - 1) jobs.push({ lid, w });
+const REFRESH_SHARE = +(process.env.CRAWL_REFRESH_SHARE ?? 0.5), NOW = Date.now();
+const scanned = l => Object.keys(l.weeks).length > 0;
+const stale = l => (NOW - (l.ref || 0)) * (l.lastTrade > NOW - 21 * 864e5 ? 3 : 1) * (((l.shape || {}).type || 0) ? 1 : 0.25);
+const fresh = [], back = [];
+for (const e of Object.entries(state.leagues)) (scanned(e[1]) ? fresh : back).push(e);
+back.sort((a, b) => ((b[1].shape || {}).type || 0) - ((a[1].shape || {}).type || 0));
+fresh.sort((a, b) => stale(b[1]) - stale(a[1]));
+const rJobs = [], bJobs = [];
+for (const [lid, l] of fresh.slice(0, MAX_LEAGUES)) for (let w = 1; w <= week; w++) if (!l.weeks[w] || w >= week - 1) rJobs.push({ lid, w });
+for (const [lid] of back.slice(0, MAX_LEAGUES)) for (let w = 1; w <= week; w++) bJobs.push({ lid, w });
+for (let r = 0, b = 0; r < rJobs.length || b < bJobs.length;) {   // interleave by share
+  if (r < rJobs.length && (b >= bJobs.length || r <= REFRESH_SHARE * (r + b))) jobs.push(rJobs[r++]); else jobs.push(bJobs[b++]);
+}
+let refreshCalls = 0;
 await pool(jobs, 10, async j => {
   if (late()) return;               // unfinished leagues keep their place in line for the next run
   const arr = await get(`/v1/league/${j.lid}/transactions/${j.w}`);
+  if (scanned(state.leagues[j.lid]) && j.w >= week - 1) refreshCalls++;
   for (const t of arr || []) {
+    if (t.type === "trade" && t.status === "complete") { const ts = t.status_updated || t.created || 0; if (ts > (state.leagues[j.lid].lastTrade || 0)) state.leagues[j.lid].lastTrade = ts; }
     if (t.type !== "trade" || t.status !== "complete" || seen.has(t.transaction_id)) continue;
     seen.add(t.transaction_id); newIds.add(t.transaction_id);
     const ty = (state.leagues[j.lid].shape || {}).type || 0; foundBy[ty] = (foundBy[ty] || 0) + 1;
     db.trades.push({ lid: j.lid, id: t.transaction_id, type: "trade", ts: t.status_updated || t.created || Date.now(), rids: t.roster_ids || [], adds: t.adds || {},
-      picks: (t.draft_picks || []).map(p => ({ season: +p.season, round: p.round, orig: p.roster_id, to: p.owner_id, from: p.previous_owner_id })) });
+      picks: (t.draft_picks || []).map(p => ({ season: +p.season, round: p.round, orig: p.roster_id, to: p.owner_id, from: p.previous_owner_id })),
+      ...((t.waiver_budget || []).length ? { faab: t.waiver_budget.map(b => ({ to: b.receiver, from: b.sender, amt: b.amount })) } : {}) });   // FAAB dollars in the trade (Dec 8)
   }
   state.leagues[j.lid].weeks[j.w] = 1;
   if (j.w === week) { state.leagues[j.lid].ref = Date.now(); const ty = (state.leagues[j.lid].shape || {}).type || 0; readBy[ty] = (readBy[ty] || 0) + 1; }
@@ -137,5 +153,5 @@ await safely("database", async () => {
 await safely("database trim", () => trim());
 const users = Object.keys(state.users).length, crawled = Object.values(state.users).filter(u => u.at).length;
 const kinds = o => ["dynasty", "keeper", "redraft"].map((k, i) => `${k} ${o[[2, 1, 0][i]] || 0}`).join(", ");
-console.log(`crawl: leagues read this run (${kinds(readBy)}); new trades (${kinds(foundBy)}); failed calls ${failed}${failed ? ` ${JSON.stringify(failBy)}` : ""}; final gap ${GAP_MS} ms`);
+console.log(`crawl: leagues read this run (${kinds(readBy)}); ${refreshCalls} refresh calls of ${jobs.length ? Math.round(REFRESH_SHARE * 100) : 0}% share; new trades (${kinds(foundBy)}); failed calls ${failed}${failed ? ` ${JSON.stringify(failBy)}` : ""}; final gap ${GAP_MS} ms`);
 console.log(`crawl: ${calls} API calls${late() ? " (time budget reached)" : ""}; ${Object.keys(state.leagues).length} leagues known; ${crawled}/${users} users crawled; trades-db ${db.trades.length} trades from ${Object.keys(db.leagues).length} leagues; owners for ${Object.keys(db.owners).length} leagues`);

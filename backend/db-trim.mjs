@@ -17,8 +17,9 @@ const iso = ms => new Date(ms).toISOString();
 export const tradeCutoff = (now = Date.now()) => now - KEEP_DAYS * DAY;   // the crawl doesn't re-send trades older than this
 
 async function ok(r, what) { if (!r.ok) throw new Error(`${what} ${r.status}: ${(await r.text()).slice(0, 200)}`); return r; }
-async function count(table, col) {
-  const r = await ok(await rest(`${table}?select=${col}&limit=1`, { prefer: "count=exact" }), `count ${table}`);
+// ffu_trades is counted from Postgres' own estimate: an exact count of 200k+ wide rows hit the statement timeout (Dec 8)
+async function count(table, col, how = "exact") {
+  const r = await ok(await rest(`${table}?select=${col}&limit=1`, { prefer: `count=${how}` }), `count ${table}`);
   const m = /\/(\d+)$/.exec(r.headers.get("content-range") || ""); return m ? +m[1] : 0;
 }
 async function tsAt(order, offset = 0) {
@@ -42,16 +43,17 @@ async function deleteBefore(cutoff) {
 }
 
 export async function trim(now = Date.now()) {
-  const before = await count("ffu_trades", "id");
+  const before = await count("ffu_trades", "id", "planned");
   let cutoff = tradeCutoff(now), why = `${KEEP_DAYS} days`;
-  if (before > MAX_ROWS) { const t = await tsAt("desc", MAX_ROWS); if (t && t > cutoff) { cutoff = t; why = `newest ${MAX_ROWS.toLocaleString("en-US")}`; } }
+  // the row at offset MAX_ROWS (newest first, on the ts index) exists only when the table is over the cap
+  const t = await tsAt("desc", MAX_ROWS).catch(() => null); if (t && t > cutoff) { cutoff = t; why = `newest ${MAX_ROWS.toLocaleString("en-US")}`; }
   await deleteBefore(cutoff);
   await ok(await rest(`ffu_values?day=lt.${iso(now - 365 * DAY).slice(0, 10)}`, { method: "DELETE", prefer: "return=minimal" }), "delete values");
   await ok(await rest(`ffu_managers?updated_at=lt.${iso(now - 30 * DAY)}`, { method: "DELETE", prefer: "return=minimal" }), "delete managers");
   // engine log rows (src/signals.js flags): kept 2 years, as the privacy policy says. The table may not exist yet.
   try { await rest(`ffu_flags?day=lt.${iso(now - 730 * DAY).slice(0, 10)}`, { method: "DELETE", prefer: "return=minimal" }); } catch {}
-  const [after, managers, values, bytes] = await Promise.all([count("ffu_trades", "id"), count("ffu_managers", "user_id"), count("ffu_values", "day"), dbBytes()]);
+  const [after, managers, values, bytes] = await Promise.all([count("ffu_trades", "id", "planned"), count("ffu_managers", "user_id"), count("ffu_values", "day"), dbBytes()]);
   const mb = bytes ? Math.round(bytes / 1e6) : null;
-  return `trades ${before} → ${after} (kept from ${iso(cutoff).slice(0, 10)}: ${why}); ${managers} manager profiles; ${values} value rows`
+  return `trades ~${before} → ~${after} (estimated; kept from ${iso(cutoff).slice(0, 10)}: ${why}); ${managers} manager profiles; ${values} value rows`
     + (mb === null ? "" : `; database ${mb} MB of 500${mb > WARN_MB ? " — WARNING: lower DB_TRADE_ROWS" : ""}`);
 }
