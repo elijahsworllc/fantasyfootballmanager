@@ -16,7 +16,9 @@
 const LANE = {
   contend:{label:"Contending", short:"Contend", col:"#4BE3A0"},
   middle: {label:"In the middle", short:"Middle", col:"#FFC15C"},
-  rebuild:{label:"Rebuilding", short:"Rebuild", col:"#A08CFF"}
+  rebuild:{label:"Rebuilding", short:"Rebuild", col:"#A08CFF"},
+  // a league whose season sim hasn't finished yet: no lane until it has one, so the lane counts never jump around
+  pending:{label:"Simulating", short:"…", col:"#7880AE"}
 };
 const LG_SORTS = [["move","Needs a move"],["sleeper","Sleeper order"],["next","Next lock"],["odds","Playoff odds"],["now","Win-now rank"],["fut","Future rank"],["rec","Record"],["age","Youngest"],["az","A–Z"]];
 const LG_NOTE = {
@@ -38,6 +40,7 @@ const LG_ROWS = 10;   // rows visible before the panel scrolls
 // three lanes from the eight sim directions (or the three-way team direction before the sims finish)
 function laneOf(x, me){
   if(me) return BUYERS.has(me.dir) && me.dir !== "push" ? "contend" : LIMBO.has(me.dir) ? "middle" : "rebuild";
+  if(!S.dirError && (S.dirLoading || !S.dir)) return "pending";   // sims queued or running: Home always starts them
   return x.dir === "contend" ? "contend" : x.dir === "rebuild" ? "rebuild" : "middle";
 }
 const lgSim = id => S.dir && S.dir.leagues && S.dir.leagues[id] || null;
@@ -140,7 +143,7 @@ function lgRows(){
 }
 function lgSortRows(rows, s){
   const nul = (v, big) => v == null ? big : v, byName = (a, c) => a.x.name.localeCompare(c.x.name);
-  const laneW = {middle:0, contend:1, rebuild:2};
+  const laneW = {middle:0, contend:1, rebuild:2, pending:3};
   const sorters = {
     move:(a, c) => (a.tw.open ? 0 : 1) - (c.tw.open ? 0 : 1) || laneW[a.lane] - laneW[c.lane] || c.lev - a.lev || nul(a.f.now, 99) - nul(c.f.now, 99) || byName(a, c),
     sleeper:(a, c) => typeof slpCmp === "function" ? slpCmp(a.x.id, c.x.id) : 0,
@@ -170,14 +173,15 @@ function lgChip(p, kind){
 function lgRowHTML(R, s){
   const {x, L, me, f, lane, tw} = R, id = x.id, open = LGP.open.has(id), ln = LANE[lane];
   const P = lgPieces(x), cat = lgCatalyst(L), dec = lgDecider(lane, me, P, tw.open ? cat : null);
-  const dirLab = me ? DIR[me.dir].short : x.dir === "none" ? "Undecided" : DIR3[x.dir];
+  const dirLab = me ? DIR[me.dir].short : lane === "pending" ? "…" : x.dir === "none" ? "Undecided" : DIR3[x.dir];
   const pri = s === "now" || s === "fut" ? s : "odds";   // the one stat phones show
   const stat = (k, v, lab) => `<span class="lgst${s === k ? " on" : ""}${pri === k ? " pri" : ""}"><b>${v}</b><small>${lab}</small></span>`;
   const lockTxt = R.lock ? `<span class="lglock k-${R.lock.kind}">${esc(kickLabel(R.lock.k))}</span>` : "";
   const meta = [x.r.bestBall ? "Best ball" : x.rec, ({0:"Redraft", 1:"Keeper", 2:"Dynasty"})[(x.r.league.settings || {}).type] || "", (x.r.league.roster_positions || []).includes("SUPER_FLEX") ? "SF" : "1QB"].filter(Boolean).join(" · ");
   // the insight line: what to do next
   let ins = "";
-  if(!tw.open) ins = `<span class="lgins mute">Trades closed${tw.why ? ` · ${esc(tw.why.replace(/\.$/, ""))}` : ""}</span>`;
+  if(lane === "pending") ins = `<span class="lgins mute">Simulating the season…</span>`;
+  else if(!tw.open) ins = `<span class="lgins mute">Trades closed${tw.why ? ` · ${esc(tw.why.replace(/\.$/, ""))}` : ""}</span>`;
   else if(lane === "middle"){
     const ev = cat && cat.ev, t = ev && lgEvText(ev, cat.mode, L);
     if(t){ const core = cat.mode === "buy" ? `Buy ${lgNames(ev.get)}` : `Sell ${lgNames(ev.give)}`;
@@ -251,18 +255,19 @@ function leaguesHTML(){
   setTimeout(lgWork, 0);
   const s = LGP.sort(), all = lgRows();
   if(!all.length) return "";
-  const n = {all:all.length, contend:0, middle:0, rebuild:0, issues:0};
+  const n = {all:all.length, contend:0, middle:0, rebuild:0, pending:0, issues:0};
   for(const R of all){ n[R.lane]++; if(R.x.alert) n.issues++; }
   const test = {all:() => true, contend:R => R.lane === "contend", middle:R => R.lane === "middle", rebuild:R => R.lane === "rebuild", issues:R => !!R.x.alert};
-  if(!test[LGP.filt] || (LGP.filt !== "all" && !n[LGP.filt])) LGP.filt = "all";
+  if(!test[LGP.filt] || (LGP.filt !== "all" && !n[LGP.filt]) || (n.pending && ["contend", "middle", "rebuild"].includes(LGP.filt))) LGP.filt = "all";
   const rows = lgSortRows(all.filter(test[LGP.filt]), s);
-  const seg = (k, lab, col) => k !== "all" && !n[k] ? "" : `<button class="lgseg${LGP.filt === k ? " on" : ""}" data-lgf="${k}" style="--lc:${col}" aria-pressed="${LGP.filt === k}"><b>${n[k]}</b><span>${lab}</span></button>`;
-  const bar = ["contend", "middle", "rebuild"].map(k => n[k] ? `<i style="flex:${n[k]};background:${LANE[k].col}" title="${n[k]} ${LANE[k].label.toLowerCase()}"></i>` : "").join("");
-  const status = S.dirLoading ? `<span class="lgstatus" id="lgstatus"><i class="lgspin" aria-hidden="true"></i>${lgSimText()}</span>`
+  const laneK = k => k === "contend" || k === "middle" || k === "rebuild", wait = n.pending > 0;
+  const seg = (k, lab, col) => k !== "all" && !n[k] && !(wait && laneK(k)) ? "" : `<button class="lgseg${LGP.filt === k ? " on" : ""}" data-lgf="${k}" style="--lc:${col}" aria-pressed="${LGP.filt === k}"${wait && laneK(k) ? ` disabled title="Counted once every season is simulated"` : ""}><b>${wait && laneK(k) ? "…" : n[k]}</b><span>${lab}</span></button>`;
+  const bar = n.pending ? "" : ["contend", "middle", "rebuild"].map(k => n[k] ? `<i style="flex:${n[k]};background:${LANE[k].col}" title="${n[k]} ${LANE[k].label.toLowerCase()}"></i>` : "").join("");
+  const status = S.dirLoading || n.pending ? `<span class="lgstatus" id="lgstatus"><i class="lgspin" aria-hidden="true"></i>${lgSimText()}</span>`
     : S.dir ? (() => { const busy = Object.values(S.dir.leagues).some(L => L.detailBusy); return busy ? `<span class="lgstatus"><i class="lgspin" aria-hidden="true"></i>Finding first moves</span>` : ""; })() : "";
   const more = rows.length > LG_ROWS;
   return `<section class="lgpanel glass" id="myleagues" aria-label="Your leagues">
-    <div class="lghd"><div class="lgtt"><h2 class="h2">Your leagues</h2><span class="sub">${all.length} league${all.length === 1 ? "" : "s"}${lgPreDraft() ? ` · ${lgPreDraft()} not drafted yet` : ""}${n.middle && S.dir ? ` · <b style="color:${LANE.middle.col}">${n.middle} in the middle</b>` : ""}</span>${status}</div>
+    <div class="lghd"><div class="lgtt"><h2 class="h2">Your leagues</h2><span class="sub">${all.length} league${all.length === 1 ? "" : "s"}${lgPreDraft() ? ` · ${lgPreDraft()} not drafted yet` : ""}${n.middle && S.dir && !n.pending ? ` · <b style="color:${LANE.middle.col}">${n.middle} in the middle</b>` : ""}</span>${status}</div>
       ${chipSelect("Sort", "lgsort", LG_SORTS, s)}</div>
     <div class="lgbar" aria-hidden="true">${bar}</div>
     <div class="lgsegs" role="group" aria-label="Show">${seg("all", "All", "#DCE2F4")}${seg("contend", "Contending", LANE.contend.col)}${seg("middle", "In the middle", LANE.middle.col)}${seg("rebuild", "Rebuilding", LANE.rebuild.col)}${n.issues ? seg("issues", "Lineup issues", "#FF5C7A") : ""}</div>
