@@ -1,0 +1,28 @@
+name: Send owner links
+# Sends private links to back-end pages to the owner's phone (ntfy), e.g. the excluded-accounts review page.
+# Run it from Actions → Send owner links → Run workflow. Nothing private is printed in the log.
+on:
+  workflow_dispatch:
+    inputs:
+      page:
+        description: "Which page"
+        type: choice
+        options: [excluded]
+        default: excluded
+permissions:
+  contents: read
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Send the link
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          APP_URL: https://fantasyfootballuniverse.com/
+        run: node backend/owner-links.mjs ${{ inputs.page }}

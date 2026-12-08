@@ -103,7 +103,7 @@ if (TOPIC) {
     const link = `${APP_URL.replace(/\/$/, "")}/api/app/report?d=${day}&t=${tok}`;
     const r = await fetch("https://ntfy.sh/", { method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ topic: TOPIC, title: "FFU weekly audit", message: body, priority: 3, tags: ["mag"], click: link,
-        actions: [{ action: "view", label: "Open the report", url: link }] }) });
+        actions: [{ action: "view", label: "Open the report", url: link }, { action: "view", label: "Excluded accounts", url: link.replace("/api/app/report?", "/api/app/report?k=excluded&") }] }) });
     console.log("ntfy:", r.status);
   } catch (e) { console.log("ntfy failed:", e.message); }
 }

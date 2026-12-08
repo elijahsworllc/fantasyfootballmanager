@@ -44,6 +44,7 @@ jobs:
       - name: Crawl league-mates' leagues, trades and roster owners
         env:
           SEED_USERS: jahswor
+          CLEAN_ALLOW: ${{ vars.CLEAN_ALLOW }}   # owner-approved heavy traders (Settings → Secrets and variables → Actions → Variables)
           OUT_DIR: data-branch
           CRAWL_MINUTES: "38"
           CRAWL_GAP_MS: "90"
