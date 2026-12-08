@@ -290,7 +290,7 @@ function renderCB(){
   const mode = TOOL.mode;
   let h = `<div class="tools" role="tablist">${TOOLS.map(([k,l,s])=>`<button role="tab" class="tool${mode===k?" on":""}" data-tool="${k}" aria-selected="${mode===k}"><b>${l}</b><small>${s}</small></button>`).join("")}</div>`;
   // the other trade tools, one tap from Trade check
-  if(mode === "trade") h += `<nav class="trmore" aria-label="More trade tools"><button class="ghost sm" data-go="optimizer">${svgI("trades",15)}Optimizer</button><button class="ghost sm" data-go="trades">${svgI("trades",15)}Trade finder</button><button class="ghost sm" data-go="offers">${svgI("offers",15)}Offers</button><button class="ghost sm" data-go="managers">${svgI("managers",15)}Managers</button></nav>`;
+  if(mode === "trade") h += `<nav class="trmore" aria-label="More trade tools"><button class="ghost sm" data-go="optimizer">${svgI("trades",15)}Optimizer</button><button class="ghost sm" data-go="trades">${svgI("trades",15)}Trade finder</button><button class="ghost sm" data-go="offers">${svgI("offers",15)}Offers</button><button class="ghost sm" data-go="managers">${svgI("managers",15)}Managers</button><a class="ghost sm" href="/trade-database" target="_blank" rel="noopener">${svgI("trades",15)}Trade database</a></nav>`;
   h += mode === "start" ? startSitHTML() : mode === "trade" ? tradeHTML() : compareHTML();
   body.innerHTML = h;
   const mn = document.querySelector("main"); if(mn) mn.classList.toggle("tradeask", mode === "trade");

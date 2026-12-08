@@ -5152,7 +5152,7 @@ function renderCB(){
   const mode = TOOL.mode;
   let h = `<div class="tools" role="tablist">${TOOLS.map(([k,l,s])=>`<button role="tab" class="tool${mode===k?" on":""}" data-tool="${k}" aria-selected="${mode===k}"><b>${l}</b><small>${s}</small></button>`).join("")}</div>`;
   // the other trade tools, one tap from Trade check
-  if(mode === "trade") h += `<nav class="trmore" aria-label="More trade tools"><button class="ghost sm" data-go="optimizer">${svgI("trades",15)}Optimizer</button><button class="ghost sm" data-go="trades">${svgI("trades",15)}Trade finder</button><button class="ghost sm" data-go="offers">${svgI("offers",15)}Offers</button><button class="ghost sm" data-go="managers">${svgI("managers",15)}Managers</button></nav>`;
+  if(mode === "trade") h += `<nav class="trmore" aria-label="More trade tools"><button class="ghost sm" data-go="optimizer">${svgI("trades",15)}Optimizer</button><button class="ghost sm" data-go="trades">${svgI("trades",15)}Trade finder</button><button class="ghost sm" data-go="offers">${svgI("offers",15)}Offers</button><button class="ghost sm" data-go="managers">${svgI("managers",15)}Managers</button><a class="ghost sm" href="/trade-database" target="_blank" rel="noopener">${svgI("trades",15)}Trade database</a></nav>`;
   h += mode === "start" ? startSitHTML() : mode === "trade" ? tradeHTML() : compareHTML();
   body.innerHTML = h;
   const mn = document.querySelector("main"); if(mn) mn.classList.toggle("tradeask", mode === "trade");
@@ -6029,6 +6029,7 @@ function viewTrades(){
   const list = all.filter(x=>tw[x.id].open).sort((a,b)=>slpCmp(a.id, b.id));
   let h = `<section class="pagehead"><h1 class="h1">Trades</h1><div class="sub">Pick a team for recs built around its direction, check any offer, or see what a player actually cost.</div></section>
     <button class="optcta glass" data-go="optimizer">${svgI("trades",24)}<span class="t"><b>Trade optimizer</b><small>The best value-backed offers in every league, matched to each league-mate's direction</small></span><span class="chev" aria-hidden="true">›</span></button>
+    <a class="optcta glass" href="/trade-database" target="_blank" rel="noopener" style="text-decoration:none">${svgI("market",24)}<span class="t"><b>Trade database</b><small>Every real trade for any player or pick, filtered to leagues like yours</small></span><span class="chev" aria-hidden="true">›</span></a>
     ${twBanner()}
     <section class="hub3">
       <button class="ttile glass" data-opentool="trade">${svgI("trades",24)}<b>Trade check</b><small>Build any offer and grade it</small></button>
@@ -10115,6 +10116,9 @@ if(typeof slpSettingsRow === "function"){ const base = slpSettingsRow; slpSettin
 function ffuGoTo(v){ if(!v || !VIEWS.has(v)) return; const t = () => { if(S.results.length) go(v); else setTimeout(t, 600); }; t(); }
 var FFU_QS = location.search;   // kept for tools that load later (Leaguemate Report reads ?u=)
 { const q = new URLSearchParams(location.search).get("go"); if(q){ ffuGoTo(q); try{ history.replaceState(null, "", location.pathname + location.hash); }catch(e){} } }
+// ?ask=<text>: run it through the ask bar once leagues are loaded (the trade database's "Build offer" links: "trade A for B")
+{ const q = new URLSearchParams(location.search).get("ask"); if(q && q.length < 300){ try{ history.replaceState(null, "", location.pathname + location.hash); }catch(e){}
+  const t = () => { if(S.results.length && typeof askFromText === "function") askFromText(q); else setTimeout(t, 600); }; t(); } }
 if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if(e.data && e.data.ffuGo) ffuGoTo(e.data.ffuGo); });
 
 /* ---------- week label: small until you need the arrows ---------- */

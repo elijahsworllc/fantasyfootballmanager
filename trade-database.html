@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fantasy Football Trade Database · Fantasy Football Universe</title>
+<meta name="description" content="Search real fantasy football trades by player or pick. Filter by dynasty or redraft, superflex, league size, PPR and TE premium, and see what each side was worth on the day of the trade.">
+<meta property="og:title" content="FFU Trade Database">
+<meta property="og:description" content="What the market actually pays: real trades from real leagues, searchable by player or pick.">
+<meta property="og:image" content="https://fantasyfootballuniverse.com/brand/app-icon-1024.png">
+<link rel="canonical" href="https://fantasyfootballuniverse.com/trade-database">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#070A1A;--card:rgba(14,19,48,.86);--well:#070A1A;--line:#1E2550;--line2:#2A3368;--rule:#161C40;--ink:#E8ECFF;--ink2:#C9D0F0;--ink3:#9AA3C7;--ink4:#8C96BF;--cyan:#46E6F5;--violet:#9B7BFF;--down:#FFA24C;
+  --QB:#FF8FB1;--RB:#4FE3B0;--WR:#46E6F5;--TE:#FFB454;--PK:#B9A6FF;--K:#C9D0F0;--DEF:#C9D0F0;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg) url(sky-4k.jpg) 50% 20%/cover fixed no-repeat;color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;background:rgba(7,10,26,.72);pointer-events:none;z-index:-1}
+a{color:var(--cyan)}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1360px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left,0px)) 56px max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit}
+.brand img{width:44px;height:44px}
+h1{margin:0;font:700 30px/1.1 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+.sub{color:var(--ink3);font-size:13px;margin-top:3px}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.pill{padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12px;color:var(--ink2)}
+.pill b{color:var(--cyan)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.search{padding:16px;display:flex;flex-direction:column;gap:14px}
+.boxes{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.box{position:relative;flex:1 1 380px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--well);border:1px solid var(--line2);border-radius:12px;padding:6px 10px;min-height:50px}
+.box.for{flex:1 1 300px}
+.box:focus-within{border-color:var(--cyan)}
+.box .lbl{font-size:12px;color:var(--ink4);white-space:nowrap;margin-right:2px}
+.box input{flex:1;min-width:150px;background:transparent;border:0;outline:none;color:var(--ink);font:14px Inter,system-ui,sans-serif;padding:6px 2px}
+.box input::placeholder{color:#7F89B3}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 10px;border-radius:8px;background:#123A4A;color:#9FF3FA;font-weight:600;font-size:13px;border:0}
+.box.for .chip{background:#271F4D;color:#D2C6FF}
+.chip span{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;color:inherit;opacity:.75}
+.chip:hover span{background:rgba(255,255,255,.08);opacity:1}
+.drop{position:absolute;left:-1px;right:-1px;top:calc(100% + 4px);z-index:20;background:#0B1030;border:1px solid var(--line2);border-radius:12px;padding:4px;margin:0;list-style:none;box-shadow:0 18px 40px rgba(0,0,0,.5);max-height:340px;overflow:auto}
+.drop li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;min-height:40px}
+.drop li[aria-selected=true],.drop li:hover{background:#1A2150}
+.drop small{color:var(--ink4)}
+.pos{display:inline-block;min-width:26px;font-size:11px;font-weight:700}
+.match{min-height:50px;padding:0 16px;border-radius:12px;background:transparent;border:1px solid var(--cyan);color:var(--cyan);font-weight:600;font-size:13px}
+.match.on{background:rgba(70,230,245,.1)}
+.filters{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center}
+.fg{display:flex;align-items:center;gap:8px}
+.fg>span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink4);font-weight:600}
+.seg{display:flex;flex-wrap:wrap;background:var(--well);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{min-height:36px;min-width:40px;padding:0 11px;border:0;border-radius:8px;background:transparent;color:#AEB6DA;font-size:13px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--cyan);color:#04121A}
+.leaguepick[hidden]{display:none}
+.leaguepick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--ink3)}
+.leaguepick select,.leaguepick input{background:var(--well);color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:9px 10px;font:14px Inter,system-ui,sans-serif;min-height:40px}
+.leaguepick button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:#1A2150;font-weight:600;font-size:13px}
+.cols{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.main{flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.side{flex:1 1 300px;display:flex;flex-direction:column;gap:16px}
+.mc{padding:18px 20px;display:flex;flex-wrap:wrap;gap:18px;align-items:center}
+.mc .who{flex:1 1 220px;min-width:0}
+.mc .meta{font-size:12px;color:var(--ink4)}
+.mc .nm{font:700 26px/1.15 "Space Grotesk",Inter,sans-serif;margin-top:2px}
+.mc .val{display:flex;align-items:baseline;gap:10px;margin-top:8px}
+.mc .val b{font:700 34px/1 "Space Grotesk",Inter,sans-serif;color:var(--cyan)}
+.mc .tr{font-weight:600}
+.mc svg{flex:0 1 240px;max-width:100%}
+.mc .facts{flex:1 1 280px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fact{background:var(--well);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-width:0}
+.fact small{display:block;font-size:11px;color:var(--ink4)}
+.fact b{display:block;font-size:17px;margin-top:2px}
+.fact.wide{grid-column:span 2}.fact.wide b{font-size:14px;font-weight:600}
+.list{overflow:hidden}
+.lh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line)}
+.lh h2{margin:0;font:700 18px "Space Grotesk",Inter,sans-serif}
+.lh .n{color:var(--ink4);font-size:12px;font-weight:500;margin-left:8px}
+.trade{display:grid;grid-template-columns:72px minmax(0,1fr) 18px minmax(0,1fr) minmax(180px,.9fr) auto;gap:10px 18px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--rule)}
+.trade .when{font-size:12px;color:var(--ink4)}
+.trade .sd{display:flex;flex-direction:column;gap:3px;min-width:0}
+.trade .as{display:flex;gap:8px;align-items:baseline;min-width:0}
+.trade .as b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trade .as.hit b{color:#9FF3FA}
+.trade .x{color:#4A5385;text-align:center}
+.vb{display:flex;flex-direction:column;gap:5px}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--well)}
+.bar i{display:block}.bar i:first-child{background:var(--cyan)}.bar i:last-child{background:var(--violet)}
+.vl{display:flex;flex-direction:column;gap:1px;font-size:12px}
+.vl .g{font-weight:600}
+.set{font-size:12px;color:var(--ink3)}
+.since{font-size:11.5px;color:var(--ink4)}
+.bo{font-size:12px;font-weight:600;text-decoration:none;padding:8px 10px;border-radius:8px;border:1px solid var(--line2);white-space:nowrap}
+.more{display:flex;justify-content:center;padding:14px}
+.more button{min-height:42px;padding:0 18px;border-radius:10px;border:1px solid var(--line2);background:#1A2150;font-weight:600}
+.empty{padding:28px 20px;color:var(--ink3)}
+.foot{padding:12px 20px;font-size:12px;color:var(--ink4)}
+.side h2{margin:0 0 4px;font:700 17px "Space Grotesk",Inter,sans-serif}
+.side .card{padding:16px 18px}
+.side .hint{font-size:12px;color:var(--ink4);margin-bottom:8px}
+.row{width:100%;display:flex;align-items:center;gap:10px;padding:8px 4px;background:transparent;border:0;border-top:1px solid var(--rule);text-align:left;min-height:44px}
+.row:hover{background:rgba(255,255,255,.03)}
+.row .rk{width:18px;color:var(--ink4);font-size:12px}
+.row .nm{flex:1;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .c{color:var(--ink2)}
+.row .d{width:52px;text-align:right;font-size:12px;font-weight:600}
+.up{color:var(--cyan)}.dn{color:var(--down)}.ev{color:var(--ink2)}
+.skel{height:14px;border-radius:6px;background:linear-gradient(90deg,#141a40,#1c2452,#141a40);background-size:200% 100%;animation:sk 1.2s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.skel{animation:none}}
+.sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.err{padding:12px 16px;border-radius:12px;border:1px solid #5a2a3a;background:rgba(90,30,50,.35);color:#FFC2CF;font-size:13px}
+footer{font-size:12px;color:var(--ink4);display:flex;flex-wrap:wrap;gap:6px 16px}footer a{color:var(--ink3)}
+@media (max-width:860px){
+  .trade{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr);grid-template-areas:"w w o" "a x b" "v v v";padding:14px 16px;gap:8px 10px}
+  .trade .when{grid-area:w;align-self:center}
+  .trade .sd:nth-of-type(2){grid-area:a}.trade .x{grid-area:x}.trade .sd:nth-of-type(4){grid-area:b}
+  .trade .vb{grid-area:v}
+  .trade>.bo,.trade>span:last-child{grid-area:o;justify-self:end;padding:6px 10px}
+  .trade .as b{white-space:normal}
+  .mc{padding:16px}.mc .val b{font-size:30px}
+  h1{font-size:26px}
+  .lh{padding:12px 16px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="/" aria-label="Fantasy Football Universe home"><img src="brand/logo.svg" alt=""><div><h1>Trade Database</h1><div class="sub">Real trades from real leagues. Search any player or pick and see what the market actually pays.</div></div></a>
+  <div class="stats" id="stats"><span class="pill"><span class="skel" style="display:inline-block;width:120px"></span></span></div>
+</header>
+
+<section class="card search" aria-label="Search trades">
+  <div class="boxes">
+    <div class="box" id="boxP"><label class="lbl" for="qP">Trades for</label><span id="chipsP"></span><input id="qP" placeholder="Search a player or pick" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="dropP" aria-autocomplete="list"><ul class="drop" id="dropP" role="listbox" hidden></ul></div>
+    <div class="box for" id="boxF"><label class="lbl" for="qF">Traded for</label><span id="chipsF"></span><input id="qF" placeholder="Any player or pick (optional)" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="dropF" aria-autocomplete="list"><ul class="drop" id="dropF" role="listbox" hidden></ul></div>
+    <button class="match" id="matchBtn" type="button">Match my league</button>
+  </div>
+  <div class="leaguepick" id="leaguePick" hidden></div>
+  <div class="filters" id="filters"></div>
+</section>
+
+<div class="cols">
+  <main class="main" id="main"></main>
+  <aside class="side" id="side"></aside>
+</div>
+<footer><span>League names and managers are never shown. Excluded accounts, opt-outs and trades with more than a 75% value gap are left out.</span><a href="/">Open Fantasy Football Universe</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
+</div>
+<script>
+"use strict";
+const API = "/api/app/tradedb";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = { get(k, d){ try{ const v = localStorage.getItem("tdb:" + k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem("tdb:" + k, JSON.stringify(v)); }catch(e){} } };
+const ROUND = ["", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th"], SLOT = {E: "Early", M: "Mid", L: "Late"};
+const F0 = {type: "d", qb: "any", teams: "any", ppr: "any", tep: "any", assets: "any", win: "30"};
+const T = {
+  meta: null, P: [], F: [], data: {}, loading: {}, err: null, sort: "new", shown: 25,
+  f: Object.assign({}, F0, store.get("f", {})), league: store.get("league", null), leagues: null, lgOpen: false
+};
+
+/* ---------- assets ---------- */
+function nameOf(k){
+  if(k[0] === "K"){ const m = /^K(\d{4})-(\d)([EML]?)$/.exec(k); return m ? `${m[1]} ${ROUND[+m[2]]}${m[3] ? ` (${SLOT[m[3]]})` : ""}` : k; }
+  const n = T.meta && T.meta.names[k]; return n ? n[0] : (/^[A-Z]{2,3}$/.test(k) ? k + " D/ST" : "Player " + k);
+}
+function posOf(k){ if(k[0] === "K") return "PK"; const n = T.meta && T.meta.names[k]; return n ? n[1] : ""; }
+const baseKey = k => k[0] === "K" ? k.replace(/[EML]$/, "") : k;
+function tag(k){ const p = posOf(k); return `<span class="pos" style="color:var(--${["QB","RB","WR","TE","PK","K","DEF"].includes(p) ? p : "ink3"})">${esc(p || "")}</span>`; }
+function searchList(){
+  if(T._list) return T._list;
+  const out = [], y = new Date().getUTCFullYear(), first = new Date().getUTCMonth() >= 5 ? y + 1 : y;
+  for(const [k, n] of Object.entries(T.meta ? T.meta.names : {})) out.push({k, n: n[0], s: n[0].toLowerCase(), sub: [n[1], n[2], n[3] ? "age " + n[3] : ""].filter(Boolean).join(" · ")});
+  for(let yy = first; yy < first + 3; yy++) for(let r = 1; r <= 4; r++) out.push({k: `K${yy}-${r}`, n: `${yy} ${ROUND[r]}`, s: `${yy} ${ROUND[r]} round pick`, sub: "Draft pick"});
+  const pop = new Map(); if(T.meta) for(const sh of ["sf","oneqb","redraft"]) for(const [k, n] of T.meta.most[sh] || []) pop.set(k, (pop.get(k) || 0) + n);
+  out.forEach(o => o.pop = pop.get(o.k) || 0);
+  return T._list = out;
+}
+function matches(q, exclude){
+  q = q.trim().toLowerCase(); if(q.length < 2) return [];
+  const words = q.split(/\s+/);
+  return searchList().filter(o => !exclude.includes(o.k) && words.every(w => o.s.includes(w)))
+    .sort((a, b) => (b.s.startsWith(q) - a.s.startsWith(q)) || (b.pop - a.pop) || a.n.localeCompare(b.n)).slice(0, 8);
+}
+
+/* ---------- data ---------- */
+async function getJSON(url){ const r = await fetch(url); if(!r.ok) throw new Error(r.status === 503 ? "The trade database isn't switched on here yet." : `The trade database didn't answer (${r.status}).`); return r.json(); }
+async function loadMeta(){
+  try{ T.meta = await getJSON(API); if(!T.meta) throw new Error("The trade database is still being built. Check back after the next crawl."); }
+  catch(e){ T.err = e.message; }
+  T._list = null; render();
+}
+async function loadAsset(k){
+  k = baseKey(k); if(T.data[k] || T.loading[k]) return;
+  T.loading[k] = true; render();
+  try{ T.data[k] = await getJSON(`${API}?a=${encodeURIComponent(k)}`); }
+  catch(e){ T.err = e.message; }
+  T.loading[k] = false; render();
+}
+
+/* ---------- filters ---------- */
+const GROUPS = [
+  {k: "type", label: "League", opts: [["d", "Dynasty"], ["r", "Redraft"]]},
+  {k: "qb", label: "QBs", opts: [["any", "Any"], ["1", "1QB"], ["2", "SF"]]},
+  {k: "teams", label: "Teams", opts: [["any", "Any"], ["8", "8"], ["10", "10"], ["12", "12"], ["14", "14+"]]},
+  {k: "ppr", label: "PPR", opts: [["any", "Any"], ["0", "0"], ["0.5", "0.5"], ["1", "1"]]},
+  {k: "tep", label: "TEP", opts: [["any", "Any"], ["off", "Off"], ["p", "TE+"], ["pp", "TE++"]]},
+  {k: "assets", label: "Assets", opts: [["any", "Any"], ["1", "1-for-1"], ["2", "2-for-1"], ["3", "3+"]]},
+  {k: "win", label: "Window", opts: [["7", "7d"], ["30", "30d"], ["90", "90d"]]}
+];
+// row: [ts, type, qbs, teams, ppr, tep, starters, A, B, vA, vB, nA, nB]
+function keepRow(r){
+  const f = T.f, now = Date.now() / 1000;
+  if(r[0] < now - (+f.win) * 86400) return false;
+  if(f.type === "d" ? !r[1] : r[1]) return false;
+  if(f.qb !== "any" && String(r[2]) !== f.qb) return false;
+  if(f.teams !== "any"){ const t = r[3] || 0; if(f.teams === "14" ? t < 14 : String(t) !== f.teams) return false; }
+  if(f.ppr !== "any" && Math.abs((r[4] || 0) - (+f.ppr)) > .01) return false;
+  if(f.tep !== "any"){ const e = r[5] || 0; if(f.tep === "off" ? e > 0 : f.tep === "p" ? !(e > 0 && e <= 1) : !(e > 1)) return false; }
+  if(f.assets !== "any"){ const a = r[7].length, b = r[8].length, lo = Math.min(a, b), hi = Math.max(a, b);
+    if(f.assets === "1" ? hi !== 1 : f.assets === "2" ? !(lo === 1 && hi === 2) : hi < 3) return false; }
+  return true;
+}
+const shape = () => T.f.qb === "1" ? "oneqb" : "sf";
+
+/* ---------- the trades to show ---------- */
+function rowsNow(){
+  if(!T.P.length && !T.F.length) return {rows: (T.meta ? T.meta.recent || [] : []).filter(keepRow).map(r => ({r, flip: false})), source: "recent"};
+  const lead = baseKey((T.P[0] || T.F[0])), d = T.data[lead]; if(!d) return null;
+  const P = T.P.map(baseKey), F = T.F.map(baseKey), out = [];
+  for(const r of d.t){
+    if(!keepRow(r)) continue;
+    const A = new Set(r[7].map(baseKey)), B = new Set(r[8].map(baseKey));
+    let flip = null;
+    for(const s of [false, true]){ const mine = s ? B : A, other = s ? A : B;
+      if(P.every(k => mine.has(k)) && F.every(k => other.has(k))){ flip = s; break; } }
+    if(flip !== null) out.push({r, flip});
+  }
+  const gap = (a, b) => a && b ? (a - b) / Math.max(a, b) : null;
+  if(T.sort === "fair") out.sort((x, y) => Math.abs(gap(x.r[9], x.r[10]) ?? 9) - Math.abs(gap(y.r[9], y.r[10]) ?? 9));
+  else if(T.sort === "since") out.sort((x, y) => Math.abs(gap(y.r[11], y.r[12]) ?? -1) - Math.abs(gap(x.r[11], x.r[12]) ?? -1));
+  return {rows: out, source: "search"};
+}
+
+/* ---------- render ---------- */
+function ago(ts){ const s = Date.now() / 1000 - ts; if(s < 3600) return Math.max(1, Math.round(s / 60)) + "m ago"; if(s < 86400) return Math.round(s / 3600) + "h ago";
+  if(s < 7 * 86400) return Math.round(s / 86400) + "d ago"; return new Date(ts * 1000).toLocaleDateString(undefined, {month: "short", day: "numeric"}); }
+const pct = x => (x > 0 ? "+" : "") + Math.round(x * 100) + "%";
+function settingsText(r){
+  const t = [r[2] === 2 ? "SF" : "1QB", r[3] ? r[3] + " tm" : "", r[4] != null ? (+r[4]) + " PPR" : "", r[5] > 0 ? (r[5] > 1 ? "TE++ " : "TE+ ") + (+r[5]) : "", r[6] ? "Start " + r[6] : ""].filter(Boolean);
+  if(T.f.type === "d" && r[1] === 1) t.unshift("Keeper");
+  return t.join(" · ");
+}
+function sideHTML(list, hits){ return list.map(k => `<div class="as${hits.has(baseKey(k)) ? " hit" : ""}">${tag(k)}<b>${esc(nameOf(k))}</b></div>`).join(""); }
+function tradeHTML({r, flip}){
+  const A = flip ? r[8] : r[7], B = flip ? r[7] : r[8], vA = flip ? r[10] : r[9], vB = flip ? r[9] : r[10], nA = flip ? r[12] : r[11], nB = flip ? r[11] : r[12];
+  const hits = new Set(T.P.concat(T.F).map(baseKey));
+  let vb = `<div class="vb"><div class="set">${esc(settingsText(r))}</div></div>`;
+  if(vA && vB){
+    const g = (vA - vB) / Math.max(vA, vB), w = Math.round(vA / (vA + vB) * 100);
+    const lab = Math.abs(g) < .05 ? `<span class="g ev">Even</span>` : `<span class="g ${g > 0 ? "up" : "dn"}">${g > 0 ? "Left" : "Right"} side +${Math.round(Math.abs(g) * 100)}%</span>`;
+    let since = ""; if(nA && nB){ const s = (nA - nB) / Math.max(nA, nB); since = Math.abs(s - g) >= .05 ? `<div class="since">Since: ${Math.abs(s) < .05 ? "even now" : `${s > 0 ? "left" : "right"} side +${Math.round(Math.abs(s) * 100)}% at today's values`}</div>` : ""; }
+    vb = `<div class="vb"><div class="bar" role="img" aria-label="Value on the day: left ${vA.toLocaleString()}, right ${vB.toLocaleString()}"><i style="width:${w}%"></i><i style="width:${100 - w}%"></i></div><div class="vl">${lab}<span class="set">${esc(settingsText(r))}</span></div>${since}</div>`;
+  }
+  const pA = A.filter(k => k[0] !== "K"), pB = B.filter(k => k[0] !== "K");
+  const build = pA.length && pB.length ? `<a class="bo" href="/?ask=${encodeURIComponent(`trade ${pA.map(nameOf).join(" and ")} for ${pB.map(nameOf).join(" and ")}`)}" title="Open this deal in your leagues">Build offer</a>` : `<span></span>`;
+  return `<article class="trade"><div class="when">${ago(r[0])}</div><div class="sd">${sideHTML(A, hits)}</div><div class="x" aria-label="for">⇄</div><div class="sd">${sideHTML(B, hits)}</div>${vb}${build}</article>`;
+}
+function spark(vals){
+  const v = vals.filter(x => x > 0); if(v.length < 2) return "";
+  const lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1, W = 240, H = 64;
+  const pts = vals.map((x, i) => x > 0 ? `${Math.round(i / (vals.length - 1) * W)},${Math.round(H - 4 - (x - lo) / span * (H - 8))}` : null).filter(Boolean).join(" ");
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="FFU value over the last 90 days"><polyline points="${pts}" fill="none" stroke="#9B7BFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><line x1="0" y1="${H - 1}" x2="${W}" y2="${H - 1}" stroke="#1E2550"/></svg>`;
+}
+function marketCard(){
+  if(!T.meta || (T.P.length !== 1 && !(T.P.length === 0 && T.F.length === 1))) return "";
+  const k = baseKey(T.P[0] || T.F[0]), d = T.data[k]; if(!d || k[0] === "K") return "";
+  const s = d.s && (d.s[shape()] || d.s.sf || d.s.oneqb), n = T.meta && T.meta.names[k];
+  const most = (T.meta.most[T.f.type === "r" ? "redraft" : shape()] || []), rank = most.findIndex(x => x[0] === k);
+  if(!s) return `<section class="card mc"><div class="who"><div class="meta">${esc(n ? [n[1], n[2], n[3] ? "age " + n[3] : ""].filter(Boolean).join(" · ") : "")}</div><div class="nm">${esc(nameOf(k))}</div><div class="meta" style="margin-top:6px">No FFU value yet for this player.</div></div></section>`;
+  const typ = s.typ != null && d.t[s.typ] ? d.t[s.typ] : null;
+  let typText = "Not enough trades yet";
+  if(typ){ const mine = typ[7].map(baseKey).includes(k), other = mine ? typ[8] : typ[7], rest = (mine ? typ[7] : typ[8]).filter(x => baseKey(x) !== k);
+    typText = `${[k].concat(rest).map(nameOf).join(" + ")} for ${other.map(nameOf).join(" + ")}`; }
+  const tr = s.t30 == null ? "" : `<span class="tr ${s.t30 >= 0 ? "up" : "dn"}">${s.t30 >= 0 ? "▲" : "▼"} ${Math.abs(Math.round(s.t30 * 1000) / 10)}% · 30d</span>`;
+  return `<section class="card mc" aria-label="${esc(nameOf(k))} market summary"><div class="who"><div class="meta">${esc(n ? [n[1], n[2], n[3] ? "age " + n[3] : ""].filter(Boolean).join(" · ") : "")} · ${shape() === "sf" ? "Superflex" : "1QB"}</div><div class="nm">${esc(nameOf(k))}</div>
+    <div class="val"><b>${s.v.toLocaleString()}</b>${tr}</div><div class="meta">FFU value (from real trades only)</div></div>${spark(s.spark)}
+    <div class="facts"><div class="fact"><small>Trades · 30 days</small><b>${s.n30.toLocaleString()}</b></div><div class="fact"><small>Most-traded rank</small><b>${rank >= 0 ? "#" + (rank + 1) : "–"}</b></div>
+    <div class="fact"><small>Clears at</small><b>${s.paid ? Math.round(s.paid * 100) + "% of value" : "–"}</b></div><div class="fact"><small>Price checks</small><b>${s.comps}</b></div>
+    <div class="fact wide"><small>Typical deal</small><b>${esc(typText)}</b></div></div></section>`;
+}
+function filtersHTML(){
+  return GROUPS.map(g => `<div class="fg" role="group" aria-label="${g.label}"><span>${g.label}</span><div class="seg">${g.opts.map(([v, l]) => `<button type="button" data-f="${g.k}" data-v="${v}" aria-pressed="${T.f[g.k] === v}">${l}</button>`).join("")}</div></div>`).join("");
+}
+function sideHTMLPanel(){
+  if(!T.meta) return `<section class="card"><h2>Most traded · 7 days</h2><div class="skel" style="margin-top:12px"></div><div class="skel" style="margin-top:10px"></div><div class="skel" style="margin-top:10px"></div></section>`;
+  const sh = T.f.type === "r" ? "redraft" : shape(), most = (T.meta.most[sh] || []).slice(0, 10);
+  const rows = most.map(([k, n, p], i) => { const d = p ? (n - p) / p : null;
+    return `<button class="row" data-add="${esc(k)}"><span class="rk">${i + 1}</span><span class="nm">${esc(nameOf(k))} ${tag(k)}</span><span class="c">${n}</span><span class="d ${d == null ? "ev" : d >= 0 ? "up" : "dn"}">${d == null ? "new" : pct(d)}</span></button>`; }).join("");
+  const mv = T.f.type === "r" ? null : (T.meta.movers || {})[shape()];
+  const mvRows = mv ? mv.up.slice(0, 4).concat(mv.down.slice(0, 4)).map(([k, t]) => `<button class="row" data-add="${esc(k)}"><span class="nm">${esc(nameOf(k))} ${tag(k)}</span><span class="d ${t >= 0 ? "up" : "dn"}" style="width:64px">${t >= 0 ? "▲" : "▼"} ${Math.abs(Math.round(t * 1000) / 10)}%</span></button>`).join("") : "";
+  return `<section class="card"><h2>Most traded · 7 days</h2><div class="hint">${sh === "redraft" ? "Redraft leagues" : shape() === "sf" ? "Superflex dynasty" : "1QB dynasty"}. Tap to search. Change is vs the week before.</div>${rows || `<p class="hint">No trades yet.</p>`}</section>
+    ${mvRows ? `<section class="card"><h2>Biggest moves · 30 days</h2><div class="hint">FFU value change, players worth a roster spot.</div>${mvRows}</section>` : ""}`;
+}
+function chipsHTML(list, which){ return list.map(k => `<button type="button" class="chip" data-rm="${which}:${esc(k)}" aria-label="Remove ${esc(nameOf(k))}">${esc(nameOf(k))}<span aria-hidden="true">×</span></button>`).join(""); }
+function render(){
+  $("chipsP").innerHTML = chipsHTML(T.P, "P"); $("chipsF").innerHTML = chipsHTML(T.F, "F");
+  $("filters").innerHTML = filtersHTML();
+  const m = T.meta;
+  $("stats").innerHTML = m ? `<span class="pill"><b>${m.counts.d30.toLocaleString()}</b> dynasty trades · 30 days</span><span class="pill"><b>${m.counts.d24.toLocaleString()}</b> in the last 24 hours</span><span class="pill">Updated ${esc(ago(m.built / 1000))}</span>` : T.err ? "" : $("stats").innerHTML;
+  $("matchBtn").classList.toggle("on", !!T.league); $("matchBtn").textContent = T.league ? `Matched: ${T.league.name}` : "Match my league";
+  $("matchBtn").setAttribute("aria-expanded", String(T.lgOpen));
+  renderLeaguePick();
+  let h = T.err ? `<div class="err" role="alert">${esc(T.err)}</div>` : "";
+  const R = m ? rowsNow() : null;
+  h += marketCard();
+  const title = !T.P.length && !T.F.length ? "Latest trades" : "Trades" + (T.P.length ? " for " + T.P.map(nameOf).join(" + ") : "") + (T.F.length ? (T.P.length ? ", for " : " for ") + T.F.map(nameOf).join(" + ") : "");
+  const sorts = R && R.source === "search" ? `<div class="seg" role="group" aria-label="Sort">${[["new", "Newest"], ["fair", "Fairest"], ["since", "Biggest swing"]].map(([v, l]) => `<button type="button" data-sort="${v}" aria-pressed="${T.sort === v}">${l}</button>`).join("")}</div>` : "";
+  let body;
+  if(!R) body = Array.from({length: 5}, () => `<div class="trade"><div class="skel"></div><div class="skel"></div><div></div><div class="skel"></div><div class="skel"></div><div></div></div>`).join("");
+  else if(!R.rows.length) body = `<div class="empty">${R.source === "recent" ? "No recent trades match these filters." : "No trades match. Try a wider window, Any on the filters, or fewer players."}</div>`;
+  else body = R.rows.slice(0, T.shown).map(tradeHTML).join("") + (R.rows.length > T.shown ? `<div class="more"><button type="button" id="moreBtn">Show more (${(R.rows.length - T.shown).toLocaleString()} left)</button></div>` : "");
+  h += `<section class="card list" aria-live="polite"><div class="lh"><h2>${esc(title)}${R ? `<span class="n">${R.rows.length.toLocaleString()} trade${R.rows.length === 1 ? "" : "s"}</span>` : ""}</h2>${sorts}</div>${body}
+    <div class="foot">Bars show each side's FFU value on the day of the trade (left side in cyan). "Since" appears when today's values tell a different story.${R && R.source === "recent" ? " Search a player or pick to see up to 90 days of trades." : ""}</div></section>`;
+  $("main").innerHTML = h;
+  $("side").innerHTML = sideHTMLPanel();
+  syncURL();
+}
+
+/* ---------- Match my league (Sleeper public API, from the browser) ---------- */
+function sleeperName(){ try{ const v = localStorage.getItem("cc:username"); return v ? JSON.parse(v) : ""; }catch(e){ return ""; } }
+async function loadLeagues(user){
+  T.lgBusy = true; T.lgErr = null; renderLeaguePick();
+  try{
+    const sj = p => fetch("https://api.sleeper.app/v1" + p).then(r => { if(!r.ok) throw new Error("Sleeper didn't answer."); return r.json(); });
+    const u = await sj("/user/" + encodeURIComponent(user)); if(!u || !u.user_id) throw new Error(`No Sleeper user named "${user}".`);
+    const st = await sj("/state/nfl"), ls = await sj(`/user/${u.user_id}/leagues/nfl/${st.league_season || st.season}`);
+    T.leagues = (ls || []).map(l => { const rp = l.roster_positions || [], sc = l.scoring_settings || {}, t = (l.settings || {}).type || 0;
+      return {id: l.league_id, name: l.name, type: t ? "d" : "r", qb: rp.includes("SUPER_FLEX") || rp.filter(p => p === "QB").length > 1 ? "2" : "1", teams: l.total_rosters, ppr: sc.rec || 0, tep: sc.bonus_rec_te || 0}; });
+    store.set("user", user);
+    if(!T.leagues.length) T.lgErr = "No leagues this season for that username.";
+  }catch(e){ T.lgErr = e.message; }
+  T.lgBusy = false; renderLeaguePick();
+}
+function applyLeague(L){
+  T.league = L; store.set("league", L);
+  const teams = L.teams >= 14 ? "14" : [8, 10, 12].includes(L.teams) ? String(L.teams) : "any";
+  const ppr = [0, .5, 1].includes(+L.ppr) ? String(+L.ppr) : "any", tep = !L.tep ? "off" : L.tep > 1 ? "pp" : "p";
+  Object.assign(T.f, {type: L.type, qb: L.qb, teams, ppr, tep}); store.set("f", T.f);
+  T.lgOpen = false; T.shown = 25; render();
+}
+function renderLeaguePick(){
+  const box = $("leaguePick"); box.hidden = !T.lgOpen; if(!T.lgOpen) return;
+  if(T.lgBusy){ box.innerHTML = `<span>Reading your Sleeper leagues…</span>`; return; }
+  if(!T.leagues){ const u = store.get("user", "") || sleeperName();
+    box.innerHTML = `<label for="slpU">Sleeper username</label><input id="slpU" value="${esc(u)}" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="slpGo">Find my leagues</button>${T.lgErr ? `<span class="dn">${esc(T.lgErr)}</span>` : ""}`; return; }
+  box.innerHTML = `<label for="slpL">Your league</label><select id="slpL"><option value="">Pick a league…</option>${T.leagues.map(l => `<option value="${esc(l.id)}"${T.league && T.league.id === l.id ? " selected" : ""}>${esc(l.name)} · ${l.type === "d" ? "Dynasty" : "Redraft"} · ${l.qb === "2" ? "SF" : "1QB"} · ${l.teams}</option>`).join("")}</select>${T.league ? `<button type="button" id="slpClear">Clear</button>` : ""}${T.lgErr ? `<span class="dn">${esc(T.lgErr)}</span>` : ""}`;
+}
+
+/* ---------- search boxes ---------- */
+function wireBox(which){
+  const input = $("q" + which), drop = $("drop" + which); let sel = 0, opts = [];
+  const close = () => { drop.hidden = true; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); };
+  const show = () => {
+    opts = T.meta ? matches(input.value, T.P.concat(T.F)) : [];
+    if(!opts.length){ close(); return; }
+    sel = Math.min(sel, opts.length - 1);
+    drop.innerHTML = opts.map((o, i) => `<li role="option" id="opt${which}${i}" aria-selected="${i === sel}" data-i="${i}">${tag(o.k)}<span>${esc(o.n)}<br><small>${esc(o.sub)}</small></span></li>`).join("");
+    drop.hidden = false; input.setAttribute("aria-expanded", "true"); input.setAttribute("aria-activedescendant", `opt${which}${sel}`);
+  };
+  const pick = i => { const o = opts[i]; if(!o) return; input.value = ""; close(); add(which, o.k); input.focus(); };
+  input.addEventListener("input", () => { sel = 0; show(); });
+  input.addEventListener("focus", show);
+  input.addEventListener("blur", () => setTimeout(close, 150));
+  input.addEventListener("keydown", e => {
+    if(e.key === "ArrowDown"){ e.preventDefault(); sel = Math.min(sel + 1, opts.length - 1); show(); }
+    else if(e.key === "ArrowUp"){ e.preventDefault(); sel = Math.max(sel - 1, 0); show(); }
+    else if(e.key === "Enter"){ e.preventDefault(); pick(sel); }
+    else if(e.key === "Escape") close();
+    else if(e.key === "Backspace" && !input.value){ const L = which === "P" ? T.P : T.F; if(L.length){ L.pop(); T.shown = 25; render(); } }
+  });
+  drop.addEventListener("mousedown", e => { const li = e.target.closest("li"); if(li){ e.preventDefault(); pick(+li.dataset.i); } });
+  $("box" + which).addEventListener("click", e => { if(e.target === e.currentTarget) input.focus(); });
+}
+function add(which, k){
+  const L = which === "P" ? T.P : T.F; if(T.P.concat(T.F).includes(k)) return;
+  L.push(k); T.shown = 25;
+  loadAsset((T.P[0] || T.F[0])); render();
+}
+
+/* ---------- URL: ?p=4046,K2027-1&for=6794 (shareable searches) ---------- */
+function syncURL(){
+  const q = new URLSearchParams(); if(T.P.length) q.set("p", T.P.join(",")); if(T.F.length) q.set("for", T.F.join(","));
+  const s = q.toString(), url = location.pathname + (s ? "?" + s : "");
+  if(url !== location.pathname + location.search) try{ history.replaceState(null, "", url); }catch(e){}
+}
+function readURL(){
+  const q = new URLSearchParams(location.search), ok = s => /^(\d{1,9}|[A-Z]{2,3}|K20\d\d-[1-7])$/.test(s);
+  T.P = (q.get("p") || "").split(",").filter(ok).slice(0, 4); T.F = (q.get("for") || "").split(",").filter(ok).slice(0, 4);
+  if(T.P[0] || T.F[0]) loadAsset(T.P[0] || T.F[0]);
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.f){ T.f[b.dataset.f] = b.dataset.v; store.set("f", T.f); if(T.league){ T.league = null; store.set("league", null); } T.shown = 25; render(); return; }
+  if(b.dataset.sort){ T.sort = b.dataset.sort; T.shown = 25; render(); return; }
+  if(b.dataset.rm){ const [w, k] = b.dataset.rm.split(":"); const L = w === "P" ? T.P : T.F; L.splice(L.indexOf(k), 1); T.shown = 25; if(T.P[0] || T.F[0]) loadAsset(T.P[0] || T.F[0]); render(); return; }
+  if(b.dataset.add){ T.P = [b.dataset.add]; T.F = []; T.shown = 25; loadAsset(b.dataset.add); render(); window.scrollTo({top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); return; }
+  if(b.id === "moreBtn"){ T.shown += 50; render(); return; }
+  if(b.id === "matchBtn"){ T.lgOpen = !T.lgOpen; if(T.lgOpen && !T.leagues){ const u = store.get("user", "") || sleeperName(); if(u) loadLeagues(u); } render(); return; }
+  if(b.id === "slpGo"){ const u = $("slpU").value.trim(); if(u) loadLeagues(u); return; }
+  if(b.id === "slpClear"){ T.league = null; store.set("league", null); T.lgOpen = false; render(); return; }
+});
+document.addEventListener("change", e => { if(e.target.id === "slpL"){ const L = (T.leagues || []).find(l => l.id === e.target.value); if(L) applyLeague(L); } });
+document.addEventListener("keydown", e => { if(e.target.id === "slpU" && e.key === "Enter"){ const u = e.target.value.trim(); if(u) loadLeagues(u); } });
+wireBox("P"); wireBox("F");
+readURL(); render(); loadMeta();
+</script>
+</body>
+</html>

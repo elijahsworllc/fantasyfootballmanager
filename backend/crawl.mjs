@@ -45,7 +45,8 @@ for (const name of SEEDS) {
   try { const u = await get(`/v1/user/${encodeURIComponent(name)}`); if (u && u.user_id) state.users[u.user_id] ||= { at: 0, seed: true }; } catch (e) { console.log("seed", name, e.message); }
 }
 const shapeOf = l => { const rp = l.roster_positions || [], sc = l.scoring_settings || {};
-  return { type: (l.settings || {}).type || 0, teams: l.total_rosters, qbs: rp.includes("SUPER_FLEX") || rp.filter(p => p === "QB").length > 1 ? 2 : 1, ppr: sc.rec || 0, tep: sc.bonus_rec_te || 0, passTd: sc.pass_td || 4 }; };
+  return { type: (l.settings || {}).type || 0, teams: l.total_rosters, qbs: rp.includes("SUPER_FLEX") || rp.filter(p => p === "QB").length > 1 ? 2 : 1, ppr: sc.rec || 0, tep: sc.bonus_rec_te || 0, passTd: sc.pass_td || 4,
+    st: rp.filter(p => !["BN", "IR", "TAXI"].includes(p)).length || null }; };   // st: starters (trade database filter); older leagues don't have it
 // 2) look up leagues for users not crawled yet this season (seeds first)
 const todo = Object.entries(state.users).filter(([, u]) => !u.at || u.season !== season).sort((a, b) => (b[1].seed ? 1 : 0) - (a[1].seed ? 1 : 0)).slice(0, NEW_USERS);
 await pool(todo, 8, async ([uid, u]) => {
@@ -94,8 +95,12 @@ await pool(needOwn, 10, async lid => {
   const rs = await get(`/v1/league/${lid}/rosters`); const own = {};
   for (const r of rs || []) if (r.owner_id) own[r.roster_id] = r.owner_id;
   state.leagues[lid].own = own; state.leagues[lid].ownAt = Date.now();
+  // standing from the same call (0 = last place, 1 = first; wins, then points): the trade database's projected pick slots
+  const st = (rs || []).map(r => { const s = r.settings || {}; return { rid: r.roster_id, w: (s.wins || 0) + (s.ties || 0) / 2, pf: (s.fpts || 0) + (s.fpts_decimal || 0) / 100 }; })
+    .sort((a, b) => a.w - b.w || a.pf - b.pf);
+  if (st.length > 1 && st.some(x => x.w || x.pf)) { const rk = {}; st.forEach((x, i) => { rk[x.rid] = +(i / (st.length - 1)).toFixed(3); }); state.leagues[lid].rank = rk; }
 });
-db.owners = {}; for (const lid of tradeLids) if (state.leagues[lid] && state.leagues[lid].own) db.owners[lid] = state.leagues[lid].own;
+db.owners = {}; db.ranks = {}; for (const lid of tradeLids) if (state.leagues[lid]) { if (state.leagues[lid].own) db.owners[lid] = state.leagues[lid].own; if (state.leagues[lid].rank) db.ranks[lid] = state.leagues[lid].rank; }
 
 // 5b) cleaning: discard extreme-volume accounts (clean.mjs); their trades leave the database
 const seeds = new Set(Object.entries(state.users).filter(([, u]) => u.seed).map(([id]) => id));
