@@ -120,7 +120,17 @@ db.owners = {}; db.ranks = {}; for (const lid of tradeLids) if (state.leagues[li
 
 // 5b) cleaning: discard extreme-volume accounts (clean.mjs); their trades leave the database
 const seeds = new Set(Object.entries(state.users).filter(([, u]) => u.seed).map(([id]) => id));
-const prevEx = read("excluded.json", {}), ex = decide(market.tx.concat(db.trades), db.owners, seeds, prevEx);
+// owner-approved accounts (CLEAN_ALLOW: usernames or user ids, comma separated): never excluded
+const allow = new Set();
+for (const x of (process.env.CLEAN_ALLOW || "").split(/[\s,]+/).map(s => s.trim()).filter(Boolean)) {
+  if (/^\d{6,}$/.test(x)) { allow.add(x); continue; }
+  try { const u = await get(`/v1/user/${encodeURIComponent(x)}`); if (u && u.user_id) allow.add(String(u.user_id)); else console.log(`approved account "${x}": no such Sleeper user`); } catch (e) { console.log(`approved account "${x}":`, e.message); }
+}
+const prevEx = read("excluded.json", {}), ex = decide(market.tx.concat(db.trades), db.owners, seeds, prevEx, allow);
+// newly approved accounts: their trades were removed while they were excluded, so their leagues are read again from week 1
+{ const back = Object.keys(ex.allowed || {}).filter(u => (prevEx.users || {})[u]); let lids = 0;
+  if (back.length) { const b = new Set(back); for (const l of Object.values(state.leagues)) if (l.own && Object.values(l.own).some(u => b.has(u))) { l.weeks = {}; lids++; }
+    console.log(`cleaning: ${back.length} approved account(s) back in; ${lids} of their leagues queued to be read again`); } }
 // opt-outs (privacy policy): Sleeper user ids in the private ffu_optout table leave the database like excluded accounts,
 // but without a profile row. Add one in Supabase → Table editor → ffu_optout.
 if (dbOn) { try { const r = await rest("ffu_optout?select=user_id"); if (r.ok) for (const { user_id } of await r.json()) if (user_id) ex.users[String(user_id)] = { trades: 0, leagues: 0, optout: true, at: new Date().toISOString().slice(0, 10), why: "asked to be left out" }; } catch {} }
