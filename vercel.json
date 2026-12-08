@@ -43,6 +43,10 @@
     {
       "source": "/waitlist",
       "destination": "/waitlist.html"
+    },
+    {
+      "source": "/trade-database",
+      "destination": "/trade-database.html"
     }
   ],
   "redirects": [
@@ -59,6 +63,11 @@
     {
       "source": "/waitlist.html",
       "destination": "/waitlist",
+      "permanent": true
+    },
+    {
+      "source": "/trade-database.html",
+      "destination": "/trade-database",
       "permanent": true
     }
   ]

@@ -30,7 +30,8 @@ const meta = {};
 for (const lg of list) {
   const rp = lg.roster_positions || [];
   meta[lg.league_id] = { teams: lg.total_rosters, qbs: rp.includes("SUPER_FLEX") || rp.filter(p => p === "QB").length > 1 ? 2 : 1,
-    ppr: (lg.scoring_settings || {}).rec || 0, tep: (lg.scoring_settings || {}).bonus_rec_te || 0, budget: (lg.settings || {}).waiver_budget || 0 };
+    ppr: (lg.scoring_settings || {}).rec || 0, tep: (lg.scoring_settings || {}).bonus_rec_te || 0, budget: (lg.settings || {}).waiver_budget || 0,
+    type: (lg.settings || {}).type || 0, st: rp.filter(p => !["BN", "IR", "TAXI"].includes(p)).length || null };   // type and starters: the trade database's filters
 }
 fs.writeFileSync(path.join(OUT_DIR, "market.json"), JSON.stringify({ built: Date.now(), season: st.season, week, leagues: meta, tx }));
 console.log(`market.json: ${list.length} leagues, ${tx.length} transactions, ${tx.filter(t => t.type === "trade").length} trades, ${tx.filter(t => t.bid).length} FAAB claims`);

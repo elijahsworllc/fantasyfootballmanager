@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["backend/crawl.mjs", "backend/db.mjs", "backend/clean.mjs", "backend/store.mjs", ".github/workflows/crawl.yml"]
+    paths: ["backend/crawl.mjs", "backend/tradedb.mjs", "backend/db.mjs", "backend/clean.mjs", "backend/store.mjs", ".github/workflows/crawl.yml"]
 permissions:
   contents: read
 concurrency:
@@ -40,7 +40,7 @@ jobs:
               || { echo "cache unreadable: starting clean"; rm -rf data-branch && mkdir -p data-branch; }
           fi
       - name: Pull data from the private FFU store
-        run: node backend/store.mjs pull data-branch --only trades-db.json.gz,crawl-state.json.gz,market.json,excluded.json
+        run: node backend/store.mjs pull data-branch --only trades-db.json.gz,crawl-state.json.gz,market.json,excluded.json,ffu-index.json,index-history/,tradedb/meta.json,dp.json
       - name: Crawl league-mates' leagues, trades and roster owners
         env:
           SEED_USERS: jahswor
@@ -48,6 +48,9 @@ jobs:
           CRAWL_MINUTES: "38"
           CRAWL_GAP_MS: "90"
         run: node backend/crawl.mjs
+      - name: Trade database feed (the public trade database page reads these files)
+        continue-on-error: true
+        run: node backend/tradedb.mjs data-branch
       - name: Save data to the private FFU store
         if: ${{ !cancelled() }}   # keep what earlier steps produced (market prices, values) even if a later step failed
         run: node backend/store.mjs push data-branch
