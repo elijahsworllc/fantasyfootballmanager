@@ -10,10 +10,10 @@ const OK = /^(\d{1,9}|[A-Z]{2,3}|K20\d\d-[1-7])$/;
 const CACHE = { "Cache-Control": "public, max-age=300, s-maxage=1800, stale-while-revalidate=86400" };
 module.exports = appEndpoint(async (req, out) => {
   const a = String((req.query || {}).a || "");
-  if (!a) { const m = await storeJSON("tradedb/meta.json", 10 * 60e3).catch(() => null); return out(200, m, CACHE); }
+  if (!a) { const m = await storeJSON("tradedb/meta.json", 10 * 60e3).catch(() => null); return out(200, m, m ? CACHE : { "Cache-Control": "no-store" }); }   // not built yet: don't let the edge keep "null"
   if (!OK.test(a)) return out(400, { error: "Bad asset." });
   const s = await storeJSON(`tradedb/s/${String(shardOf(a)).padStart(2, "0")}.json.gz`, 10 * 60e3).catch(() => null);
   const e = s && s.a[a];
-  out(200, { built: s ? s.built : null, a, s: e ? e.s : null, t: e ? e.t.map(i => s.t[i]) : [] }, CACHE);
+  out(200, { built: s ? s.built : null, a, s: e ? e.s : null, t: e ? e.t.map(i => s.t[i]) : [] }, s ? CACHE : { "Cache-Control": "no-store" });
 });
 module.exports.shardOf = shardOf;
