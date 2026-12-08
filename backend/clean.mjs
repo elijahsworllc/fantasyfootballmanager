@@ -5,7 +5,9 @@
 //     manager on a log scale (median and MAD of log trade counts), and at least 150 trades. Their trades are removed
 //     from the trade database and never written to Supabase. The threshold is recomputed from the data each run;
 //     once excluded, an account stays excluded (listed in excluded.json with its numbers). Seed accounts (FFU's own
-//     users) are never excluded.
+//     users) are never excluded, and neither are accounts the owner approved (CLEAN_ALLOW, a GitHub Actions variable:
+//     Sleeper usernames or user ids, comma separated; they're listed under `allowed` with their numbers and still capped
+//     by rule 2). Review page: /api/app/report?k=excluded (link from `node backend/owner-links.mjs`).
 //  2. Heavy traders who remain are capped: each counts at most like a manager at the 99th percentile of trade
 //     volume. A trade's weight is min(1, cap / trades of its busier side).
 //  3. Lopsided trades are discarded from value fitting and manager pricing: one side worth less than 25% of the
@@ -27,18 +29,22 @@ export function tradeCounts(trades, owners) {
 }
 
 // decide who's extreme and where the cap sits; `prev` keeps earlier exclusions sticky
-export function decide(trades, owners, seeds = new Set(), prev = {}) {
+export function decide(trades, owners, seeds = new Set(), prev = {}, allow = new Set()) {
   const { n, lg } = tradeCounts(trades, owners), logs = [...n.values()].map(c => Math.log(c));
   const med = median(logs), mad = median(logs.map(x => Math.abs(x - med))) || 0.5, sd = 1.4826 * mad;
   const threshold = Math.max(MIN_TRADES, Math.ceil(Math.exp(med + Z_MAX * sd)));
   const users = { ...(prev.users || {}) };
-  for (const [u, c] of n) if (c >= threshold && !seeds.has(u) && !users[u]) users[u] = { trades: c, leagues: lg.get(u).size, at: new Date().toISOString().slice(0, 10), why: `${c} trades in ${lg.get(u).size} leagues this season (threshold ${threshold})` };
-  for (const u of Object.keys(users)) if (seeds.has(u)) delete users[u];
+  for (const [u, c] of n) if (c >= threshold && !seeds.has(u) && !allow.has(u) && !users[u]) users[u] = { trades: c, leagues: lg.get(u).size, at: new Date().toISOString().slice(0, 10), why: `${c} trades in ${lg.get(u).size} leagues this season (threshold ${threshold})` };
+  const allowed = {};
+  for (const u of allow) { const c = n.get(u) || 0, was = users[u] || (prev.allowed || {})[u]; if (was || c >= threshold) allowed[u] = { trades: c, leagues: lg.has(u) ? lg.get(u).size : 0, approved: (prev.allowed || {})[u] ? prev.allowed[u].approved : new Date().toISOString().slice(0, 10), was: was ? (was.why || was.was || null) : null }; }
+  for (const u of Object.keys(users)) if (seeds.has(u) || (allow.has(u) && !users[u].optout)) delete users[u];
   const kept = [...n.entries()].filter(([u]) => !users[u]).map(([, c]) => c).sort((a, b) => a - b);
   const cap = Math.max(40, kept[Math.floor(kept.length * 0.99)] || 40), weights = {};
   for (const [u, c] of n) if (!users[u] && c > cap) weights[u] = +(cap / c).toFixed(4);
-  return { built: Date.now(), rule: { zMax: Z_MAX, minTrades: MIN_TRADES, threshold, logMedian: +med.toFixed(3), logSd: +sd.toFixed(3), lopsided: LOPSIDED }, cap, users, weights,
-    stats: { accounts: n.size, excluded: Object.keys(users).length, capped: Object.keys(weights).length } };
+  // trade counts for excluded accounts, refreshed every run (their numbers at exclusion stay in `trades`/`why`)
+  for (const [u, e] of Object.entries(users)) if (n.has(u)) { e.now = n.get(u); e.nowLeagues = lg.get(u).size; }
+  return { built: Date.now(), rule: { zMax: Z_MAX, minTrades: MIN_TRADES, threshold, logMedian: +med.toFixed(3), logSd: +sd.toFixed(3), lopsided: LOPSIDED }, cap, users, weights, allowed,
+    stats: { accounts: n.size, excluded: Object.keys(users).length, capped: Object.keys(weights).length, allowed: Object.keys(allowed).length } };
 }
 
 // what every valuation job uses: drop trades with an excluded account, weight capped accounts down
