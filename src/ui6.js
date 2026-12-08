@@ -193,6 +193,7 @@ function viewTrades(){
   const list = all.filter(x=>tw[x.id].open).sort((a,b)=>slpCmp(a.id, b.id));
   let h = `<section class="pagehead"><h1 class="h1">Trades</h1><div class="sub">Pick a team for recs built around its direction, check any offer, or see what a player actually cost.</div></section>
     <button class="optcta glass" data-go="optimizer">${svgI("trades",24)}<span class="t"><b>Trade optimizer</b><small>The best value-backed offers in every league, matched to each league-mate's direction</small></span><span class="chev" aria-hidden="true">›</span></button>
+    <a class="optcta glass" href="/trade-database" target="_blank" rel="noopener" style="text-decoration:none">${svgI("market",24)}<span class="t"><b>Trade database</b><small>Every real trade for any player or pick, filtered to leagues like yours</small></span><span class="chev" aria-hidden="true">›</span></a>
     ${twBanner()}
     <section class="hub3">
       <button class="ttile glass" data-opentool="trade">${svgI("trades",24)}<b>Trade check</b><small>Build any offer and grade it</small></button>
