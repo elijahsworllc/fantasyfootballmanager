@@ -11539,7 +11539,7 @@ const SC = {q: "", R: null, busy: false, step: "", p: 0, err: null, calls: 0, li
 const SC_EPOCH = 1454362509294;   // Sleeper ids carry a timestamp (ms since this epoch, top 42 bits): draft 1265843865269567488 was created 1756163205016
 const SC_URL = FFU_API + "/api/app/scout?u=";
 const SC_FIRST = 2017;            // Sleeper's first fantasy football season
-const SC_MAX_LG = 160, SC_MAX_TX = 16;   // league-seasons read, current leagues read week by week (call budget)
+const SC_MAX_LG = 400, SC_MAX_TX = 16;   // league-seasons read (a 241-league manager is ~620 calls the first time, cached after), current leagues read week by week
 const SC_POS = ["QB","RB","WR","TE","Picks"];
 // chart colors for positions (validated for color-blind separation on the dark surface; every use is also labeled)
 const SC_PC = {QB:"#F0587E", RB:"#16A890", WR:"#4A9AE8", TE:"#C97F2E", Picks:"#9B7BFF", K:"#8C98A6", DEF:"#8C98A6"};
@@ -11573,7 +11573,8 @@ async function scRun(input){
     if(db && db.optout){ SC.R = {optout: true, user: scUser(user)}; SC.busy = false; render(); return; }
     let lgs = []; yrs.forEach((y, i) => { if(Array.isArray(lists[i])) for(const lg of lists[i]) lgs.push(lg); });
     const seasonsFailed = yrs.filter((y, i) => !Array.isArray(lists[i]));
-    lgs = lgs.filter(lg => lg && lg.league_id).sort((a, b) => +b.season - +a.season).slice(0, SC_MAX_LG);
+    lgs = lgs.filter(lg => lg && lg.league_id).sort((a, b) => +b.season - +a.season);
+    const capped = lgs.length > SC_MAX_LG ? lgs.length : 0; lgs = lgs.slice(0, SC_MAX_LG);
     // rosters for every league; the playoff bracket for every finished league that has playoffs
     const jobs = [];
     for(const lg of lgs){ const done = lg.status === "complete";
@@ -11590,7 +11591,7 @@ async function scRun(input){
     let n = 0; SC.step = `Reading ${lgs.length} league${lgs.length === 1 ? "" : "s"} across ${yrs.length} season${yrs.length === 1 ? "" : "s"}…`; render();
     const got = await pool(jobs, 8, async j => { const d = await getJSON(j.path, {cache: j.fin ? "prefer" : "network"}); SC.calls++; n++;
       if(n % 6 === 0 || n === jobs.length){ SC.p = .05 + .85*n/jobs.length; scPaintProgress(); } return d; });
-    const raw = {user, uid, cur, joined, yrs, seasonsFailed, lgs, ros: {}, br: {}, tx: {}, failed: [], db, market: fresh ? market : null};
+    const raw = {user, uid, cur, joined, yrs, seasonsFailed, capped, lgs, ros: {}, br: {}, tx: {}, failed: [], db, market: fresh ? market : null};
     jobs.forEach((j, i) => { const d = got[i], lid = j.lg.league_id;
       if(!d || d.error){ if(j.k === "ros") raw.failed.push(j.lg.name || lid); return; }
       if(j.k === "ros") raw.ros[lid] = d; else if(j.k === "br") raw.br[lid] = d; else if(Array.isArray(d)) (raw.tx[lid] ||= []).push(...d.map(t => normTx(t, lid))); });
@@ -11609,7 +11610,7 @@ const scUser = u => ({id: String(u.user_id), name: u.display_name || u.username,
 function scRemember(u){ const x = {q: u.username || u.display_name, name: u.display_name || u.username};
   SC.recent = [x].concat(SC.recent.filter(r => r.q.toLowerCase() !== String(x.q).toLowerCase())).slice(0, 8); store.set("scoutRecent", SC.recent); }
 // a finished report stays good for 6 hours on this device (5 kept)
-function scCacheGet(uid){ const c = store.get("scout:" + uid, null); return c && c.v === 2 && Date.now() - c.built < 6*3.6e6 ? c : null; }
+function scCacheGet(uid){ const c = store.get("scout:" + uid, null); return c && c.v === 3 && Date.now() - c.built < 6*3.6e6 ? c : null; }
 function scCachePut(uid, R){ const keep = store.get("scoutKeys", []).filter(k => k !== uid); keep.unshift(uid);
   for(const k of keep.slice(5)) try{ localStorage.removeItem("cc:scout:" + k); }catch(e){}
   store.set("scoutKeys", keep.slice(0, 5)); store.set("scout:" + uid, R); }
@@ -11682,10 +11683,10 @@ function scCompile(raw){
   checks.push({k: "titles", ok: !tFlag.length, label: "Titles confirmed twice", detail: titles.length || tFlag.length ? `${tConf} title${tConf === 1 ? "" : "s"} confirmed by both the playoff bracket and the league's winner field${tFlag.length ? `; not counted where they disagree: ${tFlag.join(", ")}` : ""}` : "No titles to confirm"});
   const firstSeason = L.length ? Math.min(...L.map(x => x.season)) : null, jy = raw.joined ? new Date(raw.joined).getFullYear() : null;
   checks.push({k: "joined", ok: !jy || !firstSeason || jy <= firstSeason, label: "Signup date fits", detail: jy ? `Joined ${scMon(raw.joined)}; first league found: ${firstSeason || "none"}` : "Signup date couldn't be read from the account id"});
-  checks.push({k: "cover", ok: !raw.failed.length && !raw.seasonsFailed.length, label: "Every league loaded", detail: `${loaded} of ${lgN} leagues read${raw.failed.length ? `; failed: ${raw.failed.slice(0, 4).join(", ")}${raw.failed.length > 4 ? "…" : ""}` : ""}${raw.seasonsFailed.length ? `; seasons that didn't load: ${raw.seasonsFailed.join(", ")}` : ""}${missing ? `; ${missing} where they've since left the league` : ""}${lgN >= SC_MAX_LG ? ` (capped at the ${SC_MAX_LG} most recent)` : ""}`});
+  checks.push({k: "cover", ok: !raw.failed.length && !raw.seasonsFailed.length && !raw.capped, label: "Every league loaded", detail: `${loaded} of ${lgN} leagues read${raw.failed.length ? `; failed: ${raw.failed.slice(0, 4).join(", ")}${raw.failed.length > 4 ? "…" : ""}` : ""}${raw.seasonsFailed.length ? `; seasons that didn't load: ${raw.seasonsFailed.join(", ")}` : ""}${missing ? `; ${missing} where they've since left the league` : ""}${raw.capped ? `; only the ${SC_MAX_LG} most recent of ${raw.capped} were read, so career totals are partial` : ""}`});
   checks.push({k: "trades", ok: both === agree, label: "Trades match in both sources", detail: both ? `${agree} of ${both} trades found in the FFU database and live on Sleeper are identical` : dbTrades.length ? "No overlap to compare this time (different leagues)" : "Nothing to compare: no FFU database trades for this manager"});
 
-  const R = {v: 2, user: scUser(raw.user), cur, joined: raw.joined, firstSeason, leagues: L.map(({players, lg, ...x}) => x),
+  const R = {v: 3, user: scUser(raw.user), cur, joined: raw.joined, firstSeason, leagues: L.map(({players, lg, ...x}) => x),
     now: {...now, pct: scPct(now.w, now.l, now.t), n: cs.length, bb: cs.filter(x => x.bb).length, dyn: cs.filter(x => x.type === 2).length},
     career: {...car, pct: scPct(car.w, car.l, car.t), n: L.length, seasons: bySeason.length},
     titles: {n: titles.length, of: finished.length, list: titles.map(x => ({season: x.season, name: x.name, note: x.titleNote})), runnerUp: L.filter(x => x.fin2).length},
