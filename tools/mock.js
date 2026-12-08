@@ -68,6 +68,21 @@ function rostersFor(lg, li){
   return out;
 }
 const ROSTERS = {}; leagues.forEach((lg, i) => ROSTERS[lg.league_id] = rostersFor(lg, i));
+// Leaguemate Report: one rival who shares three of your leagues and has two finished seasons behind him
+const RIVAL = "996965469728550969";   // id decodes to Aug 2023
+[[0, 4], [1, 7], [3, 2]].forEach(([li, k]) => { const r = ROSTERS[leagues[li].league_id][k]; if(r) r.owner_id = RIVAL; });
+const PAST = {}, PAST_LG = {};
+for(const y of [2024, 2025]) PAST[y] = [0, 1, 2].map(i => { const id = `7${y}0${i}`, bb = i === 2, me = 2 + i + (y - 2024);
+  const W = [12,11,10,9,8,7,7,6,5,4,3,2], G = 14, rk = (y === 2025 && i === 0) ? me : 0;
+  const ros = W.map((w, k) => { const slot = (k + 12 - rk) % 12, ww = W[slot]; return {roster_id: k + 1, owner_id: k === me ? RIVAL : `p${y}${i}_${k}`, co_owners: null, players: players.slice(k*10, k*10 + 10).map(p => p.id),
+    settings: {wins: ww, losses: G - ww, ties: 0, fpts: 1500 + ww*45 + k, fpts_decimal: 20, fpts_against: 1700, ppts: Math.round((1500 + ww*45)*(bb ? 1 : 1.11)), ppts_decimal: 0}, metadata: {record: "W".repeat(ww) + "L".repeat(G - ww)}}; });
+  const champ = ros.slice().sort((a, b) => b.settings.wins - a.settings.wins)[0].roster_id, second = ros.slice().sort((a, b) => b.settings.wins - a.settings.wins)[1].roster_id;
+  const seeds = ros.slice().sort((a, b) => b.settings.wins - a.settings.wins).slice(0, 6).map(r => r.roster_id);
+  const br = [{r:1, m:1, t1:seeds[2], t2:seeds[5], w:seeds[2], l:seeds[5]}, {r:1, m:2, t1:seeds[3], t2:seeds[4], w:seeds[3], l:seeds[4]}, {r:2, m:3, t1:seeds[0], t2:seeds[3], w:seeds[0], l:seeds[3]}, {r:2, m:4, t1:seeds[1], t2:seeds[2], w:seeds[1], l:seeds[2]}, {p:1, r:3, m:5, t1:champ, t2:second, w:champ, l:second}];
+  const lg = {league_id: id, name: ["Dynasty Den", "Couch GMs Redraft", "Best Ball Blitz"][i] + " " + y, season: String(y), status: "complete", total_rosters: 12, roster_positions: ROSTER_POS, scoring_settings: SC,
+    settings: {type: i === 0 ? 2 : 0, best_ball: bb ? 1 : 0, playoff_week_start: 15, playoff_teams: 6}, metadata: {latest_league_winner_roster_id: String(champ)}};
+  PAST_LG[id] = {lg, ros, br}; return lg; });
+
 // live game-day mock (global.MOCK_LIVE): every third game final, the next in the 3rd quarter, the rest not started
 function liveState(team, week){ const games = schedule().filter(g=>g.week===week), i = games.findIndex(g=>g.home===team || g.away===team);
   return i < 0 ? null : i % 3 === 0 ? {state:"post", f:1} : i % 3 === 1 ? {state:"in", f:.55, period:3, clock:420} : {state:"pre", f:0}; }
@@ -119,6 +134,12 @@ function route(url){
       sf[p.id] = oneqb[p.id] = [v, tr, i % 9, i % 4 === 0 ? 1.25 : i % 4 === 1 ? 0.78 : 1.02, i % 9, i % 11 === 0 ? 0.45 : 0.05]; });
     return {built:Date.now(), cols:["idx","idxTrend","n30","comps","compsN","vsMkt"], sf, oneqb}; }
   if(p === "/api/app/flags") return {ok:true};
+  if(p === "/api/app/scout"){ const u2 = u.searchParams.get("u"); if(u2 !== RIVAL) return {optout:false, profile:null, excluded:null, trades:[], leagues:{}};
+    const lg0 = leagues[0].league_id, R0 = ROSTERS[lg0], mine = R0.find(r => r.owner_id === RIVAL), oth = R0[9];
+    return {optout:false, cats:["QB","RB","WR","TE","Picks"], profile:{n:14, trades:14, lastDay:Math.floor(Date.now()/864e5) - 3, leagues:4, partners:9, pricing:-85, pricedN:7, buy:[8,22,46,14,10], sell:[12,18,10,10,50], buyPricing:[-60,4]},
+      trades:[{id:"db-1", league_id:lg0, season:2026, ts:new Date(Date.now() - 9*864e5).toISOString(), rids:[mine.roster_id, oth.roster_id], owners:[RIVAL, oth.owner_id], adds:{[oth.players[1]]: mine.roster_id, [mine.players[2]]: oth.roster_id}, picks:[{season:2027, round:1, orig:oth.roster_id, to:mine.roster_id, from:oth.roster_id}]},
+        {id:"db-2", league_id:"555", season:2025, ts:"2025-10-02T12:00:00Z", rids:[3, 8], owners:[RIVAL, "x"], adds:{[players[20].id]: 3, [players[33].id]: 8}, picks:[]}],
+      leagues:{[lg0]:{type:2, teams:12, qbs:2, ppr:1}, "555":{type:2, teams:12, qbs:1, ppr:1}}}; }
   if(p === "/api/app/dp"){ const out = {};
     players.forEach((p, i) => { const v = Math.round(p.pts * 300 * (1.5 - (p.age - 21)/22) * (i % 3 === 0 ? 1.35 : i % 3 === 1 ? 0.8 : 1)); out[p.id] = [v, Math.round(v * (p.pos === "QB" ? 1.4 : 0.9)), i + 1, i + 1, (i % 30) + 1, p.pos, p.first + " " + p.last, p.age]; });
     return {built:Date.now(), scraped:"2026-11-20", source:"mock", players:out}; }
@@ -145,7 +166,10 @@ function route(url){
   }
   if(u.hostname !== "api.sleeper.app") return null;
   let m;
-  if((m = p.match(/^\/v1\/user\/([^/]+)$/))) return {user_id: ME, username: "jahswor", display_name: "jahswor"};
+  if((m = p.match(/^\/v1\/user\/([^/]+)$/))){ if(/^(rival|996965469728550969)$/i.test(m[1])) return {user_id: RIVAL, username: "rival", display_name: "RivalRick", avatar: null}; if(/^nobody/i.test(m[1])) return null; return {user_id: ME, username: "jahswor", display_name: "jahswor"}; }
+  if((m = p.match(/^\/v1\/user\/996965469728550969\/leagues\/nfl\/(\d+)$/))) return +m[1] === 2026 ? leagues : PAST[+m[1]] || [];
+  if((m = p.match(/^\/v1\/league\/(7\d+)\/rosters$/))) return PAST_LG[m[1]] ? PAST_LG[m[1]].ros : null;
+  if((m = p.match(/^\/v1\/league\/(7\d+)\/winners_bracket$/))) return PAST_LG[m[1]] ? PAST_LG[m[1]].br : [];
   if(p === "/v1/state/nfl") return {season: "2026", week: CUR, season_type: "regular"};
   if(p.startsWith("/schedule/nfl/")) return schedule();
   if((m = p.match(/^\/projections\/nfl\/\d+\/(\d+)/))) return projections(+m[1]);

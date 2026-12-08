@@ -74,6 +74,7 @@ if(typeof slpSettingsRow === "function"){ const base = slpSettingsRow; slpSettin
 
 /* ---------- open the right screen from a notification ---------- */
 function ffuGoTo(v){ if(!v || !VIEWS.has(v)) return; const t = () => { if(S.results.length) go(v); else setTimeout(t, 600); }; t(); }
+var FFU_QS = location.search;   // kept for tools that load later (Leaguemate Report reads ?u=)
 { const q = new URLSearchParams(location.search).get("go"); if(q){ ffuGoTo(q); try{ history.replaceState(null, "", location.pathname + location.hash); }catch(e){} } }
 if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if(e.data && e.data.ffuGo) ffuGoTo(e.data.ffuGo); });
 
