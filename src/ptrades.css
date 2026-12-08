@@ -1,0 +1,40 @@
+/* ---------- Playoff trades (src/ptrades.js) ---------- */
+/* tabs: phone = Your team | Playoff trades | Race; desktop = Your team | Playoff trades, the race stays in the side column */
+.pomain .popane{display:none}.pomain .popane.mob{display:block}
+@media (min-width:1100px){
+  .pomain .popane{display:none!important}.pomain .popane.on{display:block!important}
+  .potabs{display:grid!important;--n:2!important;max-width:420px}.potabs [data-potab="race"]{display:none}.potabs.onrace{--i:0!important}
+  .potabs.onrace [data-potab="roster"]{color:var(--ink)}}
+.ptpane{display:none;flex-direction:column;gap:12px}
+.ptpane.mob{display:flex}
+@media (min-width:1100px){.ptpane.on{display:flex!important}}
+.pthead,.ptclosed,.pttg{padding:14px 16px;border-radius:18px;display:flex;flex-direction:column;gap:8px}
+.pthead p,.ptclosed p{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink-2)}.pthead p b,.ptclosed p b{color:var(--ink)}
+.ptopen{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ptopen small{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-right:4px}
+.ptoff{container-type:inline-size;padding:14px 16px;border-radius:18px;display:flex;flex-direction:column;gap:12px}
+.pthd{display:flex;align-items:center;gap:12px}
+.ptgain{flex:none;display:flex;flex-direction:column;align-items:center;min-width:74px;padding:8px 6px;border-radius:14px;background:rgba(76,194,122,.10);box-shadow:inset 0 0 0 1px rgba(76,194,122,.3)}
+.ptgain b{font:700 24px var(--display);line-height:1;color:#7EE2A8;font-variant-numeric:tabular-nums}.ptgain small{font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);text-align:center;line-height:1.2;margin-top:3px}
+.ptwho{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ptwho b{font-size:15px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.ptwho small{font-size:12px;color:var(--ink-2)}
+.ptst{font-weight:700}.ptst.s-out{color:var(--ink-3)}.ptst.s-alive{color:var(--t-alive)}.ptst.s-in{color:var(--t-in)}.ptst.s-bye{color:var(--t-bye)}
+.pthd .acc{flex:none}
+.ptsides{display:grid;grid-template-columns:1fr;gap:10px}
+@container (min-width:620px){.ptsides{grid-template-columns:1fr 1fr}}
+.ptside{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ptside .lab{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+.ptas,.pttgr{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:12px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--hair);min-width:0}
+.ptas .t,.pttgr .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ptas .t b,.pttgr .t b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ptas .t small,.pttgr .t small{font-size:11px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pttgr .sig{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.ptw{flex:none;display:grid;grid-template-columns:repeat(var(--c,3),40px);gap:3px}
+.ptc{display:flex;flex-direction:column;align-items:center;padding:3px 0;border-radius:7px;font-style:normal;background:rgba(160,175,255,.06)}
+.ptc b{font-size:10px;font-weight:700;color:var(--ink-2);line-height:1.2}.ptc small{font-size:11px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.ptc.soft{background:rgba(76,194,122,.14)}.ptc.soft b{color:#7EE2A8}.ptc.tough{background:rgba(242,100,104,.12)}.ptc.tough b{color:#FF9A9D}.ptc.bye{opacity:.55}
+.ptg{flex:none;min-width:40px;text-align:right;font:700 16px var(--display);color:#7EE2A8;font-variant-numeric:tabular-nums}
+.ptdrop{font-size:11.5px;padding-left:4px}
+.ptwhy{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.ptwhy li{position:relative;padding-left:16px;font-size:12.5px;line-height:1.45;color:var(--ink-2)}.ptwhy li b{color:var(--ink)}
+.ptwhy li::before{content:"";position:absolute;left:3px;top:7px;width:5px;height:5px;border-radius:50%;background:var(--cyan)}
+.pttgl{display:flex;flex-direction:column;gap:6px}
+.ptnote{margin:2px 4px 0}
+@media (max-width:420px){.ptw{grid-template-columns:repeat(var(--c,3),34px)}.ptc b{font-size:9px}}

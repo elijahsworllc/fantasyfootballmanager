@@ -50,7 +50,7 @@ const NAMES = ["Gridiron Dynasty SF","Devy Dreamers","The Taxi Squad League","Dy
   const n = +(typeof process !== "undefined" && process.env.MOCK_LEAGUES || 0); for(let i = 6; i < n; i++) NAMES.push(extra[(i - 6) % extra.length] + (i - 6 >= extra.length ? " " + (i - 5) : "")); }
 const leagues = NAMES.map((name, i) => ({league_id: String(900000 + i), name, season:"2026", status:"in_season", total_rosters:12,
   roster_positions: ROSTER_POS, scoring_settings: SC,
-  settings: {...(LATE && i === 1 ? {league_average_match: 1} : {}), ...(LATE && i === 2 ? {divisions: 2} : {}), type: 2, max_subs: i % 2 ? 0 : 2, waiver_type: 2, waiver_budget: 100, waiver_bid_min: 0, playoff_teams: 6, playoff_week_start: 15, start_week: 1, draft_rounds: 4, best_ball: i === 5 ? 1 : 0, trade_deadline: [6, 7, 5, 99, 11, 9][i % 6], disable_trades: i === 7 ? 1 : 0}}));
+  settings: {...(LATE && i === 1 ? {league_average_match: 1} : {}), ...(LATE && i === 2 ? {divisions: 2} : {}), type: 2, max_subs: i % 2 ? 0 : 2, waiver_type: 2, waiver_budget: 100, waiver_bid_min: 0, playoff_teams: 6, playoff_week_start: 15, start_week: 1, draft_rounds: 4, best_ball: i === 5 ? 1 : 0, trade_deadline: (LATE ? [6, 99, 5, 99, 11, 9] : [6, 7, 5, 99, 11, 9])[i % 6], disable_trades: i === 7 ? 1 : 0}}));
 const ME = "1064668485038567424";
 function rostersFor(lg, li){
   const pool = players.slice().sort(() => rnd() - 0.5), defs = DEFS.slice().sort(() => rnd() - 0.5);

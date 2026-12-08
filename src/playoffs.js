@@ -574,11 +574,12 @@ function viewPlayoffs(){
   const D = PO.L[x.lg.league_id];
   if(!D) return h + `<div class="glass poload"><span class="pospin" aria-hidden="true"></span>Playing out every remaining game in ${esc(x.lg.name)}…</div>`;
   if(D.err) return h + `<div class="glass ccempty">Couldn't work out ${esc(x.lg.name)} (${esc(D.err)}). <button class="ghost sm" data-poretry="1">Try again</button></div>`;
-  const tab = PO.tab === "roster" ? "roster" : "race";
+  const tab = ["roster", "trades", "race"].includes(PO.tab) ? PO.tab : "roster", ti = {roster: 0, trades: 1, race: 2}[tab];
   setTimeout(() => { const on = document.querySelector(".polg.on"); if(on && on.scrollIntoView) on.scrollIntoView({block: "nearest", inline: "nearest"}); }, 0);
   return h + `<div class="poshell"><div class="pomain">${poHero(D, lgs)}
-    <div class="seg sm potabs" style="--n:2;--i:${tab === "race" ? 1 : 0}" role="tablist" aria-label="Show"><i></i><button role="tab" data-potab="roster" aria-selected="${tab === "roster"}">Your team</button><button role="tab" data-potab="race" aria-selected="${tab === "race"}">${D.playoffsOn ? "Live playoff race" : "Playoff race"}</button></div>
-    <div class="popane${tab === "roster" ? " on" : ""}">${poRoster(D)}</div></div>
+    <div class="seg sm potabs${tab === "race" ? " onrace" : ""}" style="--n:3;--i:${ti}" role="tablist" aria-label="Show"><i></i><button role="tab" data-potab="roster" aria-selected="${tab === "roster"}">Your team</button><button role="tab" data-potab="trades" aria-selected="${tab === "trades"}">Playoff trades</button><button role="tab" data-potab="race" aria-selected="${tab === "race"}">${D.playoffsOn ? "Live race" : "Playoff race"}</button></div>
+    <div class="popane pomp${tab === "roster" || tab === "race" ? " on" : ""}${tab === "roster" ? " mob" : ""}">${poRoster(D)}</div>
+    <div class="popane pomp ptpane${tab === "trades" ? " on mob" : ""}">${tab === "trades" ? ptPane(D) : ""}</div></div>
     <aside class="poside popane${tab === "race" ? " on" : ""}">${poRace(D)}</aside></div>`;
 }
 function poPick(lid){ if(!lid || lid === PO.lid) return; PO.lid = lid; store.set("poLid", lid); try{ haptic(); }catch(e){} render(); }
