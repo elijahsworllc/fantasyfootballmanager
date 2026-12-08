@@ -1,6 +1,6 @@
 name: Grow the FFU trade database
 on:
-  # Started every 4 hours at :11 (02/06/10/14/18/22 UTC) by the job clock (clock.yml); clear of the nightly job at 09:20.
+  # Started every 2 hours at :11 (00/02/…/22 UTC) by the job clock (clock.yml); the 08:11 run finishes before the nightly job at 09:20.
   workflow_dispatch:
   push:
     branches: [main]

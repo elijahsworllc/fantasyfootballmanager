@@ -15,6 +15,8 @@
 //   Values are power sums of FFU Index values (P = 1.45, the same as market-signals), on the trade's shape, on the
 //   trade's day (index-history) and today; null for redraft trades (the Index is fitted on dynasty and keeper trades)
 //   or when an asset has no Index value.
+// FAAB in a trade shows as "$15" (asset "F15"); trades the same two teams undo within 48 hours are dropped (both of them).
+// meta.stats: trades by week and by month (by trade date) over the whole store, for the volume numbers on the page.
 // No league ids, trade ids, names or user ids leave the store. Excluded and opted-out accounts are left out (clean.mjs);
 // trades with a gap over 75% at trade-day values (dumps, collusion) are left out too.
 //
@@ -51,7 +53,7 @@ function main() {
     while (lo <= hi) { const m = (lo + hi) >> 1; if (days[m] <= d + ".json") { best = days[m]; lo = m + 1; } else hi = m - 1; } return best; };
   const valOn = (sh, key, ts) => { const f = dayFile(ts), s = f && hist(f); const v = s && s[sh] ? s[sh][key] : undefined; return v != null ? v : today[sh][key]; };
   const idxKey = a => a[0] === "K" ? a.slice(1).replace(/[EML]$/, "") : a;   // "K2027-1E" -> "2027-1"
-  const power = (sh, side, ts) => { let s = 0; for (const a of side) { const v = ts == null ? today[sh][idxKey(a)] : valOn(sh, idxKey(a), ts); if (!(v > 0)) return null; s += Math.pow(v, P); } return s; };
+  const power = (sh, side, ts) => { let s = 0; for (const a of side) { if (a[0] === "F") continue; const v = ts == null ? today[sh][idxKey(a)] : valOn(sh, idxKey(a), ts); if (!(v > 0)) return null; s += Math.pow(v, P); } return s; };
   const root = x => x == null ? null : Math.round(Math.pow(x, 1 / P));
 
   // ---- one row per completed two-team trade in the last 90 days
@@ -68,6 +70,7 @@ function main() {
       let slot = ""; if (+pk.season === next && rk && rk[pk.orig] != null) slot = rk[pk.orig] < 1 / 3 ? "E" : rk[pk.orig] < 2 / 3 ? "M" : "L";
       side[pk.to].push(`K${pk.season}-${pk.round}${slot}`);
     }
+    for (const f of t.faab || []) if (side[f.to] && f.amt > 0) side[f.to].push(`F${Math.round(f.amt)}`);
     const A = side[t.rids[0]], B = side[t.rids[1]]; if (!A.length || !B.length) continue;
     const type = L.type || 0, sh = L.qbs === 2 ? "sf" : "oneqb";
     let vA = null, vB = null, nA = null, nB = null;
@@ -76,14 +79,20 @@ function main() {
       if (vA && vB && 1 - Math.min(vA, vB) ** (1 / P) / Math.max(vA, vB) ** (1 / P) > LOPSIDED) continue;   // dumps and collusion
       nA = power(sh, A, null); nB = power(sh, B, null);
     }
-    rows.push({ ts: t.ts, type, sh, A, B, r: [Math.round(t.ts / 1000), type, L.qbs || 1, L.teams || null, L.ppr ?? null, L.tep || 0, L.st || null, A, B, root(vA), root(vB), root(nA), root(nB)] });
+    rows.push({ ts: t.ts, lid: t.lid, type, sh, A, B, r: [Math.round(t.ts / 1000), type, L.qbs || 1, L.teams || null, L.ppr ?? null, L.tep || 0, L.st || null, A, B, root(vA), root(vB), root(nA), root(nB)] });
   }
   rows.sort((a, b) => b.ts - a.ts);
+  // undone trades: the same league, the same assets going back within 48 hours. Both trades are dropped.
+  { const sig = x => [x.A.slice().sort().join("+"), x.B.slice().sort().join("+")], last = new Map(), drop = new Set();
+    for (let i = rows.length - 1; i >= 0; i--) { const x = rows[i], [a, b] = sig(x), back = last.get(`${x.lid}|${b}|${a}`);
+      if (back != null && x.ts - rows[back].ts <= 2 * DAY) { drop.add(i); drop.add(back); }
+      last.set(`${x.lid}|${a}|${b}`, i); }
+    if (drop.size) { const keep = rows.filter((_, i) => !drop.has(i)); console.log(`tradedb: ${drop.size} trades dropped as undone within 48 hours`); rows.length = 0; rows.push(...keep); } }
 
   // ---- assets -> their trades (newest first, capped), shards
   const byAsset = new Map();
   const baseKey = a => a[0] === "K" ? a.replace(/[EML]$/, "") : a;
-  rows.forEach((x, i) => { for (const a of new Set(x.A.concat(x.B).map(baseKey))) { let l = byAsset.get(a); if (!l) byAsset.set(a, l = []); if (l.length < CAP) l.push(i); } });
+  rows.forEach((x, i) => { for (const a of new Set(x.A.concat(x.B).filter(a => a[0] !== "F").map(baseKey))) { let l = byAsset.get(a); if (!l) byAsset.set(a, l = []); if (l.length < CAP) l.push(i); } });
 
   // ---- per-player summary for each shape: value, trend, sparkline, trades in 30 days, the typical trade
   const sparkDays = []; for (let k = 9; k >= 0; k--) sparkDays.push(NOW - k * 10 * DAY);
@@ -103,7 +112,8 @@ function main() {
         comps.push({ i, ratio: Math.pow(implied, 1 / P) / me }); }
       const med = median(comps.map(c => c.ratio));
       const typ = med == null || comps.length < 3 ? null : comps.reduce((b, c) => Math.abs(c.ratio - med) < Math.abs(b.ratio - med) ? c : b).i;
-      out[sh] = { v: Math.round(v), t30: r[2] != null ? +(+r[2]).toFixed(3) : null, spark, n30, comps: comps.length, paid: med == null ? null : +med.toFixed(3), typ };
+      const vol = new Array(12).fill(0); for (const i of list) { const x = rows[i]; if (!x.type || x.sh !== sh) continue; const k = Math.floor((NOW - x.ts) / (7 * DAY)); if (k < 12) vol[11 - k]++; }   // trades a week, oldest first
+      out[sh] = { v: Math.round(v), t30: r[2] != null ? +(+r[2]).toFixed(3) : null, spark, n30, comps: comps.length, paid: med == null ? null : +med.toFixed(3), typ, vol };
     }
     return Object.keys(out).length ? out : null;
   }
@@ -118,6 +128,21 @@ function main() {
   }
   shards.forEach((S, n) => fs.writeFileSync(path.join(sDir, String(n).padStart(2, "0") + ".json.gz"), zlib.gzipSync(JSON.stringify({ built: NOW, a: S.a, t: S.rows }), { level: 9 })));
 
+  // ---- volume by trade date over the whole store (completed two-team-or-more trades, cleaned like the rest)
+  const stats = { weeks: {}, months: {}, total: 0, dynasty: 0, leagues: 0 }, statLeagues = new Set(), seenS = new Set();
+  const weekOf = ts => { const d = new Date(ts), day = (d.getUTCDay() + 6) % 7; d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() - day); return d.toISOString().slice(0, 10); };   // Monday
+  for (const t of crawled.trades.concat(market.tx)) {
+    if (t.type !== "trade" || (t.status && t.status !== "complete") || seenS.has(t.id) || !(t.ts > 0) || !CL.keep(t)) continue; seenS.add(t.id);
+    const L = shapes[t.lid] || {}, dyn = (L.type || 0) ? 1 : 0, w = weekOf(t.ts), m = new Date(t.ts).toISOString().slice(0, 7);
+    (stats.weeks[w] ||= [0, 0])[dyn ? 0 : 1]++; (stats.months[m] ||= [0, 0])[dyn ? 0 : 1]++; stats.total++; stats.dynasty += dyn; statLeagues.add(t.lid);
+  }
+  stats.leagues = statLeagues.size;
+  const wk = Object.keys(stats.weeks).sort(), keepW = wk.slice(-20); stats.weeks = Object.fromEntries(keepW.map(k => [k, stats.weeks[k]]));
+  stats.months = Object.fromEntries(Object.keys(stats.months).sort().map(k => [k, stats.months[k]]));
+  const full = keepW.slice(-5, -1).map(k => stats.weeks[k][0] + stats.weeks[k][1]);   // the last 4 complete weeks
+  stats.avgWeek = full.length ? Math.round(full.reduce((a, b) => a + b, 0) / full.length) : null;
+  console.log(`tradedb: store ${stats.total} trades (${stats.dynasty} dynasty/keeper) from ${stats.leagues} leagues; last 4 full weeks avg ${stats.avgWeek}/week; by week ${keepW.slice(-8).map(k => `${k.slice(5)} ${stats.weeks[k][0]}+${stats.weeks[k][1]}`).join(", ")}; by month ${Object.entries(stats.months).slice(-6).map(([k, v]) => `${k} ${v[0]}+${v[1]}`).join(", ")}`);
+
   // ---- meta: counts, most traded, movers, names
   const W7 = NOW - 7 * DAY, W14 = NOW - 14 * DAY, W30 = NOW - 30 * DAY;
   const most = { sf: new Map(), oneqb: new Map(), redraft: new Map() };
@@ -128,7 +153,7 @@ function main() {
     if (x.ts >= NOW - DAY) counts.d24++;
     if (x.ts < W14) continue;
     const m = most[x.type ? x.sh : "redraft"], cur = x.ts >= W7 ? 0 : 1;
-    for (const a of new Set(x.A.concat(x.B).map(baseKey))) { let e = m.get(a); if (!e) m.set(a, e = [0, 0]); e[cur]++; }
+    for (const a of new Set(x.A.concat(x.B).filter(a => a[0] !== "F").map(baseKey))) { let e = m.get(a); if (!e) m.set(a, e = [0, 0]); e[cur]++; }
   }
   const top = m => [...m.entries()].sort((a, b) => b[1][0] - a[1][0]).slice(0, 30).map(([k, [n, p]]) => [k, n, p]);
   const movers = {};
@@ -143,7 +168,7 @@ function main() {
   if (!Object.keys(names).length) for (const [id, e] of Object.entries(readJSON(DIR, "dp.json", { players: {} }).players || {})) if (e && e[6]) names[id] = [e[6], e[5] || null, null, e[7] || null];
   const used = {}; for (const k of byAsset.keys()) if (k[0] !== "K" && names[k]) used[k] = names[k];
   const meta = { built: NOW, window: 90, counts: { d30: counts.d30, r30: counts.r30, d7: counts.d7, d24: counts.d24, all: counts.all },
-    most: { sf: top(most.sf), oneqb: top(most.oneqb), redraft: top(most.redraft) }, movers, names: used,
+    most: { sf: top(most.sf), oneqb: top(most.oneqb), redraft: top(most.redraft) }, movers, names: used, stats,
     recent: rows.slice(0, 120).map(x => x.r),   // the page's opening list before anyone searches
     method: "Completed two-team trades from the FFU trade database (Sleeper), last 90 days. Excluded and opted-out accounts and trades with a gap over 75% at trade-day FFU Index values are left out. Values: power sums (P 1.45) of FFU Index values on the trade's day and today; none for redraft trades." };
   fs.writeFileSync(path.join(outDir, "meta.json"), JSON.stringify(meta));

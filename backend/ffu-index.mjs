@@ -28,6 +28,14 @@ const SLOPE = +(process.env.INDEX_SLOPE ?? 2);   // ridge on each asset's 30-day
 const P = 1.45, HUBER = 0.35, HALF_LIFE = +(process.env.INDEX_HALF_LIFE || 30),   // index memory: 30-day half-life (Nov 24, walk-forward: 30 beat 45 and 90)
   FLOOR_SHARE = 0.5, ITERS = +(process.env.INDEX_ITERS || 350);
 const CATS = ["QB", "RB", "WR", "TE", "PK"];
+// Speed (Dec 8, 2026): with 900k+ trades the nightly job ran out of time. The scorecard (validation grid, held-out and
+// walk-forward refits: ~10 extra fits) now runs only when INDEX_SCORE=1 (the weekly scoring night); other nights reuse
+// the last scorecard, lambda and milestones and do only the final fit. Each asset's baseline (features + own term) is
+// computed once per pass instead of once per trade item. Trades older than INDEX_WINDOW_DAYS (240; weight 1/256 at a
+// 30-day half-life) are left out.
+const WINDOW = +(process.env.INDEX_WINDOW_DAYS || 240) * 864e5;
+const PREV = (() => { try { return JSON.parse(fs.readFileSync(path.join(process.env.DATA_DIR || process.argv[2] || "data-branch", "ffu-index.json"), "utf8")); } catch { return null; } })();
+const SCORE = process.env.INDEX_SCORE === "1" || !PREV || !PREV.scorecard || !PREV.scorecard.lambda;
 const market = readJSON(DIR, "market.json", { leagues: {}, tx: [] }), crawled = readJSON(DIR, "trades-db.json", { leagues: {}, trades: [] });
 const shapes = { ...crawled.leagues, ...market.leagues };
 
@@ -67,8 +75,9 @@ const marketGap = t => { const L = S => { const z = S.map(x => P * x.lm), m = Ma
 const FMT = process.env.INDEX_FMT === "0" ? ["sf"] : ["sf", "tep", "teams", "pass6"], NFM = FMT.length;
 const fmtOf = (m, sf) => [sf, +(m.tep || 0), ((m.teams || 12) - 12) / 2, m.passTd === 6 ? 1 : 0].slice(0, NFM);
 const trades = [], CL = tradeFilter(DIR); let dropEx = 0, dropLop = 0;
+const NOW0 = Date.now();
 for (const t of all.values()) {
-  if (!t.rids || t.rids.length !== 2) continue;
+  if (!t.rids || t.rids.length !== 2 || !(t.ts >= NOW0 - WINDOW)) continue;
   if (!CL.keep(t)) { dropEx++; continue; }
   const meta = shapes[t.lid] || {}; if (meta.type === 0) continue;
   const sf = meta.qbs === 2 ? 1 : 0, vals = snapFor(t.ts)[sf ? "sf" : "oneqb"] || {}, fl = floorOf(vals);
@@ -100,9 +109,10 @@ function fit(train0, mode, lambda, iters = ITERS, hl = HALF_LIFE, init = null) {
   const gd = new Float64Array(NA), gw = new Float64Array(NF), go = new Float64Array(NFM * CATS.length), gs = new Float64Array(NA);
   let tAgo = 0;   // months before "now" of the trade being scored (0 when valuing today)
   const fo = (fm, c) => { let s = 0; for (let j = 0; j < NFM; j++) if (fm[j]) s += fm[j] * o[j * CATS.length + c]; return s; };
-  const th = (it, fm) => mode === "index" ? it.a.feats.reduce((s, f) => s + w[f], 0) + d[it.a.i] + fo(fm, it.a.c) + (TREND ? sl[it.a.i] * tAgo : 0) : it.lm + d[it.a.i];
+  const base = new Float64Array(NA), setBase = () => { if (mode === "index") for (const a of assets) { let s = d[a.i]; for (const f of a.feats) s += w[f]; base[a.i] = s; } };   // features + own term, once per pass
+  const th = (it, fm) => mode === "index" ? base[it.a.i] + fo(fm, it.a.c) + (TREND ? sl[it.a.i] * tAgo : 0) : it.lm + d[it.a.i];
   for (let it = 1; it <= iters; it++) {
-    gd.fill(0); gw.fill(0); go.fill(0); gs.fill(0);
+    gd.fill(0); gw.fill(0); go.fill(0); gs.fill(0); setBase();
     for (const t of train) { tAgo = ago(t);
       const side = S => { const z = S.map(x => P * th(x, t.fm)), m = Math.max(...z), e = z.map(v => Math.exp(v - m)), s = e.reduce((a, b) => a + b, 0); return { L: (m + Math.log(s)) / P, sm: e.map(v => v / s) }; };
       const a = side(t.A), b = side(t.B), r = a.L - b.L, h = (Math.abs(r) <= HUBER ? r : HUBER * Math.sign(r)) * t.w;
@@ -115,6 +125,7 @@ function fit(train0, mode, lambda, iters = ITERS, hl = HALF_LIFE, init = null) {
     if (mode === "index") { for (let f = 0; f < NF; f++) step(w, gw[f] + 0.05 * w[f], Aw, f, it, lr); for (let c = 0; c < NFM * CATS.length; c++) step(o, go[c] + 0.05 * o[c], Ao, c, it, lr); }
   }
   if (mode === "anchored") for (let i = 0; i < NA; i++) d[i] = Math.max(-0.7, Math.min(0.7, d[i]));
+  setBase();
   return { gap: (t) => { tAgo = TREND ? Math.max(0, ago(t)) : 0; const L = S => { const z = S.map(x => P * th(x, t.fm)), m = Math.max(...z); return (m + Math.log(z.reduce((s, v) => s + Math.exp(v - m), 0))) / P; }; return 1 - Math.exp(-Math.abs(L(t.A) - L(t.B))); },
     theta: (a, sf) => mode === "index" ? a.feats.reduce((s, f) => s + w[f], 0) + d[a.i] + (sf ? o[a.c] : 0) : null,   // published for a standard 12-team, no-TEP, 4-pt passing TD league
     fmtOffsets: () => Object.fromEntries(FMT.map((f, j) => [f, Object.fromEntries(CATS.map((c, i) => [c, +Math.exp(o[j * CATS.length + i]).toFixed(3)]))])), w, o, sl, d };
@@ -123,15 +134,17 @@ const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1;
 const mean = a => a.reduce((s, x) => s + x, 0) / (a.length || 1);
 const score = (set, g) => { const v = set.map(g); return { median: +median(v).toFixed(4), mean: +mean(v).toFixed(4) }; };
 
+let scorecard, independent, gate, bI;
+if (SCORE) {
 // ---- scorecard: tune memory (half-life) and ridge strength on a validation slice, then judge once on the newest 20% (never fitted)
 const cut = Math.floor(trades.length * 0.8), train = trades.slice(0, cut), hold = trades.slice(cut), vcut = Math.floor(train.length * 0.8);
 const tr2 = train.slice(0, vcut), val = train.slice(vcut).filter(t => t.mk), holdMk = hold.filter(t => t.mk);
 const HLS = (process.env.INDEX_HLS || "45,90").split(",").map(Number);   // anchored comparison only; the index uses HALF_LIFE
 const tune = (mode, grid) => { let best = null; for (const hl of (mode === "index" ? [HALF_LIFE] : HLS)) for (const lam of grid) { const m = fit(tr2, mode, lam, Math.round(ITERS * .6), hl), v = score(val, m.gap), s = (v.mean + v.median) / 2;
   console.log(`  ${mode} half-life ${hl}d, lambda ${lam}: validation ${(v.median * 100).toFixed(1)}% / ${(v.mean * 100).toFixed(1)}%`); if (!best || s < best.s) best = { lam, hl, s }; } return best; };
-const bI = tune("index", (process.env.INDEX_LAMBDAS || "0.1,0.5").split(",").map(Number)), bA = tune("anchored", [16, 32]), lamI = bI.lam, lamA = bA.lam;
+bI = tune("index", (process.env.INDEX_LAMBDAS || "0.1,0.5").split(",").map(Number)); const bA = tune("anchored", [16, 32]), lamI = bI.lam, lamA = bA.lam;
 const mI = fit(train, "index", bI.lam, ITERS, bI.hl), mA = fit(train, "anchored", bA.lam, ITERS, bA.hl);
-const scorecard = { trades: trades.length, holdout: hold.length, holdoutWithMarket: holdMk.length, from: new Date(hold[0].ts).toISOString().slice(0, 10),
+scorecard = { asOf: new Date().toISOString().slice(0, 10), trades: trades.length, holdout: hold.length, holdoutWithMarket: holdMk.length, from: new Date(hold[0].ts).toISOString().slice(0, 10),
   market: score(holdMk, marketGap), anchored: score(holdMk, mA.gap), index: score(holdMk, mI.gap), indexAllHoldout: score(hold, mI.gap), lambda: { index: lamI, anchored: lamA }, halfLife: { index: bI.hl, anchored: bA.hl } };
 // walk-forward: score the held-out weeks the way the values are actually used. Each week is priced by a model refit on
 // every trade before that week (warm-started from the previous week's fit), like the nightly job does; the market price
@@ -157,8 +170,8 @@ scorecard.indexFairerThanAnchored = better; scorecard.indexLessFair = holdMk.len
 // independence = the index explains real trades better than the market price it would replace;
 // replacement (the gate) = it also beats today's FFU values (market × in-house factor)
 const J = scorecard.walkForward || scorecard;
-const independent = J.index.mean <= J.market.mean && J.index.median <= J.market.median;
-const gate = J.index.mean <= J.anchored.mean && J.index.median <= J.anchored.median;
+independent = J.index.mean <= J.market.mean && J.index.median <= J.market.median;
+gate = J.index.mean <= J.anchored.mean && J.index.median <= J.anchored.median;
 // the settings (30-day memory, trends, format offsets) were chosen on Nov 24 by looking at that night's held-out trades;
 // trades after that day never influenced any choice, so they are the clean test (reported once there are enough)
 const SELECTED = Date.parse("2026-11-25T00:00:00Z"), clean = holdMk.filter(t => t.ts >= SELECTED);
@@ -166,6 +179,11 @@ if (WALK && clean.length >= 300) scorecard.cleanSinceSettings = { since: "2026-1
 if (scorecard.cleanSinceSettings) { const c = scorecard.cleanSinceSettings; console.log(`clean test (${c.trades} trades since ${c.since}): market ${(c.market.median * 100).toFixed(1)}% / ${(c.market.mean * 100).toFixed(1)}%  ·  anchored ${(c.anchored.median * 100).toFixed(1)}% / ${(c.anchored.mean * 100).toFixed(1)}%  ·  INDEX ${(c.index.median * 100).toFixed(1)}% / ${(c.index.mean * 100).toFixed(1)}%`); }
 console.log(`held-out (${holdMk.length} trades with market prices, from ${scorecard.from}): market ${(scorecard.market.median * 100).toFixed(1)}% / ${(scorecard.market.mean * 100).toFixed(1)}%  ·  anchored ${(scorecard.anchored.median * 100).toFixed(1)}% / ${(scorecard.anchored.mean * 100).toFixed(1)}%  ·  INDEX ${(scorecard.index.median * 100).toFixed(1)}% / ${(scorecard.index.mean * 100).toFixed(1)}%  (median / mean |gap|)  static fit · milestones (walk-forward): beats market ${independent ? "YES" : "not yet"} · beats FFU values (gate) ${gate ? "YES" : "not yet"}`);
 
+
+} else {   // other nights: last scoring night's scorecard, lambda and milestones
+  scorecard = PREV.scorecard; independent = PREV.independent; gate = PREV.gate; bI = { lam: scorecard.lambda.index, hl: (scorecard.halfLife || {}).index || HALF_LIFE };
+  console.log(`trades: ${trades.length}; scorecard, lambda ${bI.lam} and milestones from the last scoring night (${scorecard.asOf || new Date(PREV.built).toISOString().slice(0, 10)}); set INDEX_SCORE=1 to re-score`);
+}
 // ---- publish: refit on every trade, scale to our own anchor, values per shape
 for (const t of trades) for (const S of [t.A, t.B]) for (const x of S) x.a.n++;
 const final = fit(trades, "index", bI.lam, ITERS, bI.hl);
