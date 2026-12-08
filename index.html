@@ -2059,15 +2059,15 @@ main:has(> .poshell){max-width:1180px}
 /* roster, Sleeper-style */
 .psec{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:12px 0 4px;padding:0 2px}
 .psec .lab{padding-bottom:2px}
-.prow{width:100%;display:grid;grid-template-columns:46px 34px minmax(0,1fr) auto 44px;align-items:center;gap:10px;padding:7px 4px;border:0;background:none;color:var(--ink);text-align:left;font:inherit;border-radius:12px;cursor:pointer}
-.prow + .prow{box-shadow:0 -1px 0 var(--hair)}
-@media (hover:hover){.prow:hover{background:rgba(160,175,255,.07)}}
-.prow.empty{cursor:default;opacity:.75}
+.pprow{width:100%;display:grid;grid-template-columns:46px 34px minmax(0,1fr) auto 44px;align-items:center;gap:10px;padding:7px 4px;border:0;background:none;color:var(--ink);text-align:left;font:inherit;border-radius:12px;cursor:pointer}
+.pprow + .pprow{box-shadow:0 -1px 0 var(--hair)}
+@media (hover:hover){.pprow:hover{background:rgba(160,175,255,.07)}}
+.pprow.empty{cursor:default;opacity:.75}
 .pslot{display:inline-grid;place-items:center;height:24px;border-radius:7px;font-size:11px;font-weight:800;letter-spacing:.03em;color:#0B0F1E;background:var(--ink-3)}
 .pslot.s-QB{background:var(--p-QB)}.pslot.s-RB{background:var(--p-RB)}.pslot.s-WR{background:var(--p-WR)}.pslot.s-TE{background:var(--p-TE)}.pslot.s-K{background:var(--p-K)}.pslot.s-DEF{background:var(--p-DEF)}.pslot.s-IDP{background:var(--p-IDP)}
 .pslot.s-FLEX{background:linear-gradient(120deg,var(--p-RB),var(--p-WR) 55%,var(--p-TE))}.pslot.s-SF{background:linear-gradient(120deg,var(--p-QB),var(--p-WR) 60%,var(--p-RB))}
 .pslot.s-BN,.pslot.s-IR,.pslot.s-TX{background:rgba(160,175,255,.12);color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--hair-2)}
-.prow .hs.mini{width:34px;height:34px;font-size:30px}
+.pprow .hs.mini{width:34px;height:34px;font-size:30px}
 .pn{display:flex;flex-direction:column;gap:1px;min-width:0}
 .pn b{font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pn small{font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pn small .bad{color:var(--crit)}
@@ -2089,9 +2089,9 @@ main:has(> .poshell){max-width:1180px}
 /* narrow roster column (phone, or desktop beside the race): opponents drop to a second line */
 .poroster{container-type:inline-size}
 @container (max-width:660px){
-  .prow{grid-template-columns:40px 34px minmax(0,1fr) 44px;row-gap:5px}
-  .prow .pwk{grid-column:3/5;grid-row:2;justify-content:start}
-  .prow .pproj{grid-column:4;grid-row:1}
+  .pprow{grid-template-columns:40px 34px minmax(0,1fr) 44px;row-gap:5px}
+  .pprow .pwk{grid-column:3/5;grid-row:2;justify-content:start}
+  .pprow .pproj{grid-column:4;grid-row:1}
   .psec{flex-wrap:wrap;row-gap:4px}
   .psec .pwk.hd{flex-basis:100%;margin:0 0 0 94px;justify-content:start}
 }
@@ -9422,7 +9422,7 @@ document.addEventListener("click", e => {
 /* ---------- where it lives ---------- */
 for(const g of CC_TOOLS) if(g[0] === "Game day"){ const i = g[1].findIndex(t => t[0] === "fix"); g[1].splice(i + 1, 0, ["injuries", "Injury Watch", "injury", "#FF8A9E", {go:"injuries"}]); }
 { const st = WSTAGES.find(s => s.id === "game"); if(st && !st.tools.includes("injuries")) st.tools.unshift("injuries"); }
-WTOOL.injuries = {d:"Injuries, live", what:"Every injured or questionable starter in your lineups, by kickoff, with swaps lined up. Re-checks Sleeper's injury tags every few minutes on game day.", when:"Game-day morning, and whenever news breaks.", steps:["Open it before the first kickoff", "Tap a player to see every lineup he's in", "Fix all lineups with an out starter in one go"]};
+WTOOL.injuries = {d:"Hurt starters by kickoff", what:"Every injured or questionable starter in your lineups, by kickoff, with swaps lined up. Re-checks Sleeper's injury tags every few minutes on game day.", when:"Game-day morning, and whenever news breaks.", steps:["Open it before the first kickoff", "Tap a player to see every lineup he's in", "Fix all lineups with an out starter in one go"]};
 JUMPS.unshift({k:"injuries", icon:"injury", label:"Injury Watch", detail:"Injured and questionable starters, live", words:"injury injuries injured hurt out questionable doubtful inactive inactives status news report watch", run:() => go("injuries")});
 if(typeof RELATED !== "undefined"){ RELATED.injuries = ["fix", "run", "live"]; }
 { const base = ccBadge; ccBadge = function(id){ if(id === "injuries" && S.results.length){ const n = injStarters().filter(x => INJ_BAD(x.st) || x.f.marked).length; return n ? `<span class="ccb crit">${n}</span>` : ""; } return base(id); }; }
@@ -9914,11 +9914,11 @@ function poChip(f, c){
 }
 function poPRow(D, pid, slot, cols){
   const sl = PO_SLOT[slot] || slot, lab = SLOT_LABEL[slot] || slot;
-  if(!pid || pid === "0") return `<div class="prow empty"><span class="pslot s-${esc(sl)}">${esc(lab)}</span><span class="hs mini" data-i="+"></span><span class="pn"><b>Empty</b><small>Fill this spot before kickoff</small></span><span class="pwk" style="--c:${cols.length}">${cols.map(() => `<i class="pm na"></i>`).join("")}</span><span class="pproj">–</span></div>`;
+  if(!pid || pid === "0") return `<div class="pprow empty"><span class="pslot s-${esc(sl)}">${esc(lab)}</span><span class="hs mini" data-i="+"></span><span class="pn"><b>Empty</b><small>Fill this spot before kickoff</small></span><span class="pwk" style="--c:${cols.length}">${cols.map(() => `<i class="pm na"></i>`).join("")}</span><span class="pproj">–</span></div>`;
   const f = pinfo(pid, D.lg); if(!f) return "";
   const tag = f.status ? (typeof INJ_TAG !== "undefined" && INJ_TAG[f.status]) || f.status : "", bad = f.status && f.status !== "Questionable";
   const wk = f.reason ? f.reason : oppText(f);
-  return `<button class="prow" data-pcpick-open="${esc(pid)}"><span class="pslot s-${esc(sl)}">${esc(lab)}</span>${headshot(pid, "mini")}
+  return `<button class="pprow" data-pcpick-open="${esc(pid)}"><span class="pslot s-${esc(sl)}">${esc(lab)}</span>${headshot(pid, "mini")}
     <span class="pn"><b>${esc(f.full)}${tag ? ` <em class="ptag ${bad ? "bad" : "q"}">${esc(tag)}</em>` : ""}${PO.mom ? poArrow(poMom(pid, D)) : ""}</b><small>${esc(f.pos)}${f.team ? " · " + esc(f.team) : ""} · <span class="${f.reason ? "bad" : ""}">${esc(wk)}</span></small></span>
     <span class="pwk" style="--c:${cols.length}">${cols.map(c => poChip(f, c)).join("")}</span><span class="pproj">${f.eff > 0 ? fmt(f.eff) : "–"}</span></button>`;
 }
@@ -10341,6 +10341,7 @@ if(!TOOL_ORDER.includes("odds")) TOOL_ORDER.splice(TOOL_ORDER.indexOf("weather")
 RELATED.odds = ["start","fix","weather"];
 for(const k of ["start","fix","weather"]) if(!(RELATED[k] ||= []).includes("odds")) RELATED[k].push("odds");
 { const st = WSTAGES.find(s => s.id === "set"); if(st && !st.tools.includes("odds")) st.tools.push("odds"); }
+WTOOL.odds = {d:"Betting lines for your players", what:"What the betting markets expect from each of your players this week, scored in each league's rules, next to Sleeper's projection.", when:"Thursday through Sunday morning, when a start/sit call is close.", steps:["See where the market and Sleeper disagree", "Check the track record to see which has been closer", "Switch lineups to market projections if you trust them more"]};
 const MKT_JUMP = {k:"odds", icon:"odds", label:"Market Watch", detail:"Betting-market projections next to Sleeper's", words:"market watch odds betting vegas kalshi polymarket props lines implied projections", run:() => go("odds")};
 JUMPS.push(MKT_JUMP);
 // ask bar: odds / betting / props questions open Market Watch ("market" alone stays the Trade market)

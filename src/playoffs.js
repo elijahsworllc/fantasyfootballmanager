@@ -452,11 +452,11 @@ function poChip(f, c){
 }
 function poPRow(D, pid, slot, cols){
   const sl = PO_SLOT[slot] || slot, lab = SLOT_LABEL[slot] || slot;
-  if(!pid || pid === "0") return `<div class="prow empty"><span class="pslot s-${esc(sl)}">${esc(lab)}</span><span class="hs mini" data-i="+"></span><span class="pn"><b>Empty</b><small>Fill this spot before kickoff</small></span><span class="pwk" style="--c:${cols.length}">${cols.map(() => `<i class="pm na"></i>`).join("")}</span><span class="pproj">–</span></div>`;
+  if(!pid || pid === "0") return `<div class="pprow empty"><span class="pslot s-${esc(sl)}">${esc(lab)}</span><span class="hs mini" data-i="+"></span><span class="pn"><b>Empty</b><small>Fill this spot before kickoff</small></span><span class="pwk" style="--c:${cols.length}">${cols.map(() => `<i class="pm na"></i>`).join("")}</span><span class="pproj">–</span></div>`;
   const f = pinfo(pid, D.lg); if(!f) return "";
   const tag = f.status ? (typeof INJ_TAG !== "undefined" && INJ_TAG[f.status]) || f.status : "", bad = f.status && f.status !== "Questionable";
   const wk = f.reason ? f.reason : oppText(f);
-  return `<button class="prow" data-pcpick-open="${esc(pid)}"><span class="pslot s-${esc(sl)}">${esc(lab)}</span>${headshot(pid, "mini")}
+  return `<button class="pprow" data-pcpick-open="${esc(pid)}"><span class="pslot s-${esc(sl)}">${esc(lab)}</span>${headshot(pid, "mini")}
     <span class="pn"><b>${esc(f.full)}${tag ? ` <em class="ptag ${bad ? "bad" : "q"}">${esc(tag)}</em>` : ""}${PO.mom ? poArrow(poMom(pid, D)) : ""}</b><small>${esc(f.pos)}${f.team ? " · " + esc(f.team) : ""} · <span class="${f.reason ? "bad" : ""}">${esc(wk)}</span></small></span>
     <span class="pwk" style="--c:${cols.length}">${cols.map(c => poChip(f, c)).join("")}</span><span class="pproj">${f.eff > 0 ? fmt(f.eff) : "–"}</span></button>`;
 }

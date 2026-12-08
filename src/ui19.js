@@ -131,7 +131,7 @@ document.addEventListener("click", e => {
 /* ---------- where it lives ---------- */
 for(const g of CC_TOOLS) if(g[0] === "Game day"){ const i = g[1].findIndex(t => t[0] === "fix"); g[1].splice(i + 1, 0, ["injuries", "Injury Watch", "injury", "#FF8A9E", {go:"injuries"}]); }
 { const st = WSTAGES.find(s => s.id === "game"); if(st && !st.tools.includes("injuries")) st.tools.unshift("injuries"); }
-WTOOL.injuries = {d:"Injuries, live", what:"Every injured or questionable starter in your lineups, by kickoff, with swaps lined up. Re-checks Sleeper's injury tags every few minutes on game day.", when:"Game-day morning, and whenever news breaks.", steps:["Open it before the first kickoff", "Tap a player to see every lineup he's in", "Fix all lineups with an out starter in one go"]};
+WTOOL.injuries = {d:"Hurt starters by kickoff", what:"Every injured or questionable starter in your lineups, by kickoff, with swaps lined up. Re-checks Sleeper's injury tags every few minutes on game day.", when:"Game-day morning, and whenever news breaks.", steps:["Open it before the first kickoff", "Tap a player to see every lineup he's in", "Fix all lineups with an out starter in one go"]};
 JUMPS.unshift({k:"injuries", icon:"injury", label:"Injury Watch", detail:"Injured and questionable starters, live", words:"injury injuries injured hurt out questionable doubtful inactive inactives status news report watch", run:() => go("injuries")});
 if(typeof RELATED !== "undefined"){ RELATED.injuries = ["fix", "run", "live"]; }
 { const base = ccBadge; ccBadge = function(id){ if(id === "injuries" && S.results.length){ const n = injStarters().filter(x => INJ_BAD(x.st) || x.f.marked).length; return n ? `<span class="ccb crit">${n}</span>` : ""; } return base(id); }; }

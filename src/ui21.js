@@ -165,6 +165,7 @@ if(!TOOL_ORDER.includes("odds")) TOOL_ORDER.splice(TOOL_ORDER.indexOf("weather")
 RELATED.odds = ["start","fix","weather"];
 for(const k of ["start","fix","weather"]) if(!(RELATED[k] ||= []).includes("odds")) RELATED[k].push("odds");
 { const st = WSTAGES.find(s => s.id === "set"); if(st && !st.tools.includes("odds")) st.tools.push("odds"); }
+WTOOL.odds = {d:"Betting lines for your players", what:"What the betting markets expect from each of your players this week, scored in each league's rules, next to Sleeper's projection.", when:"Thursday through Sunday morning, when a start/sit call is close.", steps:["See where the market and Sleeper disagree", "Check the track record to see which has been closer", "Switch lineups to market projections if you trust them more"]};
 const MKT_JUMP = {k:"odds", icon:"odds", label:"Market Watch", detail:"Betting-market projections next to Sleeper's", words:"market watch odds betting vegas kalshi polymarket props lines implied projections", run:() => go("odds")};
 JUMPS.push(MKT_JUMP);
 // ask bar: odds / betting / props questions open Market Watch ("market" alone stays the Trade market)

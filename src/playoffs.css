@@ -85,15 +85,15 @@ main:has(> .poshell){max-width:1180px}
 /* roster, Sleeper-style */
 .psec{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:12px 0 4px;padding:0 2px}
 .psec .lab{padding-bottom:2px}
-.prow{width:100%;display:grid;grid-template-columns:46px 34px minmax(0,1fr) auto 44px;align-items:center;gap:10px;padding:7px 4px;border:0;background:none;color:var(--ink);text-align:left;font:inherit;border-radius:12px;cursor:pointer}
-.prow + .prow{box-shadow:0 -1px 0 var(--hair)}
-@media (hover:hover){.prow:hover{background:rgba(160,175,255,.07)}}
-.prow.empty{cursor:default;opacity:.75}
+.pprow{width:100%;display:grid;grid-template-columns:46px 34px minmax(0,1fr) auto 44px;align-items:center;gap:10px;padding:7px 4px;border:0;background:none;color:var(--ink);text-align:left;font:inherit;border-radius:12px;cursor:pointer}
+.pprow + .pprow{box-shadow:0 -1px 0 var(--hair)}
+@media (hover:hover){.pprow:hover{background:rgba(160,175,255,.07)}}
+.pprow.empty{cursor:default;opacity:.75}
 .pslot{display:inline-grid;place-items:center;height:24px;border-radius:7px;font-size:11px;font-weight:800;letter-spacing:.03em;color:#0B0F1E;background:var(--ink-3)}
 .pslot.s-QB{background:var(--p-QB)}.pslot.s-RB{background:var(--p-RB)}.pslot.s-WR{background:var(--p-WR)}.pslot.s-TE{background:var(--p-TE)}.pslot.s-K{background:var(--p-K)}.pslot.s-DEF{background:var(--p-DEF)}.pslot.s-IDP{background:var(--p-IDP)}
 .pslot.s-FLEX{background:linear-gradient(120deg,var(--p-RB),var(--p-WR) 55%,var(--p-TE))}.pslot.s-SF{background:linear-gradient(120deg,var(--p-QB),var(--p-WR) 60%,var(--p-RB))}
 .pslot.s-BN,.pslot.s-IR,.pslot.s-TX{background:rgba(160,175,255,.12);color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--hair-2)}
-.prow .hs.mini{width:34px;height:34px;font-size:30px}
+.pprow .hs.mini{width:34px;height:34px;font-size:30px}
 .pn{display:flex;flex-direction:column;gap:1px;min-width:0}
 .pn b{font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pn small{font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pn small .bad{color:var(--crit)}
@@ -115,9 +115,9 @@ main:has(> .poshell){max-width:1180px}
 /* narrow roster column (phone, or desktop beside the race): opponents drop to a second line */
 .poroster{container-type:inline-size}
 @container (max-width:660px){
-  .prow{grid-template-columns:40px 34px minmax(0,1fr) 44px;row-gap:5px}
-  .prow .pwk{grid-column:3/5;grid-row:2;justify-content:start}
-  .prow .pproj{grid-column:4;grid-row:1}
+  .pprow{grid-template-columns:40px 34px minmax(0,1fr) 44px;row-gap:5px}
+  .pprow .pwk{grid-column:3/5;grid-row:2;justify-content:start}
+  .pprow .pproj{grid-column:4;grid-row:1}
   .psec{flex-wrap:wrap;row-gap:4px}
   .psec .pwk.hd{flex-basis:100%;margin:0 0 0 94px;justify-content:start}
 }
