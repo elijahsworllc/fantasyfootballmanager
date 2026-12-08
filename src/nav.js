@@ -47,7 +47,7 @@ function nvLeagues(){
   const mid = rows.filter(R => R.lane === "middle" && R.tw.open).sort((a, b) => b.lev - a.lev).slice(0, 3);
   const fix = rows.filter(R => R.x.alert === "crit" && !mid.includes(R)).slice(0, 5 - mid.length);
   for(const R of fix) out.push({R, tag:"Fix", lvl:"crit"});
-  for(const R of mid) out.push({R, tag:"Middle", lvl:"mid"});
+  for(const R of mid) out.push({R, tag:"Undecided", lvl:"mid"});
   return out;
 }
 function nvTool(id, defs, hue, act){

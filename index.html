@@ -2323,6 +2323,49 @@ main:has(> .schero){max-width:1120px}
 .pttgl{display:flex;flex-direction:column;gap:6px}
 .ptnote{margin:2px 4px 0}
 @media (max-width:420px){.ptw{grid-template-columns:repeat(var(--c,3),34px)}.ptc b{font-size:9px}}
+
+/* ===== Home polish (Dec 8): leagues first, one logo, depth, press feel ===== */
+/* one logo in the header: the ask bar's crystal ball carries the mark */
+#markBtn .hm{display:none}
+.hstat .hpod{display:none}
+
+/* depth: a soft vignette and fine grain behind everything, lift on the panels in front */
+body.cc::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(120% 85% at 50% 20%,transparent 55%,rgba(0,0,6,.55) 100%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .75 0 0 0 0 .8 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+body.cc .glass,body.cc .gt,body.cc .lgpanel,body.cc .wsec.now{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -1px 0 rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.5),0 10px 24px -8px rgba(0,0,8,.75),0 28px 60px -24px rgba(40,30,120,.35)}
+body.cc .gt{background:linear-gradient(165deg,color-mix(in srgb,var(--c) 26%,transparent),rgba(16,18,38,.82) 58%,rgba(8,10,24,.9));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px color-mix(in srgb,var(--c) 22%,transparent),0 2px 3px rgba(0,0,0,.5),0 14px 28px -12px color-mix(in srgb,var(--c) 30%,rgba(0,0,10,.8))}
+body.cc .top .askbar{box-shadow:0 0 0 1px rgba(123,92,255,.45),inset 0 1px 0 rgba(255,255,255,.08),0 14px 34px -10px rgba(0,0,12,.8),0 8px 30px rgba(123,92,255,.22)}
+
+/* go-to tiles: titles on one line, no status line */
+.gt b{white-space:nowrap;font-size:clamp(12.5px,3.5vw,15.5px);letter-spacing:-.005em}
+.gt em{display:none}
+@media (max-width:600px){.gt{min-height:112px}}
+
+/* Your leagues: bigger title, the count as a badge, a stronger lane bar */
+.lgpanel .lgtitle{font-size:clamp(22px,5.6vw,28px);letter-spacing:-.01em;line-height:1.05}
+.lgtt{align-items:center}
+.lgcount{display:inline-flex;align-items:baseline;gap:4px;padding:4px 10px 4px 9px;border-radius:99px;background:linear-gradient(135deg,rgba(95,227,255,.16),rgba(160,140,255,.16));box-shadow:inset 0 0 0 1px rgba(160,175,255,.28),inset 0 1px 0 rgba(255,255,255,.1)}
+.lgcount b{font:700 17px/1 var(--display,inherit);background:linear-gradient(100deg,#fff,#9FEFFF 60%,#B9A8FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lgcount small{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.lgpanel .lgbar{height:10px;gap:3px;padding:2px;border-radius:99px;background:rgba(0,0,10,.45);box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.lgpanel .lgbar i{opacity:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.lgneed{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;width:100%;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--lc) 40%,transparent);background:linear-gradient(100deg,color-mix(in srgb,var(--lc) 16%,transparent),rgba(10,12,28,.5));color:var(--ink);font-size:13.5px;cursor:pointer}
+.lgneed i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--lc);box-shadow:0 0 0 4px color-mix(in srgb,var(--lc) 22%,transparent)}
+.lgneed span{flex:1 1 240px;min-width:0;color:var(--ink-2)}
+.lgneed b{color:var(--lc)}
+.lgneed em{flex:none;font-style:normal;font-weight:700;font-size:12.5px;color:var(--lc)}
+@media (max-width:520px){.lgneed span{flex-basis:calc(100% - 24px)}.lgneed em{margin-left:20px}}
+
+/* press feel: light up on touch, glow blooms from the finger */
+.hp-on{filter:brightness(1.18) saturate(1.1);transition:filter .06s}
+.hp-bloom{position:fixed;z-index:61;pointer-events:none;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(210,220,255,.75),0 0 22px 0 rgba(140,120,255,.6);transition:opacity .4s ease-out,box-shadow .4s}
+.hp-bloom i{position:absolute;transform:translate(-50%,-50%) scale(.05);border-radius:50%;background:radial-gradient(circle,rgba(200,230,255,.6),rgba(150,130,255,.28) 45%,transparent 70%);animation:hpb .5s cubic-bezier(.2,.8,.3,1) forwards}
+.hp-bloom.out{opacity:0}
+@keyframes hpb{to{transform:translate(-50%,-50%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.hp-bloom i{animation:none;transform:translate(-50%,-50%) scale(1);opacity:.7}}
 </style>
 </head>
 <body>
@@ -10627,14 +10670,14 @@ const themResult = ev => keyResult(ev.th, isContending(ev.them), !isContending(e
    ===================================================================== */
 const LANE = {
   contend:{label:"Contending", short:"Contend", col:"#4BE3A0"},
-  middle: {label:"In the middle", short:"Middle", col:"#FFC15C"},
+  middle: {label:"Undecided", short:"Undecided", col:"#FFC15C"},   // "in the middle": 20–60% playoff odds, no clear lane yet
   rebuild:{label:"Rebuilding", short:"Rebuild", col:"#A08CFF"},
   // a league whose season sim hasn't finished yet: no lane until it has one, so the lane counts never jump around
   pending:{label:"Simulating", short:"…", col:"#7880AE"}
 };
 const LG_SORTS = [["move","Needs a move"],["sleeper","Sleeper order"],["next","Next lock"],["odds","Playoff odds"],["now","Win-now rank"],["fut","Future rank"],["rec","Record"],["age","Youngest"],["az","A–Z"]];
 const LG_NOTE = {
-  move:"Teams stuck in the middle first, the ones where one trade changes the most at the top.",
+  move:"Undecided teams first, the ones where one trade changes the most at the top.",
   sleeper:"Same order as your league list in the Sleeper app.",
   next:"Teams with a lineup decision first, by when it locks.",
   odds:"Playoff odds from 1,000 simulated seasons per league.",
@@ -10879,11 +10922,12 @@ function leaguesHTML(){
     : S.dir ? (() => { const busy = Object.values(S.dir.leagues).some(L => L.detailBusy); return busy ? `<span class="lgstatus"><i class="lgspin" aria-hidden="true"></i>Finding first moves</span>` : ""; })() : "";
   const more = rows.length > LG_ROWS;
   return `<section class="lgpanel glass" id="myleagues" aria-label="Your leagues">
-    <div class="lghd"><div class="lgtt"><h2 class="h2">Your leagues</h2><span class="sub">${all.length} league${all.length === 1 ? "" : "s"}${lgPreDraft() ? ` · ${lgPreDraft()} not drafted yet` : ""}${n.middle && S.dir && !n.pending ? ` · <b style="color:${LANE.middle.col}">${n.middle} in the middle</b>` : ""}</span>${status}</div>
+    <div class="lghd"><div class="lgtt"><h2 class="h2 lgtitle">Your leagues</h2><span class="lgcount" title="${all.length} leagues with a team${lgPreDraft() ? `, plus ${lgPreDraft()} not drafted yet` : ""}"><b>${all.length}</b><small>league${all.length === 1 ? "" : "s"}</small></span>${status}</div>
       ${chipSelect("Sort", "lgsort", LG_SORTS, s)}</div>
     <div class="lgbar" aria-hidden="true">${bar}</div>
-    <div class="lgsegs" role="group" aria-label="Show">${seg("all", "All", "#DCE2F4")}${seg("contend", "Contending", LANE.contend.col)}${seg("middle", "In the middle", LANE.middle.col)}${seg("rebuild", "Rebuilding", LANE.rebuild.col)}${n.issues ? seg("issues", "Lineup issues", "#FF5C7A") : ""}</div>
-    ${LG_NOTE[s] ? `<p class="lgnote">${esc(LG_NOTE[s])}${LGP.filt === "middle" || (s === "move" && n.middle) ? " Middle = 20–60% playoff odds, where the next trade decides the season." : ""}</p>` : ""}
+    ${n.middle && !n.pending && LGP.filt !== "middle" ? `<button class="lgneed" data-lgf="middle" style="--lc:${LANE.middle.col}"><i aria-hidden="true"></i><span><b>${n.middle} team${n.middle > 1 ? "s" : ""} undecided</b> · one trade picks the lane</span><em>Give ${n.middle > 1 ? "them" : "it"} direction →</em></button>` : ""}
+    <div class="lgsegs" role="group" aria-label="Show">${seg("all", "All", "#DCE2F4")}${seg("contend", "Contending", LANE.contend.col)}${seg("middle", "Undecided", LANE.middle.col)}${seg("rebuild", "Rebuilding", LANE.rebuild.col)}${n.issues ? seg("issues", "Lineup issues", "#FF5C7A") : ""}</div>
+    ${LG_NOTE[s] ? `<p class="lgnote">${esc(LG_NOTE[s])}${LGP.filt === "middle" || (s === "move" && n.middle && LGP.filt === "middle") ? " Undecided = 20–60% playoff odds, where the next trade decides the season." : ""}</p>` : ""}
     <div class="lgbox${more ? " more" : ""}" id="lgbox" style="--rows:${LG_ROWS}" tabindex="0" aria-label="League list${more ? `, ${rows.length} leagues, scroll for more` : ""}">
       ${rows.map(R => lgRowHTML(R, s)).join("") || `<div class="empty" style="margin:0">No leagues in this group.</div>`}
     </div>
@@ -10957,7 +11001,7 @@ function nvLeagues(){
   const mid = rows.filter(R => R.lane === "middle" && R.tw.open).sort((a, b) => b.lev - a.lev).slice(0, 3);
   const fix = rows.filter(R => R.x.alert === "crit" && !mid.includes(R)).slice(0, 5 - mid.length);
   for(const R of fix) out.push({R, tag:"Fix", lvl:"crit"});
-  for(const R of mid) out.push({R, tag:"Middle", lvl:"mid"});
+  for(const R of mid) out.push({R, tag:"Undecided", lvl:"mid"});
   return out;
 }
 function nvTool(id, defs, hue, act){
@@ -12195,6 +12239,57 @@ function ptPane(D){
   h += `<p class="pnote ptnote">How it's worked out: each player's weekly rate in this league's scoring (Sleeper projections, injury weeks taken out), nudged ±15% by his last three games, then week by week: zero on an NFL bye, ±12% by how many points the opponent allows to his position. Your best lineup is set for each playoff week before and after. Their side: today's FFU price for contenders, later value for teams that are out or rebuilding (dynasty). Title odds come from the season sim with both rosters changed. ${res.tested.toLocaleString()} fair trades checked.</p>`;
   return h;
 }
+
+/* =====================================================================
+   Home polish (Dec 8, 2026), from Elijah's phone review of the live Home:
+   - Your leagues moves to the top of the stack, right under the headline.
+   - Go-to tiles: no status lines under them, titles on one line, Start/Sit says "Decide with confidence".
+   - Games today leaves Home (the ticker and the Lineups tools still cover kickoffs).
+   - The HIGH PRIORITY pill is gone (round 1); the ticker stays.
+   - One logo in the header: the ask bar's crystal ball. The banner keeps the wordmark.
+   - Buttons answer the finger the moment it lands: a glow blooms from the touch point,
+     the button lights up, and it springs back. The glow is not motion, so it also shows
+     when the phone asks for reduced motion.
+   ===================================================================== */
+{ const t = GOTOOLS.find(x => x.id === "start"); if(t) t.sub = "Decide with confidence"; }
+{ const _gt = goTilesHTML; goTilesHTML = function(){ return _gt.apply(this, arguments).replace(/<em>[\s\S]*?<\/em>/g, ""); }; }
+
+{ const _td = todayHTML; todayHTML = function(){ return S.view === "home" ? "" : _td.apply(this, arguments); }; }
+
+// leagues first: lift the panel out of wherever the Week Path put it and set it under the headline
+let HP_LG = "";
+{ const _lh = leaguesHTML; leaguesHTML = function(){ return HP_LG = _lh.apply(this, arguments); }; }
+{ const _vh = viewHome; viewHome = function(){
+    HP_LG = ""; let h = _vh.apply(this, arguments);
+    const L = HP_LG, i = L ? h.indexOf(L) : -1, at = h.indexOf("</h1></section>");
+    if(i < 0 || at < 0 || i < at) return h;
+    h = h.slice(0, i) + h.slice(i + L.length);
+    return h.slice(0, at + 15) + L + h.slice(at + 15);
+  }; }
+
+// the red pill is gone; the banner's alert tint goes with it
+{ const _hs = headerStatus; headerStatus = function(){ const r = _hs.apply(this, arguments); const el = $("hstat"), top = $("top");
+    if(el && el.firstChild) el.textContent = ""; if(top) top.classList.remove("alert"); return r; }; }
+
+/* ---------- press feel ---------- */
+const PRESS_SEL = "button, a, summary, [data-go], [role=button]";
+document.addEventListener("pointerdown", e => {
+  if(e.button > 0) return;
+  const el = e.target.closest(PRESS_SEL); if(!el || el.disabled || el.closest(".askbar input")) return;
+  const r = el.getBoundingClientRect(); if(!r.width || r.width > innerWidth * .98 && r.height > 200) return;
+  el.classList.add("hp-on");
+  const cs = getComputedStyle(el), size = Math.max(r.width, r.height) * 2.2;
+  const box = document.createElement("div"); box.className = "hp-bloom";
+  Object.assign(box.style, {left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", borderRadius: cs.borderRadius});
+  const dot = document.createElement("i");
+  Object.assign(dot.style, {left: (e.clientX - r.left) + "px", top: (e.clientY - r.top) + "px", width: size + "px", height: size + "px"});
+  box.appendChild(dot); document.body.appendChild(box);
+  let gone = false; const done = () => { if(gone) return; gone = true; el.classList.remove("hp-on"); box.classList.add("out"); setTimeout(() => box.remove(), 420); };
+  // stays lit while the finger is down, even if the page re-renders underneath
+  const up = () => { removeEventListener("pointerup", up, true); removeEventListener("pointercancel", up, true); setTimeout(done, 120); };
+  addEventListener("pointerup", up, true); addEventListener("pointercancel", up, true);
+  setTimeout(done, 1500);
+}, {passive: true});
 
 SPACE.init();
 ORB.init();
