@@ -19,7 +19,7 @@ export const JOBS = [
   { file: "alerts.yml", grace: 10, inputs: { test: "false" },
     at: d => d.getUTCMinutes() % 15 === 0 && [0, 1, 4].includes(d.getUTCDay()) },
   { file: "crawl.yml", grace: 180,
-    at: d => d.getUTCMinutes() === 11 && d.getUTCHours() % 4 === 2 },
+    at: d => d.getUTCMinutes() === 11 && d.getUTCHours() % 2 === 0 },   // every 2 hours (was 4, Dec 8): the trade database's freshness
   { file: "market.yml", grace: 480,
     at: d => d.getUTCHours() === 9 && d.getUTCMinutes() === 20 },
   { file: "audit.yml", grace: 720,

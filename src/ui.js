@@ -662,7 +662,7 @@ function render(){
   if(S.week) $("wklabel").textContent = "WK " + S.week;
   const acs = $("acslot"); if(acs){ const ah = accountChipHTML(); if(acs.innerHTML !== ah) acs.innerHTML = ah; }
   document.querySelectorAll("[data-go]").forEach(b=>{ if(!b.classList.contains("navb") && b.id !== "orbBtn") return;
-    const on = b.dataset.go === v || (b.dataset.go === "home" && (["brief","waivers","players","rankings"].includes(v) || (v === "team" && !S.navFrom))) || (b.dataset.go === "trades" && (["offers","optimizer","managers"].includes(v) || (v === "ask" && CB.mode === "trade") || (v === "team" && S.navFrom === "trades"))) || (b.dataset.go === "direction" && v === "team" && S.navFrom === "teams"); if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
+    const on = b.dataset.go === v || (b.dataset.go === "home" && (["brief","waivers","players","rankings"].includes(v) || (v === "team" && !S.navFrom))) || (b.dataset.go === "trades" && (["offers","optimizer","managers","scout"].includes(v) || (v === "ask" && CB.mode === "trade") || (v === "team" && S.navFrom === "trades"))) || (b.dataset.go === "direction" && v === "team" && S.navFrom === "teams"); if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   const c = ready ? fixCounts().fix : 0, bd = $("fixBadge"); bd.hidden = !c; bd.textContent = c;
   SPACE.target = v === "connect" || v === "loading" || v === "ask" ? .95 : .7;
   SPACE.warpTarget = v === "loading" ? .22 : 0;
@@ -675,7 +675,7 @@ function render(){
   else if(v === "loading") body = viewLoading();
   else {
     if(S.error) body += `<div class="err">${esc(S.error)}</div>`;
-    body += {home:viewHome, injuries:(typeof viewInjuries === "function" ? viewInjuries : viewHome), fix:viewFix, team:viewTeam, ask:viewAsk, brief:viewBrief, waivers:viewWaivers, players:viewPlayers, rankings:viewRankings, direction:viewDirection, trades:viewTrades, offers:viewOffers, edges:viewEdges, managers:viewManagers, live:viewLive, optimizer:viewOptimizer, weather:viewWeather, matchups:viewMatchups}[v]();
+    body += {home:viewHome, playoffs:(typeof viewPlayoffs === "function" ? viewPlayoffs : viewHome), injuries:(typeof viewInjuries === "function" ? viewInjuries : viewHome), fix:viewFix, team:viewTeam, ask:viewAsk, brief:viewBrief, waivers:viewWaivers, players:viewPlayers, rankings:viewRankings, direction:viewDirection, trades:viewTrades, offers:viewOffers, edges:viewEdges, managers:viewManagers, scout:(typeof viewScout === "function" ? viewScout : viewHome), live:viewLive, optimizer:viewOptimizer, weather:viewWeather, matchups:viewMatchups, odds:viewMarket}[v]();
   }
   if(changed) S.flowUntil = performance.now() + 1100;
   main.className = (performance.now() < (S.flowUntil || 0) ? "flow " : "") + (ready ? "" : "bare");

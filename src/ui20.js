@@ -74,7 +74,11 @@ if(typeof slpSettingsRow === "function"){ const base = slpSettingsRow; slpSettin
 
 /* ---------- open the right screen from a notification ---------- */
 function ffuGoTo(v){ if(!v || !VIEWS.has(v)) return; const t = () => { if(S.results.length) go(v); else setTimeout(t, 600); }; t(); }
+var FFU_QS = location.search;   // kept for tools that load later (Leaguemate Report reads ?u=)
 { const q = new URLSearchParams(location.search).get("go"); if(q){ ffuGoTo(q); try{ history.replaceState(null, "", location.pathname + location.hash); }catch(e){} } }
+// ?ask=<text>: run it through the ask bar once leagues are loaded (the trade database's "Build offer" links: "trade A for B")
+{ const q = new URLSearchParams(location.search).get("ask"); if(q && q.length < 300){ try{ history.replaceState(null, "", location.pathname + location.hash); }catch(e){}
+  const t = () => { if(S.results.length && typeof askFromText === "function") askFromText(q); else setTimeout(t, 600); }; t(); } }
 if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if(e.data && e.data.ffuGo) ffuGoTo(e.data.ffuGo); });
 
 /* ---------- week label: small until you need the arrows ---------- */

@@ -2,9 +2,14 @@ name: Nightly market data
 on:
   # Started daily at 09:20 UTC (about 5am New York, after overnight waivers) by the job clock (clock.yml).
   workflow_dispatch:
+    inputs:
+      score:
+        description: "Re-score the value models tonight (validation grid, held-out and walk-forward checks). Runs by itself every Wednesday."
+        type: boolean
+        default: false
   push:
     branches: [main]
-    paths: ["backend/market.mjs", "backend/sleeper.mjs", "backend/inhouse.mjs", "backend/dp.mjs", "backend/managers.mjs", "backend/ffu-values.mjs", "backend/ffu-index.mjs", "backend/market-signals.mjs", "backend/engine-outcomes.mjs", "backend/db.mjs", "backend/clean.mjs", "backend/store.mjs", ".github/workflows/market.yml"]
+    paths: ["backend/market.mjs", "backend/sleeper.mjs", "backend/inhouse.mjs", "backend/dp.mjs", "backend/managers.mjs", "backend/ffu-values.mjs", "backend/values-source.mjs", "backend/ffu-index.mjs", "backend/market-signals.mjs", "backend/tradedb.mjs", "backend/engine-outcomes.mjs", "backend/db.mjs", "backend/clean.mjs", "backend/store.mjs", ".github/workflows/market.yml"]
 permissions:
   contents: read
 concurrency:
@@ -13,7 +18,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90          # was 50: the job grew past it with the trade database (41 min Dec 2, 50+ since Dec 3)
+    timeout-minutes: 150         # Dec 8: the fits outgrew 90 min at 900k+ trades (cancelled every night Dec 5–8). Daily nights now
+                                 # do only the final fits; the full model scoring runs on Wednesdays (or with the score input)
     env:
       SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
     steps:
@@ -21,6 +27,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Scoring night?
+        run: |
+          if [ "$(date -u +%u)" = "3" ] || [ "${{ inputs.score }}" = "true" ]; then echo "FIT_SCORE=1" >> "$GITHUB_ENV"; echo "INDEX_SCORE=1" >> "$GITHUB_ENV"; echo "scoring night"; else echo "daily: final fits only"; fi
       - name: Pull data from the private FFU store
         run: node backend/store.mjs pull data-branch --skip crawl-state.json.gz,alert-state.json
       - name: Collect transactions and values
@@ -40,10 +49,15 @@ jobs:
       - name: Market signals (Index trends, recent trade comps, outliers for the weekly audit)
         continue-on-error: true
         run: node backend/market-signals.mjs data-branch
+      - name: Trade database feed (fresh player names once a day)
+        continue-on-error: true
+        run: node backend/tradedb.mjs data-branch --names
       - name: Grade the engine's earlier calls (first moves, labels, checks) against what happened
         continue-on-error: true
         run: node backend/engine-outcomes.mjs data-branch
       - name: Daily FFU values
+        env:
+          FFU_VALUES_SOURCE: ${{ vars.FFU_VALUES_SOURCE || 'auto' }}   # auto | index | anchored (repo Settings → Variables)
         run: node backend/ffu-values.mjs data-branch
       - name: Manager profiles (trade-day values)
         run: node backend/managers.mjs data-branch

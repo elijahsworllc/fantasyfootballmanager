@@ -1,0 +1,20 @@
+/* privacy.html, terms.html, waitlist.html: same look as developers.html */
+:root{--bg:#03050F;--glass:rgba(12,16,36,.78);--line:rgba(160,175,255,.14);--ink:#EEF1FA;--ink-2:#B4BBD3;--ink-3:#7C84A2;--cyan:#46E6F5;--violet:#9B7BFF;--ok:#4BE3A0;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg) url(sky-4k.jpg) 50% 30%/cover fixed no-repeat;color:var(--ink);font:15px/1.6 Inter,system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left,0px)) 64px max(16px,env(safe-area-inset-right,0px))}
+.top{margin:0 0 18px}.top a{color:var(--ink-2);text-decoration:none;font-size:14px}.top a:hover{color:var(--ink)}
+h1{font:700 40px/1.1 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+h2{font:700 22px/1.2 "Space Grotesk",Inter,sans-serif;margin:30px 0 10px}
+.card h2{margin:0 0 10px;font-size:18px}
+p,li{color:var(--ink-2);max-width:70ch}p{margin:0 0 12px}.card p:last-child{margin-bottom:0}
+ul{margin:0;padding-left:20px;display:grid;gap:6px}
+strong{color:var(--ink)}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin:12px 0;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink-2)}
+th{color:var(--ink-3);font-weight:600;font-size:12.5px}td:first-child{color:var(--ink);font-weight:600;min-width:150px}
+.wide{overflow-x:auto}
+a{color:var(--cyan)}
+.note{font-size:13px;color:var(--ink-3)}
+@media (max-width:560px){h1{font-size:32px}td:first-child{min-width:110px}}
