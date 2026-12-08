@@ -317,6 +317,7 @@ function filtersHTML(){
   return GROUPS.map(g => `<div class="fg" role="group" aria-label="${g.label}"><span>${g.label}</span><div class="seg">${g.opts.map(([v, l]) => `<button type="button" data-f="${g.k}" data-v="${v}" aria-pressed="${T.f[g.k] === v}">${l}</button>`).join("")}</div></div>`).join("");
 }
 function sideHTMLPanel(){
+  if(!T.meta && T.err) return `<section class="card"><h2>Most traded · 7 days</h2><p class="hint">Coming with the first feed.</p></section>`;
   if(!T.meta) return `<section class="card"><h2>Most traded · 7 days</h2><div class="skel" style="margin-top:12px"></div><div class="skel" style="margin-top:10px"></div><div class="skel" style="margin-top:10px"></div></section>`;
   const sh = T.f.type === "r" ? "redraft" : shape(), most = (T.meta.most[sh] || []).slice(0, 10);
   const rows = most.map(([k, n, p], i) => { const d = p ? (n - p) / p : null;
@@ -343,7 +344,8 @@ function render(){
   const title = !T.P.length && !T.F.length ? "Latest trades" : "Trades" + (T.P.length ? " for " + T.P.map(nameOf).join(" + ") : "") + (T.F.length ? (T.P.length ? ", for " : " for ") + T.F.map(nameOf).join(" + ") : "");
   const sorts = R && R.source === "search" ? `<div class="seg" role="group" aria-label="Sort">${[["new", "Newest"], ["fair", "Fairest"], ["since", "Biggest swing"]].map(([v, l]) => `<button type="button" data-sort="${v}" aria-pressed="${T.sort === v}">${l}</button>`).join("")}</div>` : "";
   let body;
-  if(!R) body = Array.from({length: 5}, () => `<div class="trade"><div class="skel"></div><div class="skel"></div><div></div><div class="skel"></div><div class="skel"></div><div></div></div>`).join("");
+  if(!R && T.err) body = `<div class="empty">Trades will appear here as soon as the first feed is built.</div>`;
+  else if(!R) body = Array.from({length: 5}, () => `<div class="trade"><div class="skel"></div><div class="skel"></div><div></div><div class="skel"></div><div class="skel"></div><div></div></div>`).join("");
   else if(!R.rows.length) body = `<div class="empty">${R.source === "recent" ? "No recent trades match these filters." : "No trades match. Try a wider window, Any on the filters, or fewer players."}</div>`;
   else body = R.rows.slice(0, T.shown).map(tradeHTML).join("") + (R.rows.length > T.shown ? `<div class="more"><button type="button" id="moreBtn">Show more (${(R.rows.length - T.shown).toLocaleString()} left)</button></div>` : "");
   const th = R && R.source === "search" && R.rows.length && (T.P[0] || T.F[0]) ? `<div class="th" aria-hidden="true"><span>When</span><span>${T.P.length ? `Team that got ${esc(nameOf(T.P[0]))}` : "One team got"}</span><span></span><span>${T.P.length ? "Other team got" : `Team that got ${esc(nameOf(T.F[0]))}`}</span><span>Value on the day</span><span></span></div>` : "";
