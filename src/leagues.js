@@ -200,8 +200,8 @@ function lgRowHTML(R, s){
   let h = `<div class="lgrow l-${lane}${open ? " open" : ""}${x.alert ? " al-" + x.alert : ""}" style="--lc:${ln.col}">
     <button class="lghead" data-lgx="${id}" aria-expanded="${open}" aria-controls="lgx-${id}">
       <span class="lgdot" aria-hidden="true"></span>
-      <span class="lgt"><span class="lgnm">${esc(x.name)}${x.alert === "crit" ? `<span class="lgfix" title="A starter can't play this week">Fix</span>` : ""}</span><span class="lgmt">${esc(meta)}${lockTxt ? " · " : ""}${lockTxt}</span></span>
-      <span class="lgstats">${stat("odds", f.po != null ? pct(f.po) : S.dirLoading ? "…" : "–", "playoffs")}${stat("now", f.now ? ord(f.now) : "…", "now")}${stat("fut", f.fut ? ord(f.fut) : "…", "future")}</span>
+      <span class="lgt"><span class="lgnm">${esc(x.name)}${x.alert === "crit" ? `<span class="lgfix" title="A starter can't play this week"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M5 3h2v18H5zM8 4h10l-2.5 4L18 12H8z"/></svg>Fix</span>` : ""}</span><span class="lgmt"><em class="lgdir">${esc(dirLab)}</em>${esc(meta)}${lockTxt ? " · " : ""}${lockTxt}</span></span>
+      <span class="lgstats">${stat("odds", f.po != null ? pct(f.po) : S.dirLoading ? "…" : "–", "playoffs").replace("</small></span>", `</small><i class="lgmeter" style="--p:${f.po != null ? Math.round(f.po * 100) : 0}%"></i></span>`)}${stat("now", f.now ? ord(f.now) : "…", "now")}${stat("fut", f.fut ? ord(f.fut) : "…", "future")}</span>
       <span class="lgpill" title="${esc(me ? DIR[me.dir].line : "")}">${esc(dirLab)}</span>
       <span class="lgchev" aria-hidden="true"></span>
     </button>`;
@@ -261,16 +261,13 @@ function leaguesHTML(){
   if(!test[LGP.filt] || (LGP.filt !== "all" && !n[LGP.filt]) || (n.pending && ["contend", "middle", "rebuild"].includes(LGP.filt))) LGP.filt = "all";
   const rows = lgSortRows(all.filter(test[LGP.filt]), s);
   const laneK = k => k === "contend" || k === "middle" || k === "rebuild", wait = n.pending > 0;
-  const seg = (k, lab, col) => k !== "all" && !n[k] && !(wait && laneK(k)) ? "" : `<button class="lgseg${LGP.filt === k ? " on" : ""}" data-lgf="${k}" style="--lc:${col}" aria-pressed="${LGP.filt === k}"${wait && laneK(k) ? ` disabled title="Counted once every season is simulated"` : ""}><b>${wait && laneK(k) ? "…" : n[k]}</b><span>${lab}</span></button>`;
-  const bar = n.pending ? "" : ["contend", "middle", "rebuild"].map(k => n[k] ? `<i style="flex:${n[k]};background:${LANE[k].col}" title="${n[k]} ${LANE[k].label.toLowerCase()}"></i>` : "").join("");
   const status = S.dirLoading || n.pending ? `<span class="lgstatus" id="lgstatus"><i class="lgspin" aria-hidden="true"></i>${lgSimText()}</span>`
     : S.dir ? (() => { const busy = Object.values(S.dir.leagues).some(L => L.detailBusy); return busy ? `<span class="lgstatus"><i class="lgspin" aria-hidden="true"></i>Finding first moves</span>` : ""; })() : "";
   const more = rows.length > LG_ROWS;
   return `<section class="lgpanel glass" id="myleagues" aria-label="Your leagues">
     <div class="lghd"><div class="lgtt"><h2 class="h2 lgtitle">Your leagues</h2><span class="lgcount" title="${all.length} leagues with a team${lgPreDraft() ? `, plus ${lgPreDraft()} not drafted yet` : ""}"><b>${all.length}</b><small>league${all.length === 1 ? "" : "s"}</small></span>${status}</div></div>
-    <div class="lgbar" aria-hidden="true">${bar}</div>
-    <div class="lgsegs" role="group" aria-label="Show">${seg("all", "All", "#DCE2F4")}${seg("contend", "Contending", LANE.contend.col)}${seg("middle", "Undecided", LANE.middle.col)}${seg("rebuild", "Rebuilding", LANE.rebuild.col)}${n.issues ? seg("issues", "Lineup issues", "#FF5C7A") : ""}</div>
-    <div class="lgsortrow">${chipSelect("Sort", "lgsort", LG_SORTS, s)}</div>
+    ${wait ? `<div class="lgbar lgwait" aria-hidden="true"><i></i></div>` : `<div class="lglanes" role="group" aria-label="Filter by lane">${["contend", "middle", "rebuild"].filter(k => n[k]).map(k => `<button class="lglane${LGP.filt === k ? " on" : ""}" data-lgf="${LGP.filt === k ? "all" : k}" style="--lc:${LANE[k].col};flex:${Math.max(n[k], all.length * .28)}" aria-pressed="${LGP.filt === k}" title="${LGP.filt === k ? "Show all leagues" : `Show only ${LANE[k].label.toLowerCase()}`}"><b>${n[k]}</b><span>${k === "contend" ? "Contending" : k === "middle" ? "Undecided" : "Rebuilding"}</span></button>`).join("")}</div>`}
+    <div class="lgtools">${LGP.filt !== "all" ? `<button class="lgclear" data-lgf="all"><u>✕ Show all ${all.length}</u></button>` : `<span class="lghint">${wait ? "Lanes appear once every season is simulated" : "Tap a lane to filter"}</span>`}${n.issues ? `<button class="lgflag${LGP.filt === "issues" ? " on" : ""}" data-lgf="${LGP.filt === "issues" ? "all" : "issues"}" aria-pressed="${LGP.filt === "issues"}" title="Leagues with a lineup issue"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M5 3h2v18H5zM8 4h10l-2.5 4L18 12H8z"/></svg>${n.issues}<span class="lgfl"> to fix</span></button>` : ""}<span class="lgsort">${chipSelect("Sort", "lgsort", LG_SORTS, s)}</span></div>
     <div class="lgbox${more ? " more" : ""}" id="lgbox" style="--rows:${LG_ROWS}" tabindex="0" aria-label="League list${more ? `, ${rows.length} leagues, scroll for more` : ""}">
       ${rows.map(R => lgRowHTML(R, s)).join("") || `<div class="empty" style="margin:0">No leagues in this group.</div>`}
     </div>
