@@ -47,7 +47,6 @@ jobs:
           CLEAN_ALLOW: ${{ vars.CLEAN_ALLOW }}   # owner-approved heavy traders (Settings → Secrets and variables → Actions → Variables)
           OUT_DIR: data-branch
           CRAWL_MINUTES: "38"
-          CRAWL_GAP_MS: "90"
         run: node backend/crawl.mjs
       - name: Trade database feed (the public trade database page reads these files)
         continue-on-error: true
