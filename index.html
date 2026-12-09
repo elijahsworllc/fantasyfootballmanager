@@ -1972,6 +1972,80 @@ body .top .askbar input::placeholder{color:#8F98BA}
   .connect.hero1 .lead{font-size:19px}
   .connect.hero1 .orbwrap{margin:-34px 0 -44px}
 }
+
+/* ===== Jump Deck (Dec 6, src/jumpdeck.js): your teams, two-column tools, flag counts ===== */
+@media (min-width:1100px){
+  body.cc.cc-ready.rail-wide{--nvL:324px}
+  body.cc.cc-ready.rail-wide .ccrail{width:300px}
+}
+/* counts: a small flag and the number, no glow */
+.nvb,.nvi .ccb,.jdflag{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:0;height:20px;padding:0 7px 0 6px;border-radius:6px;font:600 11.5px/1 var(--body,Inter);font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1px rgba(170,190,255,.16);background:rgba(255,255,255,.04);color:#C3CAE0}
+.nvb::before,.nvi .ccb::before,.jdflag::before{content:"";flex:none;width:8px;height:10px;background:currentColor;opacity:.85;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 10'%3E%3Cpath d='M0 0h1.4v10H0zM1.4 .6H8L6.4 2.9 8 5.2H1.4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 10'%3E%3Cpath d='M0 0h1.4v10H0zM1.4 .6H8L6.4 2.9 8 5.2H1.4z'/%3E%3C/svg%3E") center/contain no-repeat}
+.nvb.l-crit,.nvi .ccb.crit,.jdflag.l-crit{color:#E9B6BE;background:rgba(255,92,110,.09);box-shadow:inset 0 0 0 1px rgba(255,92,110,.22)}
+.nvb.l-warn,.nvb.l-mid,.jdflag.l-warn{color:#E6CFA2;background:rgba(255,193,92,.08);box-shadow:inset 0 0 0 1px rgba(255,193,92,.2)}
+.nvb.l-info,.nvi .ccb.info,.jdflag.l-info{color:#C9BEF2;background:rgba(160,140,255,.09);box-shadow:inset 0 0 0 1px rgba(160,140,255,.22)}
+.nvb.l-live::before,.nvi .ccb.livepill::before{display:none}
+.nvdot{width:6px;height:6px;background:#E58A9A;box-shadow:none}
+body.rail-slim .nvi .nvb,body.rail-slim .nvi .ccb{right:-1px;top:0;height:16px;padding:0 4px 0 3px;gap:2px;font-size:10px;background:#1E1830}
+body.rail-slim .nvi .nvb::before,body.rail-slim .nvi .ccb::before{width:6px;height:8px}
+
+/* tools in two columns under each stage (wide rail and menu) */
+body.rail-wide .ccrail .nvg.open .nvgl,.jdgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 4px}
+body.rail-wide .ccrail .nvgl{padding:0 2px 6px 6px}
+body.rail-wide .ccrail .nvgl .nvi,.jdgrid .nvi{gap:7px;min-height:34px;padding:6px 7px;font-size:13px;align-items:center}
+body.rail-wide .ccrail .nvgl .nvi .cl,.jdgrid .nvi .cl{white-space:normal;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+body.rail-wide .ccrail .nvgl .nvi svg,.jdgrid .nvi svg{width:16px;height:16px}
+body.rail-wide .ccrail .nvgl .nvi .ccb,.jdgrid .nvi .ccb{padding:0 5px 0 4px;gap:3px}
+
+/* your teams */
+.jdh .jdhint{font:500 11px var(--body,Inter);letter-spacing:0;text-transform:none;color:var(--ink-3)}
+.jdlist,.jdrest{display:flex;flex-direction:column;gap:1px}
+.jdrow{position:relative;display:flex;align-items:center}
+.jdt{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:44px;padding:5px 30px 5px 8px;border:0;border-radius:11px;background:none;color:#D5DBEE;text-align:left;cursor:pointer;transition:background .16s}
+.jdt:hover{background:rgba(255,255,255,.05);color:#fff}
+.jdt[aria-current="page"]{background:linear-gradient(90deg,rgba(160,140,255,.18),rgba(160,140,255,.03))}
+.jdmono{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;font:700 11.5px var(--body,Inter);letter-spacing:.02em;color:#E8EDF2;background:rgba(10,14,30,.7);box-shadow:inset 0 0 0 1.5px var(--lc)}
+.jdn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.jdn b{font:600 13.5px var(--body,Inter);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jdn small{font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jdinfo{flex:none;max-width:44%;display:flex;flex-direction:column;align-items:flex-end;line-height:1.2;text-align:right}
+.jdinfo b{font:600 12.5px var(--body,Inter);font-variant-numeric:tabular-nums;color:#D5DBEE}
+.jdinfo b.up{color:#4BE3A0}.jdinfo b.dn{color:#FF8FA3}
+.jdinfo small{max-width:100%;font-size:11px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jdt .jdflag{flex:none}
+.jdstar{position:absolute;right:2px;top:50%;width:26px;height:26px;margin-top:-13px;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:var(--ink-3);cursor:pointer;opacity:0;transition:opacity .15s}
+.jdstar svg{stroke:currentColor;fill:none}
+.jdrow:hover .jdstar,.jdstar:focus-visible{opacity:1}
+.jdstar[aria-pressed="true"]{opacity:1;color:#FFC15C}
+.jdstar[aria-pressed="true"] svg{fill:#FFC15C;stroke:#FFC15C}
+@media (hover:none){.jdstar{opacity:.55}}
+/* the narrow rail: show win chance only, the opponent is in the tooltip */
+.ccrail .jdinfo small,.ccrail .jdinfo i{display:none}
+.ccrail .jdt{gap:8px;padding-right:28px}
+.jdmore{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:5px 8px;border:0;border-radius:11px;background:none;color:#8FEAF5;font:600 13px var(--body,Inter);text-align:left;cursor:pointer}
+.jdmore:hover{background:rgba(95,214,230,.07)}
+.jddots{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;font:700 15px var(--body,Inter);letter-spacing:.06em;box-shadow:inset 0 0 0 1px rgba(95,214,230,.35);background:rgba(95,214,230,.06)}
+.jdrest{margin-left:14px;padding-left:4px;box-shadow:inset 1px 0 0 var(--hair-2)}
+.jdfilter{margin:4px 0 4px 4px;height:34px;padding:0 10px;border:0;border-radius:10px;background:rgba(6,10,22,.7);box-shadow:inset 0 0 0 1px rgba(160,140,255,.35);color:var(--ink);font:500 13px var(--body,Inter)}
+.jdslim{position:relative}
+.jdslim .jdmono{width:30px;height:30px}
+.jdslimmore{color:#8FEAF5;font:700 16px var(--body,Inter);letter-spacing:.06em}
+.jdslimmore small{position:absolute;right:6px;bottom:3px;font:700 10px var(--body,Inter);color:var(--ink-3);letter-spacing:0}
+
+/* the menu sheet */
+#mpanel.jdpanel{gap:10px}
+#mpanel .jdm .lab{margin:2px 8px 4px}
+#mpanel .jdm .nvsec{margin:2px 8px 4px}
+#mpanel .nvi{justify-content:flex-start;padding:7px 10px}
+#mpanel .nvi .cl{display:block}
+#mpanel .jdstage{display:flex;flex-direction:column;gap:2px;padding:4px 0 6px;border-radius:12px}
+#mpanel .jdstage.now{background:rgba(255,255,255,.025)}
+#mpanel .jdsh{display:flex;align-items:center;gap:9px;padding:4px 8px}
+#mpanel .jdsh b{font:700 14px var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--h)}
+#mpanel .jdsh small{font-size:11px;color:var(--ink-3)}
+#mpanel .jdsh em{font:800 9px var(--body,Inter);font-style:normal;letter-spacing:.12em;padding:3px 6px;border-radius:6px;color:var(--h);background:color-mix(in srgb,var(--h) 15%,transparent)}
+#mpanel .jdstage.now .nvgn{background:var(--h);color:#070A1A}
+#mpanel .nvi .ccb,#mpanel .nvi .nvb{position:static;margin-left:auto}
 /* ---------- Playoff Prep (src/playoffs.js) ---------- */
 :root{--t-bye:#F2CF7E;--t-in:#46E6F5;--t-alive:#B39BFF;--t-out:#6F7C8A;
   --p-QB:#FF5C86;--p-RB:#2EE0BE;--p-WR:#5BB4FF;--p-TE:#FFAE57;--p-K:#C590FF;--p-DEF:#E98D6B;--p-IDP:#9AA7B5}
@@ -11599,6 +11673,115 @@ if(!ORB_CLASSIC){
   queue();
   requestAnimationFrame(t => { MARKS.last = t; MARKS.loop(t); });
 }
+
+/* =====================================================================
+   Jump Deck (Dec 6, 2026). The rail and the "Jump to…" menu become one menu, approved by Elijah:
+   - Your teams: top 5 (starred first, then the ones you open most), "… N more" opens the rest in place,
+     with a filter once there are more than 10. Each row: lane-colored monogram, name, record and lane,
+     then team info on the right (this week's win chance and opponent, or playoff odds before matchups
+     post) and a quiet flag with the moves still left in that league. No "Must fix" tags.
+   - Tools in two columns under each Week Path stage.
+   - Counts are small flags (flag + number), not glowing dots.
+   - Slim rail: five team monograms and "…" under the stages.
+   - Phone (and ⌘K on desktop): the same deck in the menu sheet.
+   ===================================================================== */
+Object.assign(NI, { star:'<path d="m12 3.6 2.55 5.2 5.75.84-4.15 4.05.98 5.71L12 16.7l-5.13 2.7.98-5.71L3.7 9.64l5.75-.84z"/>' });
+const JD = { open:false, openM:false, rq:"" };
+const JD_STARS = { all(){ return store.get("teamStars", []); }, toggle(id){ const a = this.all(), i = a.indexOf(id); if(i >= 0) a.splice(i, 1); else a.unshift(id); store.set("teamStars", a); } };
+const JD_USE = { all(){ return store.get("teamUse", {}); }, hit(id){ const u = this.all(); u[id] = (u[id] || 0) + 1; store.set("teamUse", u); } };
+document.addEventListener("click", e => { const t = e.target.closest("[data-team]"); if(t) JD_USE.hit(t.dataset.team); }, true);
+
+// moves still open in a league: starters who can't play, game-time calls, and a better lineup on the bench
+function jdMoves(r){
+  if(!r || r.sev === "off") return 0;
+  return r.issues.filter(x => x.sev === "crit" || x.sev === "warn").length + (r.moves && r.gain > 0 ? 1 : 0);
+}
+function jdTeams(){
+  const res = {}; for(const r of S.results || []) if(r.league) res[r.league.league_id] = r;
+  let rows;
+  try{ rows = typeof lgRows === "function" ? lgSortRows(lgRows(), "move") : null; }catch(e){ rows = null; }
+  if(!rows) rows = teamList().map(x => ({x, lane: x.dir === "rebuild" ? "rebuild" : x.dir === "contend" ? "contend" : "middle", f:{}}));
+  const use = JD_USE.all(), stars = JD_STARS.all();
+  return rows.map((R, i) => { const r = res[R.x.id], live = r && r.match && r.sev !== "off";
+    return {id:R.x.id, name:R.x.name, rec:R.x.rec, lane:R.lane, po:R.f && R.f.po, win: live ? r.match.win : null,
+      opp: live && typeof mpOpp === "function" ? mpOpp(r) : null, moves:jdMoves(r), star:stars.indexOf(R.x.id), use:use[R.x.id] || 0, ord:i}; })
+    .sort((a, b) => (a.star < 0 ? 1e3 : a.star) - (b.star < 0 ? 1e3 : b.star) || b.use - a.use || a.ord - b.ord);
+}
+const jdInit = n => { const w = n.replace(/^the\s+/i, "").split(/[\s\-_]+/).filter(x => /^[A-Za-z0-9]/.test(x)); return ((w[0] || "?")[0] + ((w[1] || w[0] || "")[w[1] ? 0 : 1] || "")).toUpperCase(); };
+const jdMono = t => `<span class="jdmono" style="--lc:${(LANE[t.lane] || LANE.middle).col}" aria-hidden="true">${esc(jdInit(t.name))}</span>`;
+const jdFlag = (n, lvl, tip) => n ? `<span class="jdflag${lvl ? " l-" + lvl : ""}"${tip ? ` title="${esc(tip)}"` : ""}>${n}</span>` : "";
+function jdRow(t){
+  const ln = LANE[t.lane] || LANE.middle, cur = currentView() === "team" && S.teamLid === t.id;
+  const info = t.win != null ? `<span class="jdinfo"><b class="${t.win >= .55 ? "up" : t.win < .45 ? "dn" : ""}">${Math.round(t.win*100)}%<i> win</i></b><small>vs ${esc(t.opp || "Opponent")}</small></span>`
+    : t.po != null ? `<span class="jdinfo"><b>${Math.round(t.po*100)}%</b><small>playoff odds</small></span>` : "";
+  return `<div class="jdrow${t.star >= 0 ? " starred" : ""}"><button class="jdt" data-team="${esc(t.id)}"${cur ? ' aria-current="page"' : ""} title="${esc(t.name + (t.win != null ? ` · ${Math.round(t.win*100)}% to win vs ${t.opp || "opponent"}` : ""))}">${jdMono(t)}<span class="jdn"><b>${esc(t.name)}</b><small>${esc([t.rec, ln.short].filter(Boolean).join(" · "))}</small></span>${info}${jdFlag(t.moves, "", `${t.moves} move${t.moves === 1 ? "" : "s"} left this week`)}</button>`
+    + `<button class="jdstar" data-jdstar="${esc(t.id)}" aria-pressed="${t.star >= 0}" aria-label="${t.star >= 0 ? "Unstar" : "Star"} ${esc(t.name)}" title="${t.star >= 0 ? "Starred: always in your top 5" : "Star to keep it in your top 5"}">${svgI("star", 15)}</button></div>`;
+}
+// the teams block, shared by the wide rail and the menu sheet
+function jdTeamsHTML(where){
+  const all = jdTeams(), top = all.slice(0, 5), rest = all.slice(5).sort((a, b) => a.name.localeCompare(b.name)), open = where === "menu" ? JD.openM : JD.open;
+  let h = `<div class="nvsec jdh"><span class="cl">Your teams</span><span class="cl jdhint">${JD_STARS.all().length ? "Starred first" : "Most opened"}</span></div>`;
+  h += `<div class="jdlist">${top.map(jdRow).join("")}</div>`;
+  if(rest.length){
+    h += `<button class="jdmore" data-jdmore="${where}" aria-expanded="${open}"><span class="jddots">${open ? "–" : "…"}</span>${open ? "Show fewer" : `${rest.length} more team${rest.length === 1 ? "" : "s"}`}</button>`;
+    if(open){ const q = JD.rq.trim().toLowerCase(), shown = q ? rest.filter(t => t.name.toLowerCase().includes(q)) : rest;
+      h += `<div class="jdrest">${rest.length > 10 ? `<input class="jdfilter" data-jdfilter="1" type="search" placeholder="Filter ${rest.length} teams" value="${esc(JD.rq)}" autocomplete="off">` : ""}${shown.map(jdRow).join("") || `<p class="nvempty">No team matches.</p>`}</div>`; }
+  }
+  return h;
+}
+
+/* ---------- the rail ---------- */
+{ const base = ccRailHTML;
+  ccRailHTML = function(){
+    let h = base();
+    const a = h.indexOf('<div class="nvsec nvlh">'), b = h.indexOf('<div class="nvfill">');
+    if(a < 0 || b < a) return h;
+    let mid;
+    if(RAILX.mode() === "wide") mid = jdTeamsHTML("rail");
+    else { const all = jdTeams();
+      mid = `<div class="nvsec"></div>` + all.slice(0, 5).map(t => `<button class="nvi jdslim" data-team="${esc(t.id)}"${currentView() === "team" && S.teamLid === t.id ? ' aria-current="page"' : ""} data-nvtip="${esc(t.name)}|${esc([t.rec, t.win != null ? Math.round(t.win*100) + "% win vs " + (t.opp || "opponent") : "", t.moves ? t.moves + " move" + (t.moves === 1 ? "" : "s") + " left" : ""].filter(Boolean).join(" · "))}">${jdMono(t)}${t.moves ? `<span class="nvb jdcount">${t.moves}</span>` : ""}</button>`).join("")
+        + (all.length > 5 ? `<button class="nvi jdslim jdslimmore" data-jdslimmore="1" data-nvtip="${all.length - 5} more teams|Opens the menu with every team">…<small>${all.length - 5}</small></button>` : ""); }
+    return h.slice(0, a) + mid + h.slice(b);
+  }; }
+
+/* ---------- the menu sheet (phone menu button, and ⌘K / Jump to… on desktop) ---------- */
+{ const base = renderMenu;
+  renderMenu = function(){
+    const p = $("mpanel"); if(!p) return;
+    const ae = document.activeElement, keepId = ae && (ae.id === "mq2" || ae.dataset.jdfilter) ? (ae.id || "jdfilter") : null, keep = keepId ? ae.selectionStart : null;
+    const q = MENU.q.trim().toLowerCase(), defs = toolDefs(), act = ccActive(), now = weekStage();
+    let h = `<div class="mgroup"><input class="search" id="mq2" type="search" placeholder="Jump to a page or team" value="${esc(MENU.q)}" autocomplete="off"></div>`;
+    if(q){
+      const ts = jdTeams().filter(t => t.name.toLowerCase().includes(q)).slice(0, 10);
+      const tools = WSTAGES.flatMap((s, k) => s.tools.filter(id => defs[id] && (defs[id].label.toLowerCase().includes(q) || s.name.toLowerCase().includes(q))).map(id => nvTool(id, defs, s.hue, act)));
+      h += ts.length ? `<div class="mgroup jdm"><div class="lab">Teams</div>${ts.map(jdRow).join("")}</div>` : "";
+      h += tools.length ? `<div class="mgroup jdm"><div class="lab">Pages</div><div class="jdgrid">${tools.join("")}</div></div>` : "";
+      if(!ts.length && !tools.length) h += `<p class="sub" style="padding:4px 8px;margin:0">Nothing matches "${esc(MENU.q)}". Try a team name or a tool like waivers.</p>`;
+    } else {
+      const nw = typeof nvNow === "function" ? nvNow() : [];
+      if(nw.length) h += `<div class="mgroup jdm"><div class="lab">Right now</div>${nw.map(x => `<button class="nvi nvnow l-${x.lvl}" ${x.attr}>${svgI(x.ic, 18)}<span class="cl">${esc(x.label)}</span>${x.lvl === "live" ? `<span class="nvb l-live">Live</span>` : jdFlag(x.n, x.lvl)}</button>`).join("")}</div>`;
+      h += `<div class="mgroup jdm">${jdTeamsHTML("menu")}</div>`;
+      h += `<div class="mgroup jdm"><div class="lab">Your week</div>${WSTAGES.map((s, k) => `<div class="jdstage${k === now ? " now" : ""}" style="--h:${s.hue}"><div class="jdsh"><span class="nvgn">${k + 1}</span><b>${esc(s.name)}</b>${k === now ? `<em>Now</em>` : `<small>${esc(s.when || "")}</small>`}</div><div class="jdgrid">${s.tools.map(id => nvTool(id, defs, s.hue, act)).join("")}</div></div>`).join("")}</div>`;
+    }
+    const acct = !(typeof accountsOn === "function" && accountsOn()) ? "" : ACC.session ? menuItem("user", "Account", accName(), `data-acopen="account"`) : menuItem("user", "Sign in", "Save your setup and use it on every device", `data-acopen="signin"`);
+    if(acct && !q) h += `<div class="mgroup">${acct}</div>`;
+    h += `<div class="mfoot"><button class="ghost" id="mRefresh">${svgI("refresh",16)}Refresh</button><button class="ghost" id="mSwitch">${svgI("user",16)}Switch Sleeper user</button></div>`;
+    p.innerHTML = h; p.classList.add("jdpanel");
+    if(keepId){ const el = keepId === "mq2" ? $("mq2") : p.querySelector("[data-jdfilter]"); if(el){ el.focus({preventScroll:true}); try{ el.setSelectionRange(keep, keep); }catch(_){} } }
+  }; }
+
+/* ---------- events ---------- */
+document.addEventListener("click", e => {
+  const st = e.target.closest("[data-jdstar]");
+  if(st){ e.preventDefault(); e.stopPropagation(); JD_STARS.toggle(st.dataset.jdstar); if(MENU.open) renderMenu(); try{ ccSync(); }catch(_){} return; }
+  const m = e.target.closest("[data-jdmore]");
+  if(m){ e.stopPropagation(); if(m.dataset.jdmore === "menu"){ JD.openM = !JD.openM; renderMenu(); } else { JD.open = !JD.open; ccSync(); } if(!JD.open && !JD.openM) JD.rq = ""; return; }
+  if(e.target.closest("[data-jdslimmore]")){ e.stopPropagation(); JD.openM = true; if(typeof nvFlyHide === "function") nvFlyHide(true); openMenu(); return; }
+}, true);
+document.addEventListener("input", e => {
+  const f = e.target.closest("[data-jdfilter]"); if(!f) return;
+  JD.rq = f.value; if(f.closest("#mpanel")) renderMenu(); else { ccSync(); const n = document.querySelector("#ccrail [data-jdfilter]"); if(n){ n.focus({preventScroll:true}); try{ n.setSelectionRange(f.value.length, f.value.length); }catch(_){} } }
+});
 
 /* =====================================================================
    Leaguemate Report (Dec 7, 2026)
