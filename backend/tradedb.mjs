@@ -20,8 +20,8 @@
 // No league ids, trade ids, names or user ids leave the store. Excluded and opted-out accounts are left out (clean.mjs);
 // trades with a gap over 75% at trade-day values (dumps, collusion) are left out too.
 //
-//   node backend/tradedb.mjs <dir> [--names]    --names refreshes player names from Sleeper (nightly only; Sleeper
-//                                                asks for its players list at most once a day)
+//   node backend/tradedb.mjs <dir> [--names]    names come from tradedb/names.json, refreshed from Sleeper when it's
+//                                                over a day old (or with --names); Sleeper asks for at most one a day
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
@@ -162,8 +162,12 @@ function main() {
     movers[sh] = { up: live.filter(([, r]) => r[2] > 0).sort((a, b) => b[1][2] - a[1][2]).slice(0, 8).map(([k, r]) => [k, +(+r[2]).toFixed(3)]),
       down: live.filter(([, r]) => r[2] < 0).sort((a, b) => a[1][2] - b[1][2]).slice(0, 8).map(([k, r]) => [k, +(+r[2]).toFixed(3)]) };
   }
-  let names = (prevMeta && prevMeta.names) || {};
-  if (NAMES) names = NAMES_FRESH || names;
+  // names: Sleeper's player list, kept in tradedb/names.json and refreshed at most once a day (Sleeper's guidance), by
+  // whichever job gets there first (crawl or nightly). Before, only the nightly fetched it, and the nightly can be
+  // bumped from the shared queue by a crawl, which left most players nameless (Dec 9).
+  const nf = readJSON(outDirN, "names.json", null);
+  let names = (nf && nf.p) || (prevMeta && prevMeta.names) || {};
+  if (NAMES_FRESH) { names = NAMES_FRESH; fs.mkdirSync(outDirN, { recursive: true }); fs.writeFileSync(path.join(outDirN, "names.json"), JSON.stringify({ built: NOW, p: names })); }
   // until the nightly run has fetched Sleeper's list, the expert-values file has names for most players
   if (!Object.keys(names).length) for (const [id, e] of Object.entries(readJSON(DIR, "dp.json", { players: {} }).players || {})) if (e && e[6]) names[id] = [e[6], e[5] || null, null, e[7] || null];
   const used = {}; for (const k of byAsset.keys()) if (k[0] !== "K" && names[k]) used[k] = names[k];
@@ -173,11 +177,13 @@ function main() {
     method: "Completed two-team trades from the FFU trade database (Sleeper), last 90 days. Excluded and opted-out accounts and trades with a gap over 75% at trade-day FFU Index values are left out. Values: power sums (P 1.45) of FFU Index values on the trade's day and today; none for redraft trades." };
   fs.writeFileSync(path.join(outDir, "meta.json"), JSON.stringify(meta));
   const sz = fs.readdirSync(sDir).reduce((s, f) => s + fs.statSync(path.join(sDir, f)).size, 0);
-  console.log(`tradedb: ${rows.length} trades (${counts.d30} dynasty/keeper + ${counts.r30} redraft in 30 days, ${counts.d24} in 24 hours); ${byAsset.size} assets in ${SHARDS} shards (${(sz / 1e6).toFixed(1)} MB gz); ${Object.keys(used).length} names${NAMES ? " (refreshed)" : ""}`);
+  console.log(`tradedb: ${rows.length} trades (${counts.d30} dynasty/keeper + ${counts.r30} redraft in 30 days, ${counts.d24} in 24 hours); ${byAsset.size} assets in ${SHARDS} shards (${(sz / 1e6).toFixed(1)} MB gz); ${Object.keys(used).length} names${NAMES_FRESH ? " (refreshed from Sleeper)" : ""}`);
 }
 
 let NAMES_FRESH = null;
-if (NAMES) {
+const outDirN = path.join(DIR, "tradedb");
+const nfAge = (() => { try { return NOW - JSON.parse(fs.readFileSync(path.join(outDirN, "names.json"), "utf8")).built; } catch { return Infinity; } })();
+if (NAMES || nfAge > DAY) {
   try { const pl = await getJSON("/v1/players/nfl"); NAMES_FRESH = {};
     for (const [id, p] of Object.entries(pl || {})) if (p && p.position) NAMES_FRESH[id] = [p.position === "DEF" ? `${p.first_name || ""} ${p.last_name || ""}`.trim() || id : `${p.first_name || ""} ${p.last_name || ""}`.trim(), p.position, p.team || null, p.age || null]; }
   catch (e) { console.log("tradedb: players list unavailable, keeping last names:", e.message); }
