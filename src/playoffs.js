@@ -158,7 +158,7 @@ function poSim(M, n, seed){
 VIEWS.add("playoffs");
 NI.trophy = `<path d="M7.5 4h9v4.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.6a2.9 2.9 0 0 0 3.3 3.9M16.5 6h2.9a2.9 2.9 0 0 1-3.3 3.9"/><path d="M12 13v3.5M8.5 20.5h7l-.8-4h-5.4z"/>`;
 NI.prev = `<path d="M14.5 6l-6 6 6 6"/>`; NI.next = `<path d="M9.5 6l6 6-6 6"/>`;
-const PO = {mu: {}, muBusy: {}, lid: store.get("poLid", null), tab: store.get("poTab", "roster"), L: {}, busy: {}, queued: false, showOut: false, nfl: null, nflP: null};
+const PO = {bf: store.get("poBf", "all"), boardMin: store.get("poBoardMin", false), mu: {}, muBusy: {}, lid: store.get("poLid", null), tab: store.get("poTab", "roster"), L: {}, busy: {}, queued: false, showOut: false, nfl: null, nflP: null};
 const PO_TIER = {bye: {t: "Clinched a bye", s: "Clinched bye", c: "bye"}, in: {t: "Clinched a playoff spot", s: "Clinched playoffs", c: "in"},
   alive: {t: "In the hunt", s: "In the hunt", c: "alive"}, out: {t: "Eliminated", s: "Eliminated", c: "out"}};
 // leagues with a regular season or playoffs going on, in Sleeper's own order
@@ -304,8 +304,59 @@ function poMine(y){ const D = PO.L[y.lg.league_id]; if(!D || D.err) return null;
 // leagues ordered by your playoff odds: clinched byes, clinched spots, then the hunt by odds; eliminated at the end.
 // Leagues still being worked out keep Sleeper's order behind the rest. Ties keep Sleeper's order.
 function poOrdered(){
-  const lgs = poLeagues(), key = y => { const m = poMine(y); if(!m) return 8; return m.s === "bye" ? 0 : m.s === "in" ? 1 : m.s === "out" ? 9 : 2 + (1 - m.po); };
-  return lgs.map((y, i) => [y, key(y), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(z => z[0]);
+  const lgs = poLeagues(), tier = {bye: 0, in: 1, alive: 2, out: 3};
+  const k = y => { const m = poMine(y), st = (y.mine && y.mine.settings) || {}, g = (st.wins || 0) + (st.losses || 0) + (st.ties || 0);
+    return {t: m ? tier[m.s] : 2.5, po: m ? m.po : -1, wp: g ? ((st.wins || 0) + .5*(st.ties || 0))/g : 0, pf: (st.fpts || 0) + (st.fpts_decimal || 0)/100}; };
+  return lgs.map((y, i) => ({y, i, k: k(y)})).sort((a, b) => a.k.t - b.k.t || b.k.po - a.k.po || b.k.wp - a.k.wp || b.k.pf - a.k.pf || a.i - b.i).map(z => z.y);
+}
+// what in a league needs you now: lineup problems, a pivotal week, the bubble, a bye race, an open trade window, fading starters
+function poAttn(y){
+  const m = poMine(y); if(!m) return {flags: [], act: false};
+  const D = m.D, s = m.s, sim = D.sim[D.me], n = sim.next, flags = [], lid = y.lg.league_id;
+  const r = (S.results || []).find(z => z.league && z.league.league_id === lid);
+  if(s === "out") return {flags: [], act: false};
+  if(r && r.sev === "crit" && r.issues.length){ const i = r.issues.filter(q => q.sev === "crit"); flags.push({k: "crit", t: i.length > 1 ? `Lineup: ${i.length} problems` : `Lineup: ${i[0].text}`}); }
+  if(n && !D.playoffsOn){ const key = s === "alive" ? ["poW", "poL"] : s === "in" && D.M.B && D.R.best[D.me] <= D.M.B ? ["byW", "byL"] : null;
+    const sw = key ? n[key[0]] - n[key[1]] : 0; if(sw >= .25) flags.push({k: "hot", t: `Pivotal week: ${Math.round(sw*100)}% ${key[0] === "poW" ? "playoff" : "bye"} swing`}); }
+  if(s === "alive" && m.po >= .15 && m.po <= .85) flags.push({k: "warn", t: "On the bubble"});
+  if(s === "alive" && m.po < .15) flags.push({k: "dim", t: "Long shot"});
+  if(s === "in" && D.M.B && D.R.best[D.me] <= D.M.B && sim.bye >= .1 && sim.bye <= .9) flags.push({k: "warn", t: `Bye race: ${poPct(sim.bye)}`});
+  const tw = typeof tradeWin === "function" ? tradeWin(y.lg) : null;
+  if(tw && tw.open && !D.playoffsOn) flags.push({k: tw.urg ? "hot" : "info", t: tw.left != null && tw.urg ? `Trades close in ${twLeft(tw.left)}` : tw.dl ? `Trades open to week ${tw.dl}` : "Trades open, no deadline"});
+  if(PO.mom && r && Array.isArray(r.current)){ const cool = r.current.filter(p => p && p !== "0").map(p => poMom(p, D)).filter(z => z && z.tone === "dn").length;
+    if(cool >= 2) flags.push({k: cool >= 3 ? "warn" : "info", t: `${cool} starters cooling off`}); }
+  if(sim.title >= .2 && !(D.knocked && D.knocked.has(D.me))) flags.push({k: "good", t: `Title odds ${poPct(sim.title)}`});
+  return {flags, act: flags.some(f => ["crit", "hot", "warn"].includes(f.k))};
+}
+// the board across your leagues: how many have clinched, have a bye, are in the hunt or out, and which ones need you.
+// Each tier lists its leagues by playoff odds, then record, then points for. Tap one to open it below.
+function poBoard(lgs, cur){
+  const all = lgs.map(y => ({y, m: poMine(y)})), ready = all.filter(z => z.m), n = lgs.length;
+  const cnt = {bye: 0, in: 0, alive: 0, out: 0}; for(const z of ready) cnt[z.m.s]++;
+  const attn = new Map(ready.map(z => [z.y, poAttn(z.y)])), nAct = [...attn.values()].filter(a => a.act).length;
+  const f = PO.bf || "all", pcT = k => ready.length ? Math.round(cnt[k]/ready.length*100) + "%" : "";
+  const tile = (k, label, v, sub) => `<button class="pbt t-${k}${f === k ? " on" : ""}" data-pobf="${k}" aria-pressed="${f === k}"><b>${v}</b><span>${label}</span><small>${sub}</small></button>`;
+  const tiles = `<div class="pbtiles">${tile("all", "Leagues", n, ready.length < n ? `${ready.length} worked out` : "all worked out")}${tile("attn", "Need you", nAct, "act this week")}${tile("bye", "Clinched bye", cnt.bye, pcT("bye"))}${tile("in", "Clinched", cnt.in, pcT("in"))}${tile("alive", "In the hunt", cnt.alive, pcT("alive"))}${tile("out", "Out", cnt.out, pcT("out"))}</div>`;
+  if(PO.boardMin) return `<section class="poboard glass min"><div class="pbh"><span class="lab">Playoff board</span><button class="linkbtn" data-pobmin="0">Show all leagues</button></div>${tiles}</section>` + poStrip(lgs, cur);
+  const row = z => { const y = z.y, m = z.m, D = m && m.D, a = attn.get(y) || {flags: []}, st = (y.mine && y.mine.settings) || {}, on = y === cur;
+    const seed = D ? D.M.stand.indexOf(D.me) + 1 : null, bb = (y.lg.settings || {}).best_ball === 1;
+    const num = !m ? "…" : D.playoffsOn ? (m.knock ? "Out" : "Alive") : m.po === 1 ? "100%" : m.po === 0 ? "0%" : poPct(m.po);
+    const sub = !m ? "Working it out…" : [poRec(y.mine), poPF((st.fpts || 0) + (st.fpts_decimal || 0)/100) + " PF", seed ? `#${seed} seed` : "", m.s === "in" && D.M.B && D.R.best[D.me] <= D.M.B && !D.playoffsOn ? `${poPct(D.sim[D.me].bye)} bye` : "", bb ? "best ball" : ""].filter(Boolean).join(" · ");
+    return `<button class="pbrow t-${m ? m.s : "wait"}${on ? " on" : ""}${a.act ? " act" : ""}" data-polg="${esc(y.lg.league_id)}"${on ? ' aria-current="true"' : ""}>
+      <span class="pbn"><b>${esc(y.lg.name)}</b><small>${esc(sub)}</small>${a.flags.length ? `<span class="pbf">${a.flags.map(x => `<i class="${x.k}">${esc(x.t)}</i>`).join("")}</span>` : ""}</span>
+      <em class="pbp">${num}<small>${!m || D.playoffsOn ? "" : "playoffs"}</small></em></button>`; };
+  const tiers = [["bye", "Clinched a bye"], ["in", "Clinched a playoff spot"], ["alive", "In the hunt"], ["out", "Eliminated"]];
+  const want = z => f === "all" || (f === "attn" ? (attn.get(z.y) || {}).act : z.m && z.m.s === f);
+  let body = "";
+  for(const [k, label] of tiers){ const list = lgs.filter(y => { const z = all.find(q => q.y === y); return z.m && z.m.s === k && want(z); }).map(y => all.find(q => q.y === y));
+    if(!list.length) continue;
+    const fold = k === "out" && f === "all" && !PO.showOut && !list.some(z => z.y === cur);
+    body += `<div class="pbsec t-${k}"><div class="pbsh"><span>${label}</span><small>${list.length}${ready.length ? ` · ${Math.round(list.length/ready.length*100)}%` : ""}</small>${fold ? `<button class="linkbtn" data-poshowout="1">Show</button>` : ""}</div>${fold ? "" : `<div class="pbrows">${list.map(row).join("")}</div>`}</div>`; }
+  const wait = all.filter(z => !z.m);
+  if(wait.length && f === "all") body += `<div class="pbsec t-wait"><div class="pbsh"><span>Working out</span><small>${wait.length}</small></div><div class="pbrows">${wait.map(row).join("")}</div></div>`;
+  if(!body) body = `<p class="pnone">${f === "attn" ? "Nothing needs you right now in any league." : "No leagues here."}</p>`;
+  return `<section class="poboard glass"><div class="pbh"><span class="lab">Playoff board</span><button class="linkbtn" data-pobmin="1">Collapse</button></div>
+    ${tiles}${body}<p class="pnote">Leagues sorted by your playoff odds, then record, then points for. "Need you" means a lineup problem, a pivotal week (25%+ swing), the bubble, a bye race, a trade window closing soon, or 3+ starters cooling off. Tap a tile to filter, a league to open it.</p>${ready.length < n ? `<div class="poprog"><span>Working out ${ready.length} of ${n} leagues</span><i style="--p:${(ready.length/n).toFixed(3)}"></i></div>` : ""}</section>`;
 }
 // the switcher: one card per league with your playoff %, best odds first; leagues you're out of fold away at the end
 function poStrip(lgs, cur){
@@ -478,10 +529,10 @@ function poRoster(D){
       for(const c of poC){ const g = PO.nfl[f.team] && PO.nfl[f.team][c.w]; const k = g && poDef(g.opp, P); if(k) ranks.push(k); } }
     if(!ranks.length) continue; const avg = ranks.reduce((a, b) => a + b, 0)/ranks.length, tone = avg <= 12 ? "soft" : avg >= 21 ? "tough" : "mid";
     out.push(`<div class="pout ${tone}" title="Your ${P} starters face defenses that rank ${avg.toFixed(1)} on average (1 = gives up the most points to ${P}s)"><b>${P}</b><span>${tone === "soft" ? "Soft" : tone === "tough" ? "Tough" : "Neutral"}</span><small>avg ${ord(Math.round(avg))}</small></div>`); }
-  return poMomCard(D, starters, bench) + `<section class="poroster glass"><div class="prh"><span class="lab">Your roster</span><small>${esc(ro && D.teams[D.me].name)} · ${fmt(total)} projected this week</small></div>
+  return poMomCard(D, starters, bench) + (typeof powTargets === "function" ? powTargets(D) : "") + (typeof powSection === "function" ? powSection(D) : "") + `<section class="poroster glass"><div class="prh"><span class="lab">Your roster</span><small>${esc(ro && D.teams[D.me].name)} · ${fmt(total)} projected this week</small></div>
     ${out.length ? `<div class="pouts"><span class="lab">Playoff schedule for your starters${poC.length ? `, weeks ${poC[0].w}–${poC[poC.length - 1].w}` : ""}</span><div class="pocells">${out.join("")}</div></div>` : ""}
     ${sec("Starters", starters, (p, k) => slots[k])}${sec("Bench", bench, () => "BN")}${sec("Injured reserve", [...res], () => "IR")}${sec("Taxi", [...tx], () => "TX")}
-    <p class="pnote">Opponents after this week are colored by how many points that defense has given up to the position this season: <span class="pm soft">soft</span> top 8, <span class="pm tough">tough</span> bottom 8.${cols.some(c => c.bye) ? " You've clinched a bye, so the first playoff week is greyed out." : ""}</p></section>`;
+    <p class="pnote">Opponents after this week are colored by how many points that defense has given up to the position this season: <span class="pm soft">soft</span> top 8, <span class="pm tough">tough</span> bottom 8.${cols.some(c => c.bye) ? " You've clinched a bye, so the first playoff week is greyed out." : ""}</p></section>` + (typeof powSchedule === "function" ? powSchedule(D) : "");
 }
 
 
@@ -566,15 +617,16 @@ function poMomCard(D, starters, bench){
 /* ---------- the page ---------- */
 function viewPlayoffs(){
   const lgs = poOrdered();
-  let h = `<section class="pagehead">${backBtn("home", "Home")}<h1 class="h1">Playoff Prep</h1><div class="sub">One league at a time: who has clinched, what this week decides, and your roster against the playoff schedule.</div></section>`;
+  let h = `<section class="pagehead">${backBtn("home", "Home")}<h1 class="h1">Playoff Prep</h1><div class="sub">Every league's playoff picture, then one league at a time: who has clinched, what this week decides, and the moves that give you an edge.</div></section>`;
   if(!lgs.length) return h + `<div class="glass ccempty">None of your leagues has a season in progress.</div>`;
   const x = poCur(lgs); poEnsure(x, lgs);
   if(typeof liveRefresh === "function" && !LIVE.busy && Date.now() - (PO.liveAsk || 0) > 5*60e3 && (!LIVE.data || Date.now() - LIVE.at > 5*60e3)){ PO.liveAsk = Date.now(); setTimeout(() => liveRefresh(), 0); }
-  h += poStrip(lgs, x);
+  h += poBoard(lgs, x);
   const D = PO.L[x.lg.league_id];
   if(!D) return h + `<div class="glass poload"><span class="pospin" aria-hidden="true"></span>Playing out every remaining game in ${esc(x.lg.name)}…</div>`;
   if(D.err) return h + `<div class="glass ccempty">Couldn't work out ${esc(x.lg.name)} (${esc(D.err)}). <button class="ghost sm" data-poretry="1">Try again</button></div>`;
   const tab = ["roster", "trades", "race"].includes(PO.tab) ? PO.tab : "roster", ti = {roster: 0, trades: 1, race: 2}[tab];
+  if(PO.jump){ PO.jump = false; setTimeout(() => { const h = document.querySelector(".pohero"); if(h && h.scrollIntoView) h.scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }, 30); }
   setTimeout(() => { const on = document.querySelector(".polg.on"); if(on && on.scrollIntoView) on.scrollIntoView({block: "nearest", inline: "nearest"}); }, 0);
   return h + `<div class="poshell"><div class="pomain">${poHero(D, lgs)}
     <div class="seg sm potabs${tab === "race" ? " onrace" : ""}" style="--n:3;--i:${ti}" role="tablist" aria-label="Show"><i></i><button role="tab" data-potab="roster" aria-selected="${tab === "roster"}">Your team</button><button role="tab" data-potab="trades" aria-selected="${tab === "trades"}">Playoff trades</button><button role="tab" data-potab="race" aria-selected="${tab === "race"}">${D.playoffsOn ? "Live race" : "Playoff race"}</button></div>
@@ -584,8 +636,10 @@ function viewPlayoffs(){
 }
 function poPick(lid){ if(!lid || lid === PO.lid) return; PO.lid = lid; store.set("poLid", lid); try{ haptic(); }catch(e){} render(); }
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-polg],[data-potab],[data-poshowout],[data-poretry]"); if(!el) return;
-  if(el.dataset.polg){ poPick(el.dataset.polg); return; }
+  const el = e.target.closest("[data-polg],[data-potab],[data-poshowout],[data-poretry],[data-pobf],[data-pobmin]"); if(!el) return;
+  if(el.dataset.pobf){ PO.bf = PO.bf === el.dataset.pobf && el.dataset.pobf !== "all" ? "all" : el.dataset.pobf; store.set("poBf", PO.bf); render(); return; }
+  if(el.dataset.pobmin){ PO.boardMin = el.dataset.pobmin === "1"; store.set("poBoardMin", PO.boardMin); render(); return; }
+  if(el.dataset.polg){ if(el.closest(".poboard")) PO.jump = true; poPick(el.dataset.polg); return; }
   if(el.dataset.potab){ PO.tab = el.dataset.potab; store.set("poTab", PO.tab); render(); return; }
   if(el.dataset.poshowout){ PO.showOut = true; render(); return; }
   if(el.dataset.poretry){ delete PO.L[PO.lid]; render(); }
