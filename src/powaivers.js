@@ -131,3 +131,45 @@ function powSchedule(D){
 }
 document.addEventListener("click", e => { const el = e.target.closest("[data-powtab]"); if(!el) return; POW.tab = el.dataset.powtab; store.set("powTab", POW.tab); render(); });
 { const base = loadAll; loadAll = async function(){ const r = await base.apply(this, arguments); if(!FAST && !S.error) POW.res = {}; return r; }; }
+
+/* ---------- key playoff targets: the top 5 players on other rosters for the playoff schedule, and the top 5 heating up ----------
+   Schedule: players projecting 7+ a week whose playoff opponents give up the most to their position (avg rank 13th or
+   better), ranked by projected points per playoff week (ptWk: rate × form × matchup). Momentum: players whose last
+   three games beat the rest of their season (poMom: points per game, targets + carries, snaps, schedule), ranked by
+   that score weighted toward players who already score. Each shows its owner (eliminated owners are sellers), what he'd
+   add to your lineup per playoff week, and a one-tap offer in the trade builder. */
+function powTargets(D){
+  if(D.status[D.me] === "out" || (D.knocked && D.knocked.has(D.me))) return "";
+  const head = sub => `<div class="prh"><span class="lab">Key playoff targets</span><small>${sub}</small></div>`;
+  const tw = typeof tradeWin === "function" ? tradeWin(D.lg) : {open: true};
+  if(!tw.open) return `<section class="pwsec glass slim">${head(esc(tw.why || "Trades are closed in this league"))}</section>`;
+  const cols = poCols(D).filter(c => c.po && !c.bye); if(!cols.length) return "";
+  const weeks = cols.map(c => ({w: c.w, k: 1})), wl = cols.map(c => c.w), L = powCtx(D), x = D.x;
+  // cached per league until schedules, recent form or defense ranks arrive (they change every number)
+  const ck = `${!!PO.nfl}|${!!(OPT.prod && Object.keys(OPT.prod).length)}|${!!(CTX.def && CTX.def.rank)}`; if(D._powCk !== ck){ D._powC = {}; D._powCk = ck; } const C = D._powC;
+  const myIds = (x.mine.players || []).filter(p => !(x.mine.taxi || []).includes(p) && !(x.mine.reserve || []).includes(p));
+  const base = ptPP(L, myIds, wl, C), owner = {};
+  for(const r of x.rosters) if(r.roster_id !== x.mine.roster_id) for(const p of r.players || []) owner[p] = r.roster_id;
+  const OUTS = /^(Out|IR|PUP|Doubtful|Sus|NA|COV)$/i;
+  const pool = Object.keys(owner).map(id => { const p = powPlayer(id); if(!["QB", "RB", "WR", "TE"].includes(p.position) || OUTS.test(p.injury_status || "")) return null;
+    const rate = ppw(id, D.lg, L.cache); if(rate < 6) return null; return {id, p, rate, rid: owner[id]}; }).filter(Boolean);
+  const avgPW = z => z._pw ??= wl.reduce((s, w) => s + ptWk(L, z.id, w, C), 0)/wl.length;
+  const gainOf = z => z._g ??= ptPP(L, myIds.concat([z.id]), wl, C) - base;
+  // at most two per position, so one position's big numbers don't crowd out the rest
+  const top5 = list => { const per = {}, out = []; for(const z of list){ if((per[z.p.position] || 0) >= 2) continue; per[z.p.position] = (per[z.p.position] || 0) + 1; out.push(z); if(out.length >= 5) break; } return out; };
+  const sched = top5(pool.filter(z => z.rate >= 7).map(z => (z.sc = powSched(D, z.id, weeks), z)).filter(z => z.sc != null && z.sc <= 13).sort((a, b) => avgPW(b) - avgPW(a)));
+  const moms = PO.mom ? top5(pool.map(z => (z.mo = poMom(z.id, D), z)).filter(z => z.mo && z.mo.tone === "up" && z.mo.A && z.mo.A.n >= 2).sort((a, b) => b.mo.m*Math.min(1, b.rate/12) - a.mo.m*Math.min(1, a.rate/12))) : null;
+  const row = (z, mode) => { const f = pinfo(z.id, D.lg) || {pos: z.p.position, team: z.p.team, full: pname(z.id)}, oi = D.idx[z.rid], ot = oi != null ? D.teams[oi] : null;
+    const sell = oi != null && (D.status[oi] === "out" || (D.knocked && D.knocked.has(oi))), g = gainOf(z), mo = z.mo || poMom(z.id, D);
+    const why = mode === "sch" ? `Opponents avg ${ord(Math.round(z.sc))} in points allowed to ${f.pos}s · ${fmt(avgPW(z))} projected per playoff week`
+      : `${mo.why.filter(q => q.v > 0).slice(0, 2).map(q => q.t).join(" · ")}`;
+    const build = esc(JSON.stringify({lid: D.lid, rid: z.rid, give: [], get: [{uid: z.id, id: z.id}]}));
+    return `<div class="pwrow"><button class="pwas" data-pcpick-open="${esc(z.id)}">${headshot(z.id, "mini")}<span class="pn"><b>${esc(f.full)}${mo ? poArrow(mo) : ""}</b><small>${esc(f.pos)} · ${esc(f.team || "FA")} · ${ot ? esc(ot.name) : ""}${sell ? " (eliminated: a seller)" : ""}</small></span>
+      <span class="pwk" style="--c:${cols.length}">${cols.map(c => poChip(f, c)).join("")}</span><span class="pwval">${g >= .1 ? "+" + fmt(g) : "—"}<small>for you/wk</small></span></button>
+      <div class="pwtags"><span class="pwt ${mode === "sch" ? "soft" : "up"}">${esc(why)}</span>${sell ? `<span class="pwt hot">Seller</span>` : ""}<button class="ghost sm" data-edbuild="${build}">Build offer</button></div></div>`; };
+  const hd = `<span class="pwk hd" style="--c:${cols.length}">${cols.map(c => `<i class="po">${c.w}<s>PO</s></i>`).join("")}</span>`;
+  return `<section class="pwsec glass">${head(`on other rosters · weeks ${wl[0]}–${wl[wl.length - 1]}${tw.dl ? ` · trades open to week ${tw.dl}` : ""}${tw.urg && tw.left != null ? ` (closes in ${twLeft(tw.left)})` : ""}`)}
+    <div class="pwsh"><span class="lab">Best playoff schedules</span>${hd}</div>${sched.length ? sched.map(z => row(z, "sch")).join("") : `<p class="pnone">No useful player on another roster has a soft playoff schedule.</p>`}
+    <div class="pwsh"><span class="lab">Heating up late</span>${hd}</div>${moms == null ? `<p class="pnone"><span class="pospin sm" aria-hidden="true"></span>Reading every game so far…</p>` : moms.length ? moms.map(z => row(z, "mom")).join("") : `<p class="pnone">Nobody on another roster is trending up hard.</p>`}
+    <p class="pnote">Schedules: players projecting 7+ a week whose playoff opponents give up the most to their position, ranked by projected points per playoff week (form and matchups included), at most two per position. Heating up: last three games against the rest of the season (points, targets + carries, snaps), favoring players who already score. "For you" is what he'd add to your best lineup per playoff week. Build offer opens the trade builder with him in it; the Playoff trades tab finds full, fair offers.</p></section>`;
+}
