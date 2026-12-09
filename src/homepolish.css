@@ -128,3 +128,34 @@ body.cc .hh2 .h1{grid-area:t;margin:0;font-size:clamp(21px,5.4vw,28px);line-heig
   body.rail-wide .ccrail .nvgl .nvi .cl,.jdgrid .nvi .cl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   body.rail-wide .ccrail .nvgl .nvi svg,.jdgrid .nvi svg{width:14px;height:14px}
 }
+
+/* orb hero concept */
+.hh3{display:flex;flex-direction:column;align-items:center;margin:-6px 0 6px;position:relative}
+.hh3 .ohstage{position:relative;width:min(100%,640px);height:var(--os);display:grid;place-items:center}
+.hh3 .ohorb{position:relative;z-index:1;width:var(--os);height:var(--os)}
+.hh3 .ohorb::before{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,rgba(123,92,255,.28),rgba(60,196,214,.08) 55%,transparent 70%);filter:blur(10px);z-index:-1;animation:ohbreath 5s ease-in-out infinite}
+@keyframes ohbreath{50%{transform:scale(1.08);opacity:.75}}
+.hh3 .ohring{position:absolute;width:calc(var(--os) * .80);height:calc(var(--os) * .80);transform:rotate(-90deg);pointer-events:none;z-index:2;opacity:.9}
+.hh3 .ohring circle{fill:none;stroke-width:.9;stroke-linecap:round}
+.hh3 .ohring .bg{stroke:rgba(160,175,255,.10)}
+.hh3 .ohring .ok{stroke:#4BE3A0;filter:drop-shadow(0 0 1.5px #4BE3A0)}
+.hh3 .ohring .bad{stroke:#FF5C7A;filter:drop-shadow(0 0 1.5px #FF5C7A);opacity:.85}
+.ohsat{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 11px;border-radius:12px;cursor:pointer;color:#fff;
+  background:linear-gradient(135deg,rgba(14,18,40,.78),rgba(8,10,26,.6));border:1px solid color-mix(in srgb,var(--sc) 45%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 18px -6px var(--sc);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:ohfloat 6s ease-in-out infinite}
+.ohsat b{font:700 18px/1 var(--display,inherit);color:var(--sc);text-shadow:0 0 12px color-mix(in srgb,var(--sc) 60%,transparent)}
+.ohsat span{font:600 9.5px/1.1 var(--mono,inherit);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
+.ohsat::after{content:"";position:absolute;width:26px;height:1px;background:linear-gradient(90deg,var(--sc),transparent);top:50%;opacity:.6}
+.ohsat.tl{left:2%;top:14%}.ohsat.tr{right:2%;top:14%;align-items:flex-end;animation-delay:-1.5s}
+.ohsat.bl{left:2%;bottom:16%;animation-delay:-3s}.ohsat.br{right:2%;bottom:16%;align-items:flex-end;animation-delay:-4.5s}
+.ohsat.tl::after,.ohsat.bl::after{left:100%}.ohsat.tr::after,.ohsat.br::after{right:100%;transform:scaleX(-1)}
+@keyframes ohfloat{50%{transform:translateY(-4px)}}
+.hh3 .ohcap{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:-18px;z-index:3}
+.hh3 .ohcap small{font:600 10.5px/1.2 var(--mono,inherit);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+body.cc .hh3 .h1{order:-1;margin:-6px 0 6px;font-size:clamp(24px,6vw,32px);text-align:center;z-index:3;text-shadow:0 2px 20px rgba(0,0,0,.6)}
+.hh3 .h1{order:2}
+.hh3{display:grid;justify-items:center;grid-template-columns:100%}
+.hh3 .ohstage{grid-row:1}.hh3 .h1{grid-row:2}.hh3 .ohcap{grid-row:3;margin-top:0}
+.hh3 .hh-go{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:14px;border:0;cursor:pointer;font-weight:700;font-size:14px;color:#1A0610;background:linear-gradient(135deg,#FF8DA3,#FF5C7A);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 20px -6px rgba(255,92,122,.6)}
+@media (max-width:480px){.ohsat{padding:6px 8px}.ohsat b{font-size:15px}.ohsat span{font-size:8.5px}.ohsat::after{display:none}.ohsat.tl,.ohsat.tr{top:6%}.ohsat.bl,.ohsat.br{bottom:8%}}
+@media (prefers-reduced-motion:reduce){.ohsat,.hh3 .ohorb::before{animation:none}}

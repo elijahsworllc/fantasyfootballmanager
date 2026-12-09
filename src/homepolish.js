@@ -58,3 +58,30 @@ document.addEventListener("pointerdown", e => {
     // the h1 stays last so the page can find where the headline ends; the grid puts each piece in place
     return `<section class="hhead hh2${hot ? " hot" : ""}" style="--p:${hot ? pctSet : 100}"><button class="hh-ring" data-go="fix" data-tab="fix" aria-label="${hot ? `Fix ${c.fix} lineups` : "Lineups"}"><b>${hot ? c.fix : "✓"}</b></button>${hot ? `<button class="hh-go" data-go="fix" data-tab="fix">Fix<span aria-hidden="true">→</span></button>` : ""}<small class="hh-k">${hot ? `${pctSet}% set · week ${S.week}` : `Week ${S.week}`}</small>${bits ? `<div class="hh-bits">${bits}</div>` : ""}<h1 class="h1">${hot ? `Lineup${c.fix > 1 ? "s" : ""} need you` : "Every lineup is set"}</h1></section>`;
   }; }
+
+/* ---------- Orb hero (Dec 8 concept, behind ?hero=orb until approved) ----------
+   The live crystal ball becomes Home's centerpiece. Its HUD carries the week: lineups set as an arc,
+   and holo readouts docked around it (starters out, game-time calls, upgrades, next lock). Tap sends a
+   shockwave, flick asks the crystal ball. */
+const HERO = { get(){ try{ const q = new URLSearchParams(location.search).get("hero"); if(q) store.set("homeHero", q); }catch(_){ } return store.get("homeHero", "bar"); } };
+{ const _hh2 = homeHead; homeHead = function(){
+    if(S.view !== "home" || !S.results.length || HERO.get() !== "orb") return _hh2.apply(this, arguments);
+    const c = fixCounts(), live = Math.max(1, S.results.filter(r => r.sev !== "off").length), set = Math.round(100 * (1 - c.fix / live));
+    const out = typeof injStarters === "function" ? injStarters().filter(x => INJ_BAD(x.st) || x.f.marked).length : 0;
+    let lock = ""; try{ const nl = typeof nextLock === "function" && nextLock(); if(nl){ const ms = nl.k.ts - Date.now(); lock = ms > 0 ? twLeft(ms) : "Locked"; } }catch(_){ }
+    const sat = (pos, n, lab, col, go) => `<button class="ohsat ${pos}" style="--sc:${col}" ${go}><b>${n}</b><span>${lab}</span></button>`;
+    const size = Math.round(Math.min(window.innerWidth < 700 ? window.innerWidth - 60 : 400, 400));
+    const R = 46, C = 2 * Math.PI * R;
+    return `<section class="hhead hh3${c.fix ? " hot" : ""}" style="--os:${size}px">
+      <div class="ohstage">
+        <svg class="ohring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${R}" class="bg"/><circle cx="50" cy="50" r="${R}" class="ok" style="stroke-dasharray:${(C * set / 100).toFixed(1)} ${C.toFixed(1)}"/><circle cx="50" cy="50" r="${R}" class="bad" style="stroke-dasharray:${(C * (100 - set) / 100).toFixed(1)} ${C.toFixed(1)};stroke-dashoffset:${(-C * set / 100).toFixed(1)}"/></svg>
+        <div class="ohorb">${orbCanvas(size)}</div>
+        ${out ? sat("tl", out, "Starters out", "#FF5C7A", 'data-go="injuries"') : ""}
+        ${c.monitor ? sat("tr", c.monitor, "Game-time calls", "#FFC15C", 'data-go="fix" data-tab="monitor"') : ""}
+        ${c.startsit ? sat("bl", c.startsit, "Upgrades", "#5CE1E6", 'data-go="fix" data-tab="startsit"') : ""}
+        ${lock ? sat("br", lock, "Next lock", "#A08CFF", 'data-go="fix"') : ""}
+      </div>
+      <div class="ohcap"><small>${set}% of lineups set · week ${S.week} · flick the ball to ask</small>
+        ${c.fix ? `<button class="hh-go" data-go="fix" data-tab="fix">Fix ${c.fix} lineup${c.fix > 1 ? "s" : ""}<span aria-hidden="true">→</span></button>` : ""}</div>
+      <h1 class="h1">${c.fix ? `${c.fix} lineup${c.fix > 1 ? "s" : ""} need you` : "Every lineup is set"}</h1></section>`;
+  }; }
