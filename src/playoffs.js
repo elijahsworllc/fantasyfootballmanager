@@ -478,10 +478,10 @@ function poRoster(D){
       for(const c of poC){ const g = PO.nfl[f.team] && PO.nfl[f.team][c.w]; const k = g && poDef(g.opp, P); if(k) ranks.push(k); } }
     if(!ranks.length) continue; const avg = ranks.reduce((a, b) => a + b, 0)/ranks.length, tone = avg <= 12 ? "soft" : avg >= 21 ? "tough" : "mid";
     out.push(`<div class="pout ${tone}" title="Your ${P} starters face defenses that rank ${avg.toFixed(1)} on average (1 = gives up the most points to ${P}s)"><b>${P}</b><span>${tone === "soft" ? "Soft" : tone === "tough" ? "Tough" : "Neutral"}</span><small>avg ${ord(Math.round(avg))}</small></div>`); }
-  return poMomCard(D, starters, bench) + `<section class="poroster glass"><div class="prh"><span class="lab">Your roster</span><small>${esc(ro && D.teams[D.me].name)} · ${fmt(total)} projected this week</small></div>
+  return poMomCard(D, starters, bench) + (typeof powSection === "function" ? powSection(D) : "") + `<section class="poroster glass"><div class="prh"><span class="lab">Your roster</span><small>${esc(ro && D.teams[D.me].name)} · ${fmt(total)} projected this week</small></div>
     ${out.length ? `<div class="pouts"><span class="lab">Playoff schedule for your starters${poC.length ? `, weeks ${poC[0].w}–${poC[poC.length - 1].w}` : ""}</span><div class="pocells">${out.join("")}</div></div>` : ""}
     ${sec("Starters", starters, (p, k) => slots[k])}${sec("Bench", bench, () => "BN")}${sec("Injured reserve", [...res], () => "IR")}${sec("Taxi", [...tx], () => "TX")}
-    <p class="pnote">Opponents after this week are colored by how many points that defense has given up to the position this season: <span class="pm soft">soft</span> top 8, <span class="pm tough">tough</span> bottom 8.${cols.some(c => c.bye) ? " You've clinched a bye, so the first playoff week is greyed out." : ""}</p></section>`;
+    <p class="pnote">Opponents after this week are colored by how many points that defense has given up to the position this season: <span class="pm soft">soft</span> top 8, <span class="pm tough">tough</span> bottom 8.${cols.some(c => c.bye) ? " You've clinched a bye, so the first playoff week is greyed out." : ""}</p></section>` + (typeof powSchedule === "function" ? powSchedule(D) : "");
 }
 
 

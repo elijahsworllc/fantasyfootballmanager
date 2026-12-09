@@ -170,3 +170,21 @@ main:has(> .poshell){max-width:1180px}
 .pmo{font-style:normal;font-size:10px;margin-left:5px;vertical-align:1px}.pmo.up{color:#6FE0A0}.pmo.dn{color:#FF8A8E}
 .pmhint li{font-size:13px}
 .pospin.sm{display:inline-block;width:13px;height:13px;vertical-align:-2px;margin-right:6px}
+/* waiver targets + schedule edge (src/powaivers.js); every rule scoped to Playoff Prep */
+.poshell .pwsec{padding:14px 14px 12px;border-radius:18px;display:flex;flex-direction:column;gap:8px;container-type:inline-size}
+.poshell .pwsh{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.poshell .pwsh .pwk.hd{margin-right:62px}
+.poshell .pwas{width:100%;display:grid;grid-template-columns:34px minmax(0,1fr) auto 52px;align-items:center;gap:10px;padding:6px 4px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;border-radius:10px;cursor:pointer}
+.poshell .pwas + .pwas{box-shadow:0 -1px 0 var(--hair)}
+@media (hover:hover){.poshell .pwas:hover{background:rgba(160,175,255,.07)}}
+.poshell .pwas .hs.mini{width:34px;height:34px;font-size:30px}
+.poshell .pwval{font-family:var(--mono);font-size:12.5px;color:var(--ink);text-align:right}.poshell .pwval small{display:block;font-size:9px;color:var(--ink-3)}
+.poshell .pwrow{display:flex;flex-direction:column;gap:4px;padding-bottom:6px}
+.poshell .pwrow + .pwrow{box-shadow:0 -1px 0 var(--hair);padding-top:4px}
+.poshell .pwtags{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding-left:48px}
+.poshell .pwt{font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:rgba(160,175,255,.1);color:var(--ink-2)}
+.poshell .pwt.cuff{background:rgba(70,230,245,.14);color:#7FEFFA}.poshell .pwt.up{background:rgba(76,194,122,.18);color:#8BE5AB}.poshell .pwt.soft{background:rgba(76,194,122,.12);color:#9FE3B8}
+.poshell .pwt.hot{background:rgba(233,169,58,.18);color:#F2C062}.poshell .pwt.block{background:rgba(155,123,255,.2);color:#C9B8FF}.poshell .pwt.inj{background:rgba(242,100,104,.18);color:#FF9A9D}
+.poshell .pwtags .slpclaim{margin-left:auto}
+.poshell .pwsec > .seg{margin:2px 0 4px}
+@container (max-width:600px){.poshell .pwas{grid-template-columns:34px minmax(0,1fr) 52px;row-gap:4px}.poshell .pwas .pwk{grid-column:2/4;grid-row:2}.poshell .pwas .pwval{grid-column:3;grid-row:1}
+  .poshell .pwsh{flex-direction:column;align-items:flex-start;gap:4px}.poshell .pwsh .pwk.hd{margin:0 0 0 44px}}

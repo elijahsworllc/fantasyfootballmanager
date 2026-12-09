@@ -24,6 +24,12 @@ async function run(browser, W, H, tag){
   await page.screenshot({ path: `${OUT}/${tag}-1full.png`, fullPage: true });
   const info = await page.evaluate(() => Object.values(PO.L).map(D => D.err ? {err: D.err} : ({lg: D.lg.name, exact: D.R.exact, me: D.status[D.me], tiers: D.status.join(","), po: D.sim.map(s => Math.round(s.po*100)).join(",")})));
   console.log(tag, JSON.stringify(info, null, 0));
+  // playoff waiver targets: wait for them, report what they found
+  await page.waitForFunction(() => typeof POW !== "undefined" && POW.res[PO.lid], null, { timeout: 60000 }).catch(() => {});
+  const wv = await page.evaluate(() => { const r = POW.res[PO.lid]; if(!r) return "no waiver result"; if(r.err || r.none) return r;
+    return {drop: r.drop && pname(r.drop.id), faab: r.faab, weeks: r.weeks.map(x => x.w + ":" + x.k.toFixed(2)).join(","), list: r.list.map(c => `${pname(c.id)} ${c.p.position} +${c.per.toFixed(1)}/wk bid ${c.bid} | ${c.tags.map(t => t.t).join("; ")}`)}; });
+  console.log(tag, "waivers:", JSON.stringify(wv, null, 1));
+  await page.screenshot({ path: `${OUT}/${tag}-waivers.png`, fullPage: true });
   const asks = await page.evaluate(() => ["have I clinched", "what do I need to make the playoffs", "who has a bye"].map(q => q + " → " + interpret(q).list[0].label));
   console.log(tag, "ask bar:", asks.join(" | "));
   for (const k of [1, 2]) { await page.click(`.polg:nth-child(${k + 1})`); await page.waitForTimeout(900); await page.screenshot({ path: `${OUT}/${tag}-lg${k + 1}.png`, fullPage: W < 600 }); }

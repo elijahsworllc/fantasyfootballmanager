@@ -2218,6 +2218,24 @@ main:has(> .poshell){max-width:1180px}
 .pmo{font-style:normal;font-size:10px;margin-left:5px;vertical-align:1px}.pmo.up{color:#6FE0A0}.pmo.dn{color:#FF8A8E}
 .pmhint li{font-size:13px}
 .pospin.sm{display:inline-block;width:13px;height:13px;vertical-align:-2px;margin-right:6px}
+/* waiver targets + schedule edge (src/powaivers.js); every rule scoped to Playoff Prep */
+.poshell .pwsec{padding:14px 14px 12px;border-radius:18px;display:flex;flex-direction:column;gap:8px;container-type:inline-size}
+.poshell .pwsh{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.poshell .pwsh .pwk.hd{margin-right:62px}
+.poshell .pwas{width:100%;display:grid;grid-template-columns:34px minmax(0,1fr) auto 52px;align-items:center;gap:10px;padding:6px 4px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;border-radius:10px;cursor:pointer}
+.poshell .pwas + .pwas{box-shadow:0 -1px 0 var(--hair)}
+@media (hover:hover){.poshell .pwas:hover{background:rgba(160,175,255,.07)}}
+.poshell .pwas .hs.mini{width:34px;height:34px;font-size:30px}
+.poshell .pwval{font-family:var(--mono);font-size:12.5px;color:var(--ink);text-align:right}.poshell .pwval small{display:block;font-size:9px;color:var(--ink-3)}
+.poshell .pwrow{display:flex;flex-direction:column;gap:4px;padding-bottom:6px}
+.poshell .pwrow + .pwrow{box-shadow:0 -1px 0 var(--hair);padding-top:4px}
+.poshell .pwtags{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding-left:48px}
+.poshell .pwt{font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:rgba(160,175,255,.1);color:var(--ink-2)}
+.poshell .pwt.cuff{background:rgba(70,230,245,.14);color:#7FEFFA}.poshell .pwt.up{background:rgba(76,194,122,.18);color:#8BE5AB}.poshell .pwt.soft{background:rgba(76,194,122,.12);color:#9FE3B8}
+.poshell .pwt.hot{background:rgba(233,169,58,.18);color:#F2C062}.poshell .pwt.block{background:rgba(155,123,255,.2);color:#C9B8FF}.poshell .pwt.inj{background:rgba(242,100,104,.18);color:#FF9A9D}
+.poshell .pwtags .slpclaim{margin-left:auto}
+.poshell .pwsec > .seg{margin:2px 0 4px}
+@container (max-width:600px){.poshell .pwas{grid-template-columns:34px minmax(0,1fr) 52px;row-gap:4px}.poshell .pwas .pwk{grid-column:2/4;grid-row:2}.poshell .pwas .pwval{grid-column:3;grid-row:1}
+  .poshell .pwsh{flex-direction:column;align-items:flex-start;gap:4px}.poshell .pwsh .pwk.hd{margin:0 0 0 44px}}
 /* ---------- Leaguemate Report (src/scout.js) ---------- */
 main:has(> .schero){max-width:1120px}
 @media (min-width:1100px){body.cc.cc-ready main:has(> .schero){--nvW:min(1120px,calc(100vw - var(--nvL) - var(--nvR)))}}
@@ -10127,10 +10145,10 @@ function poRoster(D){
       for(const c of poC){ const g = PO.nfl[f.team] && PO.nfl[f.team][c.w]; const k = g && poDef(g.opp, P); if(k) ranks.push(k); } }
     if(!ranks.length) continue; const avg = ranks.reduce((a, b) => a + b, 0)/ranks.length, tone = avg <= 12 ? "soft" : avg >= 21 ? "tough" : "mid";
     out.push(`<div class="pout ${tone}" title="Your ${P} starters face defenses that rank ${avg.toFixed(1)} on average (1 = gives up the most points to ${P}s)"><b>${P}</b><span>${tone === "soft" ? "Soft" : tone === "tough" ? "Tough" : "Neutral"}</span><small>avg ${ord(Math.round(avg))}</small></div>`); }
-  return poMomCard(D, starters, bench) + `<section class="poroster glass"><div class="prh"><span class="lab">Your roster</span><small>${esc(ro && D.teams[D.me].name)} · ${fmt(total)} projected this week</small></div>
+  return poMomCard(D, starters, bench) + (typeof powSection === "function" ? powSection(D) : "") + `<section class="poroster glass"><div class="prh"><span class="lab">Your roster</span><small>${esc(ro && D.teams[D.me].name)} · ${fmt(total)} projected this week</small></div>
     ${out.length ? `<div class="pouts"><span class="lab">Playoff schedule for your starters${poC.length ? `, weeks ${poC[0].w}–${poC[poC.length - 1].w}` : ""}</span><div class="pocells">${out.join("")}</div></div>` : ""}
     ${sec("Starters", starters, (p, k) => slots[k])}${sec("Bench", bench, () => "BN")}${sec("Injured reserve", [...res], () => "IR")}${sec("Taxi", [...tx], () => "TX")}
-    <p class="pnote">Opponents after this week are colored by how many points that defense has given up to the position this season: <span class="pm soft">soft</span> top 8, <span class="pm tough">tough</span> bottom 8.${cols.some(c => c.bye) ? " You've clinched a bye, so the first playoff week is greyed out." : ""}</p></section>`;
+    <p class="pnote">Opponents after this week are colored by how many points that defense has given up to the position this season: <span class="pm soft">soft</span> top 8, <span class="pm tough">tough</span> bottom 8.${cols.some(c => c.bye) ? " You've clinched a bye, so the first playoff week is greyed out." : ""}</p></section>` + (typeof powSchedule === "function" ? powSchedule(D) : "");
 }
 
 
@@ -12487,6 +12505,140 @@ function ptPane(D){
   h += `<p class="pnote ptnote">How it's worked out: each player's weekly rate in this league's scoring (Sleeper projections, injury weeks taken out), nudged ±15% by his last three games, then week by week: zero on an NFL bye, ±12% by how many points the opponent allows to his position. Your best lineup is set for each playoff week before and after. Their side: today's FFU price for contenders, later value for teams that are out or rebuilding (dynasty). Title odds come from the season sim with both rosters changed. ${res.tested.toLocaleString()} fair trades checked.</p>`;
   return h;
 }
+
+/* =====================================================================
+   Playoff Prep: late-season waiver targets and the schedule edge (Dec 8, 2026)
+   Waiver targets: every free agent in the league, judged on your best lineup's points in the weeks that still
+   count, after dropping the bench player you'd miss least (in dynasty, his value counts against dropping him).
+   Player-weeks are the Playoff trades tab's (ptWk in ptrades.js: weekly rate in league scoring × recent form
+   × matchup, zero on an NFL bye), so a waiver add and a trade are measured the same way. The weeks: the
+   remaining regular-season weeks count fully while you're still chasing a spot (0.4 once you're in, none with
+   a bye locked); playoff rounds count fully once you're in (scaled by your playoff odds while chasing); a
+   clinched first-round bye week counts zero.
+   Plus what's hard to find this late: handcuffs for your starting running backs, rising roles, players
+   Sleeper users are adding fast today, and adds that would most help a playoff rival (take them first).
+   FAAB: a rough bid from how much he adds per week against what you have left. Claims go through Finish in
+   Sleeper like every other claim in the app.
+   Schedule edge: players with the easiest (and toughest) playoff schedules by opponent rank against their
+   position: yours, free agents, and other teams' players when trades are still open.
+   ===================================================================== */
+const POW = {res: {}, busy: {}, trend: null, trendP: null, tab: store.get("powTab", "mine")};
+// the weeks that still count for team i, with how much each one counts
+function powWeeks(D, i){
+  const st = D.status[i], cur = S.week || 1, rounds = Math.max(1, Math.ceil(Math.log2(Math.max(2, D.M.P)))), po = D.sim[i].po, out = [];
+  if(st === "out" || (D.knocked && D.knocked.has(i))) return out;
+  for(const w of D.weekNums) if(w >= cur) out.push({w, k: st === "alive" ? 1 : st === "in" ? .4 : 0});
+  for(let w = D.ps; w < D.ps + rounds && w <= 18; w++){ if(w < cur) continue;
+    out.push({w, k: st === "bye" && w === D.ps ? 0 : st === "alive" ? Math.max(.25, po) : 1}); }
+  return out.filter(x => x.k > 0);
+}
+const powK = weeks => weeks.reduce((s, x) => s + x.k, 0) || 1;
+// weighted points of the best lineup over those weeks (one week at a time, with the trades tab's player-weeks)
+const powPts = (L, ids, weeks, C) => weeks.reduce((s, x) => s + x.k*ptPP(L, ids, [x.w], C), 0);
+// a player's opponents over those weeks: average rank vs his position (1 = gives up the most)
+function powSched(D, id, weeks){ const p = ((S.proj[id] || (S.proj2 || {})[id] || {}).player) || {}, rs = [];
+  for(const x of weeks){ const g = PO.nfl && p.team ? (PO.nfl[p.team] || {})[x.w] : null, r = g ? poDef(g.opp, p.position) : null; if(r) rs.push(r); }
+  return rs.length ? rs.reduce((a, b) => a + b, 0)/rs.length : null; }
+function powTrend(){ return POW.trendP ||= getJSON("/v1/players/nfl/trending/add?lookback_hours=24&limit=300").then(a => { const o = {}; for(const t of a || []) o[t.player_id] = t.count; return POW.trend = o; }).catch(() => (POW.trend = {})); }
+const powCtx = D => D._powL ||= {lg: D.lg, cache: {}};
+const powPlayer = id => ((S.proj[id] || (S.proj2 || {})[id] || {}).player) || {};
+async function powBuild(D){
+  await Promise.all([PO.nflP, poMomLoad(), powTrend(), optLoadProd(), typeof loadDef === "function" && !CTX.def ? loadDef() : null].map(p => Promise.resolve(p).catch(() => null)));
+  const lg = D.lg, x = D.x, L = powCtx(D), set = lg.settings || {}, C = {};
+  const wMe = powWeeks(D, D.me); if(!wMe.length) return {none: true};
+  const kMe = powK(wMe), ro = x.mine, keep = new Set((ro.taxi || []).concat(ro.reserve || []));
+  const mine = (ro.players || []).filter(p => !keep.has(p)), base = powPts(L, mine, wMe, C);
+  let fc = {players: {}}; try{ fc = await fcValues(fcKey(lg)); }catch(e){}
+  const dyn = ((set.type || 0) !== 0), val = id => ((fc.players || {})[id] || {}).v || 0;
+  // the bench player you'd miss least: his playoff-week points lost, plus (dynasty) his value
+  const open = (lg.roster_positions || []).length - mine.length;
+  let drop = null;
+  if(open <= 0){ const loss = mine.map(id => ({id, lost: base - powPts(L, mine.filter(z => z !== id), wMe, C), v: val(id)}));
+    drop = loss.filter(z => z.lost < 3).sort((a, b) => (a.lost + (dyn ? a.v/700 : 0)) - (b.lost + (dyn ? b.v/700 : 0)))[0] || null; }
+  const roster = drop ? mine.filter(id => id !== drop.id) : mine;
+  const rostered = new Set(x.rosters.flatMap(r => (r.players || []).concat(r.taxi || [], r.reserve || [])));
+  const allowed = new Set((lg.roster_positions || []).flatMap(s => SLOT_ELIG[s] || []));
+  const pool = Object.values(S.proj).filter(e => e.player && e.player.team && !rostered.has(e.player_id) && allowed.has(e.player.position)).map(e => e.player_id)
+    .map(id => ({id, top: Math.max(0, ...wMe.map(w => ptWk(L, id, w.w, C)))})).filter(z => z.top > 1.5).sort((a, b) => b.top - a.top).slice(0, 90);
+  // your starting running backs (any week that counts), for handcuffs
+  const myRB = {}; for(const id of mine){ const p = powPlayer(id); if(p.position === "RB" && p.team && ppw(id, lg, L.cache) >= 9) myRB[p.team] = myRB[p.team] && ppw(myRB[p.team], lg, L.cache) > ppw(id, lg, L.cache) ? myRB[p.team] : id; }
+  // the two strongest teams still playing, for blocks
+  const rivals = D.teams.map((t, i) => ({i, ti: D.sim[i].title})).filter(z => z.i !== D.me && ["bye", "in", "alive"].includes(D.status[z.i])).sort((a, b) => b.ti - a.ti).slice(0, 2)
+    .map(z => { const r = x.rosters.find(q => q.roster_id === D.teams[z.i].rid) || {}, ids = (r.players || []).filter(p => !(r.taxi || []).includes(p) && !(r.reserve || []).includes(p)), w = powWeeks(D, z.i);
+      return {...z, ids, w, base: w.length ? powPts(L, ids, w, C) : 0}; });
+  const tr = POW.trend || {}, out = [];
+  const cuffSeen = new Set();
+  for(const z of pool){
+    const p = powPlayer(z.id), gain = powPts(L, roster.concat([z.id]), wMe, C) - base, per = gain/kMe;
+    const tags = [], mo = poMom(z.id, D), sc = powSched(D, z.id, wMe.filter(w => w.w >= D.ps));
+    let cuff = null; if(p.position === "RB" && myRB[p.team] && !cuffSeen.has(p.team)){ cuff = myRB[p.team]; }
+    if(per < .6 && !cuff) continue;
+    if(cuff){ cuffSeen.add(p.team); tags.push({t: `Handcuff for ${pname(cuff)}`, k: "cuff"}); }
+    if(mo && mo.tone === "up") { const w = mo.why.find(q => q.v > 0 && q.k !== "sch"); tags.push({t: `Heating up${w ? ": " + w.t : ""}`, k: "up"}); }
+    if(sc != null && sc <= 11) tags.push({t: `Soft playoff schedule (avg ${ord(Math.round(sc))})`, k: "soft"});
+    if((tr[z.id] || 0) >= 300) tags.push({t: `Added in ${(tr[z.id]).toLocaleString()} Sleeper leagues today`, k: "hot"});
+    if(p.injury_status && p.injury_status !== "Healthy") tags.push({t: p.injury_status, k: "inj"});
+    let block = null;
+    for(const rv of rivals){ if(!rv.w.length) continue; const g = (powPts(L, rv.ids.concat([z.id]), rv.w, C) - rv.base)/powK(rv.w); if(g >= 4 && (!block || g > block.g)) block = {i: rv.i, g}; }
+    if(block) tags.push({t: `Would help ${D.teams[block.i].name} (+${fmt(block.g)}/wk)`, k: "block"});
+    const score = per + (cuff ? 1.2 : 0) + (block ? .5*block.g : 0) + ((tr[z.id] || 0) >= 300 ? .4 : 0);
+    out.push({id: z.id, p, gain, per, tags, cuff, block, mo, sc, score, trend: tr[z.id] || 0});
+  }
+  out.sort((a, b) => b.score - a.score);
+  const faab = set.waiver_type === 2 && set.waiver_budget ? {budget: set.waiver_budget, left: set.waiver_budget - ((ro.settings || {}).waiver_budget_used || 0), min: set.waiver_bid_min || 0} : null;
+  for(const c of out){ if(!faab) continue; const share = Math.min(.6, Math.max(.03, c.per/18 + (c.cuff ? .05 : 0) + (c.block ? .04 : 0) + (c.trend >= 1000 ? .05 : 0)));
+    c.bid = Math.max(faab.min, Math.min(faab.left, Math.round(faab.left*share))); }
+  return {list: out.slice(0, 6), drop, open, faab, weeks: wMe, kMe, waiverPos: !faab ? (ro.settings || {}).waiver_position : null, at: Date.now()};
+}
+function powRun(D){ const lid = D.lid; if(POW.busy[lid]) return; POW.busy[lid] = true;
+  powBuild(D).catch(e => ({err: String(e && e.message || e)})).then(r => { POW.res[lid] = r; POW.busy[lid] = false; if(S.view === "playoffs") render(); }); }
+function powSection(D){
+  const lid = D.lid, res = POW.res[lid];
+  if(D.status[D.me] === "out" || (D.knocked && D.knocked.has(D.me))) return "";
+  const head = sub => `<div class="prh"><span class="lab">Waiver targets for the playoffs</span><small>${sub}</small></div>`;
+  if(!res){ if(!POW.busy[lid]) setTimeout(() => { if(!POW.res[lid] && S.view === "playoffs") powRun(PO.L[lid] || D); }, 0);
+    return `<section class="pwsec glass">${head("")}<p class="pnone"><span class="pospin sm" aria-hidden="true"></span>Checking every free agent against your playoff weeks…</p></section>`; }
+  if(res.err) return `<section class="pwsec glass">${head("")}<p class="pnone">Couldn't check waivers: ${esc(res.err)}</p></section>`;
+  if(res.none) return "";
+  const wk = res.weeks, cols = wk.slice(-5), wkTxt = `weeks ${wk[0].w}–${wk[wk.length - 1].w}`;
+  const hd = cols.length ? `<span class="pwk hd" style="--c:${cols.length}">${cols.map(x => `<i class="${x.w >= D.ps ? "po" : ""}">${x.w}${x.w >= D.ps ? "<s>PO</s>" : ""}</i>`).join("")}</span>` : "";
+  const row = c => { const f = pinfo(c.id, D.lg) || {pos: c.p.position, team: c.p.team, full: pname(c.id)};
+    return `<div class="pwrow"><button class="pwas" data-pcpick-open="${esc(c.id)}">${headshot(c.id, "mini")}<span class="pn"><b>${esc(f.full)}${c.mo ? poArrow(c.mo) : ""}</b><small>${esc(f.pos)}${f.team ? " · " + esc(f.team) : ""} · ${fmt(ppw(c.id, D.lg, {}))}/wk</small></span>
+      <span class="pwk" style="--c:${cols.length}">${cols.map(x => poChip(f, {w: x.w})).join("")}</span><span class="pwval">${c.per >= .1 ? "+" + fmt(c.per) : "—"}<small>/wk</small></span></button>
+      <div class="pwtags">${c.tags.map(t => `<span class="pwt ${t.k}">${esc(t.t)}</span>`).join("")}${slpClaimBtn(lid, c.id, res.drop ? res.drop.id : null, c.bid, !!res.faab)}</div></div>`; };
+  const sub = [wkTxt, res.faab ? `$${res.faab.left} of $${res.faab.budget} FAAB left` : res.waiverPos ? `waiver priority #${res.waiverPos}` : "", res.drop ? `drop: ${pname(res.drop.id)}` : res.open > 0 ? `${res.open} open spot${res.open > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ");
+  return `<section class="pwsec glass">${head(esc(sub))}
+    ${res.list.length ? `<div class="pwsh"><span class="lab">Best adds</span>${hd}</div>${res.list.map(row).join("")}` : `<p class="pnone">No free agent adds a real amount to your playoff lineup. Your roster is set.</p>`}
+    <p class="pnote">+/wk is what he adds to your best lineup over ${wkTxt}${res.drop ? `, after dropping ${esc(pname(res.drop.id))} (the bench player you'd miss least${(D.lg.settings || {}).type ? ", counting his value" : ""})` : ""}. Handcuffs are listed even when they add nothing yet: they're insurance for your starter. "Would help" flags the adds that most help the strongest teams still playing.${res.faab ? " Bids are a rough guide from the gain against your remaining budget." : ""}</p></section>`;
+}
+
+/* ---------- schedule edge (a): easiest and toughest playoff schedules by opponent rank vs position ---------- */
+function powSchedule(D){
+  if(!PO.nfl || !(CTX.def && CTX.def.rank)) return "";
+  const cols = poCols(D).filter(c => c.po && !c.bye); if(!cols.length) return "";
+  const weeks = cols.map(c => ({w: c.w, k: 1})), lg = D.lg, x = D.x, mineSet = new Set(x.mine.players || []);
+  const rostered = new Set(x.rosters.flatMap(r => (r.players || []).concat(r.taxi || [], r.reserve || [])));
+  const set = lg.settings || {}, dl = set.trade_deadline, tradesOpen = !set.disable_trades && !(dl && dl < 99 && (S.week || 0) > dl);
+  const tabs = [["mine", "Your players"], ["fa", "Free agents"]].concat(tradesOpen ? [["trade", "Trade targets"]] : []);
+  const tab = tabs.some(t => t[0] === POW.tab) ? POW.tab : "mine";
+  const owner = {}; for(const r of x.rosters) for(const p of r.players || []) owner[p] = r.roster_id;
+  const ids = tab === "mine" ? [...mineSet] : Object.values(S.proj).filter(e => e.player && e.player.team && ["QB", "RB", "WR", "TE"].includes(e.player.position) && (tab === "fa" ? !rostered.has(e.player_id) : rostered.has(e.player_id) && !mineSet.has(e.player_id))).map(e => e.player_id);
+  const floor = tab === "mine" ? 3 : tab === "fa" ? 5 : 9;
+  const rows = ids.map(id => { const p = powPlayer(id); if(!["QB", "RB", "WR", "TE"].includes(p.position)) return null; const r = ppw(id, lg, powCtx(D).cache); if(r < floor) return null;
+    const sc = powSched(D, id, weeks); return sc == null ? null : {id, p, r, sc}; }).filter(Boolean);
+  const easy = rows.filter(z => z.sc <= 13).sort((a, b) => a.sc - b.sc || b.r - a.r).slice(0, 6), tough = tab === "mine" ? rows.filter(z => z.sc >= 20).sort((a, b) => b.sc - a.sc).slice(0, 4) : [];
+  const row = z => { const f = pinfo(z.id, lg) || {pos: z.p.position, team: z.p.team, full: pname(z.id)}, oi = owner[z.id] != null ? D.idx[owner[z.id]] : null;
+    return `<button class="pwas" data-pcpick-open="${esc(z.id)}">${headshot(z.id, "mini")}<span class="pn"><b>${esc(f.full)}</b><small>${esc(f.pos)} · ${esc(f.team || "FA")} · ${fmt(z.r)}/wk${tab === "trade" && oi != null ? ` · ${esc(D.teams[oi].name)}${D.status[oi] === "out" ? " (eliminated)" : ""}` : ""}</small></span>
+      <span class="pwk" style="--c:${cols.length}">${cols.map(c => poChip(f, c)).join("")}</span><span class="pwval">${ord(Math.round(z.sc))}<small>avg</small></span></button>`; };
+  const hd = `<span class="pwk hd" style="--c:${cols.length}">${cols.map(c => `<i class="po">${c.w}<s>PO</s></i>`).join("")}</span>`;
+  return `<section class="pwsec glass"><div class="prh"><span class="lab">Playoff schedule edge</span><small>weeks ${cols[0].w}–${cols[cols.length - 1].w}, by points allowed to the position</small></div>
+    <div class="seg sm" style="--n:${tabs.length};--i:${tabs.findIndex(t => t[0] === tab)}" role="tablist" aria-label="Players"><i></i>${tabs.map(t => `<button role="tab" data-powtab="${t[0]}" aria-selected="${t[0] === tab}">${t[1]}</button>`).join("")}</div>
+    <div class="pwsh"><span class="lab">Easiest</span>${hd}</div>${easy.length ? easy.map(row).join("") : `<p class="pnone">No one with a soft playoff schedule here.</p>`}
+    ${tough.length ? `<div class="pwsh"><span class="lab">Toughest</span>${hd}</div>${tough.map(row).join("")}` : ""}
+    <p class="pnote">Avg is the opponents' rank in points allowed to his position this season (1st = gives up the most), across your playoff weeks${D.status[D.me] === "bye" ? " after your first-round bye" : ""}. ${tab === "fa" ? "Free agents projecting 5+ points a week." : tab === "trade" ? "Other teams' players projecting 9+ a week." : ""}</p></section>`;
+}
+document.addEventListener("click", e => { const el = e.target.closest("[data-powtab]"); if(!el) return; POW.tab = el.dataset.powtab; store.set("powTab", POW.tab); render(); });
+{ const base = loadAll; loadAll = async function(){ const r = await base.apply(this, arguments); if(!FAST && !S.error) POW.res = {}; return r; }; }
 
 /* =====================================================================
    Home polish (Dec 8, 2026), from Elijah's phone review of the live Home:

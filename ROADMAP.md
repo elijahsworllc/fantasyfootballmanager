@@ -316,6 +316,15 @@ A dedicated screen for the playoff push, one league at a time (switcher strip in
 - **Momentum (c):** "Heating up" / "Cooling off" for your roster: last 3 team games vs the rest of the season in this league's scoring: points per game (40%), targets + carries (25%), snap share (20%), playoff schedule (15%); injuries and missed games pull down. Reasons, a 6-game bar spark, a start/sit hint when a bench player is outscoring a fading starter, and ▲/▼ on roster rows. Mock: `MOCK_PO=1` adds a playoffs-started run.
 - Feature order agreed: momentum (done) → trade ideas for the playoff weeks → late-season waiver targets → easy rest-of-season schedule (player-level, by opponent rank vs position; no league-wide ranking).
 
+## Playoff Prep: waiver targets and schedule edge (Dec 8, 2026, `src/powaivers.js`)
+Items (b) and (a) of the agreed order, on the Your team tab: momentum → waiver targets → roster → schedule edge. (Item (d), trade ideas, shipped separately as the Playoff trades tab, #41.)
+- **Waiver targets (b):** every free agent judged on your best lineup's points in the weeks that still count, after dropping the bench player you'd miss least (dynasty value counts against dropping him). Player-weeks are the Playoff trades tab's (`ptWk`: rate in league scoring × recent form × matchup, zero on NFL byes), so adds and trades are measured the same way. Week weights: remaining regular-season weeks count fully while chasing a spot (0.4 once in, 0 with a bye locked); playoff rounds fully once in (scaled by playoff odds while chasing); a clinched first-round bye week counts zero.
+  - Tags for what's hard to find late: handcuff for your starting RB (listed even when it adds nothing yet), heating up (strongest positive reason), soft playoff schedule, added in N Sleeper leagues today (trending adds), "would help" one of the two strongest teams still playing (+4/wk or more: a block).
+  - Rough FAAB bid from gain vs budget left; Claim goes through Finish in Sleeper (`slpClaimBtn`).
+- **Schedule edge (a):** easiest and toughest playoff schedules by opponent rank vs position, player by player (no league-wide ranking): your players, free agents (5+ a week), and other teams' players (9+ a week, tab only while trades are open, eliminated owners marked).
+- All new styles use a `pw` prefix and are scoped to `.poshell` (after #42's clash fix).
+- Test: `node tools/playoffs.js <shots>` now logs the waiver board. Note: `tools/slpconnect.js`'s phone connect-sheet check is flaky on main too (about 1 in 5 runs).
+
 ## Next up (proposed order)
 1. **Payout spots per league** — read payouts from the league's early chat/description, or a per-league override, so bubble risk means "one spot out of the money."
 2. **Market data beyond your leagues** — FantasyCalc trade database (needs permission for commercial use) or our own crawl of public Sleeper dynasty leagues for comps.
