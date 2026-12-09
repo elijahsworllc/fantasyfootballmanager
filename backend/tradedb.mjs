@@ -87,7 +87,7 @@ function main() {
     for (let i = rows.length - 1; i >= 0; i--) { const x = rows[i], [a, b] = sig(x), back = last.get(`${x.lid}|${b}|${a}`);
       if (back != null && x.ts - rows[back].ts <= 2 * DAY) { drop.add(i); drop.add(back); }
       last.set(`${x.lid}|${a}|${b}`, i); }
-    if (drop.size) { const keep = rows.filter((_, i) => !drop.has(i)); console.log(`tradedb: ${drop.size} trades dropped as undone within 48 hours`); rows.length = 0; rows.push(...keep); } }
+    if (drop.size) { const keep = rows.filter((_, i) => !drop.has(i)); console.log(`tradedb: ${drop.size} trades dropped as undone within 48 hours`); rows.length = 0; for (const x of keep) rows.push(x); } }   // no spread: 300k+ arguments overflow the stack (Dec 8)
 
   // ---- assets -> their trades (newest first, capped), shards
   const byAsset = new Map();
