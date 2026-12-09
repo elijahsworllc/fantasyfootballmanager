@@ -1,0 +1,60 @@
+/* =====================================================================
+   Home polish (Dec 8, 2026), from Elijah's phone review of the live Home:
+   - Your leagues moves to the top of the stack, right under the headline.
+   - Go-to tiles: no status lines under them, titles on one line, Start/Sit says "Decide with confidence".
+   - Games today leaves Home (the ticker and the Lineups tools still cover kickoffs).
+   - The HIGH PRIORITY pill is gone (round 1); the ticker stays.
+   - One logo in the header: the ask bar's crystal ball. The banner keeps the wordmark.
+   - Buttons answer the finger the moment it lands: a glow blooms from the touch point,
+     the button lights up, and it springs back. The glow is not motion, so it also shows
+     when the phone asks for reduced motion.
+   ===================================================================== */
+{ const t = GOTOOLS.find(x => x.id === "start"); if(t) t.sub = "Decide with confidence"; }
+{ const _gt = goTilesHTML; goTilesHTML = function(){ return _gt.apply(this, arguments).replace(/<em>[\s\S]*?<\/em>/g, ""); }; }
+
+{ const _td = todayHTML; todayHTML = function(){ return S.view === "home" ? "" : _td.apply(this, arguments); }; }
+
+// leagues first: lift the panel out of wherever the Week Path put it and set it under the headline
+let HP_LG = "";
+{ const _lh = leaguesHTML; leaguesHTML = function(){ return HP_LG = _lh.apply(this, arguments); }; }
+{ const _vh = viewHome; viewHome = function(){
+    HP_LG = ""; let h = _vh.apply(this, arguments);
+    const L = HP_LG, i = L ? h.indexOf(L) : -1, at = h.indexOf("</h1></section>");
+    if(i < 0 || at < 0 || i < at) return h;
+    h = h.slice(0, i) + h.slice(i + L.length);
+    return h.slice(0, at + 15) + L + h.slice(at + 15);
+  }; }
+
+// the red pill is gone; the banner's alert tint goes with it
+{ const _hs = headerStatus; headerStatus = function(){ const r = _hs.apply(this, arguments); const el = $("hstat"), top = $("top");
+    if(el && el.firstChild) el.textContent = ""; if(top) top.classList.remove("alert"); return r; }; }
+
+/* ---------- press feel ---------- */
+const PRESS_SEL = "button, a, summary, [data-go], [role=button]";
+document.addEventListener("pointerdown", e => {
+  if(e.button > 0) return;
+  const el = e.target.closest(PRESS_SEL); if(!el || el.disabled || el.closest(".askbar input")) return;
+  const r = el.getBoundingClientRect(); if(!r.width || r.width > innerWidth * .98 && r.height > 200) return;
+  el.classList.add("hp-on");
+  const cs = getComputedStyle(el), size = Math.max(r.width, r.height) * 2.2;
+  const box = document.createElement("div"); box.className = "hp-bloom";
+  Object.assign(box.style, {left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", borderRadius: cs.borderRadius});
+  const dot = document.createElement("i");
+  Object.assign(dot.style, {left: (e.clientX - r.left) + "px", top: (e.clientY - r.top) + "px", width: size + "px", height: size + "px"});
+  box.appendChild(dot); document.body.appendChild(box);
+  let gone = false; const done = () => { if(gone) return; gone = true; el.classList.remove("hp-on"); box.classList.add("out"); setTimeout(() => box.remove(), 420); };
+  // stays lit while the finger is down, even if the page re-renders underneath
+  const up = () => { removeEventListener("pointerup", up, true); removeEventListener("pointercancel", up, true); setTimeout(done, 120); };
+  addEventListener("pointerup", up, true); addEventListener("pointercancel", up, true);
+  setTimeout(done, 1500);
+}, {passive: true});
+
+/* ---------- headline (round 2): no account/week line, one status bar with the count, what's behind it, and the fix ---------- */
+{ const _hh = homeHead; homeHead = function(){
+    if(S.view !== "home" || !S.results.length) return _hh.apply(this, arguments);
+    const c = fixCounts(), out = typeof injStarters === "function" ? injStarters().filter(x => INJ_BAD(x.st) || x.f.marked).length : 0;
+    const bits = [out ? `<span class="hh-b r">${out} starter${out > 1 ? "s" : ""} out</span>` : "", c.monitor ? `<span class="hh-b a">${c.monitor} game-time call${c.monitor > 1 ? "s" : ""}</span>` : "", c.startsit ? `<span class="hh-b c">${c.startsit} upgrade${c.startsit > 1 ? "s" : ""}</span>` : ""].filter(Boolean).join("");
+    const hot = c.fix > 0, pctSet = Math.round(100 * (1 - c.fix / Math.max(1, S.results.filter(r => r.sev !== "off").length)));
+    // the h1 stays last so the page can find where the headline ends; the grid puts each piece in place
+    return `<section class="hhead hh2${hot ? " hot" : ""}" style="--p:${hot ? pctSet : 100}"><button class="hh-ring" data-go="fix" data-tab="fix" aria-label="${hot ? `Fix ${c.fix} lineups` : "Lineups"}"><b>${hot ? c.fix : "✓"}</b></button>${hot ? `<button class="hh-go" data-go="fix" data-tab="fix">Fix<span aria-hidden="true">→</span></button>` : ""}<small class="hh-k">${hot ? `${pctSet}% set · week ${S.week}` : `Week ${S.week}`}</small>${bits ? `<div class="hh-bits">${bits}</div>` : ""}<h1 class="h1">${hot ? `Lineup${c.fix > 1 ? "s" : ""} need you` : "Every lineup is set"}</h1></section>`;
+  }; }

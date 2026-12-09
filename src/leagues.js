@@ -15,14 +15,14 @@
    ===================================================================== */
 const LANE = {
   contend:{label:"Contending", short:"Contend", col:"#4BE3A0"},
-  middle: {label:"In the middle", short:"Middle", col:"#FFC15C"},
+  middle: {label:"Undecided", short:"Undecided", col:"#FFC15C"},   // "in the middle": 20–60% playoff odds, no clear lane yet
   rebuild:{label:"Rebuilding", short:"Rebuild", col:"#A08CFF"},
   // a league whose season sim hasn't finished yet: no lane until it has one, so the lane counts never jump around
   pending:{label:"Simulating", short:"…", col:"#7880AE"}
 };
 const LG_SORTS = [["move","Needs a move"],["sleeper","Sleeper order"],["next","Next lock"],["odds","Playoff odds"],["now","Win-now rank"],["fut","Future rank"],["rec","Record"],["age","Youngest"],["az","A–Z"]];
 const LG_NOTE = {
-  move:"Teams stuck in the middle first, the ones where one trade changes the most at the top.",
+  move:"Undecided teams first, the ones where one trade changes the most at the top.",
   sleeper:"Same order as your league list in the Sleeper app.",
   next:"Teams with a lineup decision first, by when it locks.",
   odds:"Playoff odds from 1,000 simulated seasons per league.",
@@ -200,7 +200,7 @@ function lgRowHTML(R, s){
   let h = `<div class="lgrow l-${lane}${open ? " open" : ""}${x.alert ? " al-" + x.alert : ""}" style="--lc:${ln.col}">
     <button class="lghead" data-lgx="${id}" aria-expanded="${open}" aria-controls="lgx-${id}">
       <span class="lgdot" aria-hidden="true"></span>
-      <span class="lgt"><span class="lgnm">${esc(x.name)}${x.alert === "crit" ? `<span class="lgfix" title="A starter can't play this week">Fix</span>` : ""}</span><span class="lgmt">${esc(meta)}${lockTxt ? " · " : ""}${lockTxt}</span>${ins}</span>
+      <span class="lgt"><span class="lgnm">${esc(x.name)}${x.alert === "crit" ? `<span class="lgfix" title="A starter can't play this week">Fix</span>` : ""}</span><span class="lgmt">${esc(meta)}${lockTxt ? " · " : ""}${lockTxt}</span></span>
       <span class="lgstats">${stat("odds", f.po != null ? pct(f.po) : S.dirLoading ? "…" : "–", "playoffs")}${stat("now", f.now ? ord(f.now) : "…", "now")}${stat("fut", f.fut ? ord(f.fut) : "…", "future")}</span>
       <span class="lgpill" title="${esc(me ? DIR[me.dir].line : "")}">${esc(dirLab)}</span>
       <span class="lgchev" aria-hidden="true"></span>
@@ -267,11 +267,10 @@ function leaguesHTML(){
     : S.dir ? (() => { const busy = Object.values(S.dir.leagues).some(L => L.detailBusy); return busy ? `<span class="lgstatus"><i class="lgspin" aria-hidden="true"></i>Finding first moves</span>` : ""; })() : "";
   const more = rows.length > LG_ROWS;
   return `<section class="lgpanel glass" id="myleagues" aria-label="Your leagues">
-    <div class="lghd"><div class="lgtt"><h2 class="h2">Your leagues</h2><span class="sub">${all.length} league${all.length === 1 ? "" : "s"}${lgPreDraft() ? ` · ${lgPreDraft()} not drafted yet` : ""}${n.middle && S.dir && !n.pending ? ` · <b style="color:${LANE.middle.col}">${n.middle} in the middle</b>` : ""}</span>${status}</div>
-      ${chipSelect("Sort", "lgsort", LG_SORTS, s)}</div>
+    <div class="lghd"><div class="lgtt"><h2 class="h2 lgtitle">Your leagues</h2><span class="lgcount" title="${all.length} leagues with a team${lgPreDraft() ? `, plus ${lgPreDraft()} not drafted yet` : ""}"><b>${all.length}</b><small>league${all.length === 1 ? "" : "s"}</small></span>${status}</div></div>
     <div class="lgbar" aria-hidden="true">${bar}</div>
-    <div class="lgsegs" role="group" aria-label="Show">${seg("all", "All", "#DCE2F4")}${seg("contend", "Contending", LANE.contend.col)}${seg("middle", "In the middle", LANE.middle.col)}${seg("rebuild", "Rebuilding", LANE.rebuild.col)}${n.issues ? seg("issues", "Lineup issues", "#FF5C7A") : ""}</div>
-    ${LG_NOTE[s] ? `<p class="lgnote">${esc(LG_NOTE[s])}${LGP.filt === "middle" || (s === "move" && n.middle) ? " Middle = 20–60% playoff odds, where the next trade decides the season." : ""}</p>` : ""}
+    <div class="lgsegs" role="group" aria-label="Show">${seg("all", "All", "#DCE2F4")}${seg("contend", "Contending", LANE.contend.col)}${seg("middle", "Undecided", LANE.middle.col)}${seg("rebuild", "Rebuilding", LANE.rebuild.col)}${n.issues ? seg("issues", "Lineup issues", "#FF5C7A") : ""}</div>
+    <div class="lgsortrow">${chipSelect("Sort", "lgsort", LG_SORTS, s)}</div>
     <div class="lgbox${more ? " more" : ""}" id="lgbox" style="--rows:${LG_ROWS}" tabindex="0" aria-label="League list${more ? `, ${rows.length} leagues, scroll for more` : ""}">
       ${rows.map(R => lgRowHTML(R, s)).join("") || `<div class="empty" style="margin:0">No leagues in this group.</div>`}
     </div>

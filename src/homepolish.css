@@ -1,0 +1,66 @@
+
+/* ===== Home polish (Dec 8): leagues first, one logo, depth, press feel ===== */
+/* one logo in the header: the ask bar's crystal ball carries the mark */
+#markBtn .hm{display:none}
+.hstat .hpod{display:none}
+
+/* depth: a soft vignette and fine grain behind everything, lift on the panels in front */
+body.cc::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(120% 85% at 50% 20%,transparent 55%,rgba(0,0,6,.55) 100%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .75 0 0 0 0 .8 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+body.cc .glass,body.cc .gt,body.cc .lgpanel,body.cc .wsec.now{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -1px 0 rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.5),0 10px 24px -8px rgba(0,0,8,.75),0 28px 60px -24px rgba(40,30,120,.35)}
+body.cc .gt{background:linear-gradient(165deg,color-mix(in srgb,var(--c) 26%,transparent),rgba(16,18,38,.82) 58%,rgba(8,10,24,.9));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px color-mix(in srgb,var(--c) 22%,transparent),0 2px 3px rgba(0,0,0,.5),0 14px 28px -12px color-mix(in srgb,var(--c) 30%,rgba(0,0,10,.8))}
+body.cc .top .askbar{box-shadow:0 0 0 1px rgba(123,92,255,.45),inset 0 1px 0 rgba(255,255,255,.08),0 14px 34px -10px rgba(0,0,12,.8),0 8px 30px rgba(123,92,255,.22)}
+
+/* go-to tiles: titles on one line, no status line */
+.gt b{white-space:nowrap;font-size:clamp(12.5px,3.5vw,15.5px);letter-spacing:-.005em}
+.gt em{display:none}
+@media (max-width:600px){.gt{min-height:112px}}
+
+/* Your leagues: bigger title, the count as a badge, a stronger lane bar */
+.lgpanel .lgtitle{font-size:clamp(22px,5.6vw,28px);letter-spacing:-.01em;line-height:1.05}
+.lgtt{align-items:center}
+.lgcount{display:inline-flex;align-items:baseline;gap:4px;padding:4px 10px 4px 9px;border-radius:99px;background:linear-gradient(135deg,rgba(95,227,255,.16),rgba(160,140,255,.16));box-shadow:inset 0 0 0 1px rgba(160,175,255,.28),inset 0 1px 0 rgba(255,255,255,.1)}
+.lgcount b{font:700 17px/1 var(--display,inherit);background:linear-gradient(100deg,#fff,#9FEFFF 60%,#B9A8FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lgcount small{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.lgpanel .lgbar{height:10px;gap:3px;padding:2px;border-radius:99px;background:rgba(0,0,10,.45);box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.lgpanel .lgbar i{opacity:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.lgneed{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;width:100%;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--lc) 40%,transparent);background:linear-gradient(100deg,color-mix(in srgb,var(--lc) 16%,transparent),rgba(10,12,28,.5));color:var(--ink);font-size:13.5px;cursor:pointer}
+.lgneed i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--lc);box-shadow:0 0 0 4px color-mix(in srgb,var(--lc) 22%,transparent)}
+.lgneed span{flex:1 1 240px;min-width:0;color:var(--ink-2)}
+.lgneed b{color:var(--lc)}
+.lgneed em{flex:none;font-style:normal;font-weight:700;font-size:12.5px;color:var(--lc)}
+@media (max-width:520px){.lgneed span{flex-basis:calc(100% - 24px)}.lgneed em{margin-left:20px}}
+
+/* press feel: light up on touch, glow blooms from the finger */
+.hp-on{filter:brightness(1.18) saturate(1.1);transition:filter .06s}
+.hp-bloom{position:fixed;z-index:61;pointer-events:none;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(210,220,255,.75),0 0 22px 0 rgba(140,120,255,.6);transition:opacity .4s ease-out,box-shadow .4s}
+.hp-bloom i{position:absolute;transform:translate(-50%,-50%) scale(.05);border-radius:50%;background:radial-gradient(circle,rgba(200,230,255,.6),rgba(150,130,255,.28) 45%,transparent 70%);animation:hpb .5s cubic-bezier(.2,.8,.3,1) forwards}
+.hp-bloom.out{opacity:0}
+@keyframes hpb{to{transform:translate(-50%,-50%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.hp-bloom i{animation:none;transform:translate(-50%,-50%) scale(1);opacity:.7}}
+
+/* headline status bar */
+.hh2{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"ring k go" "ring t go" "ring b go";column-gap:14px;row-gap:3px;align-items:center;padding:14px 14px 14px 12px;margin:4px 0 10px;border-radius:20px;
+  background:linear-gradient(110deg,rgba(255,92,122,.13),rgba(14,16,36,.7) 45%,rgba(10,12,28,.75));border:1px solid rgba(255,120,150,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 2px rgba(0,0,0,.5),0 12px 28px -12px rgba(0,0,8,.8)}
+.hh2:not(.hot){background:linear-gradient(110deg,rgba(75,227,160,.12),rgba(14,16,36,.7) 45%);border-color:rgba(75,227,160,.22)}
+.hh2 .hh-ring{grid-area:ring;width:62px;height:62px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;
+  background:radial-gradient(closest-side,#0B0D20 79%,transparent 80% 100%),conic-gradient(#4BE3A0 calc(var(--p)*1%),#FF5C7A 0)}
+.hh2:not(.hot) .hh-ring{background:radial-gradient(closest-side,#0B0D20 79%,transparent 80% 100%),conic-gradient(#4BE3A0 0 100%)}
+.hh2 .hh-ring b{font:700 22px/1 var(--display,inherit);color:#fff}
+.hh2.hot .hh-ring b{color:#FF8DA3;text-shadow:0 0 14px rgba(255,92,122,.6)}
+.hh2 .hh-k{grid-area:k;font:600 11px/1.2 var(--mono,inherit);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+body.cc .hh2 .h1{grid-area:t;margin:0;font-size:clamp(21px,5.4vw,28px);line-height:1.05;letter-spacing:-.01em}
+.hh2 .hh-bits{grid-area:b;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--ink-2)}
+.hh-b{display:inline-flex;align-items:center;gap:6px}
+.hh-b::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.hh-b.r::before{background:#FF5C7A}.hh-b.a::before{background:#FFC15C}.hh-b.c::before{background:#5CE1E6}
+.hh2 .hh-go{grid-area:go;align-self:center;display:inline-flex;align-items:center;gap:6px;padding:11px 14px;border-radius:14px;border:0;cursor:pointer;font-weight:700;font-size:14px;color:#1A0610;
+  background:linear-gradient(135deg,#FF8DA3,#FF5C7A);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 20px -6px rgba(255,92,122,.6)}
+@media (max-width:480px){.hh2{column-gap:11px;padding:11px 11px 11px 10px;margin:2px 0 8px}.hh2 .hh-ring{width:50px;height:50px}.hh2 .hh-ring b{font-size:18px}body.cc .hh2 .h1{font-size:19px;white-space:nowrap}.hh2 .hh-k{font-size:10px}.hh2 .hh-bits{font-size:11.5px;gap:2px 9px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}.hh2 .hh-go{padding:9px 11px;font-size:13px}}
+
+/* leagues: sort sits right above the list */
+.lgsortrow{display:flex;justify-content:flex-end;margin-top:-2px}
