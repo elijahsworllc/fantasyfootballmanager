@@ -40,7 +40,7 @@ jobs:
               || { echo "cache unreadable: starting clean"; rm -rf data-branch && mkdir -p data-branch; }
           fi
       - name: Pull data from the private FFU store
-        run: node backend/store.mjs pull data-branch --only trades-db.json.gz,crawl-state.json.gz,market.json,excluded.json,ffu-index.json,index-history/,tradedb/meta.json,dp.json
+        run: node backend/store.mjs pull data-branch --only trades-db.json.gz,crawl-state.json.gz,market.json,excluded.json,ffu-index.json,index-history/,tradedb/meta.json,tradedb/names.json,dp.json
       - name: Crawl league-mates' leagues, trades and roster owners
         env:
           SEED_USERS: jahswor
