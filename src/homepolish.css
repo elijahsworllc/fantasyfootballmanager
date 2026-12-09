@@ -111,3 +111,20 @@ body.cc .hh2 .h1{grid-area:t;margin:0;font-size:clamp(21px,5.4vw,28px);line-heig
 .lgrow.open .lgchev{transform:rotate(45deg)}
 .lgrow.al-crit .lgdot{background:var(--lc)}
 @media (max-width:600px){.lghead{grid-template-columns:3px minmax(0,1fr) auto 10px;gap:10px;padding:9px 12px 9px 0}.lgbox{max-height:min(calc(var(--rows,10) * 60px),62vh)}}
+
+/* Jump Deck rail, condensed (Dec 8): narrower, tighter rows */
+@media (min-width:1100px){
+  body.cc.cc-ready.rail-wide{--nvL:280px}
+  body.cc.cc-ready.rail-wide .ccrail{width:256px;padding:10px 8px}
+  body.cc.cc-ready.rail-wide .ccrail .nvi,body.cc.cc-ready.rail-wide .ccrail .cci{min-height:34px;padding-top:6px;padding-bottom:6px;font-size:13.5px}
+  .jdt{min-height:38px;gap:8px;padding:3px 26px 3px 6px}
+  .jdmono{width:26px;height:26px;border-radius:8px;font-size:10.5px}
+  .jddots{width:26px;height:26px}
+  .jdn{font-size:13px}.jdinfo small{font-size:10.5px}
+  .jdmore{min-height:34px}
+  body.cc.cc-ready .ccrail .ccg,.ccrail .nvgl{margin-top:8px}
+  body.cc.cc-ready.rail-wide .ccrail .nvg.open .nvgl,body.cc.cc-ready.rail-wide .ccrail .jdgrid{grid-template-columns:1fr;gap:0}
+  body.cc.cc-ready.rail-wide .ccrail .nvgl .nvi,body.cc.cc-ready.rail-wide .ccrail .jdgrid .nvi{min-height:30px;padding:4px 8px 4px 14px;gap:9px;font-size:13px}
+  body.rail-wide .ccrail .nvgl .nvi .cl,.jdgrid .nvi .cl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.rail-wide .ccrail .nvgl .nvi svg,.jdgrid .nvi svg{width:14px;height:14px}
+}
