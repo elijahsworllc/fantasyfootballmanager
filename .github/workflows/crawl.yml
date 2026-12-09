@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 58
     env:
       SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      NODE_OPTIONS: --max-old-space-size=8192   # Dec 9: the fits ran out of Node's default ~2 GB at 1.1M trades; runners have 16 GB
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,7 +41,7 @@ jobs:
               || { echo "cache unreadable: starting clean"; rm -rf data-branch && mkdir -p data-branch; }
           fi
       - name: Pull data from the private FFU store
-        run: node backend/store.mjs pull data-branch --only trades-db.json.gz,crawl-state.json.gz,market.json,excluded.json,ffu-index.json,index-history/,tradedb/meta.json,tradedb/names.json,dp.json
+        run: node backend/store.mjs pull data-branch --only trades-db.json.gz,trades-db.json.parts/,crawl-state.json.gz,market.json,excluded.json,ffu-index.json,index-history/,tradedb/meta.json,tradedb/names.json,dp.json
       - name: Crawl league-mates' leagues, trades and roster owners
         env:
           SEED_USERS: jahswor
