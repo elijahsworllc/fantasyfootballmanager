@@ -22,6 +22,7 @@ jobs:
                                  # do only the final fits; the full model scoring runs on Wednesdays (or with the score input)
     env:
       SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      NODE_OPTIONS: --max-old-space-size=8192   # Dec 9: the fits ran out of Node's default ~2 GB at 1.1M trades; runners have 16 GB
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

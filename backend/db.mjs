@@ -50,13 +50,37 @@ export async function safely(label, fn) {
 }
 
 // Data-branch files: read plain or gzipped JSON, write gzipped (the trade database grows all season).
+// Big files are split (Dec 9): Supabase Storage's free tier refuses objects over 50 MB, and trades-db.json.gz passed
+// it at ~1.1M trades. When the gzipped file would be over PART_MB, its `trades` array goes into
+// <name>.parts/NN.json.gz (each under the limit) and the main file keeps everything else plus `__parts: N`.
+// readJSON puts the parts back, so every reader sees one object as before.
+const PART_MB = +(process.env.STORE_PART_MB || 40);   // MB; tests set it small
 export function readJSON(dir, name, fallback) {
   for (const f of [name + ".gz", name]) {
-    try { const b = fs.readFileSync(path.join(dir, f)); return JSON.parse(f.endsWith(".gz") ? zlib.gunzipSync(b).toString("utf8") : b.toString("utf8")); } catch {}
+    let o; try { const b = fs.readFileSync(path.join(dir, f)); o = JSON.parse(f.endsWith(".gz") ? zlib.gunzipSync(b).toString("utf8") : b.toString("utf8")); } catch { continue; }
+    if (o && o.__parts) {
+      const all = [];
+      for (let i = 0; i < o.__parts; i++) { const part = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(dir, `${name}.parts`, String(i).padStart(2, "0") + ".json.gz"))).toString("utf8")); for (const x of part) all.push(x); }
+      o.trades = all; delete o.__parts;
+    }
+    return o;
   }
   return fallback;
 }
 export function writeGz(dir, name, obj) {
-  fs.writeFileSync(path.join(dir, name + ".gz"), zlib.gzipSync(JSON.stringify(obj), { level: 9 }));
+  const pdir = path.join(dir, `${name}.parts`);
+  const clearParts = keep => { try { for (const f of fs.readdirSync(pdir)) if (+f.slice(0, 2) >= keep) fs.unlinkSync(path.join(pdir, f)); if (!keep) fs.rmdirSync(pdir); } catch {} };
+  const gz = zlib.gzipSync(JSON.stringify(obj), { level: 9 });
+  if (gz.length <= PART_MB * 1e6 || !Array.isArray(obj.trades)) {
+    fs.writeFileSync(path.join(dir, name + ".gz"), gz); clearParts(0);
+  } else {
+    const T = obj.trades, k = Math.ceil(gz.length / (PART_MB * 0.6e6)), per = Math.ceil(T.length / k);   // ~24 MB a part, room to grow
+    fs.mkdirSync(pdir, { recursive: true });
+    for (let i = 0; i < k; i++) fs.writeFileSync(path.join(pdir, String(i).padStart(2, "0") + ".json.gz"), zlib.gzipSync(JSON.stringify(T.slice(i * per, (i + 1) * per)), { level: 9 }));
+    clearParts(k);
+    const head = { ...obj, trades: undefined, __parts: k }; delete head.trades;
+    fs.writeFileSync(path.join(dir, name + ".gz"), zlib.gzipSync(JSON.stringify(head), { level: 9 }));
+    console.log(`${name}: ${T.length} trades split into ${k} parts (${(gz.length / 1e6).toFixed(1)} MB gzipped in one piece)`);
+  }
   try { fs.unlinkSync(path.join(dir, name)); } catch {}
 }
