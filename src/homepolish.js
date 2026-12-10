@@ -22,6 +22,9 @@ let HP_LG = "";
     const L = HP_LG, i = L ? h.indexOf(L) : -1, at = h.indexOf("</h1></section>");
     if(i < 0 || at < 0 || i < at) return h;
     h = h.slice(0, i) + h.slice(i + L.length);
+    // with the ball hero, the go-to tools come first and your leagues follow them
+    const g = h.indexOf('<section class="gotools"', at), ge = g >= 0 ? h.indexOf("</section>", g) + 10 : -1;
+    if(ge > 9 && HERO.get() === "orb") return h.slice(0, ge) + L + h.slice(ge);
     return h.slice(0, at + 15) + L + h.slice(at + 15);
   }; }
 
@@ -82,8 +85,6 @@ const HERO = { get(){ try{ const q = new URLSearchParams(location.search).get("h
         ${c.startsit ? sat("bl", c.startsit, "Upgrades", "#5CE1E6", 'data-go="fix" data-tab="startsit"', "swaps", c.startsit / live) : ""}
         ${lock ? sat("br", lock, "Next lock", "#A08CFF", 'data-go="fix"', "lineups", lockP) : ""}
       </div>
-      <div class="ohcap"><small>${set}% of lineups set</small>
-        ${c.fix ? `<button class="hh-go" data-go="fix" data-tab="fix">Fix ${c.fix} lineup${c.fix > 1 ? "s" : ""}<span aria-hidden="true">→</span></button>` : ""}</div>
-      <h1 class="h1">${c.fix ? `${c.fix} lineup${c.fix > 1 ? "s" : ""} need you` : "Every lineup is set"}</h1></section>`;
+      <h1 class="h1 ohbrand">Fantasy Football Universe</h1></section>`;
   }; }
 
