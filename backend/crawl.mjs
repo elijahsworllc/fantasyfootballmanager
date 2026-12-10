@@ -127,10 +127,11 @@ for (const x of (process.env.CLEAN_ALLOW || "").split(/[\s,]+/).map(s => s.trim(
   try { const u = await get(`/v1/user/${encodeURIComponent(x)}`); if (u && u.user_id) allow.add(String(u.user_id)); else console.log(`approved account "${x}": no such Sleeper user`); } catch (e) { console.log(`approved account "${x}":`, e.message); }
 }
 const prevEx = read("excluded.json", {}), ex = decide(market.tx.concat(db.trades), db.owners, seeds, prevEx, allow);
-// newly approved accounts: their trades were removed while they were excluded, so their leagues are read again from week 1
-{ const back = Object.keys(ex.allowed || {}).filter(u => (prevEx.users || {})[u]); let lids = 0;
+// accounts back in (approved, or no longer matching the rules): their trades were removed while they were excluded, so
+// their leagues are read again from week 1 (they go to the backfill half of the crawl)
+{ const back = Object.keys(prevEx.users || {}).filter(u => !ex.users[u]); let lids = 0;
   if (back.length) { const b = new Set(back); for (const l of Object.values(state.leagues)) if (l.own && Object.values(l.own).some(u => b.has(u))) { l.weeks = {}; lids++; }
-    console.log(`cleaning: ${back.length} approved account(s) back in; ${lids} of their leagues queued to be read again`); } }
+    console.log(`cleaning: ${back.length} account(s) back in; ${lids} of their leagues queued to be read again`); } }
 // opt-outs (privacy policy): Sleeper user ids in the private ffu_optout table leave the database like excluded accounts,
 // but without a profile row. Add one in Supabase → Table editor → ffu_optout.
 if (dbOn) { try { const r = await rest("ffu_optout?select=user_id"); if (r.ok) for (const { user_id } of await r.json()) if (user_id) ex.users[String(user_id)] = { trades: 0, leagues: 0, optout: true, at: new Date().toISOString().slice(0, 10), why: "asked to be left out" }; } catch {} }
@@ -138,7 +139,7 @@ fs.writeFileSync(path.join(OUT, "excluded.json"), JSON.stringify(ex));
 const isOut = t => (t.rids || []).some(r => ex.users[((db.owners[t.lid] || {})[r])]);
 const before = db.trades.length; db.trades = db.trades.filter(t => !isOut(t));
 const newlyOut = Object.keys(ex.users).filter(u => !(prevEx.users || {})[u]);
-console.log(`cleaning: ${ex.stats.excluded} accounts excluded (threshold ${ex.rule.threshold} trades; ${newlyOut.length} new), ${before - db.trades.length} of their trades removed; ${ex.stats.capped} accounts capped at ${ex.cap} trades`);
+console.log(`cleaning: ${ex.stats.excluded} accounts excluded (rule v2: ${ex.rule.maxTrades}+ trades, ${ex.rule.perLeague}+ per league, or ${ex.rule.samePartner}+ with one partner; ${newlyOut.length} new, ${ex.stats.released} back in), ${ex.stats.optedOut} opted out, ${before - db.trades.length} of their trades removed; ${ex.stats.capped} accounts capped at ${ex.cap} trades; would catch: ${JSON.stringify(ex.stats.dist)}`);
 db.built = Date.now();
 writeGz(OUT, "trades-db.json", db);
 writeGz(OUT, "crawl-state.json", state);
