@@ -2755,6 +2755,223 @@ body.cc .lgpanel::before,body.cc .lgpanel::after{display:none}
 .hh3 .ohsweep{-webkit-mask:radial-gradient(closest-side,transparent 90.5%,#000 91.5%,#000 98.5%,transparent 99.5%);mask:radial-gradient(closest-side,transparent 90.5%,#000 91.5%,#000 98.5%,transparent 99.5%);opacity:.55}
 @media (max-width:480px){.lglane{flex-direction:column;align-items:flex-start;gap:5px;padding-bottom:10px}.lglane span{font-size:8.5px;letter-spacing:.1em}}
 .lgbox{background:linear-gradient(90deg,rgba(4,6,18,.55),rgba(4,6,18,.22) 70%,transparent)}
+
+/* ---------- Dec 10: leagues right under the hero; tools split into FFU originals and rebuilt classics ---------- */
+body.cc .lgpanel{margin-top:6px}
+body.cc .gotools{margin-top:26px}
+.gotools .lab small{display:inline-flex;align-items:center;gap:6px}
+.gotools .lab small .gk{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:8px}
+.gotools .lab small .gk:first-child{margin-left:0}
+.gk.o{background:conic-gradient(#5CE1E6,#A08CFF,#FF8AD8,#5CE1E6);box-shadow:0 0 8px rgba(160,140,255,.8)}
+.gk.c{box-shadow:inset 0 0 0 1px rgba(200,210,255,.45)}
+body.cc .gt u{text-decoration:none;font:600 8.5px/1 var(--mono,inherit);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);margin-top:2px}
+/* the original: brand-spectrum orbit, bigger glyph, a soft halo, gradient tag */
+body.cc .gt-o i{width:62px;height:62px;margin-top:-4px;background:radial-gradient(circle,rgba(160,140,255,.28),transparent 68%);box-shadow:inset 0 0 0 1px rgba(200,190,255,.5)}
+body.cc .gt-o i::after{inset:-6px;border:0;background:radial-gradient(circle at 50% 0,#fff 0 2px,transparent 2.5px),conic-gradient(from 0deg,rgba(92,225,230,.9),rgba(160,140,255,.9),rgba(255,138,216,.8),rgba(92,225,230,.9));
+  -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 1.5px),#000 calc(100% - 1px));mask:radial-gradient(closest-side,transparent calc(100% - 1.5px),#000 calc(100% - 1px))}
+body.cc .gt-o i::before{content:"";position:absolute;inset:-6px;border-radius:50%;background:radial-gradient(circle at 50% 0,#fff 0 2.5px,transparent 3px);animation:gtOrbit 6s linear infinite}
+body.cc .gt-o u{background:linear-gradient(90deg,#5CE1E6,#A08CFF,#FF8AD8);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
+/* the classics: quiet hairline ring, no satellite */
+body.cc .gt-c i::after{animation:none;background:none;border-style:solid;border-color:rgba(200,210,255,.12)}
+@media (max-width:420px){.gotools .lab small{font-size:0}.gotools .lab small .gk{display:none}}
+@media (prefers-reduced-motion:reduce){body.cc .gt-o i::before{animation:none}}
+
+/* ---------- mission feed (Dec 10): a live transmission line, not a marquee ---------- */
+.hfeed.hfx{position:relative;display:flex;align-items:center;gap:12px;height:30px;padding:0 2px;border-radius:0;background:none;box-shadow:none;-webkit-mask:none;mask:none;overflow:visible}
+.hfeed.hfx::before{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,rgba(92,225,230,.35),rgba(160,175,255,.1) 60%,transparent)}
+.hfx .hfsig{flex:none;display:inline-flex;align-items:center;gap:7px;font:700 9px/1 var(--mono,inherit);letter-spacing:.22em;text-transform:uppercase;color:#5CE1E6}
+.hfx .hfsig i{position:relative;width:6px;height:6px;border-radius:50%;background:#5CE1E6;box-shadow:0 0 8px #5CE1E6}
+.hfx .hfsig i::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1px solid #5CE1E6;animation:hfPing 2s ease-out infinite}
+@keyframes hfPing{from{transform:scale(.4);opacity:.9}to{transform:scale(1.8);opacity:0}}
+.hfx .hft{position:relative;flex:1;min-width:0;width:auto;height:100%;display:block;animation:none!important;transform:none!important;overflow:hidden}
+.hfx .hft > span{display:none!important}
+.hfx .hft > button{position:absolute;left:0;top:0;bottom:0;max-width:100%;padding:0;opacity:0;pointer-events:none;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+.hfx .hft > button.on{opacity:1;pointer-events:auto;animation:hfIn .95s cubic-bezier(.16,1,.3,1) both}
+.hfx .hft > button.on::after{content:"";position:absolute;top:22%;bottom:22%;width:2px;border-radius:2px;background:#fff;box-shadow:0 0 10px #5CE1E6,0 0 3px #fff;animation:hfCaret .95s cubic-bezier(.16,1,.3,1) both}
+.hfx .hft > button.off{opacity:1;animation:hfOut .45s ease both}
+@keyframes hfIn{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes hfCaret{0%{left:0;opacity:1}85%{opacity:1}100%{left:calc(100% - 2px);opacity:0}}
+@keyframes hfOut{to{opacity:0;transform:translateY(-9px)}}
+.hfx .hfn{flex:none;font:600 9px/1 var(--mono,inherit);letter-spacing:.14em;color:var(--ink-3)}
+.hfx .hfbar{position:absolute;left:0;bottom:0;height:1px;width:100%;transform-origin:0 50%;background:linear-gradient(90deg,#5CE1E6,#A08CFF);box-shadow:0 0 6px rgba(92,225,230,.7);animation:hfProg var(--hold,4600ms) linear both}
+.hfeed.hold .hfbar{animation-play-state:paused}
+@keyframes hfProg{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.hfx .hft > button.on,.hfx .hft > button.on::after,.hfx .hfsig i::after,.hfx .hfbar{animation:none!important}}
+
+/* ---------- hero, first look (Dec 10): the ring sweeps on, ticks light, readouts draw out and count up ---------- */
+.hh3 .ohstage{height:calc(var(--os) * .95)}
+.hh3.ohin .ohring{animation:ohRingIn 1.2s cubic-bezier(.16,1,.3,1) .15s both}
+@keyframes ohRingIn{from{transform:translate(-50%,-50%) rotate(-170deg) scale(.9);opacity:0}to{transform:translate(-50%,-50%) rotate(-90deg) scale(1);opacity:1}}
+.hh3.ohin .ohsweep{animation:ohFade .8s ease .9s both,ohSweep 7s linear .9s infinite}
+.hh3.ohin .ohk{animation:ohFade .6s ease .9s both}
+.hh3.ohin .ohsat .nd{animation:ohPop .5s cubic-bezier(.3,1.6,.5,1) both,ohNode 2.4s ease-in-out 1.6s infinite;animation-delay:calc(.8s + var(--k,0) * .12s),1.6s}
+.hh3.ohin .ohsat .ld{animation:ohLine .3s ease-out both;animation-delay:calc(.95s + var(--k,0) * .12s)}
+.hh3.ohin .ohsat .lh{animation:ohLineH .45s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(1.15s + var(--k,0) * .12s)}
+.hh3.ohin .ohsat .ot{animation:ohText .7s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(1.25s + var(--k,0) * .12s)}
+.hh3 .ohsat.tr{--k:1}.hh3 .ohsat.bl{--k:2}.hh3 .ohsat.br{--k:3}
+@keyframes ohFade{from{opacity:0}}
+@keyframes ohPop{from{transform:scale(0);opacity:0}}
+@keyframes ohLine{from{width:0}}
+@keyframes ohLineH{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+.hh3.ohin .ohsat.tr .lh,.hh3.ohin .ohsat.br .lh{animation-name:ohLineHR}
+@keyframes ohLineHR{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes ohText{from{opacity:0;transform:translateY(var(--ty,6px))}}
+.hh3 .ohsat.tl,.hh3 .ohsat.tr{--ty:8px}.hh3 .ohsat.bl,.hh3 .ohsat.br{--ty:-8px}
+@media (prefers-reduced-motion:reduce){.hh3.ohin *{animation:none!important}}
+
+/* ---------- motion budget (Dec 10 pm): every loop and entrance runs on transform/opacity only ---------- */
+.hh3 .ohsat .nd{animation:none}
+.hh3 .ohsat .nd::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid var(--sc);opacity:0;animation:ohPing 2.4s ease-out infinite}
+@keyframes ohPing{0%{transform:scale(.4);opacity:.8}100%{transform:scale(1.6);opacity:0}}
+.hh3 .ohsat .lh::after{left:0;transform:translateX(-14px);animation:ohRun2 3.2s linear infinite;will-change:transform}
+@keyframes ohRun2{from{transform:translateX(-14px)}to{transform:translateX(var(--hl,56px))}}
+.hh3.ohin .ohsat .nd{animation:ohPop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.5s + var(--k,0) * .08s)}
+.hh3.ohin .ohsat .ld{animation:ohLineS .25s ease-out both;animation-delay:calc(.6s + var(--k,0) * .08s)}
+.hh3.ohin .ohsat .lh{animation:ohLineHS .4s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.72s + var(--k,0) * .08s);transform-origin:100% 50%}
+.hh3.ohin .ohsat.tr .lh,.hh3.ohin .ohsat.br .lh{transform-origin:0 50%;animation-name:ohLineHS}
+.hh3.ohin .ohsat .ot{animation:ohText .55s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.8s + var(--k,0) * .08s)}
+@keyframes ohLineS{from{opacity:0}}
+@keyframes ohLineHS{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.gotools .lab::after,.lgpanel .lgtt::after{animation:none;background:linear-gradient(90deg,rgba(92,225,230,.5),rgba(160,175,255,.12) 40%,rgba(160,175,255,.05));background-size:auto}
+.hfx .hft > button.on::after{left:0;animation:hfCaret2 .95s cubic-bezier(.16,1,.3,1) both}
+@keyframes hfCaret2{0%{transform:translateX(0);opacity:1}85%{opacity:1}100%{transform:translateX(var(--cw,200px));opacity:0}}
+.hfx .hft > button.on{animation:hfIn2 .6s ease both}
+@keyframes hfIn2{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.hfx .hft > button.on::after{display:none}
+
+/* ---------- legibility (Dec 10 pm): brighter secondary text everywhere, readable readouts over the nebula ---------- */
+:root{--ink-2:#B7C1D3;--ink-3:#909CB3}
+.hh3 .ohsat .ot b{font-size:26px}
+.hh3 .ohsat .ot small{font-size:10.5px;font-weight:700;letter-spacing:.12em;color:#D3DAEA}
+.hh3 .ohsat .ot{text-shadow:0 1px 2px rgba(2,3,10,.95),0 0 10px rgba(2,3,10,.85)}
+.hh3 .ohsat .ot b{text-shadow:0 1px 2px rgba(2,3,10,.9),0 0 16px color-mix(in srgb,var(--sc) 55%,transparent)}
+@media (min-width:700px){.hh3 .ohsat .ot b{font-size:30px}.hh3 .ohsat .ot small{font-size:11px}}
+@media (max-width:380px){.hh3 .ohsat .ot b{font-size:21px}.hh3 .ohsat .ot small{font-size:9.5px}}
+/* lineups set: the big number under the ring, a button to Lineups to fix */
+.hh3 .ohstage{height:calc(var(--os) * .89 + 70px)}
+.hh3 .ohk{top:calc(var(--os) * .89 + 6px);display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:10px;row-gap:5px;align-items:center;padding:8px 18px;
+  font:700 10.5px/1 var(--mono,inherit);letter-spacing:.16em;color:#D3DAEA;text-shadow:0 1px 2px rgba(2,3,10,.9);transition:transform .2s}
+.hh3 .ohk b{grid-row:1/3;font:700 34px/1 var(--display,inherit);letter-spacing:-.01em;margin:0;color:#4BE3A0;text-shadow:0 0 18px rgba(75,227,160,.55),0 1px 2px rgba(2,3,10,.9)}
+.hh3 .ohk span{align-self:end}
+.hh3 .ohk em{align-self:start;font-style:normal;color:#FF8FA3;letter-spacing:.1em;display:inline-flex;align-items:center;gap:5px}
+.hh3 .ohk em i{font-style:normal;font-size:14px;line-height:0;transition:transform .2s}
+.hh3 .ohk::before,.hh3 .ohk::after{content:"";position:absolute;top:0;bottom:0;width:9px;border:1px solid rgba(92,225,230,.55);transition:width .25s,border-color .25s}
+.hh3 .ohk::before{left:0;border-right:0}.hh3 .ohk::after{right:0;border-left:0}
+.hh3 .ohk:hover::before,.hh3 .ohk:hover::after,.hh3 .ohk:focus-visible::before,.hh3 .ohk:focus-visible::after{width:16px;border-color:#5CE1E6}
+.hh3 .ohk:hover em i,.hh3 .ohk:focus-visible em i{transform:translateX(3px)}
+.hh3 .ohk:active{transform:translateX(-50%) scale(.97)}
+
+/* ---------- FFU TOOLBAR header (Dec 10 pm): the live mark without a box, the name as a wordmark, a HUD status line ---------- */
+.nvtop{padding:4px 0 14px;border-bottom:0;position:relative}
+.nvtop::after{content:"";position:absolute;left:4px;right:4px;bottom:0;height:1px;background:linear-gradient(90deg,rgba(92,225,230,.45),rgba(160,140,255,.25) 50%,transparent)}
+.nvhome{gap:12px}
+.nvmark{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,rgba(123,92,255,.32),rgba(92,225,230,.08) 60%,transparent 72%);box-shadow:none}
+.nvmark::after{display:none}
+.nvhome .nvbrand b{display:flex;align-items:baseline;gap:8px;font:800 21px/1 var(--display);letter-spacing:.08em}
+.nvhome .nvbrand b u{text-decoration:none;font:700 10.5px/1 var(--mono,inherit);letter-spacing:.32em;text-transform:uppercase;-webkit-text-fill-color:#D3DAEA;color:#D3DAEA}
+.nvhome .nvbrand small{display:flex;align-items:center;gap:6px;font:600 10px/1 var(--mono,inherit);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.nvhome .nvbrand small::before{content:"";width:5px;height:5px;border-radius:50%;background:#4BE3A0;box-shadow:0 0 6px #4BE3A0}
+/* ---------- Arrival (Dec 10) ----------
+   Compositor-only motion (transform and opacity), so it stays smooth on phones: no clip-path, no blur, no masks. */
+body.ffuwarp #flash{background:radial-gradient(circle at 50% 50%,rgba(210,230,255,.85),rgba(120,90,255,.55) 22%,rgba(60,196,214,.22) 48%,transparent 74%)}
+body.ffuintro #ccrail,body.ffuintro #ccside,body.ffuintro #main > *,body.ffuintro .top .askwrap,body.ffuintro .top .hfeed,body.ffuintro .dock,body.ffuintro #markBtn .holo{will-change:transform,opacity}
+body.ffuintro #ccrail{animation:ffuL .75s cubic-bezier(.16,1,.3,1) .05s both}
+body.ffuintro #ccside{animation:ffuR .75s cubic-bezier(.16,1,.3,1) .05s both}
+body.ffuintro #main > *{--ii:5;animation:ffuUp .75s cubic-bezier(.16,1,.3,1) both!important;animation-delay:calc(.15s + var(--ii) * .06s)!important}
+body.ffuintro #main > :nth-child(1){--ii:0}body.ffuintro #main > :nth-child(2){--ii:1}body.ffuintro #main > :nth-child(3){--ii:2}body.ffuintro #main > :nth-child(4){--ii:3}body.ffuintro #main > :nth-child(5){--ii:4}
+body.ffuintro .top .askwrap,body.ffuintro .top .hfeed{animation:ffuUp .7s cubic-bezier(.16,1,.3,1) .1s both}
+body.ffuintro .top .toprow > :not(.mark){animation:ffuFade .5s ease .1s both}
+body.ffuintro .dock{animation:ffuDock .7s cubic-bezier(.16,1,.3,1) .3s both}
+@keyframes ffuL{from{transform:translate3d(calc(-100% - 60px),0,0);opacity:0}to{transform:none;opacity:1}}
+@keyframes ffuR{from{transform:translate3d(calc(100% + 60px),0,0);opacity:0}to{transform:none;opacity:1}}
+@keyframes ffuUp{from{transform:translate3d(0,64px,0);opacity:0}to{transform:none;opacity:1}}
+@keyframes ffuFade{from{opacity:0}to{opacity:1}}
+@keyframes ffuDock{from{transform:translate3d(-50%,140%,0);opacity:0}to{transform:translateX(-50%);opacity:1}}
+/* the title lands last: drops in on two jets, settles, the jets cut and a shock line spreads */
+body.ffuintro #markBtn .holo{animation:ffuLand 1s cubic-bezier(.2,.9,.25,1) .55s both}
+@keyframes ffuLand{0%{transform:translate3d(0,-130px,0) scale(.6);opacity:0}18%{opacity:1}62%{transform:translate3d(0,4px,0) scale(1.02)}80%{transform:translate3d(0,-1px,0) scale(1)}100%{transform:none;opacity:1}}
+.ffujets{position:absolute;left:0;right:0;top:100%;height:0;pointer-events:none}
+.ffujets > i:not(.ffushock){position:absolute;top:-6px;width:16px;height:46px;margin-left:-8px;border-radius:50% 50% 45% 45%/20% 20% 80% 80%;
+  background:radial-gradient(ellipse 50% 100% at 50% 0,#fff 0%,#9FF3FF 20%,rgba(95,214,230,.6) 45%,rgba(123,92,255,.25) 70%,transparent 85%);transform-origin:50% 0;
+  animation:ffuJet .09s ease-in-out infinite alternate,ffuJetOut 1.05s ease .55s both}
+.ffujets > i:nth-child(1){left:22%}.ffujets > i:nth-child(2){left:78%;animation-delay:-.05s,.55s}
+@keyframes ffuJet{from{transform:scale3d(1.05,.82,1)}to{transform:scale3d(.9,1.12,1)}}
+@keyframes ffuJetOut{0%{opacity:0}12%{opacity:1}55%{opacity:1;transform:scale3d(1,1,1)}100%{opacity:0;transform:scale3d(.6,0,1)}}
+.ffushock{position:absolute;left:50%;top:2px;width:120%;height:2px;margin-left:-60%;border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(95,214,230,.8) 40%,transparent);
+  box-shadow:0 0 18px 4px rgba(95,214,230,.45);opacity:0;animation:ffuShock .8s ease-out 1.15s both}
+@keyframes ffuShock{0%{opacity:0;transform:scaleX(.15)}25%{opacity:1}100%{opacity:0;transform:scaleX(1.25)}}
+@media (prefers-reduced-motion:reduce){body.ffuintro *,.ffujets *{animation:none!important}}
+/* ---------- Fantasy news (Dec 10) ---------- */
+.ffnews .plcd{display:inline-flex;align-items:center;gap:6px;font:600 9.5px/1 var(--mono,inherit);letter-spacing:.16em;text-transform:uppercase}
+.nwlive{width:6px;height:6px;border-radius:50%;background:#FF5C7A;box-shadow:0 0 8px #FF5C7A}
+.nwi{display:flex;flex-direction:column;gap:4px;padding:9px 2px;text-decoration:none;color:var(--ink);border-top:1px solid rgba(160,175,255,.08)}
+.nwi:first-of-type{border-top:0}
+.nwi b{font-size:13.5px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nwi small{font-size:11.5px;color:var(--ink-2)}
+.nwi small em{font-style:normal;color:#5CE1E6;font-weight:600}
+.nwi:hover b{color:#fff;text-decoration:underline;text-decoration-color:rgba(92,225,230,.5);text-underline-offset:3px}
+
+/* ---------- the slate (Dec 10) ---------- */
+.hfeed.slx{position:relative;display:flex;align-items:stretch;gap:10px;height:46px;padding:0;border-radius:0;background:none;box-shadow:none;-webkit-mask:none;mask:none;overflow:visible}
+.hfeed.slx::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,rgba(92,225,230,.35),rgba(160,175,255,.1) 60%,transparent)}
+.slsig{flex:none;display:inline-flex;align-items:center;gap:7px;font:700 9px/1 var(--mono,inherit);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-2);padding-right:4px}
+.slsig i{width:6px;height:6px;border-radius:50%;background:#7F8AA8}
+.slsig.on{color:#FF7A92}.slsig.on i{background:#FF5C7A;box-shadow:0 0 8px #FF5C7A;animation:slBlink 1.6s ease-in-out infinite}
+@keyframes slBlink{50%{opacity:.35}}
+.slrow{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 92%,transparent);mask:linear-gradient(90deg,#000 92%,transparent);overscroll-behavior-x:contain}
+.slrow::-webkit-scrollbar{display:none}
+.slg{flex:none;scroll-snap-align:start;display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:10px;row-gap:2px;align-content:center;align-items:center;min-width:96px;padding:4px 12px;border:0;border-left:1px solid rgba(160,175,255,.1);background:none;color:var(--ink);cursor:pointer;text-align:left;transition:background .2s}
+.slg:first-child{border-left:0;padding-left:2px}
+.slg .slt{grid-column:1;display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 12px/1.15 var(--mono,inherit);letter-spacing:.04em;color:var(--ink-2)}
+.slg .slt b{font-weight:700;display:inline-flex;align-items:center;gap:4px}
+.slg .slt em{font-style:normal;color:var(--ink);min-width:16px;text-align:right}
+.slg .slt.w,.slg .slt.w em{color:#fff}
+.slg small{grid-column:2;grid-row:1/3;display:inline-flex;align-items:center;gap:5px;font:600 9.5px/1.2 var(--mono,inherit);letter-spacing:.06em;color:var(--ink-3);white-space:nowrap;max-width:78px;text-align:right;justify-content:flex-end}
+.slg.in small{color:#FF8FA3}
+.slg.in .slt em{color:#fff}
+.slg.post small{color:var(--ink-3)}
+.slg:hover,.slg.on{background:linear-gradient(180deg,rgba(92,225,230,.08),transparent)}
+.slg.on{box-shadow:inset 0 -2px 0 #5CE1E6}
+.sldot{width:5px;height:5px;border-radius:50%;background:#FF5C7A;box-shadow:0 0 6px #FF5C7A;flex:none}
+.slpos{width:5px;height:5px;border-radius:50%;background:#FFC15C;box-shadow:0 0 6px #FFC15C}
+.top.tuck .hfeed.slx{height:0;opacity:0}
+/* box score panel */
+.slbox{position:fixed;z-index:40;left:50%;transform:translateX(-50%);width:min(420px,calc(100vw - 24px));padding:14px 16px 16px;border-radius:16px;
+  background:rgba(8,11,26,.94);box-shadow:0 0 0 1px rgba(92,225,230,.22),0 24px 60px -12px rgba(0,0,0,.7);animation:slIn .35s cubic-bezier(.16,1,.3,1) both}
+@keyframes slIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (min-width:1100px){body.cc.cc-ready .slbox{left:calc(var(--nvL,280px) + (100vw - var(--nvL,280px) - 330px) / 2)}}
+.slbh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.slbh b{font:700 15px/1 var(--display,inherit);letter-spacing:.02em}
+.slbh span{flex:1;display:inline-flex;align-items:center;gap:6px;font:600 10px/1 var(--mono,inherit);letter-spacing:.08em;color:var(--ink-2)}
+.slx-x{border:0;background:none;color:var(--ink-2);font-size:14px;cursor:pointer;padding:4px 6px}
+.slls{width:100%;border-collapse:collapse;font:600 12px/1 var(--mono,inherit)}
+.slls th,.slls td{padding:7px 4px;text-align:center;color:var(--ink-2);border-bottom:1px solid rgba(160,175,255,.08)}
+.slls thead th{font-size:9.5px;letter-spacing:.14em;color:var(--ink-3)}
+.slls tbody th{text-align:left;color:#fff;font-weight:700}
+.slls tbody th small{display:block;margin-top:3px;font-size:9.5px;color:var(--ink-3);font-weight:500}
+.slls td.tot{color:#fff;font-size:14px}
+.sldn{margin:10px 0 0;font-size:12px;color:var(--ink-2)}
+.slld{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.slld div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.slld small{font:600 9px/1 var(--mono,inherit);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.slld b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slld span{font-size:11px;color:var(--ink-2);line-height:1.3}
+
+/* ---------- week + refresh (Dec 10): one instrument cluster, no pills ---------- */
+.top .wk,.top .wk.wkmini{height:38px;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;gap:2px;position:relative}
+.top .wk::after{content:"";position:absolute;left:6px;right:6px;bottom:3px;height:1px;background:linear-gradient(90deg,transparent,rgba(92,225,230,.6),transparent)}
+.top .wk #wklabel,.top .wk.wkmini #wklabel{font:700 12px/1 var(--mono,inherit);letter-spacing:.2em;color:#E6ECFA;padding:0 6px}
+.top .wk button{width:22px;color:var(--ink-3);font-size:16px}
+.top .wk button:hover{color:#5CE1E6}
+.top #refresh{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;width:34px;height:34px;color:var(--ink-2);position:relative}
+.top #refresh::before{content:"";position:absolute;inset:4px;border-radius:50%;border:1px solid rgba(92,225,230,.28);border-top-color:#5CE1E6;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.top #refresh:hover::before{transform:rotate(180deg)}
+.top #refresh svg{width:15px;height:15px}
+.top #refresh.spin::before{animation:slSpin .9s linear infinite}
+@keyframes slSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.slsig.on i,.top #refresh.spin::before,.slbox{animation:none}}
+@media (max-width:699px){.slbox{left:12px;right:12px;width:auto;transform:none;animation-name:slInM}}
+@keyframes slInM{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -3023,7 +3240,7 @@ async function loadAll(week, opts={}){
     S.leagues = leagues;
     const proj = await projP; S.proj = {}; for(const e of proj) S.proj[e.player_id] = e;
     let done = 0;
-    const raw = await pool(leagues, 10, async (lg)=>{
+    const raw = await pool(leagues, 16, async (lg)=>{
       const [rosters, matchups] = await Promise.all([
         getJSON(`/v1/league/${lg.league_id}/rosters`),
         lg.status === "in_season" ? getJSON(`/v1/league/${lg.league_id}/matchups/${week}`).catch(()=>null) : Promise.resolve(null)
@@ -11420,7 +11637,7 @@ const RAILX = {
   open: null, lastAct: null
 };
 // under the wordmark: whose universe this is and where the season stands
-function nvBrandLine(){ const n = (S.results || []).filter(r => r.roster).length;
+function nvBrandLine(){ let n = 0; try{ n = typeof lgRows === "function" ? lgRows().length : 0; }catch(_){ } if(!n) n = (S.results || []).filter(r => r.roster).length;   // the same count Your leagues shows (drafted leagues with a team)
   return [S.week ? `Week ${S.week}` : "", n ? `${n} league${n === 1 ? "" : "s"}` : "Fantasy Football Universe"].filter(Boolean).join(" · "); }
 const nvStageOf = id => WSTAGES.findIndex(s => s.tools.includes(id));
 function nvNow(){
@@ -11453,7 +11670,7 @@ ccRailHTML = function(){
   const defs = toolDefs(), act = ccActive(), v = currentView(), now = weekStage(), wide = RAILX.mode() === "wide";
   if(!RAILX.open) RAILX.open = new Set([now]);
   if(act !== RAILX.lastAct){ RAILX.lastAct = act; const k = nvStageOf(act); if(k >= 0) RAILX.open.add(k); }
-  let h = `<div class="nvtop"><button class="nvhome" data-go="home" aria-label="Home"${v === "home" ? ' aria-current="page"' : ""}><span class="nvmark">${FFU_MARK(28)}</span><span class="cl nvbrand"><b>FFU</b><small>${nvBrandLine()}</small></span></button>
+  let h = `<div class="nvtop"><button class="nvhome" data-go="home" aria-label="Home"${v === "home" ? ' aria-current="page"' : ""}><span class="nvmark">${FFU_MARK(28)}</span><span class="cl nvbrand"><b>FFU<u>Toolbar</u></b><small>${nvBrandLine()}</small></span></button>
     <button class="nvtog" data-railtog="1" aria-label="${wide ? "Collapse" : "Expand"} the menu" data-nvtip="${wide ? "Collapse" : "Expand"} menu|Shortcut: [">${svgI(wide ? "collapse" : "expand", 16)}</button></div>`;
   h += `<button class="nvjump" data-jump="1" aria-label="Jump to any tool, team or league (Command K)" data-nvtip="Jump to…|Any tool, team or league · ⌘K">${svgI("jump", 17)}<span class="cl">Jump to…</span><kbd class="cl">⌘K</kbd></button>`;
   h += `<button class="nvi nvh" style="--h:#46E6F5" data-go="home"${v === "home" ? ' aria-current="page"' : ""} data-nvtip="Home|Your week and your leagues">${svgI("home", 18)}<span class="cl">Home</span></button>`;
@@ -12086,7 +12303,7 @@ function jdRow(t){
 // the teams block, shared by the wide rail and the menu sheet
 function jdTeamsHTML(where){
   const all = jdTeams(), top = all.slice(0, 5), rest = all.slice(5).sort((a, b) => a.name.localeCompare(b.name)), open = where === "menu" ? JD.openM : JD.open;
-  let h = `<div class="nvsec jdh"><span class="cl">Your teams</span><span class="cl jdhint">${JD_STARS.all().length ? "Starred first" : "Most opened"}</span></div>`;
+  let h = `<div class="nvsec jdh"><span class="cl">Your leagues</span><span class="cl jdhint">${JD_STARS.all().length ? "Starred first" : "Most opened"}</span></div>`;
   h += `<div class="jdlist">${top.map(jdRow).join("")}</div>`;
   if(rest.length){
     h += `<button class="jdmore" data-jdmore="${where}" aria-expanded="${open}"><span class="jddots">${open ? "–" : "…"}</span>${open ? "Show fewer" : `${rest.length} more team${rest.length === 1 ? "" : "s"}`}</button>`;
@@ -12989,9 +13206,7 @@ let HP_LG = "";
     const L = HP_LG, i = L ? h.indexOf(L) : -1, at = h.indexOf("</h1></section>");
     if(i < 0 || at < 0 || i < at) return h;
     h = h.slice(0, i) + h.slice(i + L.length);
-    // with the ball hero, the go-to tools come first and your leagues follow them
-    const g = h.indexOf('<section class="gotools"', at), ge = g >= 0 ? h.indexOf("</section>", g) + 10 : -1;
-    if(ge > 9 && HERO.get() === "orb") return h.slice(0, ge) + L + h.slice(ge);
+    // your leagues sit right under the hero, in view on load; the go-to tools follow them (Dec 10)
     return h.slice(0, at + 15) + L + h.slice(at + 15);
   }; }
 
@@ -13046,12 +13261,13 @@ const HERO = { get(){ try{ const q = new URLSearchParams(location.search).get("h
     setTimeout(() => { try{ if(typeof orb2Build === "function" && ORB._ohs !== size){ ORB._ohs = size; ORB.P = orb2Build(size); } }catch(_){ } }, 0);   // particles sized for this ball, so it stays sharp
     const R = 46, C = 2 * Math.PI * R;
     const ticks = Array.from({length:72}, (_, i) => { const a = i * 5 * Math.PI / 180, big = i % 6 === 0, r1 = big ? 47.4 : 48.3, r2 = 49.5; return `<line x1="${(50 + r1 * Math.cos(a)).toFixed(2)}" y1="${(50 + r1 * Math.sin(a)).toFixed(2)}" x2="${(50 + r2 * Math.cos(a)).toFixed(2)}" y2="${(50 + r2 * Math.sin(a)).toFixed(2)}"${big ? ' class="b"' : ""}/>`; }).join("");
-    return `<section class="hhead hh3${c.fix ? " hot" : ""}" style="--os:${size}px">
+    const first = !HERO.shown; HERO.shown = true; if(first) setTimeout(heroCount, 60);
+    return `<section class="hhead hh3${c.fix ? " hot" : ""}${first ? " ohin" : ""}" style="--os:${size}px">
       <div class="ohstage">
         <div class="ohorb">${orbCanvas(size)}</div>
         <i class="ohsweep" aria-hidden="true"></i>
         <svg class="ohring" viewBox="0 0 100 100" aria-hidden="true"><g class="tk">${ticks}</g><circle cx="50" cy="50" r="${R}" class="bg"/><circle cx="50" cy="50" r="${R}" class="ok" style="stroke-dasharray:${(C * set / 100).toFixed(1)} ${C.toFixed(1)}"/><circle cx="50" cy="50" r="${R}" class="bad" style="stroke-dasharray:${(C * (100 - set) / 100).toFixed(1)} ${C.toFixed(1)};stroke-dashoffset:${(-C * set / 100).toFixed(1)}"/></svg>
-        <button class="ohk" data-go="fix" data-tab="fix"><b>${set}%</b> lineups set</button>
+        <button class="ohk" data-go="fix" data-tab="fix" aria-label="${set}% of lineups set${c.fix ? `, ${c.fix} to fix` : ""}. Open Lineups to fix"><b>${set}%</b><span>Lineups set</span>${c.fix ? `<em>${c.fix} to fix<i aria-hidden="true">›</i></em>` : ""}</button>
         ${out ? sat("tl", out, "Starters out", "#FF5C7A", 'data-go="injuries"', "monitor", Math.min(1, out / 12)) : ""}
         ${c.monitor ? sat("tr", c.monitor, "Game-time calls", "#FFC15C", 'data-go="fix" data-tab="monitor"', "weather", c.monitor / live) : ""}
         ${c.startsit ? sat("bl", c.startsit, "Upgrades", "#5CE1E6", 'data-go="fix" data-tab="startsit"', "swaps", c.startsit / live) : ""}
@@ -13060,6 +13276,202 @@ const HERO = { get(){ try{ const q = new URLSearchParams(location.search).get("h
       <h1 class="h1 ohbrand">Fantasy Football Universe</h1></section>`;
   }; }
 
+
+/* ---------- go-to tools (Dec 10): FFU originals stand apart from the classics FFU rebuilt ---------- */
+{ const ORIG = new Set(["optimizer"]);
+  const _gt = goTilesHTML; goTilesHTML = function(){
+    if(S.view !== "home") return _gt.apply(this, arguments);
+    return `<section class="gotools" aria-label="Your go-to tools"><div class="lab">Your go-to tools<small><i class="gk o"></i>FFU original<i class="gk c"></i>Rebuilt classic</small></div>${GOTOOLS.map(t => { const o = ORIG.has(t.id);
+      return `<button class="gt${o ? " gt-o" : " gt-c"}" style="--c:${t.col}" ${t.attr}><i>${svgI(t.ic, 18)}</i><u>${o ? "FFU original" : "Rebuilt classic"}</u><b>${t.label}</b><small>${t.sub}</small></button>`; }).join("")}</section>`;
+  }; }
+
+/* ---------- mission feed (Dec 10): one transmission at a time instead of a scrolling marquee ----------
+   Each item writes itself in behind a scan caret, holds, then lifts away; a hairline under it fills while it holds.
+   Hover or focus holds it. Tap goes where it says. */
+const HF = { i:0, t:0, node:null, hold:4600,
+  boot(){ const el = $("hfeed"); if(!el || el._hf) return; el._hf = 1;
+    new MutationObserver(() => this.sync()).observe(el, {childList:true});
+    el.addEventListener("pointerenter", () => el.classList.add("hold")); el.addEventListener("pointerleave", () => el.classList.remove("hold"));
+    el.addEventListener("focusin", () => el.classList.add("hold")); el.addEventListener("focusout", () => el.classList.remove("hold"));
+    this.sync(); },
+  items(){ const t = this.node; return t ? [...t.querySelectorAll(":scope > button")] : []; },
+  sync(){ const el = $("hfeed"), t = el && el.querySelector(".hft"); if(!t || t === this.node) return;
+    this.node = t; el.classList.add("hfx");
+    if(!el.querySelector(".hfsig")) el.insertAdjacentHTML("afterbegin", `<span class="hfsig" aria-hidden="true"><i></i>Live</span>`);
+    if(!el.querySelector(".hfn")) el.insertAdjacentHTML("beforeend", `<span class="hfn" aria-hidden="true"></span><i class="hfbar" aria-hidden="true"></i>`);
+    this.i = this.i % Math.max(1, this.items().length); this.show(false); },
+  show(adv){ const el = $("hfeed"), bs = this.items(); if(!el || !bs.length) return;
+    clearTimeout(this.t);
+    if(adv){ if(el.classList.contains("hold") || document.hidden){ this.t = setTimeout(() => this.show(true), 800); return; }
+      const cur = bs[this.i % bs.length]; if(cur){ cur.classList.remove("on"); cur.classList.add("off"); setTimeout(() => cur.classList.remove("off"), 500); }
+      this.i = (this.i + 1) % bs.length; }
+    const b = bs[this.i % bs.length]; bs.forEach(x => { if(x !== b) x.classList.remove("on"); }); b.classList.remove("off"); void b.offsetWidth; b.classList.add("on");
+    const n = el.querySelector(".hfn"); if(n) n.textContent = `${String(this.i + 1).padStart(2, "0")}/${String(bs.length).padStart(2, "0")}`;
+    const bar = el.querySelector(".hfbar"); if(bar){ bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = ""; bar.style.setProperty("--hold", this.hold + "ms"); }
+    this.t = setTimeout(() => this.show(true), this.hold); }
+};
+{ const _r = render; render = function(){ const r = _r.apply(this, arguments); HF.boot(); HF.sync(); return r; }; }
+
+// first look at the hero: readout numbers count up as their lines draw in
+function heroCount(){ if(reduceMotion()) return;
+  document.querySelectorAll(".hh3.ohin .ohsat .ot b").forEach((b, k) => { const tn = b.lastChild; if(!tn || tn.nodeType !== 3 || !/^\d+$/.test(tn.data)) return;
+    const to = +tn.data, t0 = performance.now() + 600 + k * 80;
+    const step = now => { const q = Math.max(0, Math.min(1, (now - t0) / 900)), e = 1 - Math.pow(1 - q, 3); tn.data = String(Math.round(to * e)); if(q < 1) requestAnimationFrame(step); };
+    tn.data = "0"; requestAnimationFrame(step); }); }
+
+/* ---------- Arrival (Dec 10): login → warp jump → drift → the command center assembles → the title lands ----------
+   Runs once after Launch. The warp and the drift come from the launch (warpIn) and the loading starfield; this adds
+   the entrance: side panels glide in from opposite sides, the middle rises into place, then the title touches down
+   on jet boosters. ?intro=off turns it off on this device, ?intro=on brings it back.
+   Speed (Dec 10 pm): a returning account opens from its saved copy during the warp and refreshes from Sleeper once
+   the entrance has settled; heavy background work (season sims, blueprints) waits until then so nothing stutters. */
+const INTRO = {
+  on(){ try{ const q = new URLSearchParams(location.search).get("intro"); if(q) store.set("introFx", q); }catch(_){ } return store.get("introFx", "on") !== "off" && !reduceMotion(); },
+  pending: false, t: 0, until: 0, fastFirst: false, refresh: false,
+  busy(){ return performance.now() < this.until; },
+  later(fn){ const w = this.until - performance.now(); if(w <= 0) return false; setTimeout(fn, w + 80); return true; },
+  play(){
+    this.pending = false; const b = document.body; clearTimeout(this.t);
+    this.until = performance.now() + 2300;
+    b.classList.remove("ffuintro"); void b.offsetWidth;
+    const holo = document.querySelector("#markBtn .holo");
+    if(holo && !holo.querySelector(".ffujets")) holo.insertAdjacentHTML("beforeend", `<i class="ffujets" aria-hidden="true"><i></i><i></i><i class="ffushock"></i></i>`);
+    b.classList.add("ffuintro");
+    // the jump has already happened: let the streaks fall away fast so the full-screen starfield stops redrawing while panels move
+    SPACE.warpTarget = 0; SPACE.warp = Math.min(SPACE.warp || 0, .08);
+    this.t = setTimeout(() => { b.classList.remove("ffuintro", "ffuwarp"); document.querySelectorAll(".ffujets").forEach(j => j.remove()); }, 2400);
+  }
+};
+// a returning account: open from the saved copy during the warp, then refresh quietly after the entrance
+{ const _la = loadAll; loadAll = async function(week, opts){
+    if(INTRO.fastFirst && week == null && !(opts && (opts.fast || opts.quiet))){
+      INTRO.fastFirst = false;
+      if(store.get("savedAt", 0)){
+        const ok = await _la.call(this, null, {fast:true});
+        if(ok && S.results.length){ const go = () => { if(!INTRO.later(go)) _la.call(this, S.week, {quiet:true}); }; setTimeout(go, 400); return ok; }
+      }
+    }
+    return _la.apply(this, arguments);
+  }; }
+{ const _w = warpIn; warpIn = function(){ INTRO.pending = INTRO.on(); INTRO.fastFirst = true; if(INTRO.pending) document.body.classList.add("ffuwarp"); return _w.apply(this, arguments); }; }
+{ const _r = render; render = function(){ const r = _r.apply(this, arguments);
+    if(INTRO.pending && !S.warping && S.view === "home" && S.results.length){ INTRO.pending = false; INTRO.until = performance.now() + 2300; requestAnimationFrame(() => INTRO.play()); }
+    return r; }; }
+// heavy work waits for the entrance to settle
+{ const _lw = lgWork; lgWork = function(){ if(INTRO.later(lgWork)) return; return _lw.apply(this, arguments); }; }
+{ const _lb = loadBlueprints; loadBlueprints = function(){ if(INTRO.busy()){ const a = arguments; INTRO.later(() => loadBlueprints.apply(this, a)); return Promise.resolve(); } return _lb.apply(this, arguments); }; }
+
+/* =====================================================================
+   Fantasy news + the game slate (Dec 10, 2026)
+   - Fantasy news: ESPN's public NFL news feed, your rostered players first, at the top of the right panel
+     (in place of Biggest exposures, which lives in Player Exposure).
+   - The banner under the ask bar is the week's slate: live games first with scores and the clock, then
+     the next kickoffs, then finals. Tap a game for its box score (quarters and leaders).
+   ===================================================================== */
+const NEWS = {items:null, at:0, busy:false};
+async function newsLoad(){
+  if(NEWS.busy || Date.now() - NEWS.at < 10 * 60e3) return; NEWS.busy = true;
+  try{
+    const r = await fetch("https://site.api.espn.com/apis/site/v2/sports/football/nfl/news?limit=40"), j = await r.json();
+    NEWS.items = (j.articles || []).filter(a => a.headline && a.links && a.links.web && a.links.web.href).map(a => {
+      const cats = a.categories || [];
+      return {h:a.headline, t:Date.parse(a.published) || 0, url:a.links.web.href,
+        who:cats.filter(c => c.type === "athlete" && c.description).map(c => c.description),
+        team:(cats.find(c => c.type === "team" && c.description) || {}).description || "",
+        fantasy:cats.some(c => /fantasy/i.test(c.description || ""))};
+    });
+    NEWS.at = Date.now();
+  }catch(_){ NEWS.at = Date.now() - 8 * 60e3; }   // try again in a couple of minutes
+  NEWS.busy = false;
+  try{ if(document.body.classList.contains("cc-ready")) ccSync(); }catch(_){ }
+}
+const agoShort = t => { const m = Math.max(1, Math.round((Date.now() - t) / 60e3)); return m < 60 ? `${m}m` : m < 1440 ? `${Math.round(m / 60)}h` : `${Math.round(m / 1440)}d`; };
+function newsHTML(){
+  if(!NEWS.items){ newsLoad(); return `<section class="glass ccs plcard ffnews"><div class="plh"><h2>Fantasy news</h2></div><p class="plsub"><i class="lgspin" aria-hidden="true"></i>Pulling the latest…</p></section>`; }
+  if(Date.now() - NEWS.at > 10 * 60e3) newsLoad();
+  let mine = new Set(); try{ mine = new Set(exposure().map(e => e.f.full)); }catch(_){ }
+  const rank = n => (n.who.some(w => mine.has(w)) ? 2 : 0) + (n.fantasy ? 1 : 0);
+  const list = NEWS.items.slice().sort((a, b) => rank(b) - rank(a) || b.t - a.t).slice(0, 5);
+  if(!list.length) return "";
+  return `<section class="glass ccs plcard ffnews"><div class="plh"><h2>Fantasy news</h2><span class="plcd"><i class="nwlive"></i>ESPN</span></div>
+    ${list.map(n => { const yours = n.who.find(w => mine.has(w));
+      return `<a class="nwi" href="${esc(n.url)}" target="_blank" rel="noopener"><b>${esc(n.h)}</b><small>${yours ? `<em>Your player · ${esc(yours)}</em>` : n.who[0] ? esc(n.who[0]) : esc(n.team || "NFL")} · ${agoShort(n.t)}</small></a>`; }).join("")}
+    <a class="pllink" href="https://www.espn.com/fantasy/football/" target="_blank" rel="noopener">More fantasy news →</a></section>`;
+}
+if(typeof plExposureHTML === "function") plExposureHTML = () => "";
+{ const _cs = ccSideHTML; ccSideHTML = function(){ let n = ""; try{ n = newsHTML(); }catch(_){ } return n + _cs.apply(this, arguments); }; }
+
+/* ---------- the slate ---------- */
+const SLATE = {games:null, wk:0, at:0, busy:false, t:0, anyLive:false, open:null, fail:0};
+async function slateLoad(){
+  if(SLATE.busy || !S.season) return; SLATE.busy = true;
+  const wk = S.nflWeek || S.week;
+  try{
+    const j = await getJSON(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=${S.season}&seasontype=2&week=${wk}`, {cache:"network"});
+    const fx = a => ESPN_FIX[a] || a;
+    SLATE.games = (j.events || []).map(ev => { const c = (ev.competitions || [])[0] || {}, st = c.status || ev.status || {}, ty = st.type || {};
+      const side = k => { const t = (c.competitors || []).find(x => x.homeAway === k) || {}; return {a:fx((t.team || {}).abbreviation || ""), s:t.score, ls:(t.linescores || []).map(l => l.value), rec:((t.records || [])[0] || {}).summary || ""}; };
+      return {id:ev.id, ts:Date.parse(ev.date), state:ty.state || "pre", detail:ty.shortDetail || "", away:side("away"), home:side("home"),
+        poss:(c.situation || {}).possession || "", down:(c.situation || {}).downDistanceText || "", tv:((c.broadcasts || [])[0] || {}).names ? c.broadcasts[0].names.join(" ") : "",
+        leaders:(c.leaders || []).map(L => { const l = (L.leaders || [])[0]; return l ? {cat:L.shortDisplayName || L.displayName, who:(l.athlete || {}).shortName || "", line:l.displayValue || "", team:fx(((l.team || {}).abbreviation) || "")} : null; }).filter(Boolean),
+        teamIds:Object.fromEntries((c.competitors || []).map(x => [ (x.team || {}).id, fx((x.team || {}).abbreviation || "") ]))};
+    });
+    SLATE.wk = wk; SLATE.at = Date.now(); SLATE.anyLive = SLATE.games.some(g => g.state === "in"); SLATE.fail = 0;
+  }catch(_){ SLATE.fail = Date.now(); }
+  SLATE.busy = false;
+  clearTimeout(SLATE.t);
+  const next = (SLATE.games || []).filter(g => g.state === "pre").map(g => g.ts).sort((a, b) => a - b)[0];
+  const wait = SLATE.fail ? 2 * 60e3 : SLATE.anyLive ? 30e3 : next && next - Date.now() < 20 * 60e3 ? 60e3 : 10 * 60e3;
+  SLATE.t = setTimeout(slateLoad, wait);
+  HB.feedKey = ""; hbFeed(); slateBoxSync();
+}
+const slDay = ts => { const d = ET(ts), now = ET(Date.now()); const t = d.toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit"}).replace(":00", "").replace(" ", "");
+  return (d.toDateString() === now.toDateString() ? "Today" : d.toLocaleDateString("en-US", {weekday:"short"})) + " " + t; };
+function slateCell(g){
+  const live = g.state === "in", fin = g.state === "post", sc = live || fin;
+  const win = s => fin && +g.away.s !== +g.home.s && ((s === "a" && +g.away.s > +g.home.s) || (s === "h" && +g.home.s > +g.away.s));
+  const row = (t, k) => `<span class="slt${win(k) ? " w" : ""}"><b>${esc(t.a)}${live && g.poss && g.teamIds[g.poss] === t.a ? '<i class="slpos" aria-label="has the ball"></i>' : ""}</b>${sc ? `<em>${esc(t.s)}</em>` : ""}</span>`;
+  const st = live ? g.detail : fin ? "Final" : slDay(g.ts);
+  return `<button class="slg ${g.state}${SLATE.open === g.id ? " on" : ""}" data-slg="${esc(g.id)}" aria-label="${esc(g.away.a)} at ${esc(g.home.a)}, ${esc(st)}. Box score">${row(g.away, "a")}${row(g.home, "h")}<small>${live ? '<i class="sldot"></i>' : ""}${esc(st)}</small></button>`;
+}
+{ const _hf = hbFeed; hbFeed = function(){
+    const el = $("hfeed"); if(!el) return;
+    if(!S.results.length || !S.season) return _hf.apply(this, arguments);
+    if(!SLATE.games){ if(!SLATE.busy && !SLATE.fail) slateLoad(); return _hf.apply(this, arguments); }   // the old feed until the slate arrives (or if ESPN is down)
+    const order = {in:0, pre:1, post:2};
+    const gs = SLATE.games.slice().sort((a, b) => order[a.state] - order[b.state] || (a.state === "post" ? b.ts - a.ts : a.ts - b.ts));
+    const key = "sl:" + gs.map(g => g.id + g.state + g.away.s + g.home.s + g.detail + (SLATE.open === g.id)).join("|");
+    if(key === HB.feedKey) return; HB.feedKey = key;
+    const n = SLATE.games.filter(g => g.state === "in").length;
+    el.hidden = !gs.length; el.classList.remove("hfx"); el.classList.add("slx");
+    const row = el.querySelector(".slrow"), sl = row ? row.scrollLeft : 0;
+    el.innerHTML = `<span class="slsig${n ? " on" : ""}"><i></i>${n ? `Live · ${n}` : `Week ${SLATE.wk}`}</span><div class="slrow" role="list">${gs.map(slateCell).join("")}</div>`;
+    const r2 = el.querySelector(".slrow"); if(r2 && sl) r2.scrollLeft = sl;
+    if(typeof hbTuck === "function") hbTuck();
+  }; }
+// box score: quarters and leaders, under the banner
+function slateBoxSync(){
+  let box = $("slbox"); const g = SLATE.open && (SLATE.games || []).find(x => x.id === SLATE.open);
+  if(!g){ if(box) box.remove(); return; }
+  if(!box){ box = document.createElement("div"); box.id = "slbox"; box.className = "slbox"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Box score"); document.body.appendChild(box); }
+  const q = Math.max(4, g.away.ls.length, g.home.ls.length), cols = Array.from({length:q}, (_, i) => i < 4 ? `Q${i + 1}` : "OT");
+  const line = t => `<tr><th>${esc(t.a)}${t.rec ? `<small>${esc(t.rec)}</small>` : ""}</th>${cols.map((_, i) => `<td>${t.ls[i] != null ? t.ls[i] : "–"}</td>`).join("")}<td class="tot">${g.state === "pre" ? "–" : esc(t.s)}</td></tr>`;
+  box.innerHTML = `<div class="slbh"><b>${esc(g.away.a)} at ${esc(g.home.a)}</b><span>${g.state === "in" ? '<i class="sldot"></i>' : ""}${esc(g.state === "pre" ? slDay(g.ts) : g.detail)}${g.tv ? ` · ${esc(g.tv)}` : ""}</span><button class="slx-x" data-slclose aria-label="Close">✕</button></div>
+    <table class="slls"><thead><tr><th></th>${cols.map(c => `<th>${c}</th>`).join("")}<th>T</th></tr></thead><tbody>${line(g.away)}${line(g.home)}</tbody></table>
+    ${g.down && g.state === "in" ? `<p class="sldn">${esc(g.down)}</p>` : ""}
+    ${g.leaders.length ? `<div class="slld">${g.leaders.slice(0, 3).map(l => `<div><small>${esc(l.cat)}</small><b>${esc(l.who)}</b><span>${esc(l.line)}</span></div>`).join("")}</div>` : `<p class="sldn">Leaders appear once the game starts.</p>`}`;
+  const top = $("hfeed"), r = top && top.getBoundingClientRect();
+  if(r) box.style.top = Math.round(r.bottom + 8) + "px";
+}
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-slg]");
+  if(g){ SLATE.open = SLATE.open === g.dataset.slg ? null : g.dataset.slg; HB.feedKey = ""; hbFeed(); slateBoxSync(); return; }
+  if(e.target.closest("[data-slclose]") || (SLATE.open && !e.target.closest("#slbox"))){ if(SLATE.open){ SLATE.open = null; HB.feedKey = ""; hbFeed(); slateBoxSync(); } }
+});
+document.addEventListener("keydown", e => { if(e.key === "Escape" && SLATE.open){ SLATE.open = null; HB.feedKey = ""; hbFeed(); slateBoxSync(); } });
+addEventListener("scroll", () => { if(SLATE.open) slateBoxSync(); }, {passive:true});
+// a mouse wheel scrolls the slate sideways
+document.addEventListener("wheel", e => { const r = e.target.closest && e.target.closest(".slrow"); if(!r || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; r.scrollLeft += e.deltaY; e.preventDefault(); }, {passive:false});
 
 SPACE.init();
 ORB.init();

@@ -22,9 +22,7 @@ let HP_LG = "";
     const L = HP_LG, i = L ? h.indexOf(L) : -1, at = h.indexOf("</h1></section>");
     if(i < 0 || at < 0 || i < at) return h;
     h = h.slice(0, i) + h.slice(i + L.length);
-    // with the ball hero, the go-to tools come first and your leagues follow them
-    const g = h.indexOf('<section class="gotools"', at), ge = g >= 0 ? h.indexOf("</section>", g) + 10 : -1;
-    if(ge > 9 && HERO.get() === "orb") return h.slice(0, ge) + L + h.slice(ge);
+    // your leagues sit right under the hero, in view on load; the go-to tools follow them (Dec 10)
     return h.slice(0, at + 15) + L + h.slice(at + 15);
   }; }
 
@@ -79,12 +77,13 @@ const HERO = { get(){ try{ const q = new URLSearchParams(location.search).get("h
     setTimeout(() => { try{ if(typeof orb2Build === "function" && ORB._ohs !== size){ ORB._ohs = size; ORB.P = orb2Build(size); } }catch(_){ } }, 0);   // particles sized for this ball, so it stays sharp
     const R = 46, C = 2 * Math.PI * R;
     const ticks = Array.from({length:72}, (_, i) => { const a = i * 5 * Math.PI / 180, big = i % 6 === 0, r1 = big ? 47.4 : 48.3, r2 = 49.5; return `<line x1="${(50 + r1 * Math.cos(a)).toFixed(2)}" y1="${(50 + r1 * Math.sin(a)).toFixed(2)}" x2="${(50 + r2 * Math.cos(a)).toFixed(2)}" y2="${(50 + r2 * Math.sin(a)).toFixed(2)}"${big ? ' class="b"' : ""}/>`; }).join("");
-    return `<section class="hhead hh3${c.fix ? " hot" : ""}" style="--os:${size}px">
+    const first = !HERO.shown; HERO.shown = true; if(first) setTimeout(heroCount, 60);
+    return `<section class="hhead hh3${c.fix ? " hot" : ""}${first ? " ohin" : ""}" style="--os:${size}px">
       <div class="ohstage">
         <div class="ohorb">${orbCanvas(size)}</div>
         <i class="ohsweep" aria-hidden="true"></i>
         <svg class="ohring" viewBox="0 0 100 100" aria-hidden="true"><g class="tk">${ticks}</g><circle cx="50" cy="50" r="${R}" class="bg"/><circle cx="50" cy="50" r="${R}" class="ok" style="stroke-dasharray:${(C * set / 100).toFixed(1)} ${C.toFixed(1)}"/><circle cx="50" cy="50" r="${R}" class="bad" style="stroke-dasharray:${(C * (100 - set) / 100).toFixed(1)} ${C.toFixed(1)};stroke-dashoffset:${(-C * set / 100).toFixed(1)}"/></svg>
-        <button class="ohk" data-go="fix" data-tab="fix"><b>${set}%</b> lineups set</button>
+        <button class="ohk" data-go="fix" data-tab="fix" aria-label="${set}% of lineups set${c.fix ? `, ${c.fix} to fix` : ""}. Open Lineups to fix"><b>${set}%</b><span>Lineups set</span>${c.fix ? `<em>${c.fix} to fix<i aria-hidden="true">›</i></em>` : ""}</button>
         ${out ? sat("tl", out, "Starters out", "#FF5C7A", 'data-go="injuries"', "monitor", Math.min(1, out / 12)) : ""}
         ${c.monitor ? sat("tr", c.monitor, "Game-time calls", "#FFC15C", 'data-go="fix" data-tab="monitor"', "weather", c.monitor / live) : ""}
         ${c.startsit ? sat("bl", c.startsit, "Upgrades", "#5CE1E6", 'data-go="fix" data-tab="startsit"', "swaps", c.startsit / live) : ""}
@@ -93,3 +92,45 @@ const HERO = { get(){ try{ const q = new URLSearchParams(location.search).get("h
       <h1 class="h1 ohbrand">Fantasy Football Universe</h1></section>`;
   }; }
 
+
+/* ---------- go-to tools (Dec 10): FFU originals stand apart from the classics FFU rebuilt ---------- */
+{ const ORIG = new Set(["optimizer"]);
+  const _gt = goTilesHTML; goTilesHTML = function(){
+    if(S.view !== "home") return _gt.apply(this, arguments);
+    return `<section class="gotools" aria-label="Your go-to tools"><div class="lab">Your go-to tools<small><i class="gk o"></i>FFU original<i class="gk c"></i>Rebuilt classic</small></div>${GOTOOLS.map(t => { const o = ORIG.has(t.id);
+      return `<button class="gt${o ? " gt-o" : " gt-c"}" style="--c:${t.col}" ${t.attr}><i>${svgI(t.ic, 18)}</i><u>${o ? "FFU original" : "Rebuilt classic"}</u><b>${t.label}</b><small>${t.sub}</small></button>`; }).join("")}</section>`;
+  }; }
+
+/* ---------- mission feed (Dec 10): one transmission at a time instead of a scrolling marquee ----------
+   Each item writes itself in behind a scan caret, holds, then lifts away; a hairline under it fills while it holds.
+   Hover or focus holds it. Tap goes where it says. */
+const HF = { i:0, t:0, node:null, hold:4600,
+  boot(){ const el = $("hfeed"); if(!el || el._hf) return; el._hf = 1;
+    new MutationObserver(() => this.sync()).observe(el, {childList:true});
+    el.addEventListener("pointerenter", () => el.classList.add("hold")); el.addEventListener("pointerleave", () => el.classList.remove("hold"));
+    el.addEventListener("focusin", () => el.classList.add("hold")); el.addEventListener("focusout", () => el.classList.remove("hold"));
+    this.sync(); },
+  items(){ const t = this.node; return t ? [...t.querySelectorAll(":scope > button")] : []; },
+  sync(){ const el = $("hfeed"), t = el && el.querySelector(".hft"); if(!t || t === this.node) return;
+    this.node = t; el.classList.add("hfx");
+    if(!el.querySelector(".hfsig")) el.insertAdjacentHTML("afterbegin", `<span class="hfsig" aria-hidden="true"><i></i>Live</span>`);
+    if(!el.querySelector(".hfn")) el.insertAdjacentHTML("beforeend", `<span class="hfn" aria-hidden="true"></span><i class="hfbar" aria-hidden="true"></i>`);
+    this.i = this.i % Math.max(1, this.items().length); this.show(false); },
+  show(adv){ const el = $("hfeed"), bs = this.items(); if(!el || !bs.length) return;
+    clearTimeout(this.t);
+    if(adv){ if(el.classList.contains("hold") || document.hidden){ this.t = setTimeout(() => this.show(true), 800); return; }
+      const cur = bs[this.i % bs.length]; if(cur){ cur.classList.remove("on"); cur.classList.add("off"); setTimeout(() => cur.classList.remove("off"), 500); }
+      this.i = (this.i + 1) % bs.length; }
+    const b = bs[this.i % bs.length]; bs.forEach(x => { if(x !== b) x.classList.remove("on"); }); b.classList.remove("off"); void b.offsetWidth; b.classList.add("on");
+    const n = el.querySelector(".hfn"); if(n) n.textContent = `${String(this.i + 1).padStart(2, "0")}/${String(bs.length).padStart(2, "0")}`;
+    const bar = el.querySelector(".hfbar"); if(bar){ bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = ""; bar.style.setProperty("--hold", this.hold + "ms"); }
+    this.t = setTimeout(() => this.show(true), this.hold); }
+};
+{ const _r = render; render = function(){ const r = _r.apply(this, arguments); HF.boot(); HF.sync(); return r; }; }
+
+// first look at the hero: readout numbers count up as their lines draw in
+function heroCount(){ if(reduceMotion()) return;
+  document.querySelectorAll(".hh3.ohin .ohsat .ot b").forEach((b, k) => { const tn = b.lastChild; if(!tn || tn.nodeType !== 3 || !/^\d+$/.test(tn.data)) return;
+    const to = +tn.data, t0 = performance.now() + 600 + k * 80;
+    const step = now => { const q = Math.max(0, Math.min(1, (now - t0) / 900)), e = 1 - Math.pow(1 - q, 3); tn.data = String(Math.round(to * e)); if(q < 1) requestAnimationFrame(step); };
+    tn.data = "0"; requestAnimationFrame(step); }); }

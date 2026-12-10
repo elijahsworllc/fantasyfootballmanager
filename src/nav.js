@@ -26,7 +26,7 @@ const RAILX = {
   open: null, lastAct: null
 };
 // under the wordmark: whose universe this is and where the season stands
-function nvBrandLine(){ const n = (S.results || []).filter(r => r.roster).length;
+function nvBrandLine(){ let n = 0; try{ n = typeof lgRows === "function" ? lgRows().length : 0; }catch(_){ } if(!n) n = (S.results || []).filter(r => r.roster).length;   // the same count Your leagues shows (drafted leagues with a team)
   return [S.week ? `Week ${S.week}` : "", n ? `${n} league${n === 1 ? "" : "s"}` : "Fantasy Football Universe"].filter(Boolean).join(" · "); }
 const nvStageOf = id => WSTAGES.findIndex(s => s.tools.includes(id));
 function nvNow(){
@@ -59,7 +59,7 @@ ccRailHTML = function(){
   const defs = toolDefs(), act = ccActive(), v = currentView(), now = weekStage(), wide = RAILX.mode() === "wide";
   if(!RAILX.open) RAILX.open = new Set([now]);
   if(act !== RAILX.lastAct){ RAILX.lastAct = act; const k = nvStageOf(act); if(k >= 0) RAILX.open.add(k); }
-  let h = `<div class="nvtop"><button class="nvhome" data-go="home" aria-label="Home"${v === "home" ? ' aria-current="page"' : ""}><span class="nvmark">${FFU_MARK(28)}</span><span class="cl nvbrand"><b>FFU</b><small>${nvBrandLine()}</small></span></button>
+  let h = `<div class="nvtop"><button class="nvhome" data-go="home" aria-label="Home"${v === "home" ? ' aria-current="page"' : ""}><span class="nvmark">${FFU_MARK(28)}</span><span class="cl nvbrand"><b>FFU<u>Toolbar</u></b><small>${nvBrandLine()}</small></span></button>
     <button class="nvtog" data-railtog="1" aria-label="${wide ? "Collapse" : "Expand"} the menu" data-nvtip="${wide ? "Collapse" : "Expand"} menu|Shortcut: [">${svgI(wide ? "collapse" : "expand", 16)}</button></div>`;
   h += `<button class="nvjump" data-jump="1" aria-label="Jump to any tool, team or league (Command K)" data-nvtip="Jump to…|Any tool, team or league · ⌘K">${svgI("jump", 17)}<span class="cl">Jump to…</span><kbd class="cl">⌘K</kbd></button>`;
   h += `<button class="nvi nvh" style="--h:#46E6F5" data-go="home"${v === "home" ? ' aria-current="page"' : ""} data-nvtip="Home|Your week and your leagues">${svgI("home", 18)}<span class="cl">Home</span></button>`;

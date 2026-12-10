@@ -572,7 +572,7 @@ async function loadAll(week, opts={}){
     S.leagues = leagues;
     const proj = await projP; S.proj = {}; for(const e of proj) S.proj[e.player_id] = e;
     let done = 0;
-    const raw = await pool(leagues, 10, async (lg)=>{
+    const raw = await pool(leagues, 16, async (lg)=>{
       const [rosters, matchups] = await Promise.all([
         getJSON(`/v1/league/${lg.league_id}/rosters`),
         lg.status === "in_season" ? getJSON(`/v1/league/${lg.league_id}/matchups/${week}`).catch(()=>null) : Promise.resolve(null)
