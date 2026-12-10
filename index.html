@@ -2755,6 +2755,100 @@ body.cc .lgpanel::before,body.cc .lgpanel::after{display:none}
 .hh3 .ohsweep{-webkit-mask:radial-gradient(closest-side,transparent 90.5%,#000 91.5%,#000 98.5%,transparent 99.5%);mask:radial-gradient(closest-side,transparent 90.5%,#000 91.5%,#000 98.5%,transparent 99.5%);opacity:.55}
 @media (max-width:480px){.lglane{flex-direction:column;align-items:flex-start;gap:5px;padding-bottom:10px}.lglane span{font-size:8.5px;letter-spacing:.1em}}
 .lgbox{background:linear-gradient(90deg,rgba(4,6,18,.55),rgba(4,6,18,.22) 70%,transparent)}
+
+/* ---------- Dec 10: leagues right under the hero; tools split into FFU originals and rebuilt classics ---------- */
+body.cc .lgpanel{margin-top:6px}
+body.cc .gotools{margin-top:26px}
+.gotools .lab small{display:inline-flex;align-items:center;gap:6px}
+.gotools .lab small .gk{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:8px}
+.gotools .lab small .gk:first-child{margin-left:0}
+.gk.o{background:conic-gradient(#5CE1E6,#A08CFF,#FF8AD8,#5CE1E6);box-shadow:0 0 8px rgba(160,140,255,.8)}
+.gk.c{box-shadow:inset 0 0 0 1px rgba(200,210,255,.45)}
+body.cc .gt u{text-decoration:none;font:600 8.5px/1 var(--mono,inherit);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);margin-top:2px}
+/* the original: brand-spectrum orbit, bigger glyph, a soft halo, gradient tag */
+body.cc .gt-o i{width:62px;height:62px;margin-top:-4px;background:radial-gradient(circle,rgba(160,140,255,.28),transparent 68%);box-shadow:inset 0 0 0 1px rgba(200,190,255,.5)}
+body.cc .gt-o i::after{inset:-6px;border:0;background:radial-gradient(circle at 50% 0,#fff 0 2px,transparent 2.5px),conic-gradient(from 0deg,rgba(92,225,230,.9),rgba(160,140,255,.9),rgba(255,138,216,.8),rgba(92,225,230,.9));
+  -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 1.5px),#000 calc(100% - 1px));mask:radial-gradient(closest-side,transparent calc(100% - 1.5px),#000 calc(100% - 1px))}
+body.cc .gt-o i::before{content:"";position:absolute;inset:-6px;border-radius:50%;background:radial-gradient(circle at 50% 0,#fff 0 2.5px,transparent 3px);animation:gtOrbit 6s linear infinite}
+body.cc .gt-o u{background:linear-gradient(90deg,#5CE1E6,#A08CFF,#FF8AD8);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
+/* the classics: quiet hairline ring, no satellite */
+body.cc .gt-c i::after{animation:none;background:none;border-style:solid;border-color:rgba(200,210,255,.12)}
+@media (max-width:420px){.gotools .lab small{font-size:0}.gotools .lab small .gk{display:none}}
+@media (prefers-reduced-motion:reduce){body.cc .gt-o i::before{animation:none}}
+
+/* ---------- mission feed (Dec 10): a live transmission line, not a marquee ---------- */
+.hfeed.hfx{position:relative;display:flex;align-items:center;gap:12px;height:30px;padding:0 2px;border-radius:0;background:none;box-shadow:none;-webkit-mask:none;mask:none;overflow:visible}
+.hfeed.hfx::before{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,rgba(92,225,230,.35),rgba(160,175,255,.1) 60%,transparent)}
+.hfx .hfsig{flex:none;display:inline-flex;align-items:center;gap:7px;font:700 9px/1 var(--mono,inherit);letter-spacing:.22em;text-transform:uppercase;color:#5CE1E6}
+.hfx .hfsig i{position:relative;width:6px;height:6px;border-radius:50%;background:#5CE1E6;box-shadow:0 0 8px #5CE1E6}
+.hfx .hfsig i::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1px solid #5CE1E6;animation:hfPing 2s ease-out infinite}
+@keyframes hfPing{from{transform:scale(.4);opacity:.9}to{transform:scale(1.8);opacity:0}}
+.hfx .hft{position:relative;flex:1;min-width:0;width:auto;height:100%;display:block;animation:none!important;transform:none!important;overflow:hidden}
+.hfx .hft > span{display:none!important}
+.hfx .hft > button{position:absolute;left:0;top:0;bottom:0;max-width:100%;padding:0;opacity:0;pointer-events:none;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+.hfx .hft > button.on{opacity:1;pointer-events:auto;animation:hfIn .95s cubic-bezier(.16,1,.3,1) both}
+.hfx .hft > button.on::after{content:"";position:absolute;top:22%;bottom:22%;width:2px;border-radius:2px;background:#fff;box-shadow:0 0 10px #5CE1E6,0 0 3px #fff;animation:hfCaret .95s cubic-bezier(.16,1,.3,1) both}
+.hfx .hft > button.off{opacity:1;animation:hfOut .45s ease both}
+@keyframes hfIn{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes hfCaret{0%{left:0;opacity:1}85%{opacity:1}100%{left:calc(100% - 2px);opacity:0}}
+@keyframes hfOut{to{opacity:0;transform:translateY(-9px)}}
+.hfx .hfn{flex:none;font:600 9px/1 var(--mono,inherit);letter-spacing:.14em;color:var(--ink-3)}
+.hfx .hfbar{position:absolute;left:0;bottom:0;height:1px;width:100%;transform-origin:0 50%;background:linear-gradient(90deg,#5CE1E6,#A08CFF);box-shadow:0 0 6px rgba(92,225,230,.7);animation:hfProg var(--hold,4600ms) linear both}
+.hfeed.hold .hfbar{animation-play-state:paused}
+@keyframes hfProg{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.hfx .hft > button.on,.hfx .hft > button.on::after,.hfx .hfsig i::after,.hfx .hfbar{animation:none!important}}
+
+/* ---------- hero, first look (Dec 10): the ring sweeps on, ticks light, readouts draw out and count up ---------- */
+@property --oa{syntax:"<angle>";inherits:false;initial-value:360deg}
+.hh3 .ohstage{height:calc(var(--os) * .95)}
+.hh3.ohin .ohring{-webkit-mask:conic-gradient(#000 var(--oa),transparent 0);mask:conic-gradient(#000 var(--oa),transparent 0);animation:ohRingIn 1.5s cubic-bezier(.45,0,.2,1) .2s both}
+@keyframes ohRingIn{from{--oa:0deg;opacity:.3}to{--oa:360deg;opacity:1}}
+.hh3.ohin .ohsweep{animation:ohFade 1s ease 1.4s both,ohSweep 7s linear 1.4s infinite}
+.hh3.ohin .ohk{animation:ohFade .8s ease 1.5s both}
+.hh3.ohin .ohsat .nd{animation:ohPop .5s cubic-bezier(.3,1.6,.5,1) both,ohNode 2.4s ease-in-out 1.6s infinite;animation-delay:calc(.8s + var(--k,0) * .12s),1.6s}
+.hh3.ohin .ohsat .ld{animation:ohLine .3s ease-out both;animation-delay:calc(.95s + var(--k,0) * .12s)}
+.hh3.ohin .ohsat .lh{animation:ohLineH .45s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(1.15s + var(--k,0) * .12s)}
+.hh3.ohin .ohsat .ot{animation:ohText .7s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(1.25s + var(--k,0) * .12s)}
+.hh3 .ohsat.tr{--k:1}.hh3 .ohsat.bl{--k:2}.hh3 .ohsat.br{--k:3}
+@keyframes ohFade{from{opacity:0}}
+@keyframes ohPop{from{transform:scale(0);opacity:0}}
+@keyframes ohLine{from{width:0}}
+@keyframes ohLineH{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+.hh3.ohin .ohsat.tr .lh,.hh3.ohin .ohsat.br .lh{animation-name:ohLineHR}
+@keyframes ohLineHR{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes ohText{from{opacity:0;transform:translateY(var(--ty,6px))}}
+.hh3 .ohsat.tl,.hh3 .ohsat.tr{--ty:8px}.hh3 .ohsat.bl,.hh3 .ohsat.br{--ty:-8px}
+@media (prefers-reduced-motion:reduce){.hh3.ohin *{animation:none!important}.hh3.ohin .ohring{-webkit-mask:none;mask:none}}
+/* ---------- Arrival (Dec 10) ---------- */
+/* the jump: the flash becomes a blue-violet hyperspace punch instead of white */
+body.ffuwarp #flash{background:radial-gradient(circle at 50% 50%,rgba(210,230,255,.85),rgba(120,90,255,.55) 22%,rgba(60,196,214,.22) 48%,transparent 74%)}
+/* the panels: rail from the left, data column from the right, the middle rises from below with a scan edge */
+body.ffuintro #ccrail{animation:ffuL .95s cubic-bezier(.16,1,.3,1) .15s both}
+body.ffuintro #ccside{animation:ffuR .95s cubic-bezier(.16,1,.3,1) .15s both}
+body.ffuintro #main > *{--ii:6;animation:ffuUp .9s cubic-bezier(.16,1,.3,1) both!important;animation-delay:calc(.35s + var(--ii) * .09s)!important}
+body.ffuintro #main > :nth-child(1){--ii:0}body.ffuintro #main > :nth-child(2){--ii:1}body.ffuintro #main > :nth-child(3){--ii:2}body.ffuintro #main > :nth-child(4){--ii:3}body.ffuintro #main > :nth-child(5){--ii:4}body.ffuintro #main > :nth-child(6){--ii:5}
+body.ffuintro .top .askwrap,body.ffuintro .top .hfeed{animation:ffuUp .8s cubic-bezier(.16,1,.3,1) .3s both}
+body.ffuintro .top .toprow > :not(.mark){animation:ffuFade .6s ease .2s both}
+body.ffuintro .dock{animation:ffuDock .8s cubic-bezier(.16,1,.3,1) .5s both}
+@keyframes ffuL{from{transform:translateX(calc(-100% - 60px));opacity:0}to{transform:none;opacity:1}}
+@keyframes ffuR{from{transform:translateX(calc(100% + 60px));opacity:0}to{transform:none;opacity:1}}
+@keyframes ffuUp{0%{transform:translateY(90px);opacity:0;clip-path:inset(0 0 100% 0)}35%{opacity:1}100%{transform:none;opacity:1;clip-path:inset(0 0 -40px 0)}}
+@keyframes ffuFade{from{opacity:0}to{opacity:1}}
+@keyframes ffuDock{from{transform:translate(-50%,140%);opacity:0}to{transform:translateX(-50%);opacity:1}}
+/* the title lands last: drops in from above on two jets, flares, settles, the jets cut and a shock ring spreads */
+body.ffuintro #markBtn .holo{animation:ffuLand 1.25s cubic-bezier(.2,.9,.25,1) 1.15s both}
+@keyframes ffuLand{0%{transform:translateY(-150px) scale(.55);opacity:0}18%{opacity:1}62%{transform:translateY(5px) scale(1.02)}78%{transform:translateY(-2px) scale(1)}100%{transform:none;opacity:1}}
+.ffujets{position:absolute;left:0;right:0;top:100%;height:0;pointer-events:none}
+.ffujets > i:not(.ffushock){position:absolute;top:-6px;width:16px;height:46px;margin-left:-8px;border-radius:50% 50% 45% 45%/20% 20% 80% 80%;
+  background:linear-gradient(180deg,#fff 0%,#9FF3FF 18%,rgba(95,214,230,.75) 40%,rgba(123,92,255,.35) 70%,transparent);filter:blur(1.5px);transform-origin:50% 0;
+  animation:ffuJet .09s ease-in-out infinite alternate,ffuJetOut 1.3s ease 1.15s both}
+.ffujets > i:nth-child(1){left:22%}.ffujets > i:nth-child(2){left:78%;animation-delay:-.05s,1.15s}
+@keyframes ffuJet{from{transform:scaleY(.82) scaleX(1.05)}to{transform:scaleY(1.12) scaleX(.9)}}
+@keyframes ffuJetOut{0%{opacity:0}12%{opacity:1}55%{opacity:1;height:46px}75%{opacity:.6;height:18px}100%{opacity:0;height:0}}
+.ffushock{position:absolute;left:50%;top:2px;width:120%;height:2px;margin-left:-60%;border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(95,214,230,.8) 40%,transparent);
+  box-shadow:0 0 18px 4px rgba(95,214,230,.45);opacity:0;animation:ffuShock .9s ease-out 1.9s both}
+@keyframes ffuShock{0%{opacity:0;transform:scaleX(.15)}25%{opacity:1}100%{opacity:0;transform:scaleX(1.25)}}
+@media (prefers-reduced-motion:reduce){body.ffuintro *,.ffujets *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -12989,9 +13083,7 @@ let HP_LG = "";
     const L = HP_LG, i = L ? h.indexOf(L) : -1, at = h.indexOf("</h1></section>");
     if(i < 0 || at < 0 || i < at) return h;
     h = h.slice(0, i) + h.slice(i + L.length);
-    // with the ball hero, the go-to tools come first and your leagues follow them
-    const g = h.indexOf('<section class="gotools"', at), ge = g >= 0 ? h.indexOf("</section>", g) + 10 : -1;
-    if(ge > 9 && HERO.get() === "orb") return h.slice(0, ge) + L + h.slice(ge);
+    // your leagues sit right under the hero, in view on load; the go-to tools follow them (Dec 10)
     return h.slice(0, at + 15) + L + h.slice(at + 15);
   }; }
 
@@ -13046,7 +13138,8 @@ const HERO = { get(){ try{ const q = new URLSearchParams(location.search).get("h
     setTimeout(() => { try{ if(typeof orb2Build === "function" && ORB._ohs !== size){ ORB._ohs = size; ORB.P = orb2Build(size); } }catch(_){ } }, 0);   // particles sized for this ball, so it stays sharp
     const R = 46, C = 2 * Math.PI * R;
     const ticks = Array.from({length:72}, (_, i) => { const a = i * 5 * Math.PI / 180, big = i % 6 === 0, r1 = big ? 47.4 : 48.3, r2 = 49.5; return `<line x1="${(50 + r1 * Math.cos(a)).toFixed(2)}" y1="${(50 + r1 * Math.sin(a)).toFixed(2)}" x2="${(50 + r2 * Math.cos(a)).toFixed(2)}" y2="${(50 + r2 * Math.sin(a)).toFixed(2)}"${big ? ' class="b"' : ""}/>`; }).join("");
-    return `<section class="hhead hh3${c.fix ? " hot" : ""}" style="--os:${size}px">
+    const first = !HERO.shown; HERO.shown = true; if(first) setTimeout(heroCount, 60);
+    return `<section class="hhead hh3${c.fix ? " hot" : ""}${first ? " ohin" : ""}" style="--os:${size}px">
       <div class="ohstage">
         <div class="ohorb">${orbCanvas(size)}</div>
         <i class="ohsweep" aria-hidden="true"></i>
@@ -13060,6 +13153,70 @@ const HERO = { get(){ try{ const q = new URLSearchParams(location.search).get("h
       <h1 class="h1 ohbrand">Fantasy Football Universe</h1></section>`;
   }; }
 
+
+/* ---------- go-to tools (Dec 10): FFU originals stand apart from the classics FFU rebuilt ---------- */
+{ const ORIG = new Set(["optimizer"]);
+  const _gt = goTilesHTML; goTilesHTML = function(){
+    if(S.view !== "home") return _gt.apply(this, arguments);
+    return `<section class="gotools" aria-label="Your go-to tools"><div class="lab">Your go-to tools<small><i class="gk o"></i>FFU original<i class="gk c"></i>Rebuilt classic</small></div>${GOTOOLS.map(t => { const o = ORIG.has(t.id);
+      return `<button class="gt${o ? " gt-o" : " gt-c"}" style="--c:${t.col}" ${t.attr}><i>${svgI(t.ic, 18)}</i><u>${o ? "FFU original" : "Rebuilt classic"}</u><b>${t.label}</b><small>${t.sub}</small></button>`; }).join("")}</section>`;
+  }; }
+
+/* ---------- mission feed (Dec 10): one transmission at a time instead of a scrolling marquee ----------
+   Each item writes itself in behind a scan caret, holds, then lifts away; a hairline under it fills while it holds.
+   Hover or focus holds it. Tap goes where it says. */
+const HF = { i:0, t:0, node:null, hold:4600,
+  boot(){ const el = $("hfeed"); if(!el || el._hf) return; el._hf = 1;
+    new MutationObserver(() => this.sync()).observe(el, {childList:true});
+    el.addEventListener("pointerenter", () => el.classList.add("hold")); el.addEventListener("pointerleave", () => el.classList.remove("hold"));
+    el.addEventListener("focusin", () => el.classList.add("hold")); el.addEventListener("focusout", () => el.classList.remove("hold"));
+    this.sync(); },
+  items(){ const t = this.node; return t ? [...t.querySelectorAll(":scope > button")] : []; },
+  sync(){ const el = $("hfeed"), t = el && el.querySelector(".hft"); if(!t || t === this.node) return;
+    this.node = t; el.classList.add("hfx");
+    if(!el.querySelector(".hfsig")) el.insertAdjacentHTML("afterbegin", `<span class="hfsig" aria-hidden="true"><i></i>Live</span>`);
+    if(!el.querySelector(".hfn")) el.insertAdjacentHTML("beforeend", `<span class="hfn" aria-hidden="true"></span><i class="hfbar" aria-hidden="true"></i>`);
+    this.i = this.i % Math.max(1, this.items().length); this.show(false); },
+  show(adv){ const el = $("hfeed"), bs = this.items(); if(!el || !bs.length) return;
+    clearTimeout(this.t);
+    if(adv){ if(el.classList.contains("hold") || document.hidden){ this.t = setTimeout(() => this.show(true), 800); return; }
+      const cur = bs[this.i % bs.length]; if(cur){ cur.classList.remove("on"); cur.classList.add("off"); setTimeout(() => cur.classList.remove("off"), 500); }
+      this.i = (this.i + 1) % bs.length; }
+    const b = bs[this.i % bs.length]; bs.forEach(x => { if(x !== b) x.classList.remove("on"); }); b.classList.remove("off"); void b.offsetWidth; b.classList.add("on");
+    const n = el.querySelector(".hfn"); if(n) n.textContent = `${String(this.i + 1).padStart(2, "0")}/${String(bs.length).padStart(2, "0")}`;
+    const bar = el.querySelector(".hfbar"); if(bar){ bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = ""; bar.style.setProperty("--hold", this.hold + "ms"); }
+    this.t = setTimeout(() => this.show(true), this.hold); }
+};
+{ const _r = render; render = function(){ const r = _r.apply(this, arguments); HF.boot(); HF.sync(); return r; }; }
+
+// first look at the hero: readout numbers count up as their lines draw in
+function heroCount(){ if(reduceMotion()) return;
+  document.querySelectorAll(".hh3.ohin .ohsat .ot b").forEach((b, k) => { const tn = b.lastChild; if(!tn || tn.nodeType !== 3 || !/^\d+$/.test(tn.data)) return;
+    const to = +tn.data, t0 = performance.now() + 900 + k * 120;
+    const step = now => { const q = Math.max(0, Math.min(1, (now - t0) / 900)), e = 1 - Math.pow(1 - q, 3); tn.data = String(Math.round(to * e)); if(q < 1) requestAnimationFrame(step); };
+    tn.data = "0"; requestAnimationFrame(step); }); }
+
+/* ---------- Arrival (Dec 10): login → warp jump → drift → the command center assembles → the title lands ----------
+   Runs once after Launch. The warp and the drift come from the launch (warpIn) and the loading starfield; this adds
+   the entrance: side panels glide in from opposite sides, the middle rises into place, then the title touches down
+   on jet boosters. ?intro=off turns it off on this device, ?intro=on brings it back. */
+const INTRO = {
+  on(){ try{ const q = new URLSearchParams(location.search).get("intro"); if(q) store.set("introFx", q); }catch(_){ } return store.get("introFx", "on") !== "off" && !reduceMotion(); },
+  pending: false, t: 0,
+  play(){
+    this.pending = false; const b = document.body; clearTimeout(this.t);
+    b.classList.remove("ffuintro"); void b.offsetWidth;
+    const holo = document.querySelector("#markBtn .holo");
+    if(holo && !holo.querySelector(".ffujets")) holo.insertAdjacentHTML("beforeend", `<i class="ffujets" aria-hidden="true"><i></i><i></i><i class="ffushock"></i></i>`);
+    b.classList.add("ffuintro");
+    SPACE.warpTarget = .5; setTimeout(() => { if(!S.warping) SPACE.warpTarget = 0; }, 420);   // the last of the jump, easing to a drift
+    this.t = setTimeout(() => { b.classList.remove("ffuintro", "ffuwarp"); document.querySelectorAll(".ffujets").forEach(j => j.remove()); }, 3600);
+  }
+};
+{ const _w = warpIn; warpIn = function(){ INTRO.pending = INTRO.on(); if(INTRO.pending) document.body.classList.add("ffuwarp"); return _w.apply(this, arguments); }; }
+{ const _r = render; render = function(){ const r = _r.apply(this, arguments);
+    if(INTRO.pending && !S.warping && S.view === "home" && S.results.length) requestAnimationFrame(() => INTRO.play());
+    return r; }; }
 
 SPACE.init();
 ORB.init();
