@@ -2871,6 +2871,43 @@ body.cc .gt-c i::after{animation:none;background:none;border-style:solid;border-
 .nvhome .nvbrand b u{text-decoration:none;font:700 10.5px/1 var(--mono,inherit);letter-spacing:.32em;text-transform:uppercase;-webkit-text-fill-color:#D3DAEA;color:#D3DAEA}
 .nvhome .nvbrand small{display:flex;align-items:center;gap:6px;font:600 10px/1 var(--mono,inherit);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
 .nvhome .nvbrand small::before{content:"";width:5px;height:5px;border-radius:50%;background:#4BE3A0;box-shadow:0 0 6px #4BE3A0}
+
+/* ---------- calm pace (Dec 10 evening): the hero drifts, details move rarely and slowly ---------- */
+.hh3 .ohsweep{animation-duration:28s;opacity:.32}
+.hh3.ohin .ohsweep{animation:ohFade .8s ease .9s both,ohSweep 28s linear .9s infinite}
+.hh3 .ohsat .nd::after{animation-duration:6s}
+.hh3 .ohsat.tr .nd::after{animation-delay:-1.5s}.hh3 .ohsat.bl .nd::after{animation-delay:-3s}.hh3 .ohsat.br .nd::after{animation-delay:-4.5s}
+/* a light runs along each leader line now and then, not constantly */
+.hh3 .ohsat .lh::after{animation:ohRun3 11s cubic-bezier(.45,0,.55,1) infinite}
+.hh3 .ohsat.tr .lh::after{animation-delay:-2.7s}.hh3 .ohsat.bl .lh::after{animation-delay:-5.5s}.hh3 .ohsat.br .lh::after{animation-delay:-8.2s}
+@keyframes ohRun3{0%{transform:translateX(-14px);opacity:0}2%{opacity:1}16%{transform:translateX(var(--hl,56px));opacity:1}17%,100%{transform:translateX(var(--hl,56px));opacity:0}}
+body.cc .gt i::after{animation-duration:34s}
+body.cc .gt:nth-child(3) i::after{animation-duration:46s}
+body.cc .gt:nth-child(4) i::after{animation-duration:58s}
+body.cc .gt-o i::before{animation-duration:24s}
+.hfx .hfsig i::after,.slsig.on i{animation-duration:3.2s}
+
+/* ---------- scrolling (Dec 10 evening): the header never changes height while you scroll, so the page can't jump ---------- */
+.top.tuck .hfeed,.top.tuck .hfeed.slx,.top.tuck .gorow{height:revert-layer;opacity:1;pointer-events:auto;margin-top:0}
+.top.tuck .hfeed.slx{height:46px}
+@media (max-width:699px){
+  /* live blur behind every panel is the costliest thing a phone does while scrolling over a moving sky: panels go solid glass */
+  .glass,body.cc .glass,.slbox,.top .askbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .glass,body.cc .glass{background:linear-gradient(165deg,rgba(22,26,52,.92),rgba(10,12,28,.94))}
+}
+
+/* loaders without numbers (Dec 10): an orbit glyph + a thin trace instead of "Simulating seasons 63%" */
+.lgstatus{position:relative;padding-bottom:5px;letter-spacing:.02em}
+.lgstatus::after{content:"";position:absolute;left:20px;right:0;bottom:0;height:1px;background:linear-gradient(90deg,rgba(92,225,230,.75),rgba(92,225,230,.15)) left/calc(var(--p,0)*100%) 100% no-repeat,rgba(255,255,255,.07);transition:background-size .9s cubic-bezier(.2,.7,.2,1)}
+.lgspin{position:relative;width:13px;height:13px;border:1px solid rgba(92,225,230,.35);border-top-color:rgba(92,225,230,.35);animation:lgorb 2.6s linear infinite;margin-right:4px}
+.lgspin::before{content:"";position:absolute;top:-3px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#5FE3FF;box-shadow:0 0 6px #5FE3FF}
+.lgspin::after{content:"";position:absolute;inset:4px;border-radius:50%;background:rgba(92,225,230,.5)}
+@keyframes lgorb{to{transform:rotate(360deg)}}
+.statusline .sltxt{background:linear-gradient(90deg,var(--ink-2) 0 40%,#E8FBFF 50%,var(--ink-2) 60% 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:slShim 3.6s ease-in-out infinite}
+@keyframes slShim{from{background-position:100% 0}to{background-position:0 0}}
+.statusline .bar i{position:relative;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.statusline .bar i::after{content:"";position:absolute;right:-1px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#E8FBFF;box-shadow:0 0 8px #5FE3FF,0 0 2px #fff}
+@media (prefers-reduced-motion:reduce){.lgspin{animation-duration:8s}.statusline .sltxt{animation:none;color:var(--ink-2);background:none}}
 /* ---------- Arrival (Dec 10) ----------
    Compositor-only motion (transform and opacity), so it stays smooth on phones: no clip-path, no blur, no masks. */
 body.ffuwarp #flash{background:radial-gradient(circle at 50% 50%,rgba(210,230,255,.85),rgba(120,90,255,.55) 22%,rgba(60,196,214,.22) 48%,transparent 74%)}
@@ -2901,6 +2938,18 @@ body.ffuintro #markBtn .holo{animation:ffuLand 1s cubic-bezier(.2,.9,.25,1) .55s
   box-shadow:0 0 18px 4px rgba(95,214,230,.45);opacity:0;animation:ffuShock .8s ease-out 1.15s both}
 @keyframes ffuShock{0%{opacity:0;transform:scaleX(.15)}25%{opacity:1}100%{opacity:0;transform:scaleX(1.25)}}
 @media (prefers-reduced-motion:reduce){body.ffuintro *,.ffujets *{animation:none!important}}
+/* ---------- the flight is the focus (Dec 10 evening) ---------- */
+.connect.scan.cine{min-height:calc(100svh - 40px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:0}
+.cineorb{position:relative;width:var(--cs);height:var(--cs)}
+.cineorb canvas{display:block}
+.cinering{position:absolute;left:50%;top:47%;width:86%;height:86%;transform:translate(-50%,-50%) rotate(-90deg);pointer-events:none}
+.cinering circle{fill:none;stroke-width:.5}
+.cinering .bg{stroke:rgba(160,175,255,.12)}
+.cinering .fg{stroke:#5CE1E6;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;filter:drop-shadow(0 0 1.2px #5CE1E6);transition:stroke-dashoffset .9s cubic-bezier(.16,1,.3,1)}
+.cinecap{margin:0;font:600 10.5px/1 var(--mono,inherit);letter-spacing:.32em;text-transform:uppercase;color:#C9D2E6;text-shadow:0 1px 2px rgba(2,3,10,.9)}
+.cinecap.in{animation:cineCap .9s ease both}
+@keyframes cineCap{from{opacity:0;letter-spacing:.5em}to{opacity:1;letter-spacing:.32em}}
+@media (prefers-reduced-motion:reduce){.cinecap.in{animation:none}.cinering .fg{transition:none}}
 /* ---------- Fantasy news (Dec 10) ---------- */
 .ffnews .plcd{display:inline-flex;align-items:center;gap:6px;font:600 9.5px/1 var(--mono,inherit);letter-spacing:.16em;text-transform:uppercase}
 .nwlive{width:6px;height:6px;border-radius:50%;background:#FF5C7A;box-shadow:0 0 8px #FF5C7A}
@@ -5259,9 +5308,9 @@ function renderStatus(){
   const el = $("statusline"); if(!el) return;
   let s = "";
   if(S.refreshing) s = `<span class="livedot" style="background:var(--cyan)"></span>Refreshing from Sleeper…`;
-  else if(S.bpLoading) s = `<span>Scoring every team… ${Math.round((S.bpProgress||0)*100)}%</span><div class="bar"><i style="width:${(S.bpProgress||0)*100}%"></i></div>`;
-  else if(S.dirLoading) s = `<span>${esc(S.dirPhase || "Simulating")}… ${/^(Loading|Simulating)/.test(S.dirPhase||"") ? Math.round((S.dirProgress||0)*100) + "%" : ""}</span><div class="bar"><i style="width:${(S.dirProgress||0)*100}%"></i></div>`;
-  else if(S.wvLoading) s = `<span>Reading this season's waiver claims… ${Math.round((S.txProgress||0)*100)}%</span><div class="bar"><i style="width:${(S.txProgress||0)*100}%"></i></div>`;
+  else if(S.bpLoading) s = `<span class="sltxt">Scoring every team</span><div class="bar"><i style="width:${(S.bpProgress||0)*100}%"></i></div>`;
+  else if(S.dirLoading) s = `<span class="sltxt">${esc((S.dirPhase || "Simulating").replace(/[….\s]+$/,""))}</span><div class="bar"><i style="width:${(S.dirProgress||0)*100}%"></i></div>`;
+  else if(S.wvLoading) s = `<span class="sltxt">Reading this season's waiver claims</span><div class="bar"><i style="width:${(S.txProgress||0)*100}%"></i></div>`;
   else if(S.fromCache && S.loadedAt) s = `<span>Saved data from ${S.loadedAt.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}</span>`;
   el.innerHTML = s;
 }
@@ -5510,7 +5559,8 @@ const TAP_SEL = "button, a, summary, [data-go]";
 let press = null;
 document.addEventListener("pointerdown", e=>{
   const el = e.target.closest(TAP_SEL); if(!el || el.disabled || e.button > 0) return;
-  press = {el, x:e.clientX, y:e.clientY, anim: reduceMotion() ? null : el.animate([{transform:"scale(1)"},{transform:"scale(.955)"}], {duration:140, easing:"ease-out", fill:"forwards"})};
+  const big = el.offsetWidth > 240 || el.offsetHeight > 120;   // wide rows and panels dip less than buttons
+  press = {el, big, x:e.clientX, y:e.clientY, anim: reduceMotion() ? null : el.animate([{transform:"scale(1)"},{transform:`scale(${big ? .985 : .955})`}], {duration:120, easing:"cubic-bezier(.2,.8,.2,1)", fill:"forwards"})};
 }, {passive:true});
 document.addEventListener("pointerup", e=>{
   const p = press; press = null; if(!p) return;
@@ -5518,7 +5568,7 @@ document.addEventListener("pointerup", e=>{
   if(Math.hypot(e.clientX - p.x, e.clientY - p.y) > 12) return;   // a scroll, not a tap
   haptic();
   if(reduceMotion()) return;
-  p.el.animate([{transform:"scale(.955)"},{transform:"scale(1.035)", offset:.45},{transform:"scale(1)"}], {duration:460, easing:"cubic-bezier(.22,1,.36,1)"});
+  p.el.animate(p.big ? [{transform:"scale(.985)"},{transform:"scale(1.004)", offset:.5},{transform:"scale(1)"}] : [{transform:"scale(.955)"},{transform:"scale(1.03)", offset:.45},{transform:"scale(1)"}], {duration:p.big ? 360 : 440, easing:"cubic-bezier(.22,1,.36,1)"});
   const r = p.el.getBoundingClientRect(); if(!r.width) return;
   const d = document.createElement("div"); d.className = "tapring";
   Object.assign(d.style, {left:r.left+"px", top:r.top+"px", width:r.width+"px", height:r.height+"px", borderRadius:getComputedStyle(p.el).borderRadius});
@@ -7095,10 +7145,17 @@ document.addEventListener("keydown", e=>{
     const n = Math.min(5, S.dropIntents.length); S.dropSel = ((S.dropSel||0) + (e.key === "ArrowDown" ? 1 : -1) + n) % n; updateDrop(); }
 });
 { const d = $("askdrop"); if(d){ d.addEventListener("mousedown", e=>e.preventDefault()); d.addEventListener("pointerdown", e=>{ if(e.pointerType === "mouse") e.preventDefault(); }); } }
-let lastY = 0;
-window.addEventListener("scroll", ()=>{ const y = window.scrollY, top = $("top"); if(!top) return;
-  if(document.activeElement !== $("askq")){ if(y > 140 && y > lastY + 6) top.classList.add("tuck"); else if(y < lastY - 6 || y < 140) top.classList.remove("tuck"); }
-  lastY = y; }, {passive:true});
+// tuck the header on a deliberate scroll down, bring it back on a deliberate scroll up (28px of travel in one direction),
+// read once per frame, so small wobbles and momentum flicks don't make it flap
+let lastY = 0, tkAnchor = 0, tkDir = 0, tkRaf = 0;
+window.addEventListener("scroll", ()=>{ if(tkRaf) return; tkRaf = requestAnimationFrame(()=>{ tkRaf = 0;
+  const y = window.scrollY, top = $("top"); if(!top){ lastY = y; return; }
+  const dir = Math.sign(y - lastY); if(dir && dir !== tkDir){ tkDir = dir; tkAnchor = lastY; }
+  if(document.activeElement !== $("askq")){
+    if(y < 140) top.classList.remove("tuck");
+    else if(tkDir > 0 && y - tkAnchor > 28) top.classList.add("tuck");
+    else if(tkDir < 0 && tkAnchor - y > 28) top.classList.remove("tuck"); }
+  lastY = y; }); }, {passive:true});
 
 /* ---------- phone back gesture walks back through screens ---------- */
 try{ history.replaceState({cc:1, v:"home"}, ""); }catch(_){}
@@ -11555,12 +11612,16 @@ function lgDetailHTML(R, P, dec, cat){
 }
 
 // one overall number across the direction build's phases (schedules, then the season sims), kept live by renderStatus
-function lgSimText(){
+function lgSimFrac(){
   const ph = S.dirPhase || "", p = S.dirProgress || 0;
-  const all = /^Building/.test(ph) ? (S.bpProgress || 0)*.4 : /^Reading/.test(ph) ? .4 : /^Loading every/.test(ph) ? .4 + p*.3 : /^Simulating/.test(ph) ? .7 + p*.3 : 0;
-  return `Simulating seasons ${Math.round(all*100)}%${/^Reading/.test(ph) ? " · reading trades" : ""}`;
+  return /^Building/.test(ph) ? (S.bpProgress || 0)*.4 : /^Reading/.test(ph) ? .4 : /^Loading every/.test(ph) ? .4 + p*.3 : /^Simulating/.test(ph) ? .7 + p*.3 : 0;
 }
-{ const _rs = renderStatus; renderStatus = function(){ _rs.apply(this, arguments); const el = $("lgstatus"); if(el && S.dirLoading){ const t = lgSimText(); if(el.lastChild && el.lastChild.nodeType === 3){ if(el.lastChild.nodeValue !== t) el.lastChild.nodeValue = t; } } }; }
+// words, not a percent: the orbit glyph and the thin trace under the words carry the progress
+function lgSimText(){
+  const ph = S.dirPhase || "";
+  return /^Building/.test(ph) ? "Scoring every roster" : /^Reading/.test(ph) ? "Reading league trades" : /^Loading every/.test(ph) ? "Plotting schedules" : "Running season sims";
+}
+{ const _rs = renderStatus; renderStatus = function(){ _rs.apply(this, arguments); const el = $("lgstatus"); if(el && S.dirLoading){ const t = lgSimText(); el.style.setProperty("--p", lgSimFrac().toFixed(3)); if(el.lastChild && el.lastChild.nodeType === 3){ if(el.lastChild.nodeValue !== t) el.lastChild.nodeValue = t; } } }; }
 
 // the side menu counts every league; pre-draft ones have no team to plan yet, so say why the numbers differ
 const lgPreDraft = () => (S.results || []).filter(r => r.roster && r.league && r.league.status === "pre_draft").length;
@@ -11576,7 +11637,7 @@ function leaguesHTML(){
   if(!test[LGP.filt] || (LGP.filt !== "all" && !n[LGP.filt]) || (n.pending && ["contend", "middle", "rebuild"].includes(LGP.filt))) LGP.filt = "all";
   const rows = lgSortRows(all.filter(test[LGP.filt]), s);
   const laneK = k => k === "contend" || k === "middle" || k === "rebuild", wait = n.pending > 0;
-  const status = S.dirLoading || n.pending ? `<span class="lgstatus" id="lgstatus"><i class="lgspin" aria-hidden="true"></i>${lgSimText()}</span>`
+  const status = S.dirLoading || n.pending ? `<span class="lgstatus" id="lgstatus" style="--p:${lgSimFrac().toFixed(3)}"><i class="lgspin" aria-hidden="true"></i>${lgSimText()}</span>`
     : S.dir ? (() => { const busy = Object.values(S.dir.leagues).some(L => L.detailBusy); return busy ? `<span class="lgstatus"><i class="lgspin" aria-hidden="true"></i>Finding first moves</span>` : ""; })() : "";
   const more = rows.length > LG_ROWS;
   return `<section class="lgpanel glass" id="myleagues" aria-label="Your leagues">
@@ -12046,6 +12107,8 @@ const ORB2_FBPmk = (N, D) => { const P = [], B = .56, prof = u => B*Math.pow(Mat
   return P; };
 // small screens get a few big dots; icons and other big renders get many fine ones
 const ORB2_FBP = ORB2_FBPmk(190, 1), ORB2_FBPD = ORB2_FBPmk(1300, 3);
+// pace: ORB2_CALM scales time for the big ball, ORB2_SPIN its turn; orb2Kep gives an orbit an eccentric pace (quick near one end, slow at the other)
+const ORB2_CALM = .42, ORB2_SPIN = .45, orb2Kep = (m, e) => m + e*Math.sin(m);
 function ffuMarkDraw(c, S, t, o){
   const cx = S/2, cy = S*(o.icon ? .5 : .5), r = S*(o.icon ? .25 : .31), tiny = S < 24, small = S < 40;
   c.clearRect(0, 0, S, S);
@@ -12119,13 +12182,14 @@ function orb2Frame(now){
   if(!W || !H) return;
   if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
   const ctx = cv.getContext("2d"), red = this.reduce, TAU = ORB2_TAU;
-  if(!red) this.t += dt;
+  // calm pace (Dec 10): the ball drifts; time runs at a fraction of real time, quickening only while it thinks or answers
+  if(!red) this.t += dt*(ORB2_CALM + (1 - ORB2_CALM)*Math.min(1, this.think + this.boost));
   const t = this.t, mode = this.mode, target = mode === "out" ? 0 : 1;
   if(red) this.raw = target; else this.raw += Math.sign(target - this.raw)*Math.min(Math.abs(target - this.raw), dt/(mode === "out" ? 1.1 : 1.5));
   const ph = mode === "out" ? this.raw : orb2Ease(this.raw); this.phase = ph;
   this.think += ((mode === "think" ? 1 : 0) - this.think)*Math.min(1, dt*3);
   this.pulse *= Math.pow(.03, dt);
-  if(!this.drag){ this.vel += (.0045*(1 + this.think*2 + this.boost*7 + (1 - ph)*3) - this.vel)*Math.min(1, dt*1.5); if(!red) this.rot += this.vel*dt*60; this.tilt += (-.28-this.tilt)*Math.min(1, dt*1.2); }
+  if(!this.drag){ this.vel += (.0045*ORB2_SPIN*(1 + this.think*2 + this.boost*7 + (1 - ph)*3) - this.vel)*Math.min(1, dt*1.5); if(!red) this.rot += this.vel*dt*60; this.tilt += (-.28-this.tilt)*Math.min(1, dt*1.2); }
   const th = this.think, cx = W/2, cy = H*.47, R = Math.min(W,H)*.235, sk = size < 200 ? .85 : 1;
   ctx.setTransform(1,0,0,1,0,0); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.clearRect(0,0,W,H);
   if(ph <= .001) return;
@@ -12176,8 +12240,8 @@ function orb2Frame(now){
     }
     else if(k === 0){ x = p.x*pr; y = p.y*pr; z = p.z*pr; }
     else if(k === 1){ const a = p.a0 + t*p.w*(1+th*2.5); x = Math.cos(a)*p.r0; z = Math.sin(a)*p.r0; y = p.y0 + Math.sin(t*.9+p.ph)*.06; }
-    else if(k === 2){ const a = p.a0 + t*.35*(1+th), rx = Math.cos(a)*p.r0, rz = Math.sin(a)*p.r0; x = rx; y = rz*s1; z = rz*c1; }
-    else if(k === 3){ const a = p.a0 - t*.2, rx = Math.cos(a)*p.r0, rz = Math.sin(a)*p.r0; x = rx*c2; y = rx*s2; z = rz; }
+    else if(k === 2){ const a = p.a0 + orb2Kep(t*.35*(1+th), .5), rx = Math.cos(a)*p.r0, rz = Math.sin(a)*p.r0; x = rx; y = rz*s1; z = rz*c1; }
+    else if(k === 3){ const a = p.a0 - orb2Kep(t*.2 + 1.3, .38), rx = Math.cos(a)*p.r0, rz = Math.sin(a)*p.r0; x = rx*c2; y = rx*s2; z = rz; }
     else if(k === 4){ x = p.x; y = p.y; z = p.z; }
     else { x = p.x; z = p.z; y = ((p.y0 + t*.05*p.tw) % 3.2) - 1.6; }
     if(e < 1){ const qq = (1-e)*2.2, cq = Math.cos(qq), sq = Math.sin(qq), scx = p.sx*cq - p.sz*sq, scz = p.sx*sq + p.sz*cq;
@@ -13360,6 +13424,19 @@ const INTRO = {
 // heavy work waits for the entrance to settle
 { const _lw = lgWork; lgWork = function(){ if(INTRO.later(lgWork)) return; return _lw.apply(this, arguments); }; }
 { const _lb = loadBlueprints; loadBlueprints = function(){ if(INTRO.busy()){ const a = arguments; INTRO.later(() => loadBlueprints.apply(this, a)); return Promise.resolve(); } return _lb.apply(this, arguments); }; }
+
+/* ---------- the flight is the focus (Dec 10 evening): no league counter while you travel ----------
+   The ball sits front and center on the warp; a thin ring around it fills as your leagues come in, and a quiet line under it
+   changes now and then. The count and the list of leagues are gone. */
+const CINE = {caps:["Plotting your course", "Aligning your orbits", "Reading the stars", "Locking on"], i:0, t:0};
+viewLoading = function(){
+  const size = Math.round(Math.min(400, innerWidth * .9, innerHeight * .52));
+  setTimeout(() => { try{ if(typeof orb2Build === "function" && ORB._ohs !== size){ ORB._ohs = size; ORB.P = orb2Build(size); } }catch(_){ } }, 0);
+  clearInterval(CINE.t); CINE.i = 0;
+  CINE.t = setInterval(() => { const c = $("cineCap"); if(!c){ clearInterval(CINE.t); return; } CINE.i = (CINE.i + 1) % CINE.caps.length; c.classList.remove("in"); void c.offsetWidth; c.textContent = CINE.caps[CINE.i]; c.classList.add("in"); }, 2200);
+  return `<section class="connect scan cine" aria-label="Loading your leagues"><div class="cineorb" style="--cs:${size}px">${orbCanvas(size)}<svg class="cinering" viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="47"/><circle class="fg" id="cineP" cx="50" cy="50" r="47" pathLength="100"/></svg></div><p class="cinecap in" id="cineCap" role="status">${CINE.caps[0]}</p></section>`;
+};
+{ const _rs = renderStatus; renderStatus = function(){ const r = _rs.apply(this, arguments); const p = $("cineP"); if(p) p.style.strokeDashoffset = String(100 - Math.round((S.progress || 0) * 100)); return r; }; }
 
 /* =====================================================================
    Fantasy news + the game slate (Dec 10, 2026)

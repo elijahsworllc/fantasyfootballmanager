@@ -637,9 +637,9 @@ function renderStatus(){
   const el = $("statusline"); if(!el) return;
   let s = "";
   if(S.refreshing) s = `<span class="livedot" style="background:var(--cyan)"></span>Refreshing from Sleeper…`;
-  else if(S.bpLoading) s = `<span>Scoring every team… ${Math.round((S.bpProgress||0)*100)}%</span><div class="bar"><i style="width:${(S.bpProgress||0)*100}%"></i></div>`;
-  else if(S.dirLoading) s = `<span>${esc(S.dirPhase || "Simulating")}… ${/^(Loading|Simulating)/.test(S.dirPhase||"") ? Math.round((S.dirProgress||0)*100) + "%" : ""}</span><div class="bar"><i style="width:${(S.dirProgress||0)*100}%"></i></div>`;
-  else if(S.wvLoading) s = `<span>Reading this season's waiver claims… ${Math.round((S.txProgress||0)*100)}%</span><div class="bar"><i style="width:${(S.txProgress||0)*100}%"></i></div>`;
+  else if(S.bpLoading) s = `<span class="sltxt">Scoring every team</span><div class="bar"><i style="width:${(S.bpProgress||0)*100}%"></i></div>`;
+  else if(S.dirLoading) s = `<span class="sltxt">${esc((S.dirPhase || "Simulating").replace(/[….\s]+$/,""))}</span><div class="bar"><i style="width:${(S.dirProgress||0)*100}%"></i></div>`;
+  else if(S.wvLoading) s = `<span class="sltxt">Reading this season's waiver claims</span><div class="bar"><i style="width:${(S.txProgress||0)*100}%"></i></div>`;
   else if(S.fromCache && S.loadedAt) s = `<span>Saved data from ${S.loadedAt.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}</span>`;
   el.innerHTML = s;
 }

@@ -570,10 +570,17 @@ document.addEventListener("keydown", e=>{
     const n = Math.min(5, S.dropIntents.length); S.dropSel = ((S.dropSel||0) + (e.key === "ArrowDown" ? 1 : -1) + n) % n; updateDrop(); }
 });
 { const d = $("askdrop"); if(d){ d.addEventListener("mousedown", e=>e.preventDefault()); d.addEventListener("pointerdown", e=>{ if(e.pointerType === "mouse") e.preventDefault(); }); } }
-let lastY = 0;
-window.addEventListener("scroll", ()=>{ const y = window.scrollY, top = $("top"); if(!top) return;
-  if(document.activeElement !== $("askq")){ if(y > 140 && y > lastY + 6) top.classList.add("tuck"); else if(y < lastY - 6 || y < 140) top.classList.remove("tuck"); }
-  lastY = y; }, {passive:true});
+// tuck the header on a deliberate scroll down, bring it back on a deliberate scroll up (28px of travel in one direction),
+// read once per frame, so small wobbles and momentum flicks don't make it flap
+let lastY = 0, tkAnchor = 0, tkDir = 0, tkRaf = 0;
+window.addEventListener("scroll", ()=>{ if(tkRaf) return; tkRaf = requestAnimationFrame(()=>{ tkRaf = 0;
+  const y = window.scrollY, top = $("top"); if(!top){ lastY = y; return; }
+  const dir = Math.sign(y - lastY); if(dir && dir !== tkDir){ tkDir = dir; tkAnchor = lastY; }
+  if(document.activeElement !== $("askq")){
+    if(y < 140) top.classList.remove("tuck");
+    else if(tkDir > 0 && y - tkAnchor > 28) top.classList.add("tuck");
+    else if(tkDir < 0 && tkAnchor - y > 28) top.classList.remove("tuck"); }
+  lastY = y; }); }, {passive:true});
 
 /* ---------- phone back gesture walks back through screens ---------- */
 try{ history.replaceState({cc:1, v:"home"}, ""); }catch(_){}
