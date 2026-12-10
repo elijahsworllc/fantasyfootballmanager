@@ -268,10 +268,10 @@ function leaguesHTML(){
     <div class="lghd"><div class="lgtt"><h2 class="h2 lgtitle">Your leagues</h2><span class="lgcount" title="${all.length} leagues with a team${lgPreDraft() ? `, plus ${lgPreDraft()} not drafted yet` : ""}"><b>${all.length}</b><small>league${all.length === 1 ? "" : "s"}</small></span>${status}</div></div>
     ${wait ? `<div class="lgbar lgwait" aria-hidden="true"><i></i></div>` : `<div class="lglanes" role="group" aria-label="Filter by lane">${["contend", "middle", "rebuild"].filter(k => n[k]).map(k => `<button class="lglane${LGP.filt === k ? " on" : ""}" data-lgf="${LGP.filt === k ? "all" : k}" style="--lc:${LANE[k].col};flex:${Math.max(n[k], all.length * .28)}" aria-pressed="${LGP.filt === k}" title="${LGP.filt === k ? "Show all leagues" : `Show only ${LANE[k].label.toLowerCase()}`}"><b>${n[k]}</b><span>${k === "contend" ? "Contending" : k === "middle" ? "Undecided" : "Rebuilding"}</span></button>`).join("")}</div>`}
     <div class="lgtools">${LGP.filt !== "all" ? `<button class="lgclear" data-lgf="all"><u>✕ Show all ${all.length}</u></button>` : `<span class="lghint">${wait ? "Lanes appear once every season is simulated" : "Tap a lane to filter"}</span>`}${n.issues ? `<button class="lgflag${LGP.filt === "issues" ? " on" : ""}" data-lgf="${LGP.filt === "issues" ? "all" : "issues"}" aria-pressed="${LGP.filt === "issues"}" title="Leagues with a lineup issue"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M5 3h2v18H5zM8 4h10l-2.5 4L18 12H8z"/></svg>${n.issues}<span class="lgfl"> to fix</span></button>` : ""}<span class="lgsort">${chipSelect("Sort", "lgsort", LG_SORTS, s)}</span></div>
-    <div class="lgbox${more ? " more" : ""}" id="lgbox" style="--rows:${LG_ROWS}" tabindex="0" aria-label="League list${more ? `, ${rows.length} leagues, scroll for more` : ""}">
+    <div class="lgbox${more ? " more" : ""}${more && LGP.all ? " all" : ""}" id="lgbox" style="--rows:${LG_ROWS}" tabindex="0" aria-label="League list${more ? `, ${rows.length} leagues, scroll for more` : ""}">
       ${rows.map(R => lgRowHTML(R, s)).join("") || `<div class="empty" style="margin:0">No leagues in this group.</div>`}
     </div>
-    ${more ? `<div class="lgfoot"><span>${rows.length} leagues · scroll inside the list for the rest</span></div>` : ""}
+    ${more ? `<button class="lgfoot" data-lgmore aria-expanded="${!!LGP.all}">${LGP.all ? "Show fewer" : `Show all ${rows.length}`}</button>` : ""}
   </section>`;
 }
 
@@ -280,6 +280,8 @@ document.addEventListener("click", e => {
   if(x){ const id = x.dataset.lgx; LGP.open.has(id) ? LGP.open.delete(id) : LGP.open.add(id); render(); if(LGP.open.has(id)) setTimeout(lgWork, 0); return; }
   const f = e.target.closest("[data-lgf]");
   if(f){ LGP.filt = f.dataset.lgf; render(); const b = $("lgbox"); if(b) b.scrollTop = 0; return; }
+  const m = e.target.closest("[data-lgmore]");
+  if(m){ LGP.all = !LGP.all; render(); if(!LGP.all){ const p = $("myleagues"); if(p) p.scrollIntoView({block:"start", behavior:"smooth"}); } return; }
   const s = e.target.closest("[data-lgsort]");
   if(s){ store.set("lgSort", s.dataset.lgsort); render(); const b = $("lgbox"); if(b) b.scrollTop = 0; return; }
 });

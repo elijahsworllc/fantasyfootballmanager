@@ -111,3 +111,196 @@ body.cc .hh2 .h1{grid-area:t;margin:0;font-size:clamp(21px,5.4vw,28px);line-heig
 .lgrow.open .lgchev{transform:rotate(45deg)}
 .lgrow.al-crit .lgdot{background:var(--lc)}
 @media (max-width:600px){.lghead{grid-template-columns:3px minmax(0,1fr) auto 10px;gap:10px;padding:9px 12px 9px 0}.lgbox{max-height:min(calc(var(--rows,10) * 60px),62vh)}}
+
+/* Jump Deck rail, condensed (Dec 8): narrower, tighter rows */
+@media (min-width:1100px){
+  body.cc.cc-ready.rail-wide{--nvL:280px}
+  body.cc.cc-ready.rail-wide .ccrail{width:256px;padding:10px 8px}
+  body.cc.cc-ready.rail-wide .ccrail .nvi,body.cc.cc-ready.rail-wide .ccrail .cci{min-height:34px;padding-top:6px;padding-bottom:6px;font-size:13.5px}
+  .jdt{min-height:38px;gap:8px;padding:3px 26px 3px 6px}
+  .jdmono{width:26px;height:26px;border-radius:8px;font-size:10.5px}
+  .jddots{width:26px;height:26px}
+  .jdn{font-size:13px}.jdinfo small{font-size:10.5px}
+  .jdmore{min-height:34px}
+  body.cc.cc-ready .ccrail .ccg,.ccrail .nvgl{margin-top:8px}
+  body.cc.cc-ready.rail-wide .ccrail .nvg.open .nvgl,body.cc.cc-ready.rail-wide .ccrail .jdgrid{grid-template-columns:1fr;gap:0}
+  body.cc.cc-ready.rail-wide .ccrail .nvgl .nvi,body.cc.cc-ready.rail-wide .ccrail .jdgrid .nvi{min-height:30px;padding:4px 8px 4px 14px;gap:9px;font-size:13px}
+  body.rail-wide .ccrail .nvgl .nvi .cl,.jdgrid .nvi .cl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.rail-wide .ccrail .nvgl .nvi svg,.jdgrid .nvi svg{width:14px;height:14px}
+}
+
+/* orb hero concept */
+.hh3{display:flex;flex-direction:column;align-items:center;margin:-6px 0 6px;position:relative}
+.hh3 .ohstage{position:relative;width:min(100%,640px);height:var(--os);display:grid;place-items:center}
+.hh3 .ohorb{position:relative;z-index:1;width:var(--os);height:var(--os)}
+.hh3 .ohorb::before{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,rgba(123,92,255,.28),rgba(60,196,214,.08) 55%,transparent 70%);filter:blur(10px);z-index:-1;animation:ohbreath 5s ease-in-out infinite}
+@keyframes ohbreath{50%{transform:scale(1.08);opacity:.75}}
+.hh3 .ohring{position:absolute;width:calc(var(--os) * .80);height:calc(var(--os) * .80);transform:rotate(-90deg);pointer-events:none;z-index:2;opacity:.9}
+.hh3 .ohring circle{fill:none;stroke-width:.9;stroke-linecap:round}
+.hh3 .ohring .bg{stroke:rgba(160,175,255,.10)}
+.hh3 .ohring .ok{stroke:#4BE3A0;filter:drop-shadow(0 0 1.5px #4BE3A0)}
+.hh3 .ohring .bad{stroke:#FF5C7A;filter:drop-shadow(0 0 1.5px #FF5C7A);opacity:.85}
+.ohsat{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 11px;border-radius:12px;cursor:pointer;color:#fff;
+  background:linear-gradient(135deg,rgba(14,18,40,.78),rgba(8,10,26,.6));border:1px solid color-mix(in srgb,var(--sc) 45%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 18px -6px var(--sc);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:ohfloat 6s ease-in-out infinite}
+.ohsat b{font:700 18px/1 var(--display,inherit);color:var(--sc);text-shadow:0 0 12px color-mix(in srgb,var(--sc) 60%,transparent)}
+.ohsat span{font:600 9.5px/1.1 var(--mono,inherit);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
+.ohsat::after{content:"";position:absolute;width:26px;height:1px;background:linear-gradient(90deg,var(--sc),transparent);top:50%;opacity:.6}
+.ohsat.tl{left:2%;top:14%}.ohsat.tr{right:2%;top:14%;align-items:flex-end;animation-delay:-1.5s}
+.ohsat.bl{left:2%;bottom:16%;animation-delay:-3s}.ohsat.br{right:2%;bottom:16%;align-items:flex-end;animation-delay:-4.5s}
+.ohsat.tl::after,.ohsat.bl::after{left:100%}.ohsat.tr::after,.ohsat.br::after{right:100%;transform:scaleX(-1)}
+@keyframes ohfloat{50%{transform:translateY(-4px)}}
+.hh3 .ohcap{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:-18px;z-index:3}
+.hh3 .ohcap small{font:600 10.5px/1.2 var(--mono,inherit);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+body.cc .hh3 .h1{order:-1;margin:-6px 0 6px;font-size:clamp(24px,6vw,32px);text-align:center;z-index:3;text-shadow:0 2px 20px rgba(0,0,0,.6)}
+.hh3 .h1{order:2}
+.hh3{display:grid;justify-items:center;grid-template-columns:100%}
+.hh3 .ohstage{grid-row:1}.hh3 .h1{grid-row:2}.hh3 .ohcap{grid-row:3;margin-top:0}
+.hh3 .hh-go{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:14px;border:0;cursor:pointer;font-weight:700;font-size:14px;color:#1A0610;background:linear-gradient(135deg,#FF8DA3,#FF5C7A);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 20px -6px rgba(255,92,122,.6)}
+@media (max-width:480px){.ohsat{padding:6px 8px}.ohsat b{font-size:15px}.ohsat span{font-size:8.5px}.ohsat::after{display:none}.ohsat.tl,.ohsat.tr{top:6%}.ohsat.bl,.ohsat.br{bottom:8%}}
+@media (prefers-reduced-motion:reduce){.ohsat,.hh3 .ohorb::before{animation:none}}
+
+
+/* orb hero, step 1 refinements (Dec 10): a touch bigger, centered, readouts with a small icon and gauge */
+.hh3{margin:-14px 0 4px}
+.ohsat{padding:7px 11px 9px;overflow:hidden}
+.ohsat b{display:inline-flex;align-items:center;gap:6px}
+.ohsat b i{display:grid;place-items:center;width:18px;height:18px;border-radius:6px;background:color-mix(in srgb,var(--sc) 18%,transparent);color:var(--sc);font-style:normal}
+.ohsat em{position:absolute;left:11px;right:11px;bottom:4px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--sc) var(--p),rgba(255,255,255,.08) var(--p));opacity:.75}
+.ohsat.tl,.ohsat.tr{top:9%}.ohsat.bl,.ohsat.br{bottom:11%}
+@media (max-width:480px){.ohsat{padding:5px 8px 8px}.ohsat b i{width:15px;height:15px}.ohsat b i svg{width:9px;height:9px}.ohsat em{left:8px;right:8px;bottom:3px}.ohsat.tl,.ohsat.tr{top:3%}.ohsat.bl,.ohsat.br{bottom:5%}}
+
+/* readouts without boxes (Dec 10): HUD text on the glass, a hairline to the ring */
+.ohsat{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:2px 0 6px;overflow:visible}
+.ohsat b{font-size:22px;letter-spacing:-.01em}
+.ohsat b i{background:none;width:auto;height:auto}
+.ohsat span{color:var(--ink-3);letter-spacing:.14em}
+.ohsat em{left:0;right:auto;width:64px;bottom:0;height:1px;opacity:.9}
+.ohsat.tr em,.ohsat.br em{left:auto;right:0}
+.ohsat::after{width:34px;top:12px;opacity:.45}
+@media (max-width:480px){.ohsat b{font-size:17px}.ohsat em{width:48px}}
+.hh3 .ohbrand{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+.hh3{margin-bottom:-6px}
+
+/* ===== Space-tech pass (Dec 10): no boxes. The ring is centered on the ball, readouts hang off it on HUD leader lines,
+   section titles are instrument rails, tools are glyphs on an orbit, leagues are a data track ===== */
+/* hero: ball center sits at 47% of the canvas (ORB frame), so everything centers there */
+.hh3{margin:-18px 0 0}
+.hh3 .ohstage{display:block;width:100%;height:var(--os);overflow:visible}
+@media (max-width:699px){.hh3 .ohstage{width:100vw;justify-self:start;margin-left:calc(50% - 50vw)}}
+.hh3 .ohorb{position:absolute;left:50%;top:0;transform:translateX(-50%)}
+.hh3 .ohring,.hh3 .ohsweep{position:absolute;left:50%;top:calc(var(--os) * .47);width:calc(var(--os) * .84);height:calc(var(--os) * .84);transform:translate(-50%,-50%) rotate(-90deg)}
+.hh3 .ohring{z-index:2;opacity:1}
+.hh3 .ohring circle{stroke-width:.7}
+.hh3 .ohring .tk line{stroke:rgba(170,185,255,.22);stroke-width:.25}
+.hh3 .ohring .tk line.b{stroke:rgba(190,205,255,.5);stroke-width:.35}
+.hh3 .ohsweep{z-index:2;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 72%,rgba(92,225,230,.0) 72%,rgba(92,225,230,.55) 99.6%,transparent 100%);
+  -webkit-mask:radial-gradient(closest-side,transparent 86%,#000 89%,#000 99%,transparent 100%);mask:radial-gradient(closest-side,transparent 86%,#000 89%,#000 99%,transparent 100%);animation:ohSweep 7s linear infinite;opacity:.7}
+@keyframes ohSweep{to{transform:translate(-50%,-50%) rotate(270deg)}}
+.hh3 .ohk{position:absolute;left:50%;top:calc(var(--os) * .89 + 4px);transform:translateX(-50%);z-index:3;background:none;border:0;padding:4px 8px;cursor:pointer;
+  font:600 9.5px/1 var(--mono,inherit);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap}
+.hh3 .ohk b{color:#4BE3A0;font-weight:700;letter-spacing:.06em;margin-right:4px;text-shadow:0 0 10px rgba(75,227,160,.5)}
+/* readouts: a 0x0 anchor on the ring at 45 degrees, the rest hangs off it */
+.hh3 .ohsat{--dx:-1;--dy:-1;--hl:56px;position:absolute;z-index:3;width:0;height:0;padding:0;margin:0;border:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;overflow:visible;animation:none;
+  left:calc(50% + var(--dx) * var(--os) * .297);top:calc(var(--os) * .47 + var(--dy) * var(--os) * .297)}
+.hh3 .ohsat::after{display:none}
+.hh3 .ohsat.tr{--dx:1}.hh3 .ohsat.bl{--dy:1}.hh3 .ohsat.br{--dx:1;--dy:1}
+.hh3 .ohsat .nd{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--sc);box-shadow:0 0 0 3px color-mix(in srgb,var(--sc) 22%,transparent),0 0 12px var(--sc);animation:ohNode 2.4s ease-in-out infinite}
+.hh3 .ohsat .ld{position:absolute;left:0;top:0;width:20px;height:1px;background:color-mix(in srgb,var(--sc) 70%,transparent);transform-origin:0 0;transform:rotate(225deg)}
+.hh3 .ohsat.tr .ld{transform:rotate(-45deg)}.hh3 .ohsat.bl .ld{transform:rotate(135deg)}.hh3 .ohsat.br .ld{transform:rotate(45deg)}
+.hh3 .ohsat .lh{position:absolute;height:1px;width:var(--hl);top:calc(var(--dy) * 14px);left:calc(-14px - var(--hl));overflow:hidden;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--sc) 70%,transparent))}
+.hh3 .ohsat.tr .lh,.hh3 .ohsat.br .lh{left:14px;background:linear-gradient(270deg,transparent,color-mix(in srgb,var(--sc) 70%,transparent))}
+.hh3 .ohsat .lh::after{content:"";position:absolute;top:0;width:14px;height:1px;background:#fff;box-shadow:0 0 6px var(--sc);animation:ohRun 3.2s linear infinite}
+.hh3 .ohsat.tl .lh::after,.hh3 .ohsat.bl .lh::after{animation-direction:reverse}
+.hh3 .ohsat .ot{position:absolute;display:flex;flex-direction:column;gap:4px;align-items:flex-start;left:calc(-14px - var(--hl));bottom:18px;white-space:nowrap;text-align:left}
+.hh3 .ohsat.tr .ot,.hh3 .ohsat.br .ot{left:auto;right:calc(-14px - var(--hl));align-items:flex-end;text-align:right}
+.hh3 .ohsat.bl .ot,.hh3 .ohsat.br .ot{bottom:auto;top:18px}
+.hh3 .ohsat .ot b{display:inline-flex;align-items:center;gap:5px;font:700 21px/1 var(--display,inherit);letter-spacing:-.01em;color:var(--sc);text-shadow:0 0 14px color-mix(in srgb,var(--sc) 55%,transparent)}
+.hh3 .ohsat .ot b i{background:none;width:auto;height:auto;opacity:.85}
+.hh3 .ohsat .ot small{font:600 9px/1 var(--mono,inherit);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.hh3 .ohsat .ot em{display:none}
+.hh3 .ohsat:hover .ot small,.hh3 .ohsat:focus-visible .ot small{color:#fff}
+@keyframes ohNode{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--sc) 8%,transparent),0 0 16px var(--sc)}}
+@keyframes ohRun{from{left:-14px}to{left:100%}}
+@media (min-width:700px){.hh3 .ohsat{--hl:84px}.hh3 .ohsat .ot b{font-size:24px}}
+@media (max-width:380px){.hh3 .ohsat{--hl:44px}.hh3 .ohsat .ot b{font-size:18px}.hh3 .ohsat .ot small{font-size:8px;letter-spacing:.1em}}
+
+/* section titles: instrument rails, a glowing node, the label, a hairline with light running along it */
+.gotools .lab,.lgpanel .lghd .lgtt{display:flex;align-items:center;gap:10px;font:600 10.5px/1 var(--mono,inherit);letter-spacing:.22em;text-transform:uppercase;color:var(--ink-2)}
+.gotools .lab::before,.lgpanel .lgtt::before{content:"";flex:none;width:6px;height:6px;transform:rotate(45deg);background:#5CE1E6;box-shadow:0 0 10px #5CE1E6}
+.gotools .lab::after,.lgpanel .lgtt::after{content:"";order:2;flex:1;height:1px;min-width:20px;
+  background:linear-gradient(90deg,rgba(92,225,230,.5),rgba(160,175,255,.12) 40%,rgba(160,175,255,.05)),linear-gradient(90deg,transparent,#fff,transparent) no-repeat;background-size:100% 1px,60px 1px;animation:railRun 5s ease-in-out infinite}
+@keyframes railRun{0%{background-position:0 0,-60px 0}60%,100%{background-position:0 0,calc(100% + 60px) 0}}
+.gotools .lab small{order:3;font:600 9.5px/1 var(--mono,inherit);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+.lgpanel .lgtitle{font:inherit!important;letter-spacing:inherit!important;color:inherit;margin:0}
+.lgpanel .lgcount{order:3;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;display:inline-flex;align-items:baseline;gap:5px}
+.lgpanel .lgcount b{font:700 15px/1 var(--display,inherit);letter-spacing:0;color:#fff}
+.lgpanel .lgcount small{font:600 9.5px/1 var(--mono,inherit);letter-spacing:.16em;color:var(--ink-3)}
+.lgpanel .lgstatus{order:4}
+
+/* go-to tools: no cards. A line glyph on a thin orbit with a satellite, the name under it, hairlines between */
+body.cc .gotools{gap:0;margin-top:6px}
+body.cc .gotools .lab{margin-bottom:14px}
+body.cc .gt{background:none;border:0;box-shadow:none;border-radius:0;align-items:center;text-align:center;gap:5px;padding:6px 6px 8px;min-height:0}
+body.cc .gt+.gt::before{content:"";position:absolute;left:0;top:14%;bottom:14%;width:1px;background:linear-gradient(180deg,transparent,rgba(160,175,255,.18),transparent)}
+body.cc .gt .ffu{display:none}
+body.cc .gt i{position:relative;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 22%,transparent),transparent 68%);color:var(--c);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 30%,transparent);margin-bottom:4px;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--c) 45%,transparent))}
+body.cc .gt i svg{width:22px;height:22px}
+body.cc .gt i::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px dashed color-mix(in srgb,var(--c) 22%,transparent);
+  background:radial-gradient(circle at 50% 0,var(--c) 0 2px,transparent 2.5px);animation:gtOrbit 9s linear infinite}
+body.cc .gt:nth-child(3) i::after{animation-duration:11s;animation-direction:reverse}
+body.cc .gt:nth-child(4) i::after{animation-duration:13s}
+@keyframes gtOrbit{to{transform:rotate(360deg)}}
+body.cc .gt b{font-size:clamp(13px,3.6vw,15.5px)}
+body.cc .gt small{font-size:11.5px;color:var(--ink-3);max-width:15ch}
+body.cc .gt:hover i,body.cc .gt:focus-visible i{box-shadow:inset 0 0 0 1px var(--c),0 0 22px color-mix(in srgb,var(--c) 40%,transparent)}
+@media (max-width:600px){body.cc .gt{min-height:0}body.cc .gt small{font-size:11px}}
+
+/* your leagues: off the glass. Rows sit on a lane track, seven show until you ask for the rest */
+body.cc .lgpanel{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding-left:0;padding-right:0;margin-top:22px}
+body.cc .lgpanel::before,body.cc .lgpanel::after{display:none}
+.lgbox,.lgbox.more{background:none;box-shadow:none;border-radius:0;padding:0;overflow:hidden;max-height:none}
+.lgbox.more:not(.all){max-height:calc(7 * 59px);-webkit-mask:linear-gradient(180deg,#000 82%,transparent);mask:linear-gradient(180deg,#000 82%,transparent)}
+.lgrow+.lgrow::before{left:22px;background:linear-gradient(90deg,rgba(160,175,255,.12),rgba(160,175,255,.04))}
+.lghead,.lghead{grid-template-columns:12px minmax(0,1fr) auto 12px;padding-left:2px}
+.lgdot{position:relative;width:12px;height:100%;margin:0;background:none!important;box-shadow:none;border-radius:0;align-self:stretch}
+.lgdot::before{content:"";position:absolute;left:5px;top:0;bottom:0;width:1px;background:color-mix(in srgb,var(--lc) 28%,transparent)}
+.lgdot::after{content:"";position:absolute;left:2px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--lc);box-shadow:0 0 8px var(--lc),0 0 0 2px rgba(6,8,20,.9)}
+.lgrow:first-child .lgdot::before{top:50%}
+.lgrow:last-child .lgdot::before{bottom:50%}
+.lgrow:hover{background:linear-gradient(90deg,rgba(92,225,230,.06),transparent 70%)}
+.lgfoot{display:flex;margin:6px auto 0;padding:8px 14px;background:none;border:0;cursor:pointer;font:600 10.5px/1 var(--mono,inherit);letter-spacing:.18em;text-transform:uppercase;color:#5CE1E6}
+.lgfoot:hover{color:#fff}
+@media (max-width:600px){.lghead{grid-template-columns:12px minmax(0,1fr) auto 10px;padding-left:2px}}
+@media (prefers-reduced-motion:reduce){.hh3 .ohsweep,.hh3 .ohsat .nd,.hh3 .ohsat .lh::after,.gotools .lab::after,.lgpanel .lgtt::after,body.cc .gt i::after{animation:none}}
+/* lane filter: a segmented spectrum bar with the counts written on it, not three tiles */
+.lglanes{height:auto;gap:5px;padding:0;border-radius:0;background:none;box-shadow:none;margin-top:14px}
+.lglane{position:relative;flex-direction:row;align-items:baseline;justify-content:flex-start;gap:7px;padding:4px 2px 12px;border-radius:0;background:none!important;box-shadow:none!important}
+.lglane::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--lc),color-mix(in srgb,var(--lc) 55%,transparent));box-shadow:0 0 10px -1px var(--lc);transition:height .2s,box-shadow .2s}
+.lglane b{font-size:19px;color:var(--lc);text-shadow:0 0 12px color-mix(in srgb,var(--lc) 45%,transparent)}
+.lglane span{margin:0;font:600 9.5px/1 var(--mono,inherit);letter-spacing:.16em;color:var(--ink-2)}
+.lglane.on::after{height:5px;box-shadow:0 0 16px var(--lc)}
+.lglane.on span{color:#fff}
+.lglanes:has(.on) .lglane:not(.on){opacity:.35}
+.lgbar.lgwait{margin-top:14px;height:3px;border-radius:2px}
+/* tools row: plain instrument text, no chips */
+.lgtools{margin-top:8px;min-height:30px}
+.lghint,.lgclear{font:600 9.5px/1 var(--mono,inherit);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.lgflag,.lgflag.on{height:30px;padding:0 4px;border:0;border-radius:0;background:none;color:#FF7A92;font:700 12px/1 var(--mono,inherit);letter-spacing:.06em}
+.lgflag.on{color:#fff;text-shadow:0 0 10px #FF5C7A;box-shadow:inset 0 -1px 0 #FF5C7A}
+.lgsort select{height:30px;background:none!important;box-shadow:none!important;padding:0 22px 0 6px;font:600 12px/1 var(--mono,inherit);letter-spacing:.04em;color:#B9C4FF}
+.lgsort .cselbox::after{right:6px;width:5px;height:5px;border-width:1.5px;border-color:#B9C4FF}
+/* the lane track runs through every row without a break */
+.lgdot::before{display:none}
+.lgrow::after{content:"";position:absolute;left:7px;top:0;bottom:0;width:1px;background:color-mix(in srgb,var(--lc,#8090c0) 30%,transparent);pointer-events:none}
+.lgrow:first-child::after{top:29px}
+.lgbox.all .lgrow:last-child::after,.lgbox:not(.more) .lgrow:last-child::after{bottom:auto;height:29px}
+.lgpanel .lghd{display:block}
+.lgpanel .lgtt{flex:1;width:100%}
+.lgpanel .lgtitle{text-transform:uppercase!important;white-space:nowrap}
+.hh3 .ohsat .ot b{text-transform:none}
+.hh3 .ohsweep{-webkit-mask:radial-gradient(closest-side,transparent 90.5%,#000 91.5%,#000 98.5%,transparent 99.5%);mask:radial-gradient(closest-side,transparent 90.5%,#000 91.5%,#000 98.5%,transparent 99.5%);opacity:.55}
+@media (max-width:480px){.lglane{flex-direction:column;align-items:flex-start;gap:5px;padding-bottom:10px}.lglane span{font-size:8.5px;letter-spacing:.1em}}
+.lgbox{background:linear-gradient(90deg,rgba(4,6,18,.55),rgba(4,6,18,.22) 70%,transparent)}

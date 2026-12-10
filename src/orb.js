@@ -135,7 +135,7 @@ function orb2Frame(now){
   const cv = $("orb"); this.cv = cv;
   const dt = Math.min(.05, (now - this.last)/1000); this.last = now;
   if(!cv){ this.raw = 0; this.phase = 0; return; }   // off screen: the next ball forms fresh
-  const dpr = Math.min(1.75, window.devicePixelRatio || 1), size = cv.clientWidth, W = Math.round(size*dpr), H = Math.round(cv.clientHeight*dpr);
+  const dpr = Math.min(cv.clientWidth >= 360 ? 2 : 1.75, window.devicePixelRatio || 1), size = cv.clientWidth, W = Math.round(size*dpr), H = Math.round(cv.clientHeight*dpr);
   if(!W || !H) return;
   if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
   const ctx = cv.getContext("2d"), red = this.reduce, TAU = ORB2_TAU;
