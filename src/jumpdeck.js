@@ -44,7 +44,7 @@ function jdRow(t){
 // the teams block, shared by the wide rail and the menu sheet
 function jdTeamsHTML(where){
   const all = jdTeams(), top = all.slice(0, 5), rest = all.slice(5).sort((a, b) => a.name.localeCompare(b.name)), open = where === "menu" ? JD.openM : JD.open;
-  let h = `<div class="nvsec jdh"><span class="cl">Your teams</span><span class="cl jdhint">${JD_STARS.all().length ? "Starred first" : "Most opened"}</span></div>`;
+  let h = `<div class="nvsec jdh"><span class="cl">Your leagues</span><span class="cl jdhint">${JD_STARS.all().length ? "Starred first" : "Most opened"}</span></div>`;
   h += `<div class="jdlist">${top.map(jdRow).join("")}</div>`;
   if(rest.length){
     h += `<button class="jdmore" data-jdmore="${where}" aria-expanded="${open}"><span class="jddots">${open ? "–" : "…"}</span>${open ? "Show fewer" : `${rest.length} more team${rest.length === 1 ? "" : "s"}`}</button>`;

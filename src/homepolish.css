@@ -348,12 +348,11 @@ body.cc .gt-c i::after{animation:none;background:none;border-style:solid;border-
 @media (prefers-reduced-motion:reduce){.hfx .hft > button.on,.hfx .hft > button.on::after,.hfx .hfsig i::after,.hfx .hfbar{animation:none!important}}
 
 /* ---------- hero, first look (Dec 10): the ring sweeps on, ticks light, readouts draw out and count up ---------- */
-@property --oa{syntax:"<angle>";inherits:false;initial-value:360deg}
 .hh3 .ohstage{height:calc(var(--os) * .95)}
-.hh3.ohin .ohring{-webkit-mask:conic-gradient(#000 var(--oa),transparent 0);mask:conic-gradient(#000 var(--oa),transparent 0);animation:ohRingIn 1.5s cubic-bezier(.45,0,.2,1) .2s both}
-@keyframes ohRingIn{from{--oa:0deg;opacity:.3}to{--oa:360deg;opacity:1}}
-.hh3.ohin .ohsweep{animation:ohFade 1s ease 1.4s both,ohSweep 7s linear 1.4s infinite}
-.hh3.ohin .ohk{animation:ohFade .8s ease 1.5s both}
+.hh3.ohin .ohring{animation:ohRingIn 1.2s cubic-bezier(.16,1,.3,1) .15s both}
+@keyframes ohRingIn{from{transform:translate(-50%,-50%) rotate(-170deg) scale(.9);opacity:0}to{transform:translate(-50%,-50%) rotate(-90deg) scale(1);opacity:1}}
+.hh3.ohin .ohsweep{animation:ohFade .8s ease .9s both,ohSweep 7s linear .9s infinite}
+.hh3.ohin .ohk{animation:ohFade .6s ease .9s both}
 .hh3.ohin .ohsat .nd{animation:ohPop .5s cubic-bezier(.3,1.6,.5,1) both,ohNode 2.4s ease-in-out 1.6s infinite;animation-delay:calc(.8s + var(--k,0) * .12s),1.6s}
 .hh3.ohin .ohsat .ld{animation:ohLine .3s ease-out both;animation-delay:calc(.95s + var(--k,0) * .12s)}
 .hh3.ohin .ohsat .lh{animation:ohLineH .45s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(1.15s + var(--k,0) * .12s)}
@@ -367,4 +366,57 @@ body.cc .gt-c i::after{animation:none;background:none;border-style:solid;border-
 @keyframes ohLineHR{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes ohText{from{opacity:0;transform:translateY(var(--ty,6px))}}
 .hh3 .ohsat.tl,.hh3 .ohsat.tr{--ty:8px}.hh3 .ohsat.bl,.hh3 .ohsat.br{--ty:-8px}
-@media (prefers-reduced-motion:reduce){.hh3.ohin *{animation:none!important}.hh3.ohin .ohring{-webkit-mask:none;mask:none}}
+@media (prefers-reduced-motion:reduce){.hh3.ohin *{animation:none!important}}
+
+/* ---------- motion budget (Dec 10 pm): every loop and entrance runs on transform/opacity only ---------- */
+.hh3 .ohsat .nd{animation:none}
+.hh3 .ohsat .nd::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid var(--sc);opacity:0;animation:ohPing 2.4s ease-out infinite}
+@keyframes ohPing{0%{transform:scale(.4);opacity:.8}100%{transform:scale(1.6);opacity:0}}
+.hh3 .ohsat .lh::after{left:0;transform:translateX(-14px);animation:ohRun2 3.2s linear infinite;will-change:transform}
+@keyframes ohRun2{from{transform:translateX(-14px)}to{transform:translateX(var(--hl,56px))}}
+.hh3.ohin .ohsat .nd{animation:ohPop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.5s + var(--k,0) * .08s)}
+.hh3.ohin .ohsat .ld{animation:ohLineS .25s ease-out both;animation-delay:calc(.6s + var(--k,0) * .08s)}
+.hh3.ohin .ohsat .lh{animation:ohLineHS .4s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.72s + var(--k,0) * .08s);transform-origin:100% 50%}
+.hh3.ohin .ohsat.tr .lh,.hh3.ohin .ohsat.br .lh{transform-origin:0 50%;animation-name:ohLineHS}
+.hh3.ohin .ohsat .ot{animation:ohText .55s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.8s + var(--k,0) * .08s)}
+@keyframes ohLineS{from{opacity:0}}
+@keyframes ohLineHS{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.gotools .lab::after,.lgpanel .lgtt::after{animation:none;background:linear-gradient(90deg,rgba(92,225,230,.5),rgba(160,175,255,.12) 40%,rgba(160,175,255,.05));background-size:auto}
+.hfx .hft > button.on::after{left:0;animation:hfCaret2 .95s cubic-bezier(.16,1,.3,1) both}
+@keyframes hfCaret2{0%{transform:translateX(0);opacity:1}85%{opacity:1}100%{transform:translateX(var(--cw,200px));opacity:0}}
+.hfx .hft > button.on{animation:hfIn2 .6s ease both}
+@keyframes hfIn2{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.hfx .hft > button.on::after{display:none}
+
+/* ---------- legibility (Dec 10 pm): brighter secondary text everywhere, readable readouts over the nebula ---------- */
+:root{--ink-2:#B7C1D3;--ink-3:#909CB3}
+.hh3 .ohsat .ot b{font-size:26px}
+.hh3 .ohsat .ot small{font-size:10.5px;font-weight:700;letter-spacing:.12em;color:#D3DAEA}
+.hh3 .ohsat .ot{text-shadow:0 1px 2px rgba(2,3,10,.95),0 0 10px rgba(2,3,10,.85)}
+.hh3 .ohsat .ot b{text-shadow:0 1px 2px rgba(2,3,10,.9),0 0 16px color-mix(in srgb,var(--sc) 55%,transparent)}
+@media (min-width:700px){.hh3 .ohsat .ot b{font-size:30px}.hh3 .ohsat .ot small{font-size:11px}}
+@media (max-width:380px){.hh3 .ohsat .ot b{font-size:21px}.hh3 .ohsat .ot small{font-size:9.5px}}
+/* lineups set: the big number under the ring, a button to Lineups to fix */
+.hh3 .ohstage{height:calc(var(--os) * .89 + 70px)}
+.hh3 .ohk{top:calc(var(--os) * .89 + 6px);display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:10px;row-gap:5px;align-items:center;padding:8px 18px;
+  font:700 10.5px/1 var(--mono,inherit);letter-spacing:.16em;color:#D3DAEA;text-shadow:0 1px 2px rgba(2,3,10,.9);transition:transform .2s}
+.hh3 .ohk b{grid-row:1/3;font:700 34px/1 var(--display,inherit);letter-spacing:-.01em;margin:0;color:#4BE3A0;text-shadow:0 0 18px rgba(75,227,160,.55),0 1px 2px rgba(2,3,10,.9)}
+.hh3 .ohk span{align-self:end}
+.hh3 .ohk em{align-self:start;font-style:normal;color:#FF8FA3;letter-spacing:.1em;display:inline-flex;align-items:center;gap:5px}
+.hh3 .ohk em i{font-style:normal;font-size:14px;line-height:0;transition:transform .2s}
+.hh3 .ohk::before,.hh3 .ohk::after{content:"";position:absolute;top:0;bottom:0;width:9px;border:1px solid rgba(92,225,230,.55);transition:width .25s,border-color .25s}
+.hh3 .ohk::before{left:0;border-right:0}.hh3 .ohk::after{right:0;border-left:0}
+.hh3 .ohk:hover::before,.hh3 .ohk:hover::after,.hh3 .ohk:focus-visible::before,.hh3 .ohk:focus-visible::after{width:16px;border-color:#5CE1E6}
+.hh3 .ohk:hover em i,.hh3 .ohk:focus-visible em i{transform:translateX(3px)}
+.hh3 .ohk:active{transform:translateX(-50%) scale(.97)}
+
+/* ---------- FFU TOOLBAR header (Dec 10 pm): the live mark without a box, the name as a wordmark, a HUD status line ---------- */
+.nvtop{padding:4px 0 14px;border-bottom:0;position:relative}
+.nvtop::after{content:"";position:absolute;left:4px;right:4px;bottom:0;height:1px;background:linear-gradient(90deg,rgba(92,225,230,.45),rgba(160,140,255,.25) 50%,transparent)}
+.nvhome{gap:12px}
+.nvmark{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,rgba(123,92,255,.32),rgba(92,225,230,.08) 60%,transparent 72%);box-shadow:none}
+.nvmark::after{display:none}
+.nvhome .nvbrand b{display:flex;align-items:baseline;gap:8px;font:800 21px/1 var(--display);letter-spacing:.08em}
+.nvhome .nvbrand b u{text-decoration:none;font:700 10.5px/1 var(--mono,inherit);letter-spacing:.32em;text-transform:uppercase;-webkit-text-fill-color:#D3DAEA;color:#D3DAEA}
+.nvhome .nvbrand small{display:flex;align-items:center;gap:6px;font:600 10px/1 var(--mono,inherit);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.nvhome .nvbrand small::before{content:"";width:5px;height:5px;border-radius:50%;background:#4BE3A0;box-shadow:0 0 6px #4BE3A0}

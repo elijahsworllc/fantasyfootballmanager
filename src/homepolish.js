@@ -83,7 +83,7 @@ const HERO = { get(){ try{ const q = new URLSearchParams(location.search).get("h
         <div class="ohorb">${orbCanvas(size)}</div>
         <i class="ohsweep" aria-hidden="true"></i>
         <svg class="ohring" viewBox="0 0 100 100" aria-hidden="true"><g class="tk">${ticks}</g><circle cx="50" cy="50" r="${R}" class="bg"/><circle cx="50" cy="50" r="${R}" class="ok" style="stroke-dasharray:${(C * set / 100).toFixed(1)} ${C.toFixed(1)}"/><circle cx="50" cy="50" r="${R}" class="bad" style="stroke-dasharray:${(C * (100 - set) / 100).toFixed(1)} ${C.toFixed(1)};stroke-dashoffset:${(-C * set / 100).toFixed(1)}"/></svg>
-        <button class="ohk" data-go="fix" data-tab="fix"><b>${set}%</b> lineups set</button>
+        <button class="ohk" data-go="fix" data-tab="fix" aria-label="${set}% of lineups set${c.fix ? `, ${c.fix} to fix` : ""}. Open Lineups to fix"><b>${set}%</b><span>Lineups set</span>${c.fix ? `<em>${c.fix} to fix<i aria-hidden="true">›</i></em>` : ""}</button>
         ${out ? sat("tl", out, "Starters out", "#FF5C7A", 'data-go="injuries"', "monitor", Math.min(1, out / 12)) : ""}
         ${c.monitor ? sat("tr", c.monitor, "Game-time calls", "#FFC15C", 'data-go="fix" data-tab="monitor"', "weather", c.monitor / live) : ""}
         ${c.startsit ? sat("bl", c.startsit, "Upgrades", "#5CE1E6", 'data-go="fix" data-tab="startsit"', "swaps", c.startsit / live) : ""}
@@ -131,6 +131,6 @@ const HF = { i:0, t:0, node:null, hold:4600,
 // first look at the hero: readout numbers count up as their lines draw in
 function heroCount(){ if(reduceMotion()) return;
   document.querySelectorAll(".hh3.ohin .ohsat .ot b").forEach((b, k) => { const tn = b.lastChild; if(!tn || tn.nodeType !== 3 || !/^\d+$/.test(tn.data)) return;
-    const to = +tn.data, t0 = performance.now() + 900 + k * 120;
+    const to = +tn.data, t0 = performance.now() + 600 + k * 80;
     const step = now => { const q = Math.max(0, Math.min(1, (now - t0) / 900)), e = 1 - Math.pow(1 - q, 3); tn.data = String(Math.round(to * e)); if(q < 1) requestAnimationFrame(step); };
     tn.data = "0"; requestAnimationFrame(step); }); }
