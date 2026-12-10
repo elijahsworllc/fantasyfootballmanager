@@ -66,6 +66,8 @@ const ORB2_FBPmk = (N, D) => { const P = [], B = .56, prof = u => B*Math.pow(Mat
   return P; };
 // small screens get a few big dots; icons and other big renders get many fine ones
 const ORB2_FBP = ORB2_FBPmk(190, 1), ORB2_FBPD = ORB2_FBPmk(1300, 3);
+// pace: ORB2_CALM scales time for the big ball, ORB2_SPIN its turn; orb2Kep gives an orbit an eccentric pace (quick near one end, slow at the other)
+const ORB2_CALM = .42, ORB2_SPIN = .45, orb2Kep = (m, e) => m + e*Math.sin(m);
 function ffuMarkDraw(c, S, t, o){
   const cx = S/2, cy = S*(o.icon ? .5 : .5), r = S*(o.icon ? .25 : .31), tiny = S < 24, small = S < 40;
   c.clearRect(0, 0, S, S);
@@ -139,13 +141,14 @@ function orb2Frame(now){
   if(!W || !H) return;
   if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
   const ctx = cv.getContext("2d"), red = this.reduce, TAU = ORB2_TAU;
-  if(!red) this.t += dt;
+  // calm pace (Dec 10): the ball drifts; time runs at a fraction of real time, quickening only while it thinks or answers
+  if(!red) this.t += dt*(ORB2_CALM + (1 - ORB2_CALM)*Math.min(1, this.think + this.boost));
   const t = this.t, mode = this.mode, target = mode === "out" ? 0 : 1;
   if(red) this.raw = target; else this.raw += Math.sign(target - this.raw)*Math.min(Math.abs(target - this.raw), dt/(mode === "out" ? 1.1 : 1.5));
   const ph = mode === "out" ? this.raw : orb2Ease(this.raw); this.phase = ph;
   this.think += ((mode === "think" ? 1 : 0) - this.think)*Math.min(1, dt*3);
   this.pulse *= Math.pow(.03, dt);
-  if(!this.drag){ this.vel += (.0045*(1 + this.think*2 + this.boost*7 + (1 - ph)*3) - this.vel)*Math.min(1, dt*1.5); if(!red) this.rot += this.vel*dt*60; this.tilt += (-.28-this.tilt)*Math.min(1, dt*1.2); }
+  if(!this.drag){ this.vel += (.0045*ORB2_SPIN*(1 + this.think*2 + this.boost*7 + (1 - ph)*3) - this.vel)*Math.min(1, dt*1.5); if(!red) this.rot += this.vel*dt*60; this.tilt += (-.28-this.tilt)*Math.min(1, dt*1.2); }
   const th = this.think, cx = W/2, cy = H*.47, R = Math.min(W,H)*.235, sk = size < 200 ? .85 : 1;
   ctx.setTransform(1,0,0,1,0,0); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.clearRect(0,0,W,H);
   if(ph <= .001) return;
@@ -196,8 +199,8 @@ function orb2Frame(now){
     }
     else if(k === 0){ x = p.x*pr; y = p.y*pr; z = p.z*pr; }
     else if(k === 1){ const a = p.a0 + t*p.w*(1+th*2.5); x = Math.cos(a)*p.r0; z = Math.sin(a)*p.r0; y = p.y0 + Math.sin(t*.9+p.ph)*.06; }
-    else if(k === 2){ const a = p.a0 + t*.35*(1+th), rx = Math.cos(a)*p.r0, rz = Math.sin(a)*p.r0; x = rx; y = rz*s1; z = rz*c1; }
-    else if(k === 3){ const a = p.a0 - t*.2, rx = Math.cos(a)*p.r0, rz = Math.sin(a)*p.r0; x = rx*c2; y = rx*s2; z = rz; }
+    else if(k === 2){ const a = p.a0 + orb2Kep(t*.35*(1+th), .5), rx = Math.cos(a)*p.r0, rz = Math.sin(a)*p.r0; x = rx; y = rz*s1; z = rz*c1; }
+    else if(k === 3){ const a = p.a0 - orb2Kep(t*.2 + 1.3, .38), rx = Math.cos(a)*p.r0, rz = Math.sin(a)*p.r0; x = rx*c2; y = rx*s2; z = rz; }
     else if(k === 4){ x = p.x; y = p.y; z = p.z; }
     else { x = p.x; z = p.z; y = ((p.y0 + t*.05*p.tw) % 3.2) - 1.6; }
     if(e < 1){ const qq = (1-e)*2.2, cq = Math.cos(qq), sq = Math.sin(qq), scx = p.sx*cq - p.sz*sq, scz = p.sx*sq + p.sz*cq;

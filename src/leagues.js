@@ -240,12 +240,16 @@ function lgDetailHTML(R, P, dec, cat){
 }
 
 // one overall number across the direction build's phases (schedules, then the season sims), kept live by renderStatus
-function lgSimText(){
+function lgSimFrac(){
   const ph = S.dirPhase || "", p = S.dirProgress || 0;
-  const all = /^Building/.test(ph) ? (S.bpProgress || 0)*.4 : /^Reading/.test(ph) ? .4 : /^Loading every/.test(ph) ? .4 + p*.3 : /^Simulating/.test(ph) ? .7 + p*.3 : 0;
-  return `Simulating seasons ${Math.round(all*100)}%${/^Reading/.test(ph) ? " · reading trades" : ""}`;
+  return /^Building/.test(ph) ? (S.bpProgress || 0)*.4 : /^Reading/.test(ph) ? .4 : /^Loading every/.test(ph) ? .4 + p*.3 : /^Simulating/.test(ph) ? .7 + p*.3 : 0;
 }
-{ const _rs = renderStatus; renderStatus = function(){ _rs.apply(this, arguments); const el = $("lgstatus"); if(el && S.dirLoading){ const t = lgSimText(); if(el.lastChild && el.lastChild.nodeType === 3){ if(el.lastChild.nodeValue !== t) el.lastChild.nodeValue = t; } } }; }
+// words, not a percent: the orbit glyph and the thin trace under the words carry the progress
+function lgSimText(){
+  const ph = S.dirPhase || "";
+  return /^Building/.test(ph) ? "Scoring every roster" : /^Reading/.test(ph) ? "Reading league trades" : /^Loading every/.test(ph) ? "Plotting schedules" : "Running season sims";
+}
+{ const _rs = renderStatus; renderStatus = function(){ _rs.apply(this, arguments); const el = $("lgstatus"); if(el && S.dirLoading){ const t = lgSimText(); el.style.setProperty("--p", lgSimFrac().toFixed(3)); if(el.lastChild && el.lastChild.nodeType === 3){ if(el.lastChild.nodeValue !== t) el.lastChild.nodeValue = t; } } }; }
 
 // the side menu counts every league; pre-draft ones have no team to plan yet, so say why the numbers differ
 const lgPreDraft = () => (S.results || []).filter(r => r.roster && r.league && r.league.status === "pre_draft").length;
@@ -261,7 +265,7 @@ function leaguesHTML(){
   if(!test[LGP.filt] || (LGP.filt !== "all" && !n[LGP.filt]) || (n.pending && ["contend", "middle", "rebuild"].includes(LGP.filt))) LGP.filt = "all";
   const rows = lgSortRows(all.filter(test[LGP.filt]), s);
   const laneK = k => k === "contend" || k === "middle" || k === "rebuild", wait = n.pending > 0;
-  const status = S.dirLoading || n.pending ? `<span class="lgstatus" id="lgstatus"><i class="lgspin" aria-hidden="true"></i>${lgSimText()}</span>`
+  const status = S.dirLoading || n.pending ? `<span class="lgstatus" id="lgstatus" style="--p:${lgSimFrac().toFixed(3)}"><i class="lgspin" aria-hidden="true"></i>${lgSimText()}</span>`
     : S.dir ? (() => { const busy = Object.values(S.dir.leagues).some(L => L.detailBusy); return busy ? `<span class="lgstatus"><i class="lgspin" aria-hidden="true"></i>Finding first moves</span>` : ""; })() : "";
   const more = rows.length > LG_ROWS;
   return `<section class="lgpanel glass" id="myleagues" aria-label="Your leagues">

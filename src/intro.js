@@ -39,3 +39,16 @@ const INTRO = {
 // heavy work waits for the entrance to settle
 { const _lw = lgWork; lgWork = function(){ if(INTRO.later(lgWork)) return; return _lw.apply(this, arguments); }; }
 { const _lb = loadBlueprints; loadBlueprints = function(){ if(INTRO.busy()){ const a = arguments; INTRO.later(() => loadBlueprints.apply(this, a)); return Promise.resolve(); } return _lb.apply(this, arguments); }; }
+
+/* ---------- the flight is the focus (Dec 10 evening): no league counter while you travel ----------
+   The ball sits front and center on the warp; a thin ring around it fills as your leagues come in, and a quiet line under it
+   changes now and then. The count and the list of leagues are gone. */
+const CINE = {caps:["Plotting your course", "Aligning your orbits", "Reading the stars", "Locking on"], i:0, t:0};
+viewLoading = function(){
+  const size = Math.round(Math.min(400, innerWidth * .9, innerHeight * .52));
+  setTimeout(() => { try{ if(typeof orb2Build === "function" && ORB._ohs !== size){ ORB._ohs = size; ORB.P = orb2Build(size); } }catch(_){ } }, 0);
+  clearInterval(CINE.t); CINE.i = 0;
+  CINE.t = setInterval(() => { const c = $("cineCap"); if(!c){ clearInterval(CINE.t); return; } CINE.i = (CINE.i + 1) % CINE.caps.length; c.classList.remove("in"); void c.offsetWidth; c.textContent = CINE.caps[CINE.i]; c.classList.add("in"); }, 2200);
+  return `<section class="connect scan cine" aria-label="Loading your leagues"><div class="cineorb" style="--cs:${size}px">${orbCanvas(size)}<svg class="cinering" viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="47"/><circle class="fg" id="cineP" cx="50" cy="50" r="47" pathLength="100"/></svg></div><p class="cinecap in" id="cineCap" role="status">${CINE.caps[0]}</p></section>`;
+};
+{ const _rs = renderStatus; renderStatus = function(){ const r = _rs.apply(this, arguments); const p = $("cineP"); if(p) p.style.strokeDashoffset = String(100 - Math.round((S.progress || 0) * 100)); return r; }; }

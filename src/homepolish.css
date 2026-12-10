@@ -420,3 +420,40 @@ body.cc .gt-c i::after{animation:none;background:none;border-style:solid;border-
 .nvhome .nvbrand b u{text-decoration:none;font:700 10.5px/1 var(--mono,inherit);letter-spacing:.32em;text-transform:uppercase;-webkit-text-fill-color:#D3DAEA;color:#D3DAEA}
 .nvhome .nvbrand small{display:flex;align-items:center;gap:6px;font:600 10px/1 var(--mono,inherit);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
 .nvhome .nvbrand small::before{content:"";width:5px;height:5px;border-radius:50%;background:#4BE3A0;box-shadow:0 0 6px #4BE3A0}
+
+/* ---------- calm pace (Dec 10 evening): the hero drifts, details move rarely and slowly ---------- */
+.hh3 .ohsweep{animation-duration:28s;opacity:.32}
+.hh3.ohin .ohsweep{animation:ohFade .8s ease .9s both,ohSweep 28s linear .9s infinite}
+.hh3 .ohsat .nd::after{animation-duration:6s}
+.hh3 .ohsat.tr .nd::after{animation-delay:-1.5s}.hh3 .ohsat.bl .nd::after{animation-delay:-3s}.hh3 .ohsat.br .nd::after{animation-delay:-4.5s}
+/* a light runs along each leader line now and then, not constantly */
+.hh3 .ohsat .lh::after{animation:ohRun3 11s cubic-bezier(.45,0,.55,1) infinite}
+.hh3 .ohsat.tr .lh::after{animation-delay:-2.7s}.hh3 .ohsat.bl .lh::after{animation-delay:-5.5s}.hh3 .ohsat.br .lh::after{animation-delay:-8.2s}
+@keyframes ohRun3{0%{transform:translateX(-14px);opacity:0}2%{opacity:1}16%{transform:translateX(var(--hl,56px));opacity:1}17%,100%{transform:translateX(var(--hl,56px));opacity:0}}
+body.cc .gt i::after{animation-duration:34s}
+body.cc .gt:nth-child(3) i::after{animation-duration:46s}
+body.cc .gt:nth-child(4) i::after{animation-duration:58s}
+body.cc .gt-o i::before{animation-duration:24s}
+.hfx .hfsig i::after,.slsig.on i{animation-duration:3.2s}
+
+/* ---------- scrolling (Dec 10 evening): the header never changes height while you scroll, so the page can't jump ---------- */
+.top.tuck .hfeed,.top.tuck .hfeed.slx,.top.tuck .gorow{height:revert-layer;opacity:1;pointer-events:auto;margin-top:0}
+.top.tuck .hfeed.slx{height:46px}
+@media (max-width:699px){
+  /* live blur behind every panel is the costliest thing a phone does while scrolling over a moving sky: panels go solid glass */
+  .glass,body.cc .glass,.slbox,.top .askbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .glass,body.cc .glass{background:linear-gradient(165deg,rgba(22,26,52,.92),rgba(10,12,28,.94))}
+}
+
+/* loaders without numbers (Dec 10): an orbit glyph + a thin trace instead of "Simulating seasons 63%" */
+.lgstatus{position:relative;padding-bottom:5px;letter-spacing:.02em}
+.lgstatus::after{content:"";position:absolute;left:20px;right:0;bottom:0;height:1px;background:linear-gradient(90deg,rgba(92,225,230,.75),rgba(92,225,230,.15)) left/calc(var(--p,0)*100%) 100% no-repeat,rgba(255,255,255,.07);transition:background-size .9s cubic-bezier(.2,.7,.2,1)}
+.lgspin{position:relative;width:13px;height:13px;border:1px solid rgba(92,225,230,.35);border-top-color:rgba(92,225,230,.35);animation:lgorb 2.6s linear infinite;margin-right:4px}
+.lgspin::before{content:"";position:absolute;top:-3px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#5FE3FF;box-shadow:0 0 6px #5FE3FF}
+.lgspin::after{content:"";position:absolute;inset:4px;border-radius:50%;background:rgba(92,225,230,.5)}
+@keyframes lgorb{to{transform:rotate(360deg)}}
+.statusline .sltxt{background:linear-gradient(90deg,var(--ink-2) 0 40%,#E8FBFF 50%,var(--ink-2) 60% 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:slShim 3.6s ease-in-out infinite}
+@keyframes slShim{from{background-position:100% 0}to{background-position:0 0}}
+.statusline .bar i{position:relative;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.statusline .bar i::after{content:"";position:absolute;right:-1px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#E8FBFF;box-shadow:0 0 8px #5FE3FF,0 0 2px #fff}
+@media (prefers-reduced-motion:reduce){.lgspin{animation-duration:8s}.statusline .sltxt{animation:none;color:var(--ink-2);background:none}}
