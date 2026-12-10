@@ -2611,79 +2611,15 @@ body.cc .hh3 .h1{order:-1;margin:-6px 0 6px;font-size:clamp(24px,6vw,32px);text-
 @media (max-width:480px){.ohsat{padding:6px 8px}.ohsat b{font-size:15px}.ohsat span{font-size:8.5px}.ohsat::after{display:none}.ohsat.tl,.ohsat.tr{top:6%}.ohsat.bl,.ohsat.br{bottom:8%}}
 @media (prefers-reduced-motion:reduce){.ohsat,.hh3 .ohorb::before{animation:none}}
 
-/* ===== orb hero design round (Dec 10): hh4 variants ===== */
-.hh4{display:grid;grid-template-columns:100%;justify-items:center;margin:-8px 0 8px}
-.hh4 .h1{grid-row:2}
-body.cc .hh4 .h1{margin:-4px 0 2px;font-size:clamp(24px,6vw,32px);text-align:center;text-shadow:0 2px 20px rgba(0,0,0,.6)}
-.hh4 .ohstage2{grid-row:1}.hh4 .ohbelow{grid-row:3}.hh4 .ohhubs{grid-row:4}
-.ohstage2{position:relative;width:min(100%,700px);height:var(--os);display:grid;place-items:center}
-.ohorb2{position:relative;z-index:1;width:var(--os);height:var(--os)}
-.ohorb2::before{content:"";position:absolute;inset:16%;border-radius:50%;background:radial-gradient(circle,rgba(123,92,255,.32),rgba(60,196,214,.1) 55%,transparent 70%);filter:blur(12px);z-index:-1;animation:ohbreath 5s ease-in-out infinite}
-.ohorb2::after{content:"";position:absolute;left:22%;right:22%;bottom:5%;height:14%;border-radius:50%;background:radial-gradient(closest-side,rgba(95,214,230,.22),transparent);filter:blur(6px);z-index:-1}
-.ohring2{position:absolute;width:calc(var(--os) * .86);height:calc(var(--os) * .86);transform:rotate(-90deg);pointer-events:none;z-index:2}
-.ohring2 circle{fill:none;stroke-width:.7;stroke-linecap:round}
-.ohring2 .bg{stroke:rgba(160,175,255,.08)}
-.ohring2 .ok{stroke:url(#none) #4BE3A0;stroke:#4BE3A0;filter:drop-shadow(0 0 1.2px #4BE3A0)}
-.ohring2 .bad{stroke:#FF5C7A;opacity:.8;filter:drop-shadow(0 0 1.2px #FF5C7A)}
-.ohring2 .nub{fill:#fff;stroke:none;filter:drop-shadow(0 0 2px #fff)}
-.ohring2 .tk line{stroke:rgba(160,190,255,.22);stroke-width:.25}
-.ohring2 .tk{transform-origin:50% 50%;animation:ohspin 120s linear infinite}
-@keyframes ohspin{to{transform:rotate(360deg)}}
-.ohpct{position:absolute;z-index:3;top:calc(50% - var(--os) * .43);transform:translateY(-50%);display:flex;align-items:baseline;gap:5px;padding:3px 10px;border-radius:99px;background:rgba(6,8,22,.85);box-shadow:inset 0 0 0 1px rgba(160,175,255,.2)}
-.ohpct b{font:700 13px/1 var(--display,inherit);color:#4BE3A0}.ohpct span{font:600 9px/1 var(--mono,inherit);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
-/* readouts: icon, number, label, detail, gauge */
-.ohr{position:absolute;z-index:3;display:flex;align-items:flex-start;gap:8px;min-width:136px;max-width:170px;padding:9px 11px 11px 9px;border-radius:14px;cursor:pointer;color:#fff;text-align:left;
-  background:linear-gradient(140deg,rgba(18,22,48,.86),rgba(8,10,26,.72));border:1px solid color-mix(in srgb,var(--sc) 38%,transparent);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 24px -12px #000,0 0 22px -10px var(--sc);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:ohfloat 7s ease-in-out infinite;overflow:hidden}
-.ohr::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--sc);box-shadow:0 0 8px var(--sc)}
-.ohri{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:var(--sc);background:color-mix(in srgb,var(--sc) 16%,transparent)}
-.ohrt{display:flex;flex-direction:column;min-width:0;line-height:1.15}
-.ohrt b{font:700 19px/1 var(--display,inherit);color:var(--sc);text-shadow:0 0 12px color-mix(in srgb,var(--sc) 55%,transparent)}
-.ohrt span{font:600 9.5px/1.2 var(--mono,inherit);letter-spacing:.09em;text-transform:uppercase;color:var(--ink);margin-top:4px;white-space:nowrap}
-.ohrt small{font-size:11px;color:var(--ink-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ohrg{position:absolute;left:9px;right:9px;bottom:5px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--sc) var(--p),rgba(255,255,255,.08) var(--p));opacity:.8}
-.ohr.tl{left:1%;top:10%}.ohr.tr{right:1%;top:10%;animation-delay:-2s}.ohr.bl{left:1%;bottom:12%;animation-delay:-4s}.ohr.br{right:1%;bottom:12%;animation-delay:-5.5s}
-/* below the ball */
-.ohbelow{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px}
-.ohk{font:600 10.5px/1.2 var(--mono,inherit);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
-.ohmodes{display:inline-flex;gap:3px;padding:3px;border-radius:14px;background:rgba(0,0,12,.5);box-shadow:inset 0 1px 3px rgba(0,0,0,.7),0 0 0 1px rgba(160,175,255,.12)}
-.ohmodes button{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border:0;border-radius:11px;background:none;color:var(--ink-2);font-weight:600;font-size:13px;cursor:pointer}
-.ohmodes button:hover{background:rgba(255,255,255,.06);color:#fff}
-.ohmodes button:first-child{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
-.hh4 .hh-go{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:14px;border:0;cursor:pointer;font-weight:700;font-size:14px;color:#1A0610;background:linear-gradient(135deg,#FF8DA3,#FF5C7A);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 20px -6px rgba(255,92,122,.6)}
-/* B: hubs */
-.ohhubs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;margin-top:14px}
-.ohhub{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:13px 13px 12px;border-radius:18px;cursor:pointer;text-align:left;color:#fff;overflow:hidden;
-  background:linear-gradient(165deg,color-mix(in srgb,var(--hc) 20%,transparent),rgba(14,16,36,.85) 60%);border:1px solid color-mix(in srgb,var(--hc) 24%,rgba(160,175,255,.1));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 12px 26px -14px #000}
-.ohhi{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--hc);background:color-mix(in srgb,var(--hc) 20%,transparent);margin-bottom:6px}
-.ohhub b{font-size:15px}.ohhn{font:700 22px/1 var(--display,inherit);color:var(--hc);margin-top:4px}.ohhub small{font-size:11.5px;color:var(--ink-3)}
-/* C: split console */
-.ohsplit{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;width:100%}
-.vC .ohstage2{width:var(--os)}
-.ohside{display:flex;flex-direction:column;gap:8px;min-width:0}
-.ohsh small{font:600 10.5px/1.2 var(--mono,inherit);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
-.ohpri{display:grid;grid-template-columns:20px 30px minmax(0,1fr) 12px;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;cursor:pointer;text-align:left;color:#fff;
-  background:linear-gradient(100deg,color-mix(in srgb,var(--pc) 12%,transparent),rgba(12,14,32,.75) 55%);border:1px solid color-mix(in srgb,var(--pc) 25%,rgba(160,175,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
-.ohpn{font:700 12px var(--mono,inherit);color:var(--ink-3)}
-.ohpi{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--pc);background:color-mix(in srgb,var(--pc) 18%,transparent)}
-.ohpt{display:flex;flex-direction:column;min-width:0}.ohpt b{font-size:14.5px}.ohpt small{font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ohpa{color:var(--ink-3);font-size:18px}
-.ohchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
-.ohchip{display:inline-flex;align-items:baseline;gap:5px;padding:5px 9px;border-radius:9px;border:1px solid color-mix(in srgb,var(--sc) 30%,transparent);background:color-mix(in srgb,var(--sc) 8%,transparent);color:var(--ink-2);font-size:11.5px;cursor:pointer}
-.ohchip b{color:var(--sc);font-size:13px}
-.vC .ohmodes{align-self:flex-start;margin-top:4px}
-@media (max-width:820px){.ohsplit{grid-template-columns:100%;justify-items:center}.ohside{width:100%}.vC .ohmodes{align-self:center}}
-@media (max-width:600px){
-  .ohr{min-width:0;max-width:44%;padding:6px 8px 9px 7px;gap:6px}.ohri{width:20px;height:20px;border-radius:6px}.ohri svg{width:11px;height:11px}
-  .ohrt b{font-size:15px}.ohrt span{font-size:8px;letter-spacing:.05em}.ohrt small{font-size:9.5px}
-  .ohr.tl,.ohr.tr{top:1%}.ohr.bl,.ohr.br{bottom:3%}
-  .ohhubs{grid-template-columns:1fr 1fr;gap:8px}
-  .ohhub{display:grid;grid-template-columns:30px minmax(0,1fr) auto;grid-template-areas:'i b n' 'i s n';column-gap:9px;row-gap:1px;align-items:center;padding:10px 11px}
-  .ohhi{grid-area:i;width:30px;height:30px;margin:0}.ohhub b{grid-area:b;font-size:14px}.ohhub small{grid-area:s;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ohhn{grid-area:n;margin:0;font-size:18px}
-  .ohmodes button{padding:8px 10px;font-size:12.5px}
-}
-@media (prefers-reduced-motion:reduce){.ohr,.ohorb2::before,.ohring2 .tk{animation:none}}
-@media (max-width:600px){.vA .ohpct,.vB .ohpct{top:auto;bottom:calc(50% - var(--os) * .30);transform:none}}
+
+/* orb hero, step 1 refinements (Dec 10): a touch bigger, centered, readouts with a small icon and gauge */
+.hh3{margin:-14px 0 4px}
+.ohsat{padding:7px 11px 9px;overflow:hidden}
+.ohsat b{display:inline-flex;align-items:center;gap:6px}
+.ohsat b i{display:grid;place-items:center;width:18px;height:18px;border-radius:6px;background:color-mix(in srgb,var(--sc) 18%,transparent);color:var(--sc);font-style:normal}
+.ohsat em{position:absolute;left:11px;right:11px;bottom:4px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--sc) var(--p),rgba(255,255,255,.08) var(--p));opacity:.75}
+.ohsat.tl,.ohsat.tr{top:9%}.ohsat.bl,.ohsat.br{bottom:11%}
+@media (max-width:480px){.ohsat{padding:5px 8px 8px}.ohsat b i{width:15px;height:15px}.ohsat b i svg{width:9px;height:9px}.ohsat em{left:8px;right:8px;bottom:3px}.ohsat.tl,.ohsat.tr{top:3%}.ohsat.bl,.ohsat.br{bottom:5%}}
 </style>
 </head>
 <body>
@@ -12957,88 +12893,30 @@ document.addEventListener("pointerdown", e => {
    The live crystal ball becomes Home's centerpiece. Its HUD carries the week: lineups set as an arc,
    and holo readouts docked around it (starters out, game-time calls, upgrades, next lock). Tap sends a
    shockwave, flick asks the crystal ball. */
-const HERO = { get(){ try{ const q = new URLSearchParams(location.search).get("hero"); if(q) store.set("homeHero", q); }catch(_){ } return store.get("homeHero", "bar"); } };
+const HERO = { get(){ try{ const q = new URLSearchParams(location.search).get("hero"); if(q) store.set("homeHero", q); }catch(_){ } return store.get("homeHero", "orb"); } };
 { const _hh2 = homeHead; homeHead = function(){
     if(S.view !== "home" || !S.results.length || HERO.get() !== "orb") return _hh2.apply(this, arguments);
     const c = fixCounts(), live = Math.max(1, S.results.filter(r => r.sev !== "off").length), set = Math.round(100 * (1 - c.fix / live));
     const out = typeof injStarters === "function" ? injStarters().filter(x => INJ_BAD(x.st) || x.f.marked).length : 0;
-    let lock = ""; try{ const nl = typeof nextLock === "function" && nextLock(); if(nl){ const ms = nl.k.ts - Date.now(); lock = ms > 0 ? twLeft(ms) : "Locked"; } }catch(_){ }
-    const sat = (pos, n, lab, col, go) => `<button class="ohsat ${pos}" style="--sc:${col}" ${go}><b>${n}</b><span>${lab}</span></button>`;
-    const size = Math.round(Math.min(window.innerWidth < 700 ? window.innerWidth - 60 : 400, 400));
+    let lock = "", lockP = 0; try{ const nl = typeof nextLock === "function" && nextLock(); if(nl){ const ms = nl.k.ts - Date.now(); lock = ms > 0 ? twLeft(ms) : "Locked"; lockP = Math.max(.04, Math.min(1, 1 - ms / 6048e5)); } }catch(_){ }
+    const sat = (pos, n, lab, col, go, ic, p) => `<button class="ohsat ${pos}" style="--sc:${col};--p:${Math.round((p || 0) * 100)}%" ${go}><b>${typeof svgI === "function" ? `<i>${svgI(ic, 11)}</i>` : ""}${n}</b><span>${lab}</span><em></em></button>`;
+    const size = Math.round(window.innerWidth < 700 ? Math.min(390, window.innerWidth - 30) : 440);
+    setTimeout(() => { try{ if(typeof orb2Build === "function" && ORB._ohs !== size){ ORB._ohs = size; ORB.P = orb2Build(size); } }catch(_){ } }, 0);   // particles sized for this ball, so it stays sharp
     const R = 46, C = 2 * Math.PI * R;
     return `<section class="hhead hh3${c.fix ? " hot" : ""}" style="--os:${size}px">
       <div class="ohstage">
         <svg class="ohring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${R}" class="bg"/><circle cx="50" cy="50" r="${R}" class="ok" style="stroke-dasharray:${(C * set / 100).toFixed(1)} ${C.toFixed(1)}"/><circle cx="50" cy="50" r="${R}" class="bad" style="stroke-dasharray:${(C * (100 - set) / 100).toFixed(1)} ${C.toFixed(1)};stroke-dashoffset:${(-C * set / 100).toFixed(1)}"/></svg>
         <div class="ohorb">${orbCanvas(size)}</div>
-        ${out ? sat("tl", out, "Starters out", "#FF5C7A", 'data-go="injuries"') : ""}
-        ${c.monitor ? sat("tr", c.monitor, "Game-time calls", "#FFC15C", 'data-go="fix" data-tab="monitor"') : ""}
-        ${c.startsit ? sat("bl", c.startsit, "Upgrades", "#5CE1E6", 'data-go="fix" data-tab="startsit"') : ""}
-        ${lock ? sat("br", lock, "Next lock", "#A08CFF", 'data-go="fix"') : ""}
+        ${out ? sat("tl", out, "Starters out", "#FF5C7A", 'data-go="injuries"', "monitor", Math.min(1, out / 12)) : ""}
+        ${c.monitor ? sat("tr", c.monitor, "Game-time calls", "#FFC15C", 'data-go="fix" data-tab="monitor"', "weather", c.monitor / live) : ""}
+        ${c.startsit ? sat("bl", c.startsit, "Upgrades", "#5CE1E6", 'data-go="fix" data-tab="startsit"', "swaps", c.startsit / live) : ""}
+        ${lock ? sat("br", lock, "Next lock", "#A08CFF", 'data-go="fix"', "lineups", lockP) : ""}
       </div>
       <div class="ohcap"><small>${set}% of lineups set · week ${S.week} · flick the ball to ask</small>
         ${c.fix ? `<button class="hh-go" data-go="fix" data-tab="fix">Fix ${c.fix} lineup${c.fix > 1 ? "s" : ""}<span aria-hidden="true">→</span></button>` : ""}</div>
       <h1 class="h1">${c.fix ? `${c.fix} lineup${c.fix > 1 ? "s" : ""} need you` : "Every lineup is set"}</h1></section>`;
   }; }
 
-/* ---------- Orb hero, design round (Dec 10): three layouts on ?hero=orbA / orbB / orbC ----------
-   Shared: a bigger ball rebuilt for its size, readouts with an icon, a detail line and a small gauge. */
-function ohData(){
-  const c = fixCounts(), live = Math.max(1, S.results.filter(r => r.sev !== "off").length), set = Math.round(100 * (1 - c.fix / live));
-  const outs = typeof injStarters === "function" ? injStarters().filter(x => INJ_BAD(x.st) || x.f.marked).sort((a, b) => b.leagues.length - a.leagues.length) : [];
-  let lock = null; try{ const nl = typeof nextLock === "function" && nextLock(); if(nl){ const ms = nl.k.ts - Date.now(); lock = {t: ms > 0 ? twLeft(ms) : "Locked", when: kickLabel(nl.k), p: Math.max(.04, Math.min(1, 1 - ms / 6048e5)), n: nl.n}; } }catch(_){ }
-  let und = 0; try{ und = lgRows().filter(R => R.lane === "middle").length; }catch(_){ }
-  const last = s => { const w = (s || "").split(" ").filter(x => !/^(Jr\.?|Sr\.?|II|III|IV|V)$/i.test(x)); return w.slice(-1)[0] || s; };
-  return {c, set, live, outs, lock, und,
-    reads: [
-      outs.length ? {pos:"tl", n:outs.length, lab:"Starters out", sub:`${esc(last(outs[0].f.full))}${outs.length > 1 ? ` +${outs.length - 1}` : ""}`, col:"#FF5C7A", ic:"monitor", p: Math.min(1, outs.length / 12), go:'data-go="injuries"'} : null,
-      c.monitor ? {pos:"tr", n:c.monitor, lab:"Game-time calls", sub:"Questionable starters", col:"#FFC15C", ic:"weather", p: Math.min(1, c.monitor / live), go:'data-go="fix" data-tab="monitor"'} : null,
-      c.startsit ? {pos:"bl", n:c.startsit, lab:"Upgrades", sub:"Bench beats a starter", col:"#5CE1E6", ic:"swaps", p: Math.min(1, c.startsit / live), go:'data-go="fix" data-tab="startsit"'} : null,
-      lock ? {pos:"br", n:lock.t, lab:"Next lock", sub:`${esc(lock.when)} · ${lock.n} lineup${lock.n > 1 ? "s" : ""}`, col:"#A08CFF", ic:"lineups", p: lock.p, go:'data-go="fix"'} : null
-    ].filter(Boolean)};
-}
-function ohRead(r, cls){
-  return `<button class="ohr ${cls || ""} ${r.pos}" style="--sc:${r.col};--p:${Math.round(r.p * 100)}%" ${r.go}><span class="ohri">${svgI(r.ic, 14)}</span><span class="ohrt"><b>${r.n}</b><span>${r.lab}</span><small>${r.sub}</small></span><i class="ohrg"></i></button>`;
-}
-function ohStage(d, size, withReads){
-  const R = 46, C = 2 * Math.PI * R, ticks = Array.from({length: 60}, (_, i) => { const a = i / 60 * 2 * Math.PI, r1 = i % 5 ? 48.6 : 47.8; return `<line x1="${(50 + Math.cos(a) * r1).toFixed(2)}" y1="${(50 + Math.sin(a) * r1).toFixed(2)}" x2="${(50 + Math.cos(a) * 49.4).toFixed(2)}" y2="${(50 + Math.sin(a) * 49.4).toFixed(2)}"/>`; }).join("");
-  const ok = C * d.set / 100;
-  return `<div class="ohstage2" style="--os:${size}px">
-    <svg class="ohring2" viewBox="0 0 100 100" aria-hidden="true"><g class="tk">${ticks}</g><circle cx="50" cy="50" r="${R}" class="bg"/><circle cx="50" cy="50" r="${R}" class="ok" style="stroke-dasharray:${ok.toFixed(1)} ${C.toFixed(1)}"/><circle cx="50" cy="50" r="${R}" class="bad" style="stroke-dasharray:${(C - ok).toFixed(1)} ${C.toFixed(1)};stroke-dashoffset:${(-ok).toFixed(1)}"/>
-      <circle cx="${(50 + Math.cos(2 * Math.PI * d.set / 100) * R).toFixed(2)}" cy="${(50 + Math.sin(2 * Math.PI * d.set / 100) * R).toFixed(2)}" r="1.3" class="nub"/></svg>
-    <div class="ohorb2">${orbCanvas(size)}</div>
-    <div class="ohpct"><b>${d.set}%</b><span>lineups set</span></div>
-    ${withReads ? d.reads.map(r => ohRead(r)).join("") : ""}
-  </div>`;
-}
-const OH_MODES = [["start", "Start / Sit", "start"], ["trade", "Trade check", "swaps"], ["compare", "Compare", "compare"]];
-function ohModes(){ return `<div class="ohmodes" role="group" aria-label="Ask the crystal ball">${OH_MODES.map(([t, l, ic]) => `<button data-opentool="${t}">${svgI(ic, 15)}${l}</button>`).join("")}</div>`; }
-function ohFix(d){ return d.c.fix ? `<button class="hh-go" data-go="fix" data-tab="fix">Fix ${d.c.fix} lineup${d.c.fix > 1 ? "s" : ""}<span aria-hidden="true">→</span></button>` : ""; }
-function ohSize(desk, phone){ return Math.round(window.innerWidth < 700 ? Math.min(phone, window.innerWidth - 16) : desk); }
-function ohRebuild(size){ setTimeout(() => { try{ if(typeof orb2Build === "function" && ORB._ohs !== size){ ORB._ohs = size; ORB.P = orb2Build(size); } }catch(_){ } }, 0); }
-{ const _hh3 = homeHead; homeHead = function(){
-    const v = HERO.get();
-    if(S.view !== "home" || !S.results.length || !/^orb[ABC]$/.test(v)) return _hh3.apply(this, arguments);
-    const d = ohData(), h1 = `<h1 class="h1">${d.c.fix ? `${d.c.fix} lineup${d.c.fix > 1 ? "s" : ""} need you` : "Every lineup is set"}</h1>`;
-    if(v === "orbA"){ const size = ohSize(460, 390); ohRebuild(size);
-      return `<section class="hhead hh4 vA">${ohStage(d, size, true)}<div class="ohbelow"><small class="ohk">Week ${S.week} · tap the ball, or pick what to ask</small>${ohModes()}${ohFix(d)}</div>${h1}</section>`; }
-    if(v === "orbB"){ const size = ohSize(430, 370); ohRebuild(size);
-      const hub = (lab, n, sub, col, ic, go) => `<button class="ohhub" style="--hc:${col}" ${go}><span class="ohhi">${svgI(ic, 18)}</span><b>${lab}</b><span class="ohhn">${n}</span><small>${sub}</small></button>`;
-      return `<section class="hhead hh4 vB">${ohStage(d, size, true)}<div class="ohbelow">${ohFix(d)}</div>
-        <div class="ohhubs">${hub("Lineups", d.c.fix || "✓", d.c.fix ? "need a fix" : "all set", "#FF5C7A", "lineups", 'data-go="fix"')}${hub("Trades", "Check", "grade any offer", "#5CE1E6", "swaps", 'data-opentool="trade"')}${hub("Direction", d.und, "undecided teams", "#FFC15C", "diagnose", 'data-lgf="middle" data-ohscroll="1"')}${hub("Analytics", "Values", "movers & exposure", "#A08CFF", "market", 'data-go="players"')}</div>${h1}</section>`; }
-    const size = ohSize(420, 360); ohRebuild(size);
-    const pri = [
-      d.c.fix ? {t:`Fix ${d.c.fix} lineups`, s: d.outs.length ? `${d.outs.length} starters out, swaps ready` : "Starters who can't play", col:"#FF5C7A", ic:"lineups", go:'data-go="fix" data-tab="fix"'} : null,
-      d.lock ? {t:`Next lock ${d.lock.t}`, s:`${esc(d.lock.when)} · ${d.lock.n} lineup${d.lock.n > 1 ? "s" : ""} lock first`, col:"#A08CFF", ic:"monitor", go:'data-go="fix"'} : null,
-      d.und ? {t:`Give ${d.und} teams direction`, s:"Undecided: one trade picks the lane", col:"#FFC15C", ic:"diagnose", go:'data-lgf="middle" data-ohscroll="1"'} : null,
-      {t:"Check a trade", s:"Graded against real trades", col:"#5CE1E6", ic:"swaps", go:'data-opentool="trade"'}
-    ].filter(Boolean).slice(0, 4);
-    return `<section class="hhead hh4 vC"><div class="ohsplit">${ohStage(d, size, false)}<div class="ohside"><div class="ohsh"><small>Week ${S.week} · today's priorities</small></div>
-      ${pri.map((p, i) => `<button class="ohpri" style="--pc:${p.col}" ${p.go}><span class="ohpn">${i + 1}</span><span class="ohpi">${svgI(p.ic, 16)}</span><span class="ohpt"><b>${p.t}</b><small>${p.s}</small></span><span class="ohpa">›</span></button>`).join("")}
-      <div class="ohchips">${d.reads.map(r => `<button class="ohchip" style="--sc:${r.col}" ${r.go}><b>${r.n}</b>${r.lab}</button>`).join("")}</div>${ohModes()}</div></div>${h1}</section>`;
-  }; }
-// the hero variants carry the go-to tools themselves
-{ const _vh4 = viewHome; viewHome = function(){ let h = _vh4.apply(this, arguments); if(S.view === "home" && /^orb[ABC]$/.test(HERO.get())) h = h.replace(/<section class="gotools"[\s\S]*?<\/section>/, ""); return h; }; }
-document.addEventListener("click", e => { const b = e.target.closest("[data-ohscroll]"); if(b) setTimeout(() => { const p = $("myleagues"); if(p) p.scrollIntoView({behavior: reduceMotion() ? "auto" : "smooth", block: "start"}); }, 50); });
 
 SPACE.init();
 ORB.init();
