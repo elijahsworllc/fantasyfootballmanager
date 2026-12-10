@@ -82,7 +82,7 @@ const HERO = { get(){ try{ const q = new URLSearchParams(location.search).get("h
         ${c.startsit ? sat("bl", c.startsit, "Upgrades", "#5CE1E6", 'data-go="fix" data-tab="startsit"', "swaps", c.startsit / live) : ""}
         ${lock ? sat("br", lock, "Next lock", "#A08CFF", 'data-go="fix"', "lineups", lockP) : ""}
       </div>
-      <div class="ohcap"><small>${set}% of lineups set · week ${S.week} · flick the ball to ask</small>
+      <div class="ohcap"><small>${set}% of lineups set</small>
         ${c.fix ? `<button class="hh-go" data-go="fix" data-tab="fix">Fix ${c.fix} lineup${c.fix > 1 ? "s" : ""}<span aria-hidden="true">→</span></button>` : ""}</div>
       <h1 class="h1">${c.fix ? `${c.fix} lineup${c.fix > 1 ? "s" : ""} need you` : "Every lineup is set"}</h1></section>`;
   }; }

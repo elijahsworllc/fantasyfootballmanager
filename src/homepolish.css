@@ -169,3 +169,13 @@ body.cc .hh3 .h1{order:-1;margin:-6px 0 6px;font-size:clamp(24px,6vw,32px);text-
 .ohsat em{position:absolute;left:11px;right:11px;bottom:4px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--sc) var(--p),rgba(255,255,255,.08) var(--p));opacity:.75}
 .ohsat.tl,.ohsat.tr{top:9%}.ohsat.bl,.ohsat.br{bottom:11%}
 @media (max-width:480px){.ohsat{padding:5px 8px 8px}.ohsat b i{width:15px;height:15px}.ohsat b i svg{width:9px;height:9px}.ohsat em{left:8px;right:8px;bottom:3px}.ohsat.tl,.ohsat.tr{top:3%}.ohsat.bl,.ohsat.br{bottom:5%}}
+
+/* readouts without boxes (Dec 10): HUD text on the glass, a hairline to the ring */
+.ohsat{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:2px 0 6px;overflow:visible}
+.ohsat b{font-size:22px;letter-spacing:-.01em}
+.ohsat b i{background:none;width:auto;height:auto}
+.ohsat span{color:var(--ink-3);letter-spacing:.14em}
+.ohsat em{left:0;right:auto;width:64px;bottom:0;height:1px;opacity:.9}
+.ohsat.tr em,.ohsat.br em{left:auto;right:0}
+.ohsat::after{width:34px;top:12px;opacity:.45}
+@media (max-width:480px){.ohsat b{font-size:17px}.ohsat em{width:48px}}
