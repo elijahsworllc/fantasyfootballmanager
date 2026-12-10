@@ -85,3 +85,63 @@ const HERO = { get(){ try{ const q = new URLSearchParams(location.search).get("h
         ${c.fix ? `<button class="hh-go" data-go="fix" data-tab="fix">Fix ${c.fix} lineup${c.fix > 1 ? "s" : ""}<span aria-hidden="true">→</span></button>` : ""}</div>
       <h1 class="h1">${c.fix ? `${c.fix} lineup${c.fix > 1 ? "s" : ""} need you` : "Every lineup is set"}</h1></section>`;
   }; }
+
+/* ---------- Orb hero, design round (Dec 10): three layouts on ?hero=orbA / orbB / orbC ----------
+   Shared: a bigger ball rebuilt for its size, readouts with an icon, a detail line and a small gauge. */
+function ohData(){
+  const c = fixCounts(), live = Math.max(1, S.results.filter(r => r.sev !== "off").length), set = Math.round(100 * (1 - c.fix / live));
+  const outs = typeof injStarters === "function" ? injStarters().filter(x => INJ_BAD(x.st) || x.f.marked).sort((a, b) => b.leagues.length - a.leagues.length) : [];
+  let lock = null; try{ const nl = typeof nextLock === "function" && nextLock(); if(nl){ const ms = nl.k.ts - Date.now(); lock = {t: ms > 0 ? twLeft(ms) : "Locked", when: kickLabel(nl.k), p: Math.max(.04, Math.min(1, 1 - ms / 6048e5)), n: nl.n}; } }catch(_){ }
+  let und = 0; try{ und = lgRows().filter(R => R.lane === "middle").length; }catch(_){ }
+  const last = s => { const w = (s || "").split(" ").filter(x => !/^(Jr\.?|Sr\.?|II|III|IV|V)$/i.test(x)); return w.slice(-1)[0] || s; };
+  return {c, set, live, outs, lock, und,
+    reads: [
+      outs.length ? {pos:"tl", n:outs.length, lab:"Starters out", sub:`${esc(last(outs[0].f.full))}${outs.length > 1 ? ` +${outs.length - 1}` : ""}`, col:"#FF5C7A", ic:"monitor", p: Math.min(1, outs.length / 12), go:'data-go="injuries"'} : null,
+      c.monitor ? {pos:"tr", n:c.monitor, lab:"Game-time calls", sub:"Questionable starters", col:"#FFC15C", ic:"weather", p: Math.min(1, c.monitor / live), go:'data-go="fix" data-tab="monitor"'} : null,
+      c.startsit ? {pos:"bl", n:c.startsit, lab:"Upgrades", sub:"Bench beats a starter", col:"#5CE1E6", ic:"swaps", p: Math.min(1, c.startsit / live), go:'data-go="fix" data-tab="startsit"'} : null,
+      lock ? {pos:"br", n:lock.t, lab:"Next lock", sub:`${esc(lock.when)} · ${lock.n} lineup${lock.n > 1 ? "s" : ""}`, col:"#A08CFF", ic:"lineups", p: lock.p, go:'data-go="fix"'} : null
+    ].filter(Boolean)};
+}
+function ohRead(r, cls){
+  return `<button class="ohr ${cls || ""} ${r.pos}" style="--sc:${r.col};--p:${Math.round(r.p * 100)}%" ${r.go}><span class="ohri">${svgI(r.ic, 14)}</span><span class="ohrt"><b>${r.n}</b><span>${r.lab}</span><small>${r.sub}</small></span><i class="ohrg"></i></button>`;
+}
+function ohStage(d, size, withReads){
+  const R = 46, C = 2 * Math.PI * R, ticks = Array.from({length: 60}, (_, i) => { const a = i / 60 * 2 * Math.PI, r1 = i % 5 ? 48.6 : 47.8; return `<line x1="${(50 + Math.cos(a) * r1).toFixed(2)}" y1="${(50 + Math.sin(a) * r1).toFixed(2)}" x2="${(50 + Math.cos(a) * 49.4).toFixed(2)}" y2="${(50 + Math.sin(a) * 49.4).toFixed(2)}"/>`; }).join("");
+  const ok = C * d.set / 100;
+  return `<div class="ohstage2" style="--os:${size}px">
+    <svg class="ohring2" viewBox="0 0 100 100" aria-hidden="true"><g class="tk">${ticks}</g><circle cx="50" cy="50" r="${R}" class="bg"/><circle cx="50" cy="50" r="${R}" class="ok" style="stroke-dasharray:${ok.toFixed(1)} ${C.toFixed(1)}"/><circle cx="50" cy="50" r="${R}" class="bad" style="stroke-dasharray:${(C - ok).toFixed(1)} ${C.toFixed(1)};stroke-dashoffset:${(-ok).toFixed(1)}"/>
+      <circle cx="${(50 + Math.cos(2 * Math.PI * d.set / 100) * R).toFixed(2)}" cy="${(50 + Math.sin(2 * Math.PI * d.set / 100) * R).toFixed(2)}" r="1.3" class="nub"/></svg>
+    <div class="ohorb2">${orbCanvas(size)}</div>
+    <div class="ohpct"><b>${d.set}%</b><span>lineups set</span></div>
+    ${withReads ? d.reads.map(r => ohRead(r)).join("") : ""}
+  </div>`;
+}
+const OH_MODES = [["start", "Start / Sit", "start"], ["trade", "Trade check", "swaps"], ["compare", "Compare", "compare"]];
+function ohModes(){ return `<div class="ohmodes" role="group" aria-label="Ask the crystal ball">${OH_MODES.map(([t, l, ic]) => `<button data-opentool="${t}">${svgI(ic, 15)}${l}</button>`).join("")}</div>`; }
+function ohFix(d){ return d.c.fix ? `<button class="hh-go" data-go="fix" data-tab="fix">Fix ${d.c.fix} lineup${d.c.fix > 1 ? "s" : ""}<span aria-hidden="true">→</span></button>` : ""; }
+function ohSize(desk, phone){ return Math.round(window.innerWidth < 700 ? Math.min(phone, window.innerWidth - 16) : desk); }
+function ohRebuild(size){ setTimeout(() => { try{ if(typeof orb2Build === "function" && ORB._ohs !== size){ ORB._ohs = size; ORB.P = orb2Build(size); } }catch(_){ } }, 0); }
+{ const _hh3 = homeHead; homeHead = function(){
+    const v = HERO.get();
+    if(S.view !== "home" || !S.results.length || !/^orb[ABC]$/.test(v)) return _hh3.apply(this, arguments);
+    const d = ohData(), h1 = `<h1 class="h1">${d.c.fix ? `${d.c.fix} lineup${d.c.fix > 1 ? "s" : ""} need you` : "Every lineup is set"}</h1>`;
+    if(v === "orbA"){ const size = ohSize(460, 390); ohRebuild(size);
+      return `<section class="hhead hh4 vA">${ohStage(d, size, true)}<div class="ohbelow"><small class="ohk">Week ${S.week} · tap the ball, or pick what to ask</small>${ohModes()}${ohFix(d)}</div>${h1}</section>`; }
+    if(v === "orbB"){ const size = ohSize(430, 370); ohRebuild(size);
+      const hub = (lab, n, sub, col, ic, go) => `<button class="ohhub" style="--hc:${col}" ${go}><span class="ohhi">${svgI(ic, 18)}</span><b>${lab}</b><span class="ohhn">${n}</span><small>${sub}</small></button>`;
+      return `<section class="hhead hh4 vB">${ohStage(d, size, true)}<div class="ohbelow">${ohFix(d)}</div>
+        <div class="ohhubs">${hub("Lineups", d.c.fix || "✓", d.c.fix ? "need a fix" : "all set", "#FF5C7A", "lineups", 'data-go="fix"')}${hub("Trades", "Check", "grade any offer", "#5CE1E6", "swaps", 'data-opentool="trade"')}${hub("Direction", d.und, "undecided teams", "#FFC15C", "diagnose", 'data-lgf="middle" data-ohscroll="1"')}${hub("Analytics", "Values", "movers & exposure", "#A08CFF", "market", 'data-go="players"')}</div>${h1}</section>`; }
+    const size = ohSize(420, 360); ohRebuild(size);
+    const pri = [
+      d.c.fix ? {t:`Fix ${d.c.fix} lineups`, s: d.outs.length ? `${d.outs.length} starters out, swaps ready` : "Starters who can't play", col:"#FF5C7A", ic:"lineups", go:'data-go="fix" data-tab="fix"'} : null,
+      d.lock ? {t:`Next lock ${d.lock.t}`, s:`${esc(d.lock.when)} · ${d.lock.n} lineup${d.lock.n > 1 ? "s" : ""} lock first`, col:"#A08CFF", ic:"monitor", go:'data-go="fix"'} : null,
+      d.und ? {t:`Give ${d.und} teams direction`, s:"Undecided: one trade picks the lane", col:"#FFC15C", ic:"diagnose", go:'data-lgf="middle" data-ohscroll="1"'} : null,
+      {t:"Check a trade", s:"Graded against real trades", col:"#5CE1E6", ic:"swaps", go:'data-opentool="trade"'}
+    ].filter(Boolean).slice(0, 4);
+    return `<section class="hhead hh4 vC"><div class="ohsplit">${ohStage(d, size, false)}<div class="ohside"><div class="ohsh"><small>Week ${S.week} · today's priorities</small></div>
+      ${pri.map((p, i) => `<button class="ohpri" style="--pc:${p.col}" ${p.go}><span class="ohpn">${i + 1}</span><span class="ohpi">${svgI(p.ic, 16)}</span><span class="ohpt"><b>${p.t}</b><small>${p.s}</small></span><span class="ohpa">›</span></button>`).join("")}
+      <div class="ohchips">${d.reads.map(r => `<button class="ohchip" style="--sc:${r.col}" ${r.go}><b>${r.n}</b>${r.lab}</button>`).join("")}</div>${ohModes()}</div></div>${h1}</section>`;
+  }; }
+// the hero variants carry the go-to tools themselves
+{ const _vh4 = viewHome; viewHome = function(){ let h = _vh4.apply(this, arguments); if(S.view === "home" && /^orb[ABC]$/.test(HERO.get())) h = h.replace(/<section class="gotools"[\s\S]*?<\/section>/, ""); return h; }; }
+document.addEventListener("click", e => { const b = e.target.closest("[data-ohscroll]"); if(b) setTimeout(() => { const p = $("myleagues"); if(p) p.scrollIntoView({behavior: reduceMotion() ? "auto" : "smooth", block: "start"}); }, 50); });
