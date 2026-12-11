@@ -12132,10 +12132,10 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-capm
 /* ---------- the FFU crystal ball, v2 (Dec 2026 brand) ----------
    The Ask-screen ball with the login screen's glass shell and a star-particle football (laces + FFU) in its core.
    One engine for every big ball (login, loading, Ask) and a drawn small mark for the header, ask bar, dock, toasts,
-   pull-to-refresh and the app icons. The previous ball stays available: add ?orb=classic to the URL (remembered on
-   this device) and ?orb=new to come back. Runs before ORB.init(), so it only swaps ORB's particles and frame. */
-const ORB_CLASSIC = (() => { try{ const q = new URLSearchParams(location.search).get("orb"); if(q === "classic" || q === "new") localStorage.setItem("ffuOrb", q);
-  return localStorage.getItem("ffuOrb") === "classic"; }catch(e){ return false; } })();
+   pull-to-refresh and the app icons. The previous ball shows only for a visit opened with ?orb=classic. (Dec 11: it used to be
+   remembered on the device, which left an old browser on the classic ball with no football; that saved choice is cleared.)
+   Runs before ORB.init(), so it only swaps ORB's particles and frame. */
+const ORB_CLASSIC = (() => { try{ localStorage.removeItem("ffuOrb"); return new URLSearchParams(location.search).get("orb") === "classic"; }catch(e){ return false; } })();
 const ORB2_TAU = Math.PI*2;
 const ORB2_LUM = Array.from({length: 12}, (_, i) => { const lum = i/11, m = .25 + .75*lum, spec = Math.pow(lum, 10);
   return `rgb(${Math.round(70 + 70*m + 110*spec)},${Math.round(60 + 110*m + 110*spec)},${Math.min(255, Math.round(200 + 55*m))})`; });
