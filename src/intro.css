@@ -2,32 +2,36 @@
    Compositor-only motion (transform and opacity), so it stays smooth on phones: no clip-path, no blur, no masks. */
 body.ffuwarp #flash{background:radial-gradient(circle at 50% 50%,rgba(210,230,255,.85),rgba(120,90,255,.55) 22%,rgba(60,196,214,.22) 48%,transparent 74%)}
 body.ffuintro #ccrail,body.ffuintro #ccside,body.ffuintro #main > *,body.ffuintro .top .askwrap,body.ffuintro .top .hfeed,body.ffuintro .dock,body.ffuintro #markBtn .holo{will-change:transform,opacity}
-body.ffuintro #ccrail{animation:ffuL 1.1s cubic-bezier(.16,1,.3,1) 1.55s both}
-body.ffuintro #ccside{animation:ffuR 1.1s cubic-bezier(.16,1,.3,1) 1.55s both}
-body.ffuintro #main > *{--ii:5;animation:ffuUp .75s cubic-bezier(.16,1,.3,1) both!important;animation-delay:calc(1.75s + var(--ii) * .07s)!important}
+/* Dec 11 docking timeline: the ball makes its slow final approach first (0.2s to 3.2s); the panels start their own approach as it
+   nears its seat and ease into their berths with no bounce, the way modules dock on a station */
+body.ffuintro .top .askwrap,body.ffuintro .top .hfeed{animation:ffuDn 1.3s cubic-bezier(.2,.8,.2,1) 2.2s both}
+body.ffuintro .top .toprow > :not(.mark){animation:ffuFade 1s ease 2.2s both}
+body.ffuintro #ccrail{animation:ffuL 1.4s cubic-bezier(.2,.8,.2,1) 2.3s both}
+body.ffuintro #ccside{animation:ffuR 1.4s cubic-bezier(.2,.8,.2,1) 2.3s both}
+body.ffuintro #main > *{--ii:5;animation:ffuUp 1.3s cubic-bezier(.2,.8,.2,1) both!important;animation-delay:calc(2.45s + var(--ii) * .08s)!important}
 body.ffuintro #main > :nth-child(1){--ii:0}body.ffuintro #main > :nth-child(2){--ii:1}body.ffuintro #main > :nth-child(3){--ii:2}body.ffuintro #main > :nth-child(4){--ii:3}body.ffuintro #main > :nth-child(5){--ii:4}
-body.ffuintro .top .askwrap,body.ffuintro .top .hfeed{animation:ffuUp 1s cubic-bezier(.16,1,.3,1) 1.65s both}
-body.ffuintro .top .toprow > :not(.mark){animation:ffuFade .8s ease 1.65s both}
-body.ffuintro .dock{animation:ffuDock 1s cubic-bezier(.16,1,.3,1) 1.85s both}
-@keyframes ffuL{from{transform:translate3d(calc(-100% - 60px),0,0);opacity:0}to{transform:none;opacity:1}}
-@keyframes ffuR{from{transform:translate3d(calc(100% + 60px),0,0);opacity:0}to{transform:none;opacity:1}}
-@keyframes ffuUp{from{transform:translate3d(0,64px,0);opacity:0}to{transform:none;opacity:1}}
+body.ffuintro .dock{animation:ffuDock 1.3s cubic-bezier(.2,.8,.2,1) 2.7s both}
+@keyframes ffuL{from{transform:translate3d(calc(-100% - 40px),0,0);opacity:0}30%{opacity:1}to{transform:none;opacity:1}}
+@keyframes ffuR{from{transform:translate3d(calc(100% + 40px),0,0);opacity:0}30%{opacity:1}to{transform:none;opacity:1}}
+@keyframes ffuUp{from{transform:translate3d(0,80px,0);opacity:0}35%{opacity:1}to{transform:none;opacity:1}}
+@keyframes ffuDn{from{transform:translate3d(0,-36px,0);opacity:0}35%{opacity:1}to{transform:none;opacity:1}}
 @keyframes ffuFade{from{opacity:0}to{opacity:1}}
 @keyframes ffuDock{from{transform:translate3d(-50%,140%,0);opacity:0}to{transform:translateX(-50%);opacity:1}}
 /* the title lands last: drops in on two jets, settles, the jets cut and a shock line spreads */
-body.ffuintro #markBtn .holo{animation:ffuLand 1s cubic-bezier(.2,.9,.25,1) 2.15s both}
+body.ffuintro #markBtn .holo{animation:ffuLand 1.1s cubic-bezier(.2,.9,.25,1) 3.1s both}
 @keyframes ffuLand{0%{transform:translate3d(0,-130px,0) scale(.6);opacity:0}18%{opacity:1}62%{transform:translate3d(0,4px,0) scale(1.02)}80%{transform:translate3d(0,-1px,0) scale(1)}100%{transform:none;opacity:1}}
 .ffujets{position:absolute;left:0;right:0;top:100%;height:0;pointer-events:none}
 .ffujets > i:not(.ffushock){position:absolute;top:-6px;width:16px;height:46px;margin-left:-8px;border-radius:50% 50% 45% 45%/20% 20% 80% 80%;
   background:radial-gradient(ellipse 50% 100% at 50% 0,#fff 0%,#9FF3FF 20%,rgba(95,214,230,.6) 45%,rgba(123,92,255,.25) 70%,transparent 85%);transform-origin:50% 0;
-  animation:ffuJet .09s ease-in-out infinite alternate,ffuJetOut 1.05s ease 2.15s both}
-.ffujets > i:nth-child(1){left:22%}.ffujets > i:nth-child(2){left:78%;animation-delay:-.05s,2.15s}
+  animation:ffuJet .09s ease-in-out infinite alternate,ffuJetOut 1.15s ease 3.1s both}
+.ffujets > i:nth-child(1){left:22%}.ffujets > i:nth-child(2){left:78%;animation-delay:-.05s,3.1s}
 @keyframes ffuJet{from{transform:scale3d(1.05,.82,1)}to{transform:scale3d(.9,1.12,1)}}
 @keyframes ffuJetOut{0%{opacity:0}12%{opacity:1}55%{opacity:1;transform:scale3d(1,1,1)}100%{opacity:0;transform:scale3d(.6,0,1)}}
 .ffushock{position:absolute;left:50%;top:2px;width:120%;height:2px;margin-left:-60%;border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(95,214,230,.8) 40%,transparent);
-  box-shadow:0 0 18px 4px rgba(95,214,230,.45);opacity:0;animation:ffuShock .8s ease-out 2.75s both}
+  box-shadow:0 0 18px 4px rgba(95,214,230,.45);opacity:0;animation:ffuShock .8s ease-out 3.75s both}
 @keyframes ffuShock{0%{opacity:0;transform:scaleX(.15)}25%{opacity:1}100%{opacity:0;transform:scaleX(1.25)}}
 @media (prefers-reduced-motion:reduce){body.ffuintro *,.ffujets *{animation:none!important}}
+
 /* ---------- hyperdrive (Dec 11) ----------
    While the leagues load the screen is only the jump: the starfield streaks at full speed and the deck stays hidden. */
 body.ffuhyper #ccrail,body.ffuhyper #ccside,body.ffuhyper .top,body.ffuhyper .dock,body.ffuhyper #main > :not(.cine){opacity:0!important;pointer-events:none}
@@ -39,32 +43,29 @@ body.ffuhyper #ccrail,body.ffuhyper #ccside,body.ffuhyper .top,body.ffuhyper .do
 .cinetrace{display:block;position:relative;width:100%;height:1px;background:rgba(160,175,255,.14);overflow:hidden}
 .cinetrace > i{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,rgba(92,225,230,.2),#5CE1E6);box-shadow:0 0 6px #5CE1E6;transition:transform .9s cubic-bezier(.16,1,.3,1)}
 
-/* the arrival (Dec 11 late): the ball warp-speeds in from the exact center of the screen while the streaks slow around it, a soft
-   bloom of light spreads from it as it seats, and the scenery and the deck come up into light around it. The sky starts dimmed
-   (never black) under the streak layer. The flight runs on the canvas itself (its seat already uses transform to center itself);
-   morphKeep keeps the canvas between renders. */
-#ffuveil{position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse 70% 60% at 50% 46%,rgba(3,4,14,.3),rgba(3,4,14,.68));pointer-events:none;animation:ffuVeil 3s cubic-bezier(.4,0,.2,1) both}
-@keyframes ffuVeil{0%{opacity:1}30%{opacity:1}100%{opacity:0}}
+/* the docking (Dec 11, v4): the stars slow as you drop out of hyperspace, the ball makes a slow, steady approach from the exact
+   center of the screen and seats with a soft capture pulse, the space behind it fades up into view, and the panels dock around it.
+   The sky starts dimmed (never black) under the streak layer. The approach runs on the canvas itself (its seat already uses
+   transform to center itself); morphKeep keeps the canvas between renders. */
+#ffuveil{position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse 70% 60% at 50% 46%,rgba(3,4,14,.35),rgba(3,4,14,.72));pointer-events:none;animation:ffuVeil 3.6s cubic-bezier(.4,0,.2,1) both}
+@keyframes ffuVeil{0%{opacity:1}15%{opacity:1}100%{opacity:0}}
 body.ffuintro #main > .hh3{animation:none!important}
 body.ffuintro .hh3 .ohorb canvas{transform-origin:50% 47%;will-change:transform,opacity;
-  animation:ffuWarpIn 1.6s cubic-bezier(.12,.82,.18,1) .1s both,ffuShow .35s ease-out .1s both}
-@keyframes ffuWarpIn{from{transform:translate3d(var(--dkx,0px),var(--dky,0px),0) scale(.03)}to{transform:translate3d(0,0,0) scale(1)}}
+  animation:ffuApproach 3s cubic-bezier(.3,0,.1,1) .2s both,ffuShow .9s ease-out .2s both}
+@keyframes ffuApproach{from{transform:translate3d(var(--dkx,0px),var(--dky,0px),0) scale(.08)}to{transform:translate3d(0,0,0) scale(1)}}
 @keyframes ffuShow{from{opacity:0}to{opacity:1}}
-body.ffuintro .hh3 .ohorb::before{animation:ffuFade 1.2s ease 1.1s both}
+body.ffuintro .hh3 .ohorb::before{animation:ffuFade 1.4s ease 2s both}
 .ffubloom{position:absolute;left:50%;top:47%;width:70%;aspect-ratio:1;z-index:-1;border-radius:50%;pointer-events:none;
-  background:radial-gradient(closest-side,rgba(200,235,255,.55),rgba(123,92,255,.28) 45%,rgba(60,196,214,.1) 70%,transparent);
-  transform:translate(-50%,-50%) scale(.6);opacity:0;animation:ffuBloom 1.8s cubic-bezier(.16,1,.3,1) 1.05s both;will-change:transform,opacity}
-@keyframes ffuBloom{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}18%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(3.2)}}
-.ffulock{position:absolute;left:50%;top:47%;width:62%;aspect-ratio:1;margin:0;transform:translate(-50%,-50%) scale(.7);border-radius:50%;border:1px solid rgba(143,234,245,.85);box-shadow:0 0 18px rgba(92,225,230,.45),inset 0 0 18px rgba(92,225,230,.25);opacity:0;pointer-events:none;animation:ffuLock 1.2s cubic-bezier(.16,1,.3,1) 1.5s both}
-@keyframes ffuLock{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}25%{opacity:.8}100%{opacity:0;transform:translate(-50%,-50%) scale(1.4)}}
-body.ffuintro .hh3 .ohring{animation:ohRingIn 1.2s cubic-bezier(.16,1,.3,1) 1.45s both}
-body.ffuintro .hh3 .ohsweep{animation:ohFade .8s ease 2.4s both,ohSweep 28s linear 2.4s infinite}
-body.ffuintro .hh3 .ohk{animation:ohFade .7s ease 2s both}
-body.ffuintro .hh3 .ohsat .nd{animation:ohPop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(1.9s + var(--k,0) * .08s)}
-body.ffuintro .hh3 .ohsat .ld{animation:ohLineS .25s ease-out both;animation-delay:calc(2s + var(--k,0) * .08s)}
-body.ffuintro .hh3 .ohsat .lh{animation:ohLineHS .4s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(2.12s + var(--k,0) * .08s)}
-body.ffuintro .hh3 .ohsat .lh{transform-origin:100% 50%}body.ffuintro .hh3 .ohsat.tr .lh,body.ffuintro .hh3 .ohsat.br .lh{transform-origin:0 50%}
-body.ffuintro .hh3 .ohsat .ot{animation:ohText .55s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(2.2s + var(--k,0) * .08s)}
-body.ffuintro .hh3 .ohbrand{animation:ffuFade .8s ease 2s both}
-body.ffuintro .hfly{visibility:hidden}body.ffuintro .top .mark::after,body.ffuintro .top .mark::before{animation:ffuFade .6s ease 2.6s both}
+  background:radial-gradient(closest-side,rgba(215,205,255,.45),rgba(123,92,255,.22) 45%,rgba(90,70,200,.08) 70%,transparent);
+  transform:translate(-50%,-50%) scale(.7);opacity:0;animation:ffuBloom 1.8s cubic-bezier(.16,1,.3,1) 3s both;will-change:transform,opacity}
+@keyframes ffuBloom{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(2.6)}}
+.ffulock{position:absolute;left:50%;top:47%;width:62%;aspect-ratio:1;margin:0;transform:translate(-50%,-50%) scale(.7);border-radius:50%;border:1px solid rgba(200,190,255,.7);box-shadow:0 0 18px rgba(150,125,255,.4),inset 0 0 18px rgba(150,125,255,.2);opacity:0;pointer-events:none;animation:ffuLock 1.3s cubic-bezier(.16,1,.3,1) 3.1s both}
+@keyframes ffuLock{0%{opacity:0;transform:translate(-50%,-50%) scale(.85)}25%{opacity:.7}100%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}}
+body.ffuintro .hh3 .ohk{animation:ohFade .8s ease 3.5s both}
+body.ffuintro .hh3 .ohsat .ot{animation:ohText .7s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(3.35s + var(--k,0) * .1s)}
+body.ffuintro .hh3 .ohbrand{animation:ffuFade .8s ease 3.3s both}
+body.ffuintro .hfly{visibility:hidden}body.ffuintro .top .mark::after,body.ffuintro .top .mark::before{animation:ffuFade .6s ease 3.6s both}
+/* Reduce Motion on: no flight, the deck and the ball simply fade in */
+body.ffusoft #ccrail,body.ffusoft #ccside,body.ffusoft .top,body.ffusoft .dock,body.ffusoft #main > *{animation:ffuFade 1s ease .1s both!important}
+body.ffusoft .hh3 .ohorb canvas{animation:ffuFade 1.4s ease both}
 @media (prefers-reduced-motion:reduce){#ffuveil,.ffubloom{display:none}.cinecap.in,.ffulock{animation:none}.cinetrace > i{transition:none}body.ffuhyper *{opacity:1!important}}

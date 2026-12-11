@@ -6,7 +6,7 @@
    the entrance has settled; heavy background work (season sims, blueprints) waits until then so nothing stutters. */
 const INTRO = {
   on(){ try{ const q = new URLSearchParams(location.search).get("intro"); if(q) store.set("introFx", q); }catch(_){ } return store.get("introFx", "on") !== "off" && !reduceMotion(); },
-  pending: false, t: 0, until: 0, hyperUntil: 0, fastFirst: false, refresh: false, LEN: 3900,
+  pending: false, t: 0, until: 0, hyperUntil: 0, fastFirst: false, refresh: false, LEN: 4800,
   busy(){ return performance.now() < this.until; },
   later(fn){ const w = this.until - performance.now(); if(w <= 0) return false; setTimeout(fn, w + 80); return true; },
   // Dec 11: hyperdrive, then the live ball glides in from the vanishing point and docks in its place; the deck assembles around it
@@ -16,21 +16,21 @@ const INTRO = {
     b.classList.remove("ffuintro"); void b.offsetWidth;
     const holo = document.querySelector("#markBtn .holo");
     if(holo && !holo.querySelector(".ffujets")) holo.insertAdjacentHTML("beforeend", `<i class="ffujets" aria-hidden="true"><i></i><i></i><i class="ffushock"></i></i>`);
-    // Dec 11 late: the ball warp-speeds in from the exact center of the screen while the stars slow around it, then the scenery and
-    // the deck come up into light around it. The offsets put the ball's own center (47% down its canvas) on the screen's center.
+    // Dec 11 (docking): the stars slow as you drop out of hyperspace, the ball makes a slow, steady approach from the exact center of
+    // the screen and seats with a soft capture pulse, the space behind it fades up, and the panels dock around it. The offsets put the ball's own center (47% down its canvas) on the screen's center.
     const hero = document.querySelector(".hh3"), seat = hero && hero.querySelector(".ohorb");
     if(seat){ const r = seat.getBoundingClientRect();
       hero.style.setProperty("--dkx", Math.round(innerWidth/2 - (r.left + r.width/2)) + "px");
       hero.style.setProperty("--dky", Math.round(innerHeight/2 - (r.top + r.height*.47)) + "px");
       if(!seat.querySelector(".ffulock")) seat.insertAdjacentHTML("beforeend", `<i class="ffulock" aria-hidden="true"></i><i class="ffubloom" aria-hidden="true"></i>`);
       // the HUD's draw-in (body.ffuintro rules in intro.css) is timed to lock on after the ball seats; the readouts count up then
-      if(typeof heroCount === "function") setTimeout(heroCount, 1700); }
+      if(typeof heroCount === "function") setTimeout(heroCount, 2800); }
     // the sky starts dim and comes up as the ball arrives; the veil sits under the streak layer so the stars stay bright
     if(!$("ffuveil")){ const sp = $("space"); if(sp) sp.insertAdjacentHTML("beforebegin", `<i id="ffuveil" aria-hidden="true"></i>`); }
     b.classList.add("ffuintro"); b.classList.remove("ffuhyper");
     // drop out of hyperspace with the ball: the streaks keep running and slow down over the same second and a half the ball flies in
-    SPACE.warpTarget = 0; SPACE.decay = 1.9;
-    setTimeout(() => { SPACE.decay = 0; }, 2600);
+    SPACE.warpTarget = 0; SPACE.decay = 1.5;
+    setTimeout(() => { SPACE.decay = 0; }, 3200);
     this.t = setTimeout(() => { b.classList.remove("ffuintro", "ffuwarp"); document.querySelectorAll(".ffujets,.ffulock,.ffubloom,#ffuveil").forEach(j => j.remove()); if(hero){ hero.style.removeProperty("--dkx"); hero.style.removeProperty("--dky"); } }, this.LEN + 200);
   }
 };
@@ -57,7 +57,21 @@ const INTRO = {
       setTimeout(() => requestAnimationFrame(() => INTRO.play()), w); }
     return r; }; }
 // safety: never leave the deck hidden if something goes sideways
-setInterval(() => { const b = document.body; if(b.classList.contains("ffuhyper") && !INTRO.pending && performance.now() > INTRO.hyperUntil + 4000) b.classList.remove("ffuhyper"); }, 2000);
+setInterval(() => { const b = document.body; if(b.classList.contains("ffuhyper") && performance.now() > INTRO.hyperUntil + 20000 + (INTRO.pending ? 0 : -16000)){ INTRO.pending = false; b.classList.remove("ffuhyper"); } }, 2000);
+// coming back (Dec 11): an account that is already signed in skips the login screen, so it never played the arrival. Every fresh open
+// now makes a short jump and docks too. With Reduce Motion on, the deck and the ball simply fade in instead.
+INTRO.soft = false;
+{ const _st = startup; startup = function(){
+    if(S.username && store.get("introFx", "on") !== "off"){
+      if(INTRO.on()){ const now = performance.now(); INTRO.pending = true; INTRO.hyperUntil = now + 1600; INTRO.until = INTRO.hyperUntil + INTRO.LEN;
+        document.body.classList.add("ffuwarp", "ffuhyper"); SPACE.warpFrom = null; SPACE.warpTarget = 1; }
+      else INTRO.soft = true;
+    }
+    return _st.apply(this, arguments); }; }
+{ const _w2 = warpIn; warpIn = function(){ if(reduceMotion() && store.get("introFx", "on") !== "off") INTRO.soft = true; return _w2.apply(this, arguments); }; }
+{ const _r2 = render; render = function(){ const r = _r2.apply(this, arguments);
+    if(INTRO.soft && S.view === "home" && S.results.length && !S.warping){ INTRO.soft = false; const b = document.body; b.classList.add("ffusoft"); setTimeout(() => b.classList.remove("ffusoft"), 1700); }
+    return r; }; }
 // heavy work waits for the entrance to settle
 { const _lw = lgWork; lgWork = function(){ if(INTRO.later(lgWork)) return; return _lw.apply(this, arguments); }; }
 { const _lb = loadBlueprints; loadBlueprints = function(){ if(INTRO.busy()){ const a = arguments; INTRO.later(() => loadBlueprints.apply(this, a)); return Promise.resolve(); } return _lb.apply(this, arguments); }; }

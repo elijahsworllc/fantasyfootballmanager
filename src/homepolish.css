@@ -457,3 +457,13 @@ body.cc .gt-o i::before{animation-duration:24s}
 .statusline .bar i{position:relative;transition:width .9s cubic-bezier(.2,.7,.2,1)}
 .statusline .bar i::after{content:"";position:absolute;right:-1px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#E8FBFF;box-shadow:0 0 8px #5FE3FF,0 0 2px #fff}
 @media (prefers-reduced-motion:reduce){.lgspin{animation-duration:8s}.statusline .sltxt{animation:none;color:var(--ink-2);background:none}}
+
+/* ---------- hero, dialed back (Dec 11): the ball and its orbits are the show ----------
+   No HUD ring, ticks or radar sweep around the ball (the ball itself drops its glass in orb.js). Readouts stay in the corners
+   as quiet white numbers; their color lives only in the small icon. */
+.hh3 .ohring,.hh3 .ohsweep{display:none}
+.hh3 .ohsat .nd,.hh3 .ohsat .ld,.hh3 .ohsat .lh{display:none}
+.hh3 .ohsat .ot b{color:#EEF2FF;text-shadow:0 1px 10px rgba(4,6,20,.8)}
+.hh3 .ohsat .ot b i{color:var(--sc);opacity:.75}
+.hh3 .ohk b{color:#EEF2FF;text-shadow:0 1px 12px rgba(4,6,20,.8)}
+.hh3 .ohorb::before{background:radial-gradient(circle,rgba(123,92,255,.22),rgba(80,60,200,.06) 55%,transparent 70%)}
