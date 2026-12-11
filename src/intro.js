@@ -6,19 +6,27 @@
    the entrance has settled; heavy background work (season sims, blueprints) waits until then so nothing stutters. */
 const INTRO = {
   on(){ try{ const q = new URLSearchParams(location.search).get("intro"); if(q) store.set("introFx", q); }catch(_){ } return store.get("introFx", "on") !== "off" && !reduceMotion(); },
-  pending: false, t: 0, until: 0, fastFirst: false, refresh: false,
+  pending: false, t: 0, until: 0, hyperUntil: 0, fastFirst: false, refresh: false, LEN: 3600,
   busy(){ return performance.now() < this.until; },
   later(fn){ const w = this.until - performance.now(); if(w <= 0) return false; setTimeout(fn, w + 80); return true; },
+  // Dec 11: hyperdrive, then the live ball glides in from the vanishing point and docks in its place; the deck assembles around it
   play(){
     this.pending = false; const b = document.body; clearTimeout(this.t);
-    this.until = performance.now() + 2300;
+    this.until = performance.now() + this.LEN;
     b.classList.remove("ffuintro"); void b.offsetWidth;
     const holo = document.querySelector("#markBtn .holo");
     if(holo && !holo.querySelector(".ffujets")) holo.insertAdjacentHTML("beforeend", `<i class="ffujets" aria-hidden="true"><i></i><i></i><i class="ffushock"></i></i>`);
-    b.classList.add("ffuintro");
-    // the jump has already happened: let the streaks fall away fast so the full-screen starfield stops redrawing while panels move
-    SPACE.warpTarget = 0; SPACE.warp = Math.min(SPACE.warp || 0, .08);
-    this.t = setTimeout(() => { b.classList.remove("ffuintro", "ffuwarp"); document.querySelectorAll(".ffujets").forEach(j => j.remove()); }, 2400);
+    // the ball starts as a speck where the stars were streaming from (the middle of the screen) and comes to its seat
+    const hero = document.querySelector(".hh3"), seat = hero && hero.querySelector(".ohorb");
+    if(seat){ const r = seat.getBoundingClientRect(); hero.style.setProperty("--dky", Math.round(innerHeight/2 - (r.top + r.height*.47)) + "px");
+      if(!seat.querySelector(".ffulock")) seat.insertAdjacentHTML("beforeend", `<i class="ffulock" aria-hidden="true"></i>`);
+      // the HUD's draw-in (body.ffuintro rules in intro.css) is timed to lock on after the ball seats; the readouts count up then
+      if(typeof heroCount === "function") setTimeout(heroCount, 2300); }
+    b.classList.add("ffuintro"); b.classList.remove("ffuhyper");
+    // drop out of hyperspace: the streaks snap back to points quickly, then the full-screen layer goes quiet while the ball flies
+    SPACE.warpTarget = 0; SPACE.decay = 4.2;
+    setTimeout(() => { SPACE.decay = 0; }, 1400);
+    this.t = setTimeout(() => { b.classList.remove("ffuintro", "ffuwarp"); document.querySelectorAll(".ffujets,.ffulock").forEach(j => j.remove()); if(hero) hero.style.removeProperty("--dky"); }, this.LEN + 200);
   }
 };
 // a returning account: open from the saved copy during the warp, then refresh quietly after the entrance
@@ -32,23 +40,30 @@ const INTRO = {
     }
     return _la.apply(this, arguments);
   }; }
-{ const _w = warpIn; warpIn = function(){ INTRO.pending = INTRO.on(); INTRO.fastFirst = true; if(INTRO.pending) document.body.classList.add("ffuwarp"); return _w.apply(this, arguments); }; }
+{ const _w = warpIn; warpIn = function(){ INTRO.pending = INTRO.on(); INTRO.fastFirst = true;
+    if(INTRO.pending){ const now = performance.now(); INTRO.hyperUntil = now + 2700; INTRO.until = INTRO.hyperUntil + INTRO.LEN; document.body.classList.add("ffuwarp", "ffuhyper"); }
+    return _w.apply(this, arguments); }; }
 { const _r = render; render = function(){ const r = _r.apply(this, arguments);
-    if(INTRO.pending && !S.warping && S.view === "home" && S.results.length){ INTRO.pending = false; INTRO.until = performance.now() + 2300; requestAnimationFrame(() => INTRO.play()); }
+    // full hyperdrive the whole time the leagues load (the base render eases it to a cruise)
+    if((INTRO.pending && document.querySelector("#main .cine")) || document.body.classList.contains("ffuhyper")) SPACE.warpTarget = 1;
+    if(INTRO.pending && !S.warping && S.view === "home" && S.results.length){ INTRO.pending = false;
+      // the jump always lasts long enough to feel; a fast account waits behind the stars (hidden by ffuhyper) until then
+      const w = Math.max(0, INTRO.hyperUntil - performance.now()); INTRO.until = performance.now() + w + INTRO.LEN;
+      setTimeout(() => requestAnimationFrame(() => INTRO.play()), w); }
     return r; }; }
+// safety: never leave the deck hidden if something goes sideways
+setInterval(() => { const b = document.body; if(b.classList.contains("ffuhyper") && !INTRO.pending && performance.now() > INTRO.hyperUntil + 4000) b.classList.remove("ffuhyper"); }, 2000);
 // heavy work waits for the entrance to settle
 { const _lw = lgWork; lgWork = function(){ if(INTRO.later(lgWork)) return; return _lw.apply(this, arguments); }; }
 { const _lb = loadBlueprints; loadBlueprints = function(){ if(INTRO.busy()){ const a = arguments; INTRO.later(() => loadBlueprints.apply(this, a)); return Promise.resolve(); } return _lb.apply(this, arguments); }; }
 
-/* ---------- the flight is the focus (Dec 10 evening): no league counter while you travel ----------
-   The ball sits front and center on the warp; a thin ring around it fills as your leagues come in, and a quiet line under it
-   changes now and then. The count and the list of leagues are gone. */
-const CINE = {caps:["Plotting your course", "Aligning your orbits", "Reading the stars", "Locking on"], i:0, t:0};
+/* ---------- hyperdrive (Dec 11): while the leagues load, nothing but stars streaking past ----------
+   No ball and no counter here: the ball arrives at the end and docks on Home. One quiet line at the bottom and a hairline
+   that fills as the leagues come in. */
+const CINE = {caps:["Hyperdrive engaged", "Plotting your course", "Aligning your orbits", "On approach"], i:0, t:0};
 viewLoading = function(){
-  const size = Math.round(Math.min(400, innerWidth * .9, innerHeight * .52));
-  setTimeout(() => { try{ if(typeof orb2Build === "function" && ORB._ohs !== size){ ORB._ohs = size; ORB.P = orb2Build(size); } }catch(_){ } }, 0);
   clearInterval(CINE.t); CINE.i = 0;
-  CINE.t = setInterval(() => { const c = $("cineCap"); if(!c){ clearInterval(CINE.t); return; } CINE.i = (CINE.i + 1) % CINE.caps.length; c.classList.remove("in"); void c.offsetWidth; c.textContent = CINE.caps[CINE.i]; c.classList.add("in"); }, 2200);
-  return `<section class="connect scan cine" aria-label="Loading your leagues"><div class="cineorb" style="--cs:${size}px">${orbCanvas(size)}<svg class="cinering" viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="47"/><circle class="fg" id="cineP" cx="50" cy="50" r="47" pathLength="100"/></svg></div><p class="cinecap in" id="cineCap" role="status">${CINE.caps[0]}</p></section>`;
+  CINE.t = setInterval(() => { const c = $("cineCap"); if(!c){ clearInterval(CINE.t); return; } CINE.i = Math.min(CINE.i + 1, CINE.caps.length - 1); if(c.textContent === CINE.caps[CINE.i]) return; c.classList.remove("in"); void c.offsetWidth; c.textContent = CINE.caps[CINE.i]; c.classList.add("in"); }, 1800);
+  return `<section class="connect scan cine hyper" aria-label="Loading your leagues"><div class="cinefoot"><p class="cinecap in" id="cineCap" role="status">${CINE.caps[0]}</p><i class="cinetrace"><i id="cineP"></i></i></div></section>`;
 };
-{ const _rs = renderStatus; renderStatus = function(){ const r = _rs.apply(this, arguments); const p = $("cineP"); if(p) p.style.strokeDashoffset = String(100 - Math.round((S.progress || 0) * 100)); return r; }; }
+{ const _rs = renderStatus; renderStatus = function(){ const r = _rs.apply(this, arguments); const p = $("cineP"); if(p) p.style.transform = `scaleX(${(S.progress || 0).toFixed(3)})`; return r; }; }
