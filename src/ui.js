@@ -57,7 +57,7 @@ const SPACE = {
     const c = cv.getContext("2d"), dt = Math.min(0.08, (now - (this.last||now))/1000); this.last = now;
     if(!this.reduce) this.t += dt;
     this.inten += (this.target - this.inten) * Math.min(1, dt*2);
-    this.warp += (this.warpTarget - this.warp) * Math.min(1, dt*(this.warpTarget > this.warp ? 1.7 : 1.1));
+    this.warp += (this.warpTarget - this.warp) * Math.min(1, dt*(this.warpTarget > this.warp ? 1.7 : this.decay || 1.1));
     const t = this.t, I = this.inten, Wp = this.warp;
     c.setTransform(dpr,0,0,dpr,0,0); c.globalCompositeOperation = "source-over"; c.globalAlpha = 1; c.shadowBlur = 0;
     // command-center look: the photographic sky sits behind; this layer only draws the hyperspace streaks and the odd meteor
@@ -699,6 +699,22 @@ function render(){
     setTimeout(() => window.requestIdleCallback ? requestIdleCallback(go, {timeout: 900}) : go(), wait); }
 }
 // swap only the top-level sections whose markup changed; the rest stay on screen untouched
+// a section that holds a live canvas (the crystal ball) is patched in place, node by node, so the canvas and every running
+// animation around it carry on instead of restarting on each data refresh
+function morphKeep(a, b){
+  if(a.nodeType === 3 || b.nodeType === 3){ if(a.nodeType === b.nodeType){ if(a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; } else a.replaceWith(b); return; }
+  if(a.tagName !== b.tagName){ a.replaceWith(b); return; }
+  if(a.tagName === "CANVAS") return;
+  for(const at of [...a.attributes]) if(!b.hasAttribute(at.name)) a.removeAttribute(at.name);
+  for(const at of [...b.attributes]) if(a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value);
+  const kids = n => [...n.childNodes].filter(x => x.nodeType === 1 || (x.nodeType === 3 && x.nodeValue.trim()));
+  const ca = kids(a), cb = kids(b);
+  for(let i = 0; i < cb.length; i++){ const x = ca[i], y = cb[i];
+    if(!x){ a.appendChild(y); continue; }
+    if(x.nodeType === 1 && y.nodeType === 1 && x.outerHTML === y.outerHTML) continue;
+    morphKeep(x, y); }
+  for(let i = cb.length; i < ca.length; i++) ca[i].remove();
+}
 function morphMain(main, html){
   const tpl = document.createElement("template"); tpl.innerHTML = html;
   const next = [...tpl.content.childNodes].filter(n => n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim()));
@@ -708,7 +724,7 @@ function morphMain(main, html){
     const a = cur[i], b = next[i];
     if(!a){ main.appendChild(b); continue; }
     if(a.nodeType === b.nodeType && (a.nodeType === 3 ? a.textContent === b.textContent : a.outerHTML === b.outerHTML)) continue;
-    if(a.nodeType === 1 && a.querySelector && a.querySelector("canvas") && b.nodeType === 1 && a.className === b.className && a.tagName === b.tagName && b.querySelector("canvas")){ a.innerHTML = b.innerHTML; continue; }
+    if(a.nodeType === 1 && a.querySelector && a.querySelector("canvas") && b.nodeType === 1 && a.tagName === b.tagName && b.querySelector("canvas")){ morphKeep(a, b); continue; }
     main.replaceChild(b, a);
   }
   for(let i = next.length; i < cur.length; i++) cur[i].remove();
