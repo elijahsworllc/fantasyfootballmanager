@@ -147,13 +147,15 @@ function orb2Frame(now){
   // the Home hero (Dec 11): slower still, no glass (the star shell keeps its form), a calmer palette, small satellites on their own slow orbits
   if(cv._hero === undefined) cv._hero = !!cv.closest(".hh3");
   const hero = cv._hero, CALM = hero ? ORB2_HCALM : ORB2_CALM, SPIN = hero ? ORB2_HSPIN : ORB2_SPIN;
-  if(!red) this.t += dt*(CALM + (1 - CALM)*Math.min(1, this.think + this.boost));
+  // the hero glides (Dec 11 pm): a tap or spin eases its pace up and back down instead of lurching
+  let bo = this.boost; if(hero){ this.hb = (this.hb || 0) + (this.boost - (this.hb || 0))*Math.min(1, dt*.8); bo = this.hb; }
+  if(!red) this.t += dt*(CALM + (1 - CALM)*Math.min(1, this.think + bo));
   const t = this.t, mode = this.mode, target = mode === "out" ? 0 : 1;
   if(red) this.raw = target; else this.raw += Math.sign(target - this.raw)*Math.min(Math.abs(target - this.raw), dt/(mode === "out" ? 1.1 : 1.5));
   const ph = mode === "out" ? this.raw : orb2Ease(this.raw); this.phase = ph;
   this.think += ((mode === "think" ? 1 : 0) - this.think)*Math.min(1, dt*3);
   this.pulse *= Math.pow(.03, dt);
-  if(!this.drag){ this.vel += (.0045*SPIN*(1 + this.think*2 + this.boost*7 + (1 - ph)*3) - this.vel)*Math.min(1, dt*1.5); if(!red) this.rot += this.vel*dt*60; this.tilt += (-.28-this.tilt)*Math.min(1, dt*1.2); }
+  if(!this.drag){ this.vel += (.0045*SPIN*(1 + this.think*2 + bo*7 + (1 - ph)*3) - this.vel)*Math.min(1, dt*1.5); if(!red) this.rot += this.vel*dt*60; this.tilt += (-.28-this.tilt)*Math.min(1, dt*1.2); }
   const th = this.think, cx = W/2, cy = H*.47, R = Math.min(W,H)*.235, sk = size < 200 ? .85 : 1;
   ctx.setTransform(1,0,0,1,0,0); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.clearRect(0,0,W,H);
   if(ph <= .001) return;
@@ -182,11 +184,16 @@ function orb2Frame(now){
   if(ptr){ if(this.pp){ const k = Math.min(1, dt*18); this.pvx += ((ptr.x-this.pp.x)/Math.max(dt,.001) - this.pvx)*k; this.pvy += ((ptr.y-this.pp.y)/Math.max(dt,.001) - this.pvy)*k; } this.pp = {x:ptr.x, y:ptr.y}; }
   else { this.pp = null; this.pvx *= .8; this.pvy *= .8; }
   const shock = this.shock ? {x:this.shock.x*W, y:this.shock.y*H} : null, srad = R*1.9; this.shock = null;
-  const pvx = this.pvx, pvy = this.pvy, pr = 1 + this.pulse*.12 + th*.025*Math.sin(t*9);
+  const pvx = this.pvx, pvy = this.pvy, pr = hero ? 1 : 1 + this.pulse*.12 + th*.025*Math.sin(t*9);
+  // hero: the whole cluster sits on its own randomly tilted axis (new each visit) that precesses very slowly, like a galaxy seen in space
+  if(hero && !cv._ori){ const rs = Math.random() < .5 ? -1 : 1; cv._ori = {z:(Math.random()*2 - 1)*.65, x:rs*(.25 + Math.random()*.5), p:Math.random()*TAU}; }
+  const ori = cv._ori, oz = hero ? ori.z + Math.sin(t*.031 + ori.p)*.14 : 0, ox = hero ? ori.x + Math.sin(t*.023 + ori.p*1.7)*.1 : 0,
+    coz = Math.cos(oz), soz = Math.sin(oz), cox = Math.cos(ox), sox = Math.sin(ox);
   const c1 = Math.cos(.42), s1 = Math.sin(.42), c2 = Math.cos(-.22), s2 = Math.sin(-.22);
   const sp = t*.26*(1 + th), cs = Math.cos(sp), ss = Math.sin(sp), pt = .22 + Math.sin(t*.09 + .5)*.28, cp = Math.cos(pt), spt = Math.sin(pt),
     yw = Math.sin(t*.11)*.5 + Math.sin(t*.047 + 1)*.25, cy2 = Math.cos(yw), sy2 = Math.sin(yw),
-    bob = Math.sin(t*.17 + 2)*.06 + Math.sin(t*.41)*.02, dxw = Math.sin(t*.13)*.08 + Math.sin(t*.29 + 1)*.03, dzw = Math.sin(t*.08 + 3)*.09;
+    oa = t*.12, bob = hero ? Math.sin(oa)*.035 : Math.sin(t*.17 + 2)*.06 + Math.sin(t*.41)*.02,
+    dxw = hero ? Math.cos(oa)*.08 : Math.sin(t*.13)*.08 + Math.sin(t*.29 + 1)*.03, dzw = hero ? Math.sin(oa)*.08 : Math.sin(t*.08 + 3)*.09;   // hero: the football drifts on a small tilted orbit, no bob
   const L0 = -.45, L1 = .62, L2 = .64, Ln = Math.hypot(L0, L1, L2), Q = ORB2_Q.q;
   ctx.globalCompositeOperation = "lighter";
   let lastC = "";
@@ -207,12 +214,13 @@ function orb2Frame(now){
       a0 = p.kind === 3 ? (nz > .1 ? .8 : .03) : (facing ? .6 + .5*lum + Math.pow(lum, 10)*.5 : p.kind ? .04 : .16)*1.25;
     }
     else if(k === 0){ x = p.x*pr; y = p.y*pr; z = p.z*pr; if(hero) col = p.y > .35 ? "#C9BCFF" : p.y < -.35 ? "#8470FF" : "#B3A2FF"; }
-    else if(k === 1){ const a = p.a0 + t*p.w*(1+th*2.5); x = Math.cos(a)*p.r0; z = Math.sin(a)*p.r0; y = p.y0 + Math.sin(t*.9+p.ph)*.06; }
+    else if(k === 1){ const a = p.a0 + t*p.w*(1+th*2.5); x = Math.cos(a)*p.r0; z = Math.sin(a)*p.r0; y = hero ? p.y0 : p.y0 + Math.sin(t*.9+p.ph)*.06; }
     else if(k === 2){ const a = p.a0 + orb2Kep(t*.35*(1+th), .5), rx = Math.cos(a)*p.r0, rz = Math.sin(a)*p.r0; x = rx; y = rz*s1; z = rz*c1; }
     else if(k === 3){ const a = p.a0 - orb2Kep(t*.2 + 1.3, .38), rx = Math.cos(a)*p.r0, rz = Math.sin(a)*p.r0; x = rx*c2; y = rx*s2; z = rz; }
     else if(k === 4){ x = p.x; y = p.y; z = p.z; }
     else if(k === 8){ const a = p.a0 + orb2Kep(t*p.w*(1 + th), p.ecc), ox = Math.cos(a)*p.r0, oz = Math.sin(a)*p.r0, yy = oz*Math.sin(p.inc), zz = oz*Math.cos(p.inc), nd = p.a0*.7, cn = Math.cos(nd), sn = Math.sin(nd); x = ox*cn + zz*sn; y = yy; z = -ox*sn + zz*cn; }
     else { x = p.x; z = p.z; y = ((p.y0 + t*.05*p.tw) % 3.2) - 1.6; }
+    if(hero && k !== 6){ const x0 = x*coz - y*soz, y0 = x*soz + y*coz; x = x0; y = y0*cox - z*sox; z = y0*sox + z*cox; }
     if(e < 1){ const qq = (1-e)*2.2, cq = Math.cos(qq), sq = Math.sin(qq), scx = p.sx*cq - p.sz*sq, scz = p.sx*sq + p.sz*cq;
       x = scx + (x-scx)*e; y = p.sy + (y-p.sy)*e; z = scz + (z-scz)*e; }
     const x1 = x*cr + z*sr, z1 = -x*sr + z*cr, y1 = y*ct - z1*st, z2 = y*st + z1*ct;
@@ -222,16 +230,17 @@ function orb2Frame(now){
       const px = sx + p.ox, py = sy + p.oy;
       if(ptr){ const dx = px-ptr.x, dy = py-ptr.y, d2 = dx*dx + dy*dy;
         if(d2 < rad*rad){ const d = Math.sqrt(d2) || 1, fall = 1 - d/rad, f2 = fall*fall;
-          p.vx += dx/d*5600*dpr*f2*dt + pvx*fall*.09; p.vy += dy/d*5600*dpr*f2*dt + pvy*fall*.09; } }
+          p.vx += dx/d*(hero ? 2600 : 5600)*dpr*f2*dt + pvx*fall*.09; p.vy += dy/d*(hero ? 2600 : 5600)*dpr*f2*dt + pvy*fall*.09; } }
       if(shock){ const dx = px-shock.x, dy = py-shock.y, d = Math.sqrt(dx*dx + dy*dy) || 1;
-        if(d < srad){ const fall = 1 - d/srad; p.vx += dx/d*620*dpr*fall; p.vy += dy/d*620*dpr*fall; } }
-      const kk = 30 + Math.min(120, Math.sqrt(p.ox*p.ox + p.oy*p.oy)/dpr*.6);
-      p.vx += (-kk*p.ox - 4.6*p.vx)*dt; p.vy += (-kk*p.oy - 4.6*p.vy)*dt; p.ox += p.vx*dt; p.oy += p.vy*dt;
+        if(d < srad){ const fall = 1 - d/srad; const sf = hero ? 260 : 620; p.vx += dx/d*sf*dpr*fall; p.vy += dy/d*sf*dpr*fall; } }
+      // hero: overdamped, so pushed stars glide back into place instead of springing past it
+      const kk = hero ? 9 : 30 + Math.min(120, Math.sqrt(p.ox*p.ox + p.oy*p.oy)/dpr*.6), dmp = hero ? 6.4 : 4.6;
+      p.vx += (-kk*p.ox - dmp*p.vx)*dt; p.vy += (-kk*p.oy - dmp*p.vy)*dt; p.ox += p.vx*dt; p.oy += p.vy*dt;
       if(Math.abs(p.ox) + Math.abs(p.oy) < .05 && Math.abs(p.vx) + Math.abs(p.vy) < .5){ p.ox = p.oy = p.vx = p.vy = 0; }
       sx += p.ox; sy += p.oy;
     }
     const depth = Math.max(0, Math.min(1, (z2+1.2)/2.4));
-    let a = p.al*e*(.75 + .25*Math.sin(t*3*p.tw + p.ph))*a0;
+    let a = p.al*e*(hero ? .9 + .1*Math.sin(t*.5*p.tw + p.ph) : .75 + .25*Math.sin(t*3*p.tw + p.ph))*a0;   // hero: a slow shimmer, no flicker
     if(k === 0){ const rim = 1 - Math.min(1, Math.abs(z2)); a *= .32 + .95*rim*rim; }
     else if(k !== 6) a *= .3 + .7*depth;
     if(z2 < 0 && k !== 0 && k !== 4 && k !== 6) a *= 1 - ga*.3;
