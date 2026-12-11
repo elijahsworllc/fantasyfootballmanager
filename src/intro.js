@@ -6,7 +6,7 @@
    the entrance has settled; heavy background work (season sims, blueprints) waits until then so nothing stutters. */
 const INTRO = {
   on(){ try{ const q = new URLSearchParams(location.search).get("intro"); if(q) store.set("introFx", q); }catch(_){ } return store.get("introFx", "on") !== "off" && !reduceMotion(); },
-  pending: false, t: 0, until: 0, hyperUntil: 0, fastFirst: false, refresh: false, LEN: 4800,
+  pending: false, t: 0, until: 0, hyperUntil: 0, fastFirst: false, refresh: false, LEN: 5100,
   busy(){ return performance.now() < this.until; },
   later(fn){ const w = this.until - performance.now(); if(w <= 0) return false; setTimeout(fn, w + 80); return true; },
   // Dec 11: hyperdrive, then the live ball glides in from the vanishing point and docks in its place; the deck assembles around it
@@ -20,18 +20,19 @@ const INTRO = {
     // the screen and seats with a soft capture pulse, the space behind it fades up, and the panels dock around it. The offsets put the ball's own center (47% down its canvas) on the screen's center.
     const hero = document.querySelector(".hh3"), seat = hero && hero.querySelector(".ohorb");
     if(seat){ const r = seat.getBoundingClientRect();
-      hero.style.setProperty("--dkx", Math.round(innerWidth/2 - (r.left + r.width/2)) + "px");
-      hero.style.setProperty("--dky", Math.round(innerHeight/2 - (r.top + r.height*.47)) + "px");
+      // Dec 11 pm: one axis. The ball comes straight down the line of sight onto its seat, the center of the command center,
+      // and the jump's vanishing point glides onto that same point as the streaks slow, so the stars stream from the ball
+      SPACE.warpFrom = {x: r.left + r.width/2, y: r.top + r.height*.47};
       if(!seat.querySelector(".ffulock")) seat.insertAdjacentHTML("beforeend", `<i class="ffulock" aria-hidden="true"></i><i class="ffubloom" aria-hidden="true"></i>`);
       // the HUD's draw-in (body.ffuintro rules in intro.css) is timed to lock on after the ball seats; the readouts count up then
-      if(typeof heroCount === "function") setTimeout(heroCount, 2800); }
+      if(typeof heroCount === "function") setTimeout(heroCount, 3100); }
     // the sky starts dim and comes up as the ball arrives; the veil sits under the streak layer so the stars stay bright
     if(!$("ffuveil")){ const sp = $("space"); if(sp) sp.insertAdjacentHTML("beforebegin", `<i id="ffuveil" aria-hidden="true"></i>`); }
     b.classList.add("ffuintro"); b.classList.remove("ffuhyper");
     // drop out of hyperspace with the ball: the streaks keep running and slow down over the same second and a half the ball flies in
-    SPACE.warpTarget = 0; SPACE.decay = 1.5;
-    setTimeout(() => { SPACE.decay = 0; }, 3200);
-    this.t = setTimeout(() => { b.classList.remove("ffuintro", "ffuwarp"); document.querySelectorAll(".ffujets,.ffulock,.ffubloom,#ffuveil").forEach(j => j.remove()); if(hero){ hero.style.removeProperty("--dkx"); hero.style.removeProperty("--dky"); } }, this.LEN + 200);
+    SPACE.warpTarget = 0; SPACE.decay = 1.1;
+    setTimeout(() => { SPACE.decay = 0; SPACE.warpFrom = null; }, 3800);
+    this.t = setTimeout(() => { b.classList.remove("ffuintro", "ffuwarp"); document.querySelectorAll(".ffujets,.ffulock,.ffubloom,#ffuveil").forEach(j => j.remove());  }, this.LEN + 200);
   }
 };
 // a returning account: open from the saved copy during the warp, then refresh quietly after the entrance
