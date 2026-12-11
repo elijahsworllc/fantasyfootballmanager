@@ -12146,7 +12146,9 @@ function orb2Build(size){
   for(let i = 0; i < ns; i++){ const y = 1 - 2*(i+.5)/ns, r = Math.sqrt(1-y*y), th = i*2.399963;
     add({k:0, x:Math.cos(th)*r, y, z:Math.sin(th)*r, d:(y+1)*.25 + Math.random()*.12, c: y > .35 ? "#8FEAF5" : y < -.35 ? "#7B5CFF" : "#B9A6FF", s:1.5, al:.95}); }
   for(let i = 0, n = Math.round(N*.36); i < n; i++){ const r0 = .08 + .74*Math.sqrt(Math.random()); if(r0 < .26 && Math.random() < .5) continue; const arm = Math.floor(Math.random()*3);
-    add({k:1, r0, a0: arm*ORB2_TAU/3 + r0*3.2 + (Math.random()-.5)*.7, w:.55/(.25+r0), y0:(Math.random()-.5)*.5*(1-r0*.7), d:.2 + Math.random()*.35, c: Math.random() < .06 ? "#FFFFFF" : pick(["#F2A9E8","#B9A6FF","#7B5CFF","#E07BFF"]), s:1.8, al:.75}); }
+    const o = add({k:1, r0, a0: arm*ORB2_TAU/3 + r0*3.2 + (Math.random()-.5)*.7, w:.55/(.25+r0), y0:(Math.random()-.5)*.5*(1-r0*.7), d:.2 + Math.random()*.35, c: Math.random() < .06 ? "#FFFFFF" : pick(["#F2A9E8","#B9A6FF","#7B5CFF","#E07BFF"]), s:1.8, al:.75});
+    // Home hero palette (Dec 11): mostly violet and lavender, some blue, a little soft pink, and now and then an orange-red glimmer
+    const hr = Math.random(); o.hc = hr < .36 ? "#B9A6FF" : hr < .56 ? "#8D7BFF" : hr < .7 ? "#7FA2FF" : hr < .8 ? "#9CCBFF" : hr < .9 ? "#E7B6EE" : hr < .975 ? "#F4F1FF" : (o.gl = 1, hr < .9875 ? "#FFB07A" : "#FF8A6E"); }
   for(let i = 0, n = Math.round(N*.1); i < n; i++) add({k:2, r0:1.42 + (Math.random()-.5)*.05, a0:i/n*ORB2_TAU, d:.45 + Math.random()*.25, c:"#3CC4D6", s:1.3, al:.85});
   for(let i = 0, n = Math.round(N*.05); i < n; i++){ const a0 = i/n*ORB2_TAU; if(Math.floor(a0/ORB2_TAU*28) % 2) continue; add({k:3, r0:1.62, a0, d:.55 + Math.random()*.15, c:"#7FDCE8", s:1.2, al:.7}); }
   const lv = [[-1.1,.52],[-1.2,.68],[-1.32,.6]];
@@ -12265,6 +12267,28 @@ function ffuMarkDraw(c, S, t, o){
   ring(true);
 }
 
+const ORB2_DYS = [[.0, 0, .05, .3], [1.05, .6, -.04, 1.7], [-1.0, 2.2, .035, .9], [.55, 3.6, -.03, 2.6], [-.45, 5.0, .045, 4.1]];
+function orb2Dyson(ctx, cx, cy, R, dpr, t, ph, rot, tilt){
+  const Rd = 1.5, cr = Math.cos(rot*.35), sr = Math.sin(rot*.35), ct = Math.cos(tilt), st = Math.sin(tilt), SEG = 7, ON = .62, STEPS = 18;
+  ctx.save(); ctx.lineCap = "round"; ctx.lineWidth = Math.max(1, .9*dpr); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = "#5FD6E6"; ctx.fillStyle = "#BDF4FF";
+  for(const [inc, node, w, ofs] of ORB2_DYS){
+    const nd = node + t*w, cn = Math.cos(nd), sn = Math.sin(nd), ci = Math.cos(inc), si = Math.sin(inc), drift = ofs + t*w*1.6;
+    for(let sgi = 0; sgi < SEG; sgi++){
+      const u0 = drift + sgi/SEG*ORB2_TAU, u1 = u0 + ON*ORB2_TAU/SEG; let prev = null;
+      for(let k = 0; k <= STEPS; k++){
+        const u = u0 + (u1 - u0)*k/STEPS, ox = Math.cos(u)*Rd, oz = Math.sin(u)*Rd, yy = oz*si, zz = oz*ci;
+        const x = ox*cn + zz*sn, z = -ox*sn + zz*cn, x1 = x*cr + z*sr, z1 = -x*sr + z*cr, y1 = yy*ct - z1*st, z2 = yy*st + z1*ct;
+        const f = 6/(6 - z2), sx = cx + x1*R*f, sy = cy - y1*R*f;
+        if(prev){ const zm = (z2 + prev[2])/2; ctx.globalAlpha = (zm > 0 ? .15 + .33*zm/Rd : .07 + .06*(1 + zm/Rd))*ph;
+          ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(sx, sy); ctx.stroke(); }
+        prev = [sx, sy, z2];
+      }
+      // a small node at the head of each band segment
+      if(prev && prev[2] > -.2){ ctx.globalAlpha = .45*ph*(.5 + .5*Math.max(0, prev[2]/Rd)); ctx.beginPath(); ctx.arc(prev[0], prev[1], 1.1*dpr, 0, ORB2_TAU); ctx.fill(); }
+    }
+  }
+  ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+}
 const orb2Ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
 function orb2Frame(now){
   const cv = $("orb"); this.cv = cv;
@@ -12296,7 +12320,11 @@ function orb2Frame(now){
   if(hero){ g = ctx.createRadialGradient(cx - R*.12, cy - R*.15, 0, cx, cy, R*1.08); g.addColorStop(0, `rgba(232,224,255,${(.2*ph).toFixed(3)})`); g.addColorStop(.3, `rgba(165,140,255,${(.12*ph).toFixed(3)})`);
     g.addColorStop(.75, `rgba(95,72,220,${(.1*ph).toFixed(3)})`); g.addColorStop(1, "rgba(60,40,180,0)");
     ctx.fillStyle = g; ctx.fillRect(cx - R*1.1, cy - R*1.1, R*2.2, R*2.2); }
+  // Home hero (Dec 11): a Dyson-style lattice of thin segmented bands on great circles around the ball, each band drifting on its
+  // own slow axis, with the far side dimmer than the near side
+  if(hero) orb2Dyson(ctx, cx, cy, R, dpr, t, ph, this.rot, this.tilt);
   // HUD rings draw themselves on as the ball forms
+  if(!hero){
   ctx.save(); ctx.translate(cx,cy); ctx.strokeStyle = "#3CC4D6"; ctx.lineWidth = dpr; const hq = hero ? .6 : 1;
   ctx.globalAlpha = .5*ph*hq; ctx.setLineDash([2*dpr,6*dpr]); ctx.beginPath(); ctx.arc(0,0,R*1.8,t*.15,t*.15+Math.PI*1.3*ph); ctx.stroke();
   ctx.setLineDash([]); ctx.globalAlpha = .32*ph*hq; ctx.beginPath(); ctx.arc(0,0,R*1.92,-t*.22,-t*.22+.9*ph); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,R*1.92,-t*.22+Math.PI,-t*.22+Math.PI+.5*ph); ctx.stroke();
@@ -12307,6 +12335,7 @@ function orb2Frame(now){
   if(th > .02 && !hero){ ctx.strokeStyle = "#B9A6FF"; ctx.lineWidth = 2*dpr; ctx.globalAlpha = .8*th;
     ctx.beginPath(); ctx.arc(0,0,R*1.2,t*4,t*4+1.1); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,R*1.2,t*4+Math.PI,t*4+Math.PI+1.1); ctx.stroke(); }
   ctx.restore();
+  }
   const ga = hero ? 0 : .3*ph, Rg = R*1.1;
   if(!hero){ g = ctx.createRadialGradient(cx - R*.3, cy - R*.35, R*.1, cx, cy, Rg); g.addColorStop(0,`rgba(46,58,130,${(.3*ga).toFixed(3)})`); g.addColorStop(1,`rgba(6,8,26,${(.6*ga).toFixed(3)})`);
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, Rg, 0, TAU); ctx.fill(); }
@@ -12332,7 +12361,7 @@ function orb2Frame(now){
     if(p.q > Q && (p.k === 1 || p.k === 5)) continue;
     if(hero ? p.k === 4 : p.k === 8) continue;
     let e = (ph*1.5 - p.d)/.5; if(e <= 0) continue; if(e > 1) e = 1; e = e*e*(3-2*e);
-    let x, y, z, col = hero && p.k === 1 && (p.c === "#F2A9E8" || p.c === "#E07BFF") ? "#CDBFFF" : p.c, a0 = 1;
+    let x, y, z, col = hero && p.k === 1 ? p.hc : p.c, a0 = 1;
     const k = p.k;
     if(k === 6){
       const y1a = p.y*cs - p.z*ss, z1a = p.y*ss + p.z*cs, x2a = p.x*cp - y1a*spt, y2a = p.x*spt + y1a*cp;
@@ -12345,8 +12374,8 @@ function orb2Frame(now){
       a0 = p.kind === 3 ? (nz > .1 ? .8 : .03) : (facing ? .6 + .5*lum + Math.pow(lum, 10)*.5 : p.kind ? .04 : .16)*1.25;
     }
     else if(k === 0){ x = p.x*pr; y = p.y*pr; z = p.z*pr; if(hero) col = p.y > .35 ? "#C9BCFF" : p.y < -.35 ? "#8470FF" : "#B3A2FF"; }
-    else if(k === 1){ const a = p.a0 + t*p.w*(1+th*2.5); x = Math.cos(a)*p.r0; z = Math.sin(a)*p.r0; y = hero ? p.y0 : p.y0 + Math.sin(t*.9+p.ph)*.06; }
-    else if(k === 2){ const a = p.a0 + orb2Kep(t*.35*(1+th), .5), rx = Math.cos(a)*p.r0, rz = Math.sin(a)*p.r0; x = rx; y = rz*s1; z = rz*c1; }
+    else if(k === 1){ const a = p.a0 + t*p.w*(1+th*2.5)*(hero ? .5 : 1); x = Math.cos(a)*p.r0; z = Math.sin(a)*p.r0; y = hero ? p.y0 : p.y0 + Math.sin(t*.9+p.ph)*.06; }
+    else if(k === 2){ const a = p.a0 + orb2Kep(t*.35*(1+th)*(hero ? .5 : 1), .5), rx = Math.cos(a)*p.r0, rz = Math.sin(a)*p.r0; x = rx; y = rz*s1; z = rz*c1; }
     else if(k === 3){ const a = p.a0 - orb2Kep(t*.2 + 1.3, .38), rx = Math.cos(a)*p.r0, rz = Math.sin(a)*p.r0; x = rx*c2; y = rx*s2; z = rz; }
     else if(k === 4){ x = p.x; y = p.y; z = p.z; }
     else if(k === 8){ const a = p.a0 + orb2Kep(t*p.w*(1 + th), p.ecc), ox = Math.cos(a)*p.r0, oz = Math.sin(a)*p.r0, yy = oz*Math.sin(p.inc), zz = oz*Math.cos(p.inc), nd = p.a0*.7, cn = Math.cos(nd), sn = Math.sin(nd); x = ox*cn + zz*sn; y = yy; z = -ox*sn + zz*cn; }
@@ -12372,6 +12401,7 @@ function orb2Frame(now){
     }
     const depth = Math.max(0, Math.min(1, (z2+1.2)/2.4));
     let a = p.al*e*(hero ? .9 + .1*Math.sin(t*.5*p.tw + p.ph) : .75 + .25*Math.sin(t*3*p.tw + p.ph))*a0;   // hero: a slow shimmer, no flicker
+    if(hero && p.gl) a *= .3 + 1.5*Math.pow(Math.max(0, Math.sin(t*.9*p.tw + p.ph)), 14);   // rare warm glimmer: mostly faint, a soft flare now and then
     if(k === 0){ const rim = 1 - Math.min(1, Math.abs(z2)); a *= .32 + .95*rim*rim; }
     else if(k !== 6) a *= .3 + .7*depth;
     if(z2 < 0 && k !== 0 && k !== 4 && k !== 6) a *= 1 - ga*.3;
