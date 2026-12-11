@@ -675,7 +675,7 @@ function render(){
   else if(v === "loading") body = viewLoading();
   else {
     if(S.error) body += `<div class="err">${esc(S.error)}</div>`;
-    body += {home:viewHome, playoffs:(typeof viewPlayoffs === "function" ? viewPlayoffs : viewHome), injuries:(typeof viewInjuries === "function" ? viewInjuries : viewHome), fix:viewFix, team:viewTeam, ask:viewAsk, brief:viewBrief, waivers:viewWaivers, players:viewPlayers, rankings:viewRankings, direction:viewDirection, trades:viewTrades, offers:viewOffers, edges:viewEdges, managers:viewManagers, scout:(typeof viewScout === "function" ? viewScout : viewHome), live:viewLive, optimizer:viewOptimizer, weather:viewWeather, matchups:viewMatchups, odds:viewMarket}[v]();
+    body += {home:viewHome, playoffs:(typeof viewPlayoffs === "function" ? viewPlayoffs : viewHome), rebuild:(typeof viewRebuild === "function" ? viewRebuild : viewHome), injuries:(typeof viewInjuries === "function" ? viewInjuries : viewHome), fix:viewFix, team:viewTeam, ask:viewAsk, brief:viewBrief, waivers:viewWaivers, players:viewPlayers, rankings:viewRankings, direction:viewDirection, trades:viewTrades, offers:viewOffers, edges:viewEdges, managers:viewManagers, scout:(typeof viewScout === "function" ? viewScout : viewHome), live:viewLive, optimizer:viewOptimizer, weather:viewWeather, matchups:viewMatchups, odds:viewMarket}[v]();
   }
   if(changed) S.flowUntil = performance.now() + 1100;
   main.className = (performance.now() < (S.flowUntil || 0) ? "flow " : "") + (ready ? "" : "bare");
