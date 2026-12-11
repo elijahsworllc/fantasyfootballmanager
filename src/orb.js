@@ -21,6 +21,8 @@ function orb2Build(size){
   const lv = [[-1.1,.52],[-1.2,.68],[-1.32,.6]];
   for(let i = 0, n = Math.round(N*.05); i < n; i++){ const l = lv[i%3], a = Math.random()*ORB2_TAU; add({k:4, x:Math.cos(a)*l[1], y:l[0], z:Math.sin(a)*l[1], d:Math.random()*.1, c:"#5A7CFF", s:1.3, al:.75}); }
   for(let i = 0, n = Math.round(N*.05); i < n; i++){ const a = Math.random()*ORB2_TAU, r = 1.15 + Math.random()*.95; add({k:5, x:Math.cos(a)*r, y0:Math.random()*3.2, z:Math.sin(a)*r, d:.4 + Math.random()*.3, c:"#C9D2DB", s:1.1, al:.35}); }
+  // Home hero only (Dec 11): a few small satellites, each on its own slow orbit
+  [[1.5, .38, 0, .95, .32], [1.68, -.55, 2.1, .6, .22], [1.84, .9, 4.2, .41, .3], [1.58, -.16, 1.1, .3, .18]].forEach(([r0, inc, a0, w, ecc]) => add({k:8, r0, inc, a0, w, ecc, d:.7, c:"#E6F7FF", s:3.2, al:1}));
   // football: pointed spheroid of star particles, laces raised on top, a stripe near each tip, FFU on the far side
   const A = .48, B = A*.56, prof = u => B*Math.pow(Math.max(0, 1 - u*u), .8), H2 = Math.PI/2, H6 = Math.PI*1.5, cnt = Math.round(N*.3);
   const fb = (u, phi, kind, lift) => { const r = prof(u)*(lift || 1), x = u*A, y = Math.cos(phi)*r, z = Math.sin(phi)*r;
@@ -67,7 +69,7 @@ const ORB2_FBPmk = (N, D) => { const P = [], B = .56, prof = u => B*Math.pow(Mat
 // small screens get a few big dots; icons and other big renders get many fine ones
 const ORB2_FBP = ORB2_FBPmk(190, 1), ORB2_FBPD = ORB2_FBPmk(1300, 3);
 // pace: ORB2_CALM scales time for the big ball, ORB2_SPIN its turn; orb2Kep gives an orbit an eccentric pace (quick near one end, slow at the other)
-const ORB2_CALM = .42, ORB2_SPIN = .45, orb2Kep = (m, e) => m + e*Math.sin(m);
+const ORB2_CALM = .42, ORB2_SPIN = .45, ORB2_HCALM = .24, ORB2_HSPIN = .22, orb2Kep = (m, e) => m + e*Math.sin(m);
 function ffuMarkDraw(c, S, t, o){
   const cx = S/2, cy = S*(o.icon ? .5 : .5), r = S*(o.icon ? .25 : .31), tiny = S < 24, small = S < 40;
   c.clearRect(0, 0, S, S);
@@ -142,33 +144,39 @@ function orb2Frame(now){
   if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
   const ctx = cv.getContext("2d"), red = this.reduce, TAU = ORB2_TAU;
   // calm pace (Dec 10): the ball drifts; time runs at a fraction of real time, quickening only while it thinks or answers
-  if(!red) this.t += dt*(ORB2_CALM + (1 - ORB2_CALM)*Math.min(1, this.think + this.boost));
+  // the Home hero (Dec 11): slower still, no glass (the star shell keeps its form), a calmer palette, small satellites on their own slow orbits
+  if(cv._hero === undefined) cv._hero = !!cv.closest(".hh3");
+  const hero = cv._hero, CALM = hero ? ORB2_HCALM : ORB2_CALM, SPIN = hero ? ORB2_HSPIN : ORB2_SPIN;
+  if(!red) this.t += dt*(CALM + (1 - CALM)*Math.min(1, this.think + this.boost));
   const t = this.t, mode = this.mode, target = mode === "out" ? 0 : 1;
   if(red) this.raw = target; else this.raw += Math.sign(target - this.raw)*Math.min(Math.abs(target - this.raw), dt/(mode === "out" ? 1.1 : 1.5));
   const ph = mode === "out" ? this.raw : orb2Ease(this.raw); this.phase = ph;
   this.think += ((mode === "think" ? 1 : 0) - this.think)*Math.min(1, dt*3);
   this.pulse *= Math.pow(.03, dt);
-  if(!this.drag){ this.vel += (.0045*ORB2_SPIN*(1 + this.think*2 + this.boost*7 + (1 - ph)*3) - this.vel)*Math.min(1, dt*1.5); if(!red) this.rot += this.vel*dt*60; this.tilt += (-.28-this.tilt)*Math.min(1, dt*1.2); }
+  if(!this.drag){ this.vel += (.0045*SPIN*(1 + this.think*2 + this.boost*7 + (1 - ph)*3) - this.vel)*Math.min(1, dt*1.5); if(!red) this.rot += this.vel*dt*60; this.tilt += (-.28-this.tilt)*Math.min(1, dt*1.2); }
   const th = this.think, cx = W/2, cy = H*.47, R = Math.min(W,H)*.235, sk = size < 200 ? .85 : 1;
   ctx.setTransform(1,0,0,1,0,0); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.clearRect(0,0,W,H);
   if(ph <= .001) return;
   let g = ctx.createRadialGradient(cx,cy,R*.1,cx,cy,R*2.1);
-  g.addColorStop(0,`rgba(123,92,255,${(.34*ph*(1+th*.7)).toFixed(3)})`); g.addColorStop(.45,`rgba(60,196,214,${(.09*ph).toFixed(3)})`); g.addColorStop(1,"rgba(11,17,24,0)");
+  g.addColorStop(0,`rgba(123,92,255,${(.34*ph*(1+th*.7)).toFixed(3)})`); g.addColorStop(.45, hero ? `rgba(90,70,200,${(.08*ph).toFixed(3)})` : `rgba(60,196,214,${(.09*ph).toFixed(3)})`); g.addColorStop(1,"rgba(11,17,24,0)");
   ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  if(hero){ g = ctx.createRadialGradient(cx - R*.12, cy - R*.15, 0, cx, cy, R*1.08); g.addColorStop(0, `rgba(232,224,255,${(.2*ph).toFixed(3)})`); g.addColorStop(.3, `rgba(165,140,255,${(.12*ph).toFixed(3)})`);
+    g.addColorStop(.75, `rgba(95,72,220,${(.1*ph).toFixed(3)})`); g.addColorStop(1, "rgba(60,40,180,0)");
+    ctx.fillStyle = g; ctx.fillRect(cx - R*1.1, cy - R*1.1, R*2.2, R*2.2); }
   // HUD rings draw themselves on as the ball forms
-  ctx.save(); ctx.translate(cx,cy); ctx.strokeStyle = "#3CC4D6"; ctx.lineWidth = dpr;
-  ctx.globalAlpha = .5*ph; ctx.setLineDash([2*dpr,6*dpr]); ctx.beginPath(); ctx.arc(0,0,R*1.8,t*.15,t*.15+Math.PI*1.3*ph); ctx.stroke();
-  ctx.setLineDash([]); ctx.globalAlpha = .32*ph; ctx.beginPath(); ctx.arc(0,0,R*1.92,-t*.22,-t*.22+.9*ph); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,R*1.92,-t*.22+Math.PI,-t*.22+Math.PI+.5*ph); ctx.stroke();
+  ctx.save(); ctx.translate(cx,cy); ctx.strokeStyle = "#3CC4D6"; ctx.lineWidth = dpr; const hq = hero ? .6 : 1;
+  ctx.globalAlpha = .5*ph*hq; ctx.setLineDash([2*dpr,6*dpr]); ctx.beginPath(); ctx.arc(0,0,R*1.8,t*.15,t*.15+Math.PI*1.3*ph); ctx.stroke();
+  ctx.setLineDash([]); ctx.globalAlpha = .32*ph*hq; ctx.beginPath(); ctx.arc(0,0,R*1.92,-t*.22,-t*.22+.9*ph); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,R*1.92,-t*.22+Math.PI,-t*.22+Math.PI+.5*ph); ctx.stroke();
   ctx.beginPath(); for(let i = 0; i < 60*ph; i++){ if(i%5 === 0) continue; const a = i/60*TAU + t*.04; ctx.moveTo(Math.cos(a)*R*2.02, Math.sin(a)*R*2.02); ctx.lineTo(Math.cos(a)*(R*2.02+3*dpr), Math.sin(a)*(R*2.02+3*dpr)); }
-  ctx.globalAlpha = .18*ph; ctx.stroke();
+  ctx.globalAlpha = .18*ph*hq; ctx.stroke();
   ctx.beginPath(); for(let i = 0; i < 60*ph; i += 5){ const a = i/60*TAU + t*.04; ctx.moveTo(Math.cos(a)*R*2.02, Math.sin(a)*R*2.02); ctx.lineTo(Math.cos(a)*(R*2.02+6*dpr), Math.sin(a)*(R*2.02+6*dpr)); }
-  ctx.globalAlpha = .45*ph; ctx.stroke();
-  if(th > .02){ ctx.strokeStyle = "#B9A6FF"; ctx.lineWidth = 2*dpr; ctx.globalAlpha = .8*th;
+  ctx.globalAlpha = .45*ph*hq; ctx.stroke();
+  if(th > .02 && !hero){ ctx.strokeStyle = "#B9A6FF"; ctx.lineWidth = 2*dpr; ctx.globalAlpha = .8*th;
     ctx.beginPath(); ctx.arc(0,0,R*1.2,t*4,t*4+1.1); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,R*1.2,t*4+Math.PI,t*4+Math.PI+1.1); ctx.stroke(); }
   ctx.restore();
-  const ga = .3*ph, Rg = R*1.1;
-  g = ctx.createRadialGradient(cx - R*.3, cy - R*.35, R*.1, cx, cy, Rg); g.addColorStop(0,`rgba(46,58,130,${(.3*ga).toFixed(3)})`); g.addColorStop(1,`rgba(6,8,26,${(.6*ga).toFixed(3)})`);
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, Rg, 0, TAU); ctx.fill();
+  const ga = hero ? 0 : .3*ph, Rg = R*1.1;
+  if(!hero){ g = ctx.createRadialGradient(cx - R*.3, cy - R*.35, R*.1, cx, cy, Rg); g.addColorStop(0,`rgba(46,58,130,${(.3*ga).toFixed(3)})`); g.addColorStop(1,`rgba(6,8,26,${(.6*ga).toFixed(3)})`);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, Rg, 0, TAU); ctx.fill(); }
   const cr = Math.cos(this.rot), sr = Math.sin(this.rot), ct = Math.cos(this.tilt), st = Math.sin(this.tilt);
   const ptr = this.ptr ? {x:this.ptr.x*W, y:this.ptr.y*H} : null, rad = R*.62;
   if(ptr){ if(this.pp){ const k = Math.min(1, dt*18); this.pvx += ((ptr.x-this.pp.x)/Math.max(dt,.001) - this.pvx)*k; this.pvy += ((ptr.y-this.pp.y)/Math.max(dt,.001) - this.pvy)*k; } this.pp = {x:ptr.x, y:ptr.y}; }
@@ -184,8 +192,9 @@ function orb2Frame(now){
   let lastC = "";
   for(const p of this.P){
     if(p.q > Q && (p.k === 1 || p.k === 5)) continue;
+    if(hero ? p.k === 4 : p.k === 8) continue;
     let e = (ph*1.5 - p.d)/.5; if(e <= 0) continue; if(e > 1) e = 1; e = e*e*(3-2*e);
-    let x, y, z, col = p.c, a0 = 1;
+    let x, y, z, col = hero && p.k === 1 && (p.c === "#F2A9E8" || p.c === "#E07BFF") ? "#CDBFFF" : p.c, a0 = 1;
     const k = p.k;
     if(k === 6){
       const y1a = p.y*cs - p.z*ss, z1a = p.y*ss + p.z*cs, x2a = p.x*cp - y1a*spt, y2a = p.x*spt + y1a*cp;
@@ -197,11 +206,12 @@ function orb2Frame(now){
       if(!col) col = ORB2_LUM[Math.round(lum*11)];
       a0 = p.kind === 3 ? (nz > .1 ? .8 : .03) : (facing ? .6 + .5*lum + Math.pow(lum, 10)*.5 : p.kind ? .04 : .16)*1.25;
     }
-    else if(k === 0){ x = p.x*pr; y = p.y*pr; z = p.z*pr; }
+    else if(k === 0){ x = p.x*pr; y = p.y*pr; z = p.z*pr; if(hero) col = p.y > .35 ? "#C9BCFF" : p.y < -.35 ? "#8470FF" : "#B3A2FF"; }
     else if(k === 1){ const a = p.a0 + t*p.w*(1+th*2.5); x = Math.cos(a)*p.r0; z = Math.sin(a)*p.r0; y = p.y0 + Math.sin(t*.9+p.ph)*.06; }
     else if(k === 2){ const a = p.a0 + orb2Kep(t*.35*(1+th), .5), rx = Math.cos(a)*p.r0, rz = Math.sin(a)*p.r0; x = rx; y = rz*s1; z = rz*c1; }
     else if(k === 3){ const a = p.a0 - orb2Kep(t*.2 + 1.3, .38), rx = Math.cos(a)*p.r0, rz = Math.sin(a)*p.r0; x = rx*c2; y = rx*s2; z = rz; }
     else if(k === 4){ x = p.x; y = p.y; z = p.z; }
+    else if(k === 8){ const a = p.a0 + orb2Kep(t*p.w*(1 + th), p.ecc), ox = Math.cos(a)*p.r0, oz = Math.sin(a)*p.r0, yy = oz*Math.sin(p.inc), zz = oz*Math.cos(p.inc), nd = p.a0*.7, cn = Math.cos(nd), sn = Math.sin(nd); x = ox*cn + zz*sn; y = yy; z = -ox*sn + zz*cn; }
     else { x = p.x; z = p.z; y = ((p.y0 + t*.05*p.tw) % 3.2) - 1.6; }
     if(e < 1){ const qq = (1-e)*2.2, cq = Math.cos(qq), sq = Math.sin(qq), scx = p.sx*cq - p.sz*sq, scz = p.sx*sq + p.sz*cq;
       x = scx + (x-scx)*e; y = p.sy + (y-p.sy)*e; z = scz + (z-scz)*e; }
@@ -229,9 +239,12 @@ function orb2Frame(now){
     if(spd > 50) a = Math.min(1, a + spd/1200);
     if(a < .01) continue;
     const sz = p.s*dpr*f*(.7 + .5*depth)*(e < 1 ? 1 + (1-e)*.6 : 1)*sk;
+    if(k === 8){ const gr = sz*2.6, hg = ctx.createRadialGradient(sx, sy, 0, sx, sy, gr); hg.addColorStop(0, `rgba(230,247,255,${(.9*Math.min(1, a)).toFixed(3)})`); hg.addColorStop(.25, `rgba(160,220,255,${(.35*Math.min(1, a)).toFixed(3)})`); hg.addColorStop(1, "rgba(160,220,255,0)");
+      ctx.globalAlpha = 1; ctx.fillStyle = hg; ctx.fillRect(sx - gr, sy - gr, gr*2, gr*2); lastC = ""; continue; }
     ctx.globalAlpha = a > 1 ? 1 : a; if(col !== lastC){ ctx.fillStyle = col; lastC = col; } ctx.fillRect(sx - sz/2, sy - sz/2, sz, sz);
   }
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+  if(hero) return;
   g = ctx.createRadialGradient(cx, cy, Rg*.72, cx, cy, Rg); g.addColorStop(0,"rgba(200,230,255,0)"); g.addColorStop(.85,`rgba(170,215,255,${(.16*ph).toFixed(3)})`); g.addColorStop(1,`rgba(230,245,255,${(.4*ph).toFixed(3)})`);
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, Rg, 0, TAU); ctx.fill();
   ctx.strokeStyle = `rgba(220,240,255,${(.45*ph).toFixed(3)})`; ctx.lineWidth = 1.1*dpr; ctx.beginPath(); ctx.arc(cx, cy, Rg, -Math.PI/2, -Math.PI/2 + TAU*ph); ctx.stroke();
