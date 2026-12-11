@@ -19,14 +19,57 @@ const RB_LO = .93, RB_HI = 1.06, RB_GAIN = .08;
 // dynasty and keeper leagues with a season going on (redraft has no next year to build for)
 function rbLeagues(){ return poLeagues().filter(x => ((x.lg.settings || {}).type || 0) > 0); }
 const rbSlot = (rd, s) => `${rd}.${String(s).padStart(2, "0")}`;
-// next year's draft slot odds for every team: the worst final seed picks first
-function rbOrder(D){ const N = D.M.N; return D.sim.map(s => { const d = new Array(N).fill(0); s.seeds.forEach((v, k) => { d[N - 1 - k] += v; }); return d; }); }
+// next year's draft slot odds for every team. Rookie drafts usually go by reverse max points for (Sleeper's
+// "ppts": the best possible lineup each week) among teams that miss the playoffs, fewest first; playoff teams
+// follow by seed. The rest of the regular season is played out on the real schedule: real points decide wins
+// (so who makes the playoffs), and each team's max points grow by its scores plus the bench points it usually leaves.
+function rbSim(D, n){
+  const M = D.M, N = M.N, P = M.P, half = N >> 1, ids = [...Array(N).keys()], r = rng(29);
+  const ros = D.x.rosters.slice().sort((a, b) => a.roster_id - b.roster_id), st = q => q.settings || {};
+  const pp0 = ros.map(q => (st(q).ppts || 0) + (st(q).ppts_decimal || 0)/100);
+  const games = ros.map(q => (st(q).wins || 0) + (st(q).losses || 0) + (st(q).ties || 0)), gp = games.map(g => M.median ? g/2 : g);
+  const gap = pp0.map((v, i) => gp[i] ? Math.max(0, (v - M.pf[i])/gp[i]) : 8), hasPP = pp0.some(v => v > 0);
+  const sd = M.mean.map(m => 0.16*Math.max(m, 40) + 6), dist = ids.map(() => new Float64Array(N)), ppSum = new Float64Array(N);
+  const W = new Float64Array(N), PF = new Float64Array(N), PP = new Float64Array(N), sc = new Float64Array(N);
+  const runs = M.weeks.length ? n : 1;
+  for(let s = 0; s < runs; s++){
+    for(let i = 0; i < N; i++){ W[i] = M.w[i]; PF[i] = M.pf[i]; PP[i] = pp0[i]; }
+    for(const pairs of M.weeks){
+      for(let i = 0; i < N; i++){ sc[i] = M.mean[i] + sd[i]*gauss(r); PF[i] += sc[i]; PP[i] += sc[i] + gap[i]; }
+      let pr = pairs;
+      if(!pr){ const sh = ids.slice(); for(let i = N - 1; i > 0; i--){ const j = Math.floor(r()*(i + 1)); [sh[i], sh[j]] = [sh[j], sh[i]]; } pr = []; for(let i = 0; i + 1 < N; i += 2) pr.push([sh[i], sh[i + 1]]); }
+      for(const [a, b] of pr) W[sc[a] > sc[b] ? a : b]++;
+      if(M.median){ const so = Array.from(sc).sort((x, y) => y - x), cut = so[half - 1]; for(let i = 0; i < N; i++) if(sc[i] >= cut) W[i]++; }
+    }
+    let order = ids.slice().sort((a, b) => W[b] - W[a] || PF[b] - PF[a] || a - b);
+    if(M.D){ const top = new Set(); for(let d = 0; d < M.D; d++){ const t = order.find(i => M.div[i] === d); if(t != null) top.add(t); } order = order.filter(i => top.has(i)).concat(order.filter(i => !top.has(i))); }
+    const out = order.slice(P).sort((a, b) => (hasPP ? PP[a] - PP[b] : W[a] - W[b] || PF[a] - PF[b]) || a - b), inn = order.slice(0, P).reverse();
+    out.concat(inn).forEach((i, k) => { dist[i][k]++; });
+    for(let i = 0; i < N; i++) ppSum[i] += PP[i];
+  }
+  return {dist: dist.map(d => Array.from(d, v => v/runs)), pp0, pp: Array.from(ppSum, v => v/runs), hasPP, gap, sd, locked: !M.weeks.length};
+}
+function rbOrder(D){ return (D.rbs ||= rbSim(D, 4000)).dist; }
 const rbExp = d => d.reduce((s, v, k) => s + v*(k + 1), 0);
 const rbTop = (d, n) => d.slice(0, n).reduce((s, v) => s + v, 0);
 const rbLikely = d => d.reduce((b, v, k) => v > d[b] ? k : b, 0) + 1;
-// the slots a team can still land in (exact math when the playout is small enough)
-function rbRange(D, j){ const R = D.R, N = D.M.N; if(!D.M.weeks.length) { const s = N - D.M.stand.indexOf(j); return [s, s]; }
-  if(!R.exact) return null; return [N + 1 - Math.min(R.worst[j], N), N + 1 - R.best[j]]; }
+// the slots a team can realistically land in (1% or more of the runs)
+function rbRange(D, j){ const d = rbOrder(D)[j]; let a = 0, b = d.length - 1; while(a < b && d[a] < .01) a++; while(b > a && d[b] < .01) b--; return [a + 1, b + 1]; }
+// a tight race: your own slot isn't settled and another team that misses the playoffs is fighting you for it
+function rbRace(D){
+  const R = D.rbs || (rbOrder(D), D.rbs), me = D.me, d = R.dist[me], N = D.M.N; if(R.locked) return null;
+  const k = rbLikely(d) - 1; if(k >= N - D.M.P || d[k] >= .85) return null;
+  const rivals = [...Array(N).keys()].filter(j => j !== me && R.dist[j][k] >= .1).sort((a, b) => R.dist[b][k] - R.dist[a][k]);
+  if(!rivals.length) return null;
+  const j = rivals[0];
+  return {slot: k + 1, p: d[k], rival: j, rp: R.dist[j][k], gap: R.pp0[me] - R.pp0[j], has: R.hasPP, n: rivals.length};
+}
+// the trade deadline, in words: how much time is left to act in this league
+function rbDl(lg, short){ const w = tradeWin(lg);
+  if(!w.open) return {t: short ? "trades closed" : "Trades closed", w};
+  if(!w.dl) return {t: short ? "no deadline" : "No trade deadline", w};
+  return {t: w.left != null ? `${short ? "trades close" : "Trades close"} in ${twLeft(w.left)}` : `${short ? "deadline" : "Deadline"} week ${w.dl}`, w, urg: w.urg}; }
+const rbMax = (D, j) => { const R = D.rbs || (rbOrder(D), D.rbs); return R.hasPP ? R.pp0[j] : null; };
 // the Blueprint for a league: every team's picks, who they came from
 const rbBp = lid => (S.bp || []).find(b => b.lg && b.lg.league_id === lid) || null;
 // next year's picks you own (rounds 1-2), each with the slot odds of the team it came from
@@ -45,7 +88,10 @@ function rbMine(y){
   // your best first next year: your own, or one you traded for
   const bp = rbBp(y.lg.league_id), ones = bp ? rbMyPicks(D, bp).filter(p => p.round === 1 && p.d) : null;
   const best = ones ? ones.sort((a, b) => rbExp(a.d) - rbExp(b.d))[0] : null, d = best ? best.d : ones ? null : (D.ord ||= rbOrder(D))[D.me];
-  return {D, s, po, g, d, best, none: !d, exp: d ? rbExp(d) : 99, likely: d ? rbLikely(d) : null, top3: d ? rbTop(d, 3) : 0};
+  const ownMine = !bp || !bp.me || bp.me.picks.some(p => p.season === +y.lg.season + 1 && p.round === 1 && p.orig === D.teams[D.me].rid);
+  const race = g !== "ct" && ownMine ? rbRace(D) : null, dl = rbDl(y.lg, true);
+  return {D, s, po, g, d, best, none: !d, exp: d ? rbExp(d) : 99, likely: d ? rbLikely(d) : null, top3: d ? rbTop(d, 3) : 0, race, dl,
+    focus: g !== "ct" && dl.w.open && ((race && race.slot <= 3) || dl.urg === "now")};
 }
 
 /* ---------- loading ---------- */
@@ -71,6 +117,7 @@ function rbStarts(L, t, a){
 const RB_VET = {QB: 31, RB: 25.5, WR: 27, TE: 28};
 const rbVet = a => (a.dec || 0) > 0 || (a.age && a.age >= (RB_VET[a.pos] || 99));
 function rbSearch(L, D){
+  const rm = rbMine((S.raw || []).find(y => y.lg && y.lg.league_id === L.lg.league_id) || {lg: L.lg}), race = rm && rm.race;
   const win = tradeWin(L.lg), {T} = optTeams(L), lid = L.lg.league_id, cache = {};
   const tOf = t => { const j = D.idx[t.rid]; return j == null ? null : {s: D.status[j], po: D.status[j] === "out" ? 0 : ["in", "bye"].includes(D.status[j]) ? 1 : D.sim[j].po}; };
   const contender = t => { const o = tOf(t), P = T.get(t); return t !== L.me && ((o && o.po >= .45) || (P && P.dir === "Contender")); };
@@ -104,7 +151,7 @@ function rbSearch(L, D){
       for(const get of gets){
         if(give.length + get.length > 4) continue;
         const r = gNow/optPm(get); if(r < RB_LO || r > RB_HI) continue;          // their side: today's prices
-        const gain = optPmF(get)/gF - 1; if(gain < RB_GAIN) continue;            // your side: next season's value
+        const gain = optPmF(get)/gF - 1; if(gain < (race ? -.06 : RB_GAIN)) continue;            // your side: next season's value
         if(rosterRoom(L, t, get, give).over > 1) continue;
         const room = rosterRoom(L, L.me, give, get); if(room.over > 1) continue;
         const drop = room.over ? optDropFor(L, L.me, give) : null; if(room.over && !drop) continue;
@@ -114,7 +161,10 @@ function rbSearch(L, D){
         const acc = 1/(1 + Math.exp(-z)); if(acc < .15) continue;
         const out = new Set(give.map(a => a.id).concat(drop ? [drop.id] : [])), inn = get.filter(a => a.pos !== "PICK").map(a => a.id);
         let after = base; try{ after = lineupPts(L.lg, myIds.filter(id => !out.has(id)).concat(inn), cache).pts; }catch(e){}
-        cand.push({t, give, get, drop, r, gain, fF: gF, gF: optPmF(get), acc, fit, o, prof: pr, wk: after - base, score: Math.min(gain, .35)*(.2 + acc)*(r > 1.02 ? 1 - 1.5*(r - 1.02) : 1)});
+        const wk = after - base, lock = race && wk <= -3;                         // in a race for a pick, lower max points is worth something on its own
+        if(gain < RB_GAIN && !lock) continue;
+        if(race && wk > .5) continue;                                              // never raise your max points mid-race
+        cand.push({t, give, get, drop, r, gain, fF: gF, gF: optPmF(get), acc, fit, o, prof: pr, wk, lock, score: (Math.min(gain, .35) + (lock ? Math.min(-wk, 12)/60 : 0) - (wk > 1 ? Math.min(wk, 10)/80 : 0))*(.2 + acc)*(r > 1.02 ? 1 - 1.5*(r - 1.02) : 1)});
       }
     }
   }
@@ -124,10 +174,11 @@ function rbSearch(L, D){
   for(const strict of [true, false]) for(const c of cand){ if(board.length >= 6) break; if(board.includes(c)) continue;
     if(c.get.some(a => usedTheirs.has(a.k)) || c.give.some(a => (usedMine[a.k] || 0) >= 2) || (byT[c.t.rid] || 0) >= (strict ? 1 : 2)) continue;
     board.push(c); c.get.forEach(a => usedTheirs.add(a.k)); c.give.forEach(a => usedMine[a.k] = (usedMine[a.k] || 0) + 1); byT[c.t.rid] = (byT[c.t.rid] || 0) + 1; }
-  return {win, sell, young: young.slice(0, 8), offers: board, tested: cand.length, buyers, base, T};
+  return {race, win, sell, young: young.slice(0, 8), offers: board, tested: cand.length, buyers, base, T};
 }
 function rbRun(D){
   const lid = D.lid; if(RBLD.res[lid] || RBLD.busy[lid]) return;
+  if(!S.bp){ if(!S.bpLoading && typeof loadBlueprints === "function") loadBlueprints(); return; }   // the season sim reads the Blueprints: never start it mid-load
   if(!S.dir){ if(!S.dirLoading && typeof loadDirection === "function") loadDirection(); return; }
   const L = S.dir.leagues && S.dir.leagues[lid]; if(!L){ RBLD.res[lid] = {err: "This league isn't in the season sim yet."}; return; }
   RBLD.busy[lid] = ptPrep().then(() => new Promise(r => setTimeout(r, 0))).then(() => { const res = rbSearch(L, D); res.L = L; RBLD.res[lid] = res; })
@@ -137,21 +188,23 @@ function rbRun(D){
 /* ---------- the board: every dynasty league, best draft slot first ---------- */
 function rbBoard(lgs, cur){
   const all = lgs.map(y => ({y, m: rbMine(y)})), ready = all.filter(z => z.m), n = lgs.length;
-  const grp = [["rb", "Rebuilding"], ["mid", "On the fence"], ["ct", "Contending"]];
+  const grp = [["now", "Needs you now"], ["rb", "Rebuilding"], ["mid", "On the fence"], ["ct", "Contending"]];
+  const gOf = z => z.m.focus ? "now" : z.m.g, left = z => z.m.dl.w.open ? (z.m.dl.w.left != null ? z.m.dl.w.left : z.m.dl.w.dl ? 9e9 : 1e10) : 1e11;
   const row = z => { const y = z.y, m = z.m, D = m.D, on = y === cur, bp = rbBp(y.lg.league_id), firsts = bp && bp.me ? bp.me.picks.filter(p => p.season === +y.lg.season + 1 && p.round === 1).length : null;
-    const seed = D.M.stand.indexOf(D.me) + 1, set = !D.M.weeks.length;
-    const sub = [poRec(y.mine), `#${seed} seed`, firsts != null ? `${firsts} ${firsts === 1 ? "first" : "firsts"} next year` : ""].filter(Boolean).join(" · ");
+    const set = !D.M.weeks.length, mx = rbMax(D, D.me);
+    const sub = [poRec(y.mine), mx != null ? `${onum(mx)} max PF` : "", m.dl.w.open && m.dl.urg ? "" : m.dl.t].filter(Boolean).join(" · ");
+    const fl = []; if(m.race) fl.push(`<i class="hot">Race for ${rbSlot(1, m.race.slot)}</i>`); if(m.dl.w.open && m.dl.urg) fl.push(`<i class="${m.dl.urg === "now" ? "crit" : "warn"}">${esc(m.dl.t[0].toUpperCase() + m.dl.t.slice(1))}</i>`);
     return `<button class="pbrow rbrow g-${m.g}${on ? " on" : ""}" data-rblg="${esc(y.lg.league_id)}"${on ? ' aria-current="true"' : ""}>
-      <span class="pbn"><b>${esc(y.lg.name)}</b><small>${esc(sub)}</small></span>
+      <span class="pbn"><b>${esc(y.lg.name)}</b><small>${esc(sub)}</small>${fl.length ? `<span class="pbf">${fl.join("")}</span>` : ""}</span>
       <em class="pbp">${m.none ? "—" : rbSlot(1, m.likely)}<small>${m.none ? "no 1st" : set ? "locked" : `${poPct(m.top3)} top 3`}</small></em></button>`; };
   let body = "";
-  for(const [g, label] of grp){ const list = ready.filter(z => z.m.g === g).sort((a, b) => a.m.exp - b.m.exp);
+  for(const [g, label] of grp){ const list = ready.filter(z => gOf(z) === g).sort((a, b) => g === "now" ? (!!b.m.race - !!a.m.race) || left(a) - left(b) || a.m.exp - b.m.exp : a.m.exp - b.m.exp);
     if(!list.length) continue;
     const fold = g === "ct" && !RBLD.showC && !list.some(z => z.y === cur);
     const cap = RBLD.all[g] ? list.length : 5, ci = list.findIndex(z => z.y === cur), shown = list.filter((z, k) => k < cap || k === ci);
     body += `<div class="pbsec rbsec g-${g}"><div class="pbsh"><span>${label}</span><small>${list.length}</small>${fold ? `<button class="linkbtn" data-rbshowc="1">Show</button>` : ""}</div>${fold ? "" : `<div class="pbrows">${shown.map(row).join("")}</div>${list.length > shown.length ? `<button class="linkbtn rbmore" data-rball="${g}">Show all ${list.length}</button>` : ""}`}</div>`; }
   const top3 = ready.filter(z => z.m.g !== "ct" && z.m.likely <= 3).length;
-  return `<section class="poboard rbboard glass"><div class="pbh"><span class="lab">Rebuild board</span><small class="rbsum">${ready.filter(z => z.m.g === "rb").length} rebuilding · ${top3} on track for a top-3 pick</small></div>
+  return `<section class="poboard rbboard glass"><div class="pbh"><span class="lab">Rebuild board</span><small class="rbsum">${ready.filter(z => z.m.g === "rb").length} rebuilding · ${top3} on track for a top-3 pick · ${ready.filter(z => z.m.race).length} tight races</small></div>
     ${body || `<p class="pnone">Working out your leagues…</p>`}
     ${ready.length < n ? `<div class="poprog"><span>Working out ${ready.length} of ${n} leagues</span><i style="--p:${(ready.length/n).toFixed(3)}"></i></div>` : ""}</section>`;
 }
@@ -169,19 +222,23 @@ function rbHero(D, lgs, m){
     stat(`${firsts.length}<i class="rbsm"> + ${seconds.length}</i>`, `${nx} 1sts + 2nds`),
     stat(fut ? `#${fut}` : "…", `Future value of ${N}`)];
   const g = {rb: "Rebuilding", mid: "On the fence", ct: "Contending"}[m.g];
-  const wkTxt = set ? "Regular season over: the order is set" : `${M.weeks.length} regular-season week${M.weeks.length > 1 ? "s" : ""} left`;
+  const wkTxt = (set ? "Regular season over" : `${M.weeks.length} regular-season week${M.weeks.length > 1 ? "s" : ""} left`) + " · " + rbDl(D.lg).t, mx = rbMax(D, x);
   // where each of your picks is headed
   const pl = picks.map(p => { const lk = p.d ? rbLikely(p.d) : null, r = p.j != null ? rbRange(D, p.j) : null;
-    return `<div class="rbpk${p.own ? " own" : ""}"><b>${lk ? rbSlot(p.round, lk) : p.round + ".??"}</b><span class="t"><b>${p.own ? "Your own" : `From ${esc(p.from)}`}</b><small>${r && r[0] !== r[1] ? `Could land ${rbSlot(p.round, r[0])} to ${rbSlot(p.round, r[1])}` : r ? "Locked in" : "Range still wide"}${p.d && !set && !(r && r[0] === r[1]) ? ` · ${poPct(rbTop(p.d, 3))} top 3` : ""}</small></span><em>FFU ${onum(p.val)}</em></div>`; }).join("");
+    return `<div class="rbpk${p.own ? " own" : ""}"><b>${lk ? rbSlot(p.round, lk) : p.round + ".??"}</b><span class="t"><b>${p.own ? "Your own" : `From ${esc(p.from)}`}</b><small>${r && r[0] !== r[1] ? `Could land ${rbSlot(p.round, r[0])} to ${rbSlot(p.round, r[1])}` : r ? (set ? "Locked in" : "All but set") : "Range still wide"}${p.d && !set && !(r && r[0] === r[1]) ? ` · ${poPct(rbTop(p.d, 3))} top 3` : ""}</small></span><em>FFU ${onum(p.val)}</em></div>`; }).join("");
   const lines = [];
-  if(!set && own1 && rg) lines.push(rg[0] === rg[1] ? `Your own 1st is locked at <b>${rbSlot(1, rg[0])}</b> whatever happens in the last ${M.weeks.length > 1 ? M.weeks.length + " weeks" : "week"}.` : `Your own 1st can still land anywhere from <b>${rbSlot(1, rg[0])}</b> to <b>${rbSlot(1, rg[1])}</b>.`);
+  const rc = own1 && m.race, open = tradeWin(D.lg).open;
+  if(rc){ const gap = rc.gap, wl = M.weeks.length;
+    lines.push(`<b>Tight race for ${rbSlot(1, rc.slot)}</b> with ${esc(D.teams[rc.rival].name)}${rc.has && Math.abs(gap) < 150 ? `: you're ${poPF(Math.abs(gap))} max points ${gap <= 0 ? "under" : "over"} them with ${wl > 1 ? wl + " weeks" : "a week"} left` : ""}. You land it ${pct(rc.p)} of the time, they do ${pct(rc.rp)}.`);
+    lines.push(`Max points counts your best possible lineup, so benching players won't lower it. Trading a starter away will${open ? ": a small or even losing deal can lock this pick in" : ""}.${open ? ` <button class="linkbtn" data-rbtab="trades">See those trades</button>` : ""}`); }
+  else if(!set && own1 && rg) lines.push(rg[0] === rg[1] ? `Your own 1st is all but set at <b>${rbSlot(1, rg[0])}</b>.` : `Your own 1st can still land anywhere from <b>${rbSlot(1, rg[0])}</b> to <b>${rbSlot(1, rg[1])}</b>.`);
   if(!own1){ const tp = bp && bp.teams.find(tt => tt.picks.some(p => p.season === nx && p.round === 1 && p.orig === t.rid)); if(tp) lines.push(`Your ${nx} 1st belongs to <b>${esc(tp.name)}</b>: losing won't help you this year.`); }
   if(m.g === "mid") lines.push(`You're on the fence here (${pct(m.po)} playoff odds). Selling a veteran now locks in a better pick.`);
   return `<section class="pohero rbhero glass g-${m.g}">
     <div class="phtop"><button class="ghost sm icon" data-rblg="${esc(prev.lg.league_id)}" aria-label="Previous league">${svgI("prev", 16)}</button>
       <span class="phlg"><b>${esc(D.lg.name)}</b><small>${esc(wkTxt)}</small></span>
       <button class="ghost sm icon" data-rblg="${esc(next.lg.league_id)}" aria-label="Next league">${svgI("next", 16)}</button></div>
-    <div class="phme">${poAv(t, "lg")}<span class="t"><b>${esc(t.name)}</b><small>${esc(t.rec)} · #${M.stand.indexOf(x) + 1} seed · ${poPF(M.pf[x])} PF</small></span><span class="ptier">${svgI("sprout", 15)} ${g}</span></div>
+    <div class="phme">${poAv(t, "lg")}<span class="t"><b>${esc(t.name)}</b><small>${esc(t.rec)} · ${mx != null ? `${poPF(mx)} max PF` : `${poPF(M.pf[x])} PF`} · #${M.stand.indexOf(x) + 1} seed</small></span><span class="ptier">${svgI("sprout", 15)} ${g}</span></div>
     <div class="pstats n4" style="--n:4">${stats.join("")}</div>
     ${lines.length ? `<ul class="poscen">${lines.map(l => `<li>${l}</li>`).join("")}</ul>` : ""}
     ${pl ? `<div class="rbpks"><span class="lab">Your ${nx} picks</span>${pl}</div>` : `<p class="pnote">You don't own a ${nx} 1st or 2nd here.</p>`}
@@ -208,7 +265,9 @@ function rbWhy(res, o){
   out.push(`Future value <b>${onum(o.fF)} → ${onum(o.gF)}</b> (${rbPct(o.gain)}), by next season's prices.`);
   out.push(`${esc(b.name)} ${o.o && o.o.po >= .995 ? "has clinched" : `has ${o.o ? poPct(o.o.po) : "strong"} playoff odds`}${o.fit.length ? ` and ${esc(o.fit.map(optName).join(" and "))} would start for them` : ": depth for the title run"}.`);
   out.push(`Fair to them at today's prices: they get ${Math.round(o.r*100)}% of what they send.`);
-  if(o.wk < -.5) out.push(`Your lineup drops ${ptN(-o.wk)} a week, which helps your draft slot.`);
+  if(o.lock) out.unshift(`<b>Locks in your pick:</b> your best lineup drops ${ptN(-o.wk)} a week, and so does your max points in the race for ${rbSlot(1, res.race.slot)}.`);
+  else if(o.wk < -.5) out.push(o.lock ? `<b>Locks in your pick:</b> your best lineup drops ${ptN(-o.wk)} a week, and so does your max points in the race for ${rbSlot(1, res.race.slot)}.` : `Your best lineup drops ${ptN(-o.wk)} a week, which lowers your max points and helps your draft slot.`);
+  else if(o.wk > 1) out.push(`Your best lineup gains ${ptN(o.wk)} a week, which raises your max points: send it after the regular season if your own pick is still in play.`);
   if(o.prof && o.prof.buys && o.give.some(a => a.pos === o.prof.buys)) out.push(`Matches what they buy most: ${esc(o.prof.buys)}.`);
   if(o.drop) out.push(`Your roster is full, so ${esc(optName(o.drop))} is dropped.`);
   return out;
@@ -227,7 +286,7 @@ function rbOffer(res, o, i){
 function rbTradePane(res){
   const w = res.win;
   let h = `<section class="glass pthead"><div class="prh"><span class="lab">Rebuild trades</span><small>${w.open ? (w.dl ? (w.closes ? `Trades close in ${twLeft(w.closes - Date.now())}` : `Deadline week ${w.dl}`) : "No trade deadline") : "Closed until the offseason"}</small></div>
-    <p>${w.open ? "" : `<b>Trading is closed here for now.</b> These are the deals to send first when it reopens. `}Your veterans to contenders for <b>next year's picks</b> and <b>players 24 and under</b>. They pay today's price (93% to 106% of what they send) and you gain 8%+ in future value.</p></section>`;
+    <p>${w.open ? "" : `<b>Trading is closed here for now.</b> These are the deals to send first when it reopens. `}${w.open && res.race ? `<b>You're in a race for ${rbSlot(1, res.race.slot)}</b>, so deals that lower your max points come first. ` : ""}Your veterans to contenders for <b>next year's picks</b> and <b>players 24 and under</b>. They pay today's price (93% to 106% of what they send) and you gain 8%+ in future value.</p></section>`;
   h += res.offers.length ? res.offers.map((o, i) => rbOffer(res, o, i)).join("") : `<section class="glass ccempty">No contender has the picks or young players to make a fair deal for your veterans right now.</section>`;
   if(res.young.length) h += `<section class="glass pttg"><div class="prh"><span class="lab">Young players to target</span><small>24 and under on contenders' rosters</small></div><div class="pttgl">${res.young.map(x => rbAsset(x.a, `<span class="rbon"><small>${esc(x.t.bp.name)}</small><em>${x.bench ? "Bench" : "Starter"}</em></span>`)).join("")}</div>
     <p class="pnote">Benched young players first: a contender gives those up most easily.</p></section>`;
@@ -240,11 +299,11 @@ function rbDraft(D){
   const rows = D.teams.map((t, j) => ({t, j, e: rbExp(ord[j]), lk: rbLikely(ord[j]), p: ord[j][rbLikely(ord[j]) - 1]})).sort((a, b) => a.e - b.e);
   const seen = new Set();
   const html = rows.map((r, k) => { const slot = k + 1, own = owner[r.t.rid], mine = own && own.rid === myRid, me = r.j === D.me;
-    const sub = [r.t.rec, own && own.rid !== r.t.rid ? `owned by ${mine ? "you" : own.name}` : ""].filter(Boolean).join(" · ");
+    const mx = rbMax(D, r.j), sub = [r.t.rec, mx != null ? `${onum(mx)} max PF` : "", own && own.rid !== r.t.rid ? `owned by ${mine ? "you" : own.name}` : ""].filter(Boolean).join(" · ");
     return `<div class="porow rbdr${mine ? " mine" : ""}${me ? " me" : ""}"><span class="seed">${rbSlot(1, slot)}</span>${poAv(r.t)}<span class="t"><b>${esc(r.t.name)}${me ? ` <em class="you">You</em>` : ""}</b><small>${esc(sub)}</small></span>
       <span class="odds"><b>${set ? "" : poPct(ord[r.j][slot - 1])}</b><small>${set ? "" : "this slot"}</small></span></div>`; }).join("");
   return `<section class="porace glass rbdraft"><div class="prh"><span class="lab">${nx} draft order</span><small>${set ? "set by the final standings" : "projected"}</small></div>${html}
-    <p class="pnote">Worst record picks first, then points for, the way Sleeper seeds. Playoff teams follow by seed. Leagues that order the draft by max points or a toilet bowl will differ.${set ? "" : " Odds come from 6,000 runs of the remaining schedule."}</p></section>`;
+    <p class="pnote">Teams that miss the playoffs pick first, fewest max points (best possible lineup each week) first. Playoff teams follow by seed. Leagues that order the draft by record or a toilet bowl will differ.${set ? "" : " Odds come from 4,000 runs of the remaining schedule."}</p></section>`;
 }
 
 /* ---------- the page ---------- */
