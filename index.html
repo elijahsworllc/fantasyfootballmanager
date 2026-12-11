@@ -2449,6 +2449,41 @@ main:has(> .schero){max-width:1120px}
 .pttgl{display:flex;flex-direction:column;gap:6px}
 .ptnote{margin:2px 4px 0}
 @media (max-width:420px){.ptw{grid-template-columns:repeat(var(--c,3),34px)}.ptc b{font-size:9px}}
+/* ---------- Rebuilder (src/rebuild.js) ---------- */
+:root{--g-rb:#7EE2A8;--g-mid:#B39BFF;--g-ct:#6F7C8A}
+@media (min-width:1100px){.rbtabs{display:grid!important;--n:2!important;max-width:420px}.rbtabs [data-rbtab="draft"]{display:none}.rbtabs.onrace{--i:0!important}.rbtabs.onrace [data-rbtab="sell"]{color:var(--ink)}}
+.rbboard .pbh small.rbsum{font-size:12px;color:var(--ink-3)}
+.rbrow .pbp{color:var(--g-rb)}.rbrow.g-mid .pbp{color:var(--g-mid)}.rbrow.g-ct .pbp{color:var(--ink-2)}
+.rbsec.g-rb .pbsh span{color:var(--g-rb)}.rbsec.g-mid .pbsh span{color:var(--g-mid)}.rbsec.g-ct .pbsh span{color:var(--ink-3)}
+.rbhero{--tc:var(--g-rb)}.rbhero.g-mid{--tc:var(--g-mid)}.rbhero.g-ct{--tc:var(--g-ct)}
+.rbsm{font-style:normal;font-size:.62em;color:var(--ink-3);font-weight:700}
+.rbpks{display:flex;flex-direction:column;padding-top:10px;border-top:1px solid var(--hair)}
+.rbpks>.lab{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);margin-bottom:4px}
+.rbpk{display:flex;align-items:center;gap:12px;padding:8px 2px;border-bottom:1px solid var(--hair)}
+.rbpk:last-child{border-bottom:0}
+.rbpk>b{flex:none;min-width:46px;font:700 18px var(--display);font-variant-numeric:tabular-nums;color:var(--ink)}
+.rbpk.own>b{color:var(--tc)}
+.rbpk .t{flex:1;min-width:0;display:flex;flex-direction:column}.rbpk .t b{font-size:13.5px}.rbpk .t small{font-size:12px;color:var(--ink-2)}
+.rbpk em{flex:none;font-style:normal;font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.rbpane{padding:12px 16px 14px;border-radius:18px;display:flex;flex-direction:column}
+.rbpane .prh{margin-bottom:4px}
+.rbsell{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid var(--hair)}
+.rbsell:last-of-type{border-bottom:0}
+.rbsell .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.rbsell .t b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rbsell .t small{font-size:11.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rbsell .t small.rbby{color:var(--ink-3)}
+.rbv{flex:none;display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.rbv b{font-size:14px}.rbv small{font-size:11.5px;color:var(--ink-3)}
+.rbd{flex:none;min-width:46px;text-align:right;font:700 15px var(--display);font-variant-numeric:tabular-nums;color:#FFC07A}
+.rbd.dn{color:#FF9A9D}
+.rbgain b{font-size:21px}
+.rbpkic{display:inline-grid;place-items:center;font-weight:700;font-size:12px;color:var(--g-rb);background:rgba(126,226,168,.1);box-shadow:inset 0 0 0 1px rgba(126,226,168,.3)}
+.rbpkic::before{content:none}
+.rbon{flex:none;display:flex;flex-direction:column;align-items:flex-end;max-width:42%}
+.rbon small{font-size:11px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.rbon em{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.porow.rbdr{grid-template-columns:36px 34px minmax(0,1fr) auto}.rbdr .seed{text-align:left;font-variant-numeric:tabular-nums}
+.rbdr.mine{background:rgba(126,226,168,.08);box-shadow:inset 3px 0 0 var(--g-rb)}
+.rbmore{align-self:flex-start;margin:6px 2px 0}
 
 /* ===== Home polish (Dec 8): leagues first, one logo, depth, press feel ===== */
 /* one logo in the header: the ask bar's crystal ball carries the mark */
@@ -5385,7 +5420,7 @@ function render(){
   else if(v === "loading") body = viewLoading();
   else {
     if(S.error) body += `<div class="err">${esc(S.error)}</div>`;
-    body += {home:viewHome, playoffs:(typeof viewPlayoffs === "function" ? viewPlayoffs : viewHome), injuries:(typeof viewInjuries === "function" ? viewInjuries : viewHome), fix:viewFix, team:viewTeam, ask:viewAsk, brief:viewBrief, waivers:viewWaivers, players:viewPlayers, rankings:viewRankings, direction:viewDirection, trades:viewTrades, offers:viewOffers, edges:viewEdges, managers:viewManagers, scout:(typeof viewScout === "function" ? viewScout : viewHome), live:viewLive, optimizer:viewOptimizer, weather:viewWeather, matchups:viewMatchups, odds:viewMarket}[v]();
+    body += {home:viewHome, playoffs:(typeof viewPlayoffs === "function" ? viewPlayoffs : viewHome), rebuild:(typeof viewRebuild === "function" ? viewRebuild : viewHome), injuries:(typeof viewInjuries === "function" ? viewInjuries : viewHome), fix:viewFix, team:viewTeam, ask:viewAsk, brief:viewBrief, waivers:viewWaivers, players:viewPlayers, rankings:viewRankings, direction:viewDirection, trades:viewTrades, offers:viewOffers, edges:viewEdges, managers:viewManagers, scout:(typeof viewScout === "function" ? viewScout : viewHome), live:viewLive, optimizer:viewOptimizer, weather:viewWeather, matchups:viewMatchups, odds:viewMarket}[v]();
   }
   if(changed) S.flowUntil = performance.now() + 1100;
   main.className = (performance.now() < (S.flowUntil || 0) ? "flow " : "") + (ready ? "" : "bare");
@@ -13313,6 +13348,306 @@ function powTargets(D){
     <div class="pwsh"><span class="lab">Heating up late</span>${hd}</div>${moms == null ? `<p class="pnone"><span class="pospin sm" aria-hidden="true"></span>Reading every game so far…</p>` : moms.length ? moms.map(z => row(z, "mom")).join("") : `<p class="pnone">Nobody on another roster is trending up hard.</p>`}
     <p class="pnote">Schedules: players projecting 7+ a week whose playoff opponents give up the most to their position, ranked by projected points per playoff week (form and matchups included), at most two per position. Heating up: last three games against the rest of the season (points, targets + carries, snaps), favoring players who already score. "For you" is what he'd add to your best lineup per playoff week. Build offer opens the trade builder with him in it; the Playoff trades tab finds full, fair offers.</p></section>`;
 }
+
+/* =====================================================================
+   Rebuilder (Dec 11, 2026): Playoff Prep's counterpart for teams playing for next year.
+   Dynasty and keeper leagues only, one league at a time.
+   - Your draft slot: the season sim from Playoff Prep (same exact playout and Monte Carlo on the real
+     remaining schedule) turned around: the worst final seed picks first. Playoff teams follow by seed.
+     Leagues that seed their draft another way (max points, a toilet bowl) will differ.
+   - Sell list: your veterans whose price leaks the most by next season (FFU price now against the
+     age-curve and trend-forward value the Trade Optimizer uses), and which contenders he'd start for.
+   - Rebuild trades: your vets to contenders for next year's picks and players 24 and under. The contender
+     judges at today's price and gets 93% to 106% of what they send; you're judged on future value and
+     need a real gain (8%+). Selling a starter also lowers your weekly score, which helps your slot.
+   - Draft order: next year's first round as it stands, with who owns each pick.
+   ===================================================================== */
+VIEWS.add("rebuild");
+NI.sprout = `<path d="M12 21v-8.5"/><path d="M12 12.5C12 8 14.8 5 19.5 5c0 4.4-2.9 7.5-7.5 7.5z"/><path d="M12 15c0-3.3-2.3-5.8-6.5-5.8 0 3.3 2.4 5.8 6.5 5.8z"/>`;
+const RBLD = {lid: store.get("rbLid", null), tab: store.get("rbTab", "sell"), res: {}, busy: {}, showC: false, queued: false, all: {}};
+const RB_LO = .93, RB_HI = 1.06, RB_GAIN = .08;
+
+// dynasty and keeper leagues with a season going on (redraft has no next year to build for)
+function rbLeagues(){ return poLeagues().filter(x => ((x.lg.settings || {}).type || 0) > 0); }
+const rbSlot = (rd, s) => `${rd}.${String(s).padStart(2, "0")}`;
+// next year's draft slot odds for every team: the worst final seed picks first
+function rbOrder(D){ const N = D.M.N; return D.sim.map(s => { const d = new Array(N).fill(0); s.seeds.forEach((v, k) => { d[N - 1 - k] += v; }); return d; }); }
+const rbExp = d => d.reduce((s, v, k) => s + v*(k + 1), 0);
+const rbTop = (d, n) => d.slice(0, n).reduce((s, v) => s + v, 0);
+const rbLikely = d => d.reduce((b, v, k) => v > d[b] ? k : b, 0) + 1;
+// the slots a team can still land in (exact math when the playout is small enough)
+function rbRange(D, j){ const R = D.R, N = D.M.N; if(!D.M.weeks.length) { const s = N - D.M.stand.indexOf(j); return [s, s]; }
+  if(!R.exact) return null; return [N + 1 - Math.min(R.worst[j], N), N + 1 - R.best[j]]; }
+// the Blueprint for a league: every team's picks, who they came from
+const rbBp = lid => (S.bp || []).find(b => b.lg && b.lg.league_id === lid) || null;
+// next year's picks you own (rounds 1-2), each with the slot odds of the team it came from
+function rbMyPicks(D, bp){
+  if(!bp || !bp.me) return [];
+  const next = +D.lg.season + 1, ord = D.ord ||= rbOrder(D);
+  return bp.me.picks.filter(p => p.season === next && p.round <= 2).map(p => { const j = D.idx[p.orig];
+    return {...p, j, d: j != null ? ord[j] : null, from: j != null ? D.teams[j].name : "", own: j === D.me}; })
+    .sort((a, b) => a.round - b.round || (a.d && b.d ? rbExp(a.d) - rbExp(b.d) : 0));
+}
+// where you stand: rebuilding, on the fence or contending (your own setting wins)
+function rbMine(y){
+  const D = PO.L[y.lg.league_id]; if(!D || D.err) return null;
+  const s = D.status[D.me], po = s === "out" ? 0 : s === "bye" || s === "in" ? 1 : D.sim[D.me].po, set = optDirSet(y.lg.league_id);
+  const g = set === "rebuild" ? "rb" : set === "contend" ? "ct" : po <= .2 ? "rb" : po < .6 ? "mid" : "ct";
+  // your best first next year: your own, or one you traded for
+  const bp = rbBp(y.lg.league_id), ones = bp ? rbMyPicks(D, bp).filter(p => p.round === 1 && p.d) : null;
+  const best = ones ? ones.sort((a, b) => rbExp(a.d) - rbExp(b.d))[0] : null, d = best ? best.d : ones ? null : (D.ord ||= rbOrder(D))[D.me];
+  return {D, s, po, g, d, best, none: !d, exp: d ? rbExp(d) : 99, likely: d ? rbLikely(d) : null, top3: d ? rbTop(d, 3) : 0};
+}
+
+/* ---------- loading ---------- */
+function rbEnsure(x, lgs){
+  const kick = y => poLoad(y).then(() => { if(S.view === "rebuild") render(); });
+  if(!PO.L[x.lg.league_id]) kick(x);
+  if(!S.bp && !S.bpLoading && typeof loadBlueprints === "function") loadBlueprints();
+  if(RBLD.queued) return; RBLD.queued = true;
+  (async () => { await new Promise(r => setTimeout(r, 400));
+    for(const y of lgs){ if(PO.L[y.lg.league_id]) continue; await kick(y); await new Promise(r => setTimeout(r, 30)); } })();
+}
+{ const base = loadAll; loadAll = async function(){ const r = await base.apply(this, arguments); if(!FAST && !S.error){ RBLD.res = {}; RBLD.busy = {}; RBLD.queued = false; } return r; }; }
+
+/* ---------- the work: sell list, targets and trades for one league ---------- */
+// would he start for this team? (his weekly rate beats their weakest starter at his position)
+function rbStarts(L, t, a){
+  const pos = a.pos; if(a.pos === "PICK") return false;
+  const theirs = optAssets(L, t).filter(b => b.pos === pos && t.starters.has(b.id)).map(b => b.ros || 0);
+  if(!theirs.length) return (a.ros || 0) > 6;
+  return (a.ros || 0) > Math.min(...theirs) + .8;
+}
+// a veteran: already on the age curve, or at the age where it starts next year
+const RB_VET = {QB: 31, RB: 25.5, WR: 27, TE: 28};
+const rbVet = a => (a.dec || 0) > 0 || (a.age && a.age >= (RB_VET[a.pos] || 99));
+function rbSearch(L, D){
+  const win = tradeWin(L.lg), {T} = optTeams(L), lid = L.lg.league_id, cache = {};
+  const tOf = t => { const j = D.idx[t.rid]; return j == null ? null : {s: D.status[j], po: D.status[j] === "out" ? 0 : ["in", "bye"].includes(D.status[j]) ? 1 : D.sim[j].po}; };
+  const contender = t => { const o = tOf(t), P = T.get(t); return t !== L.me && ((o && o.po >= .45) || (P && P.dir === "Contender")); };
+  const buyers = L.teams.filter(contender);
+  const next = +L.lg.season + 1;
+  // your vets: what they're worth now, what they'll be worth next season, who would start them
+  const mine = optAssets(L, L.me).filter(a => a.pos !== "PICK" && a.now >= 900);
+  const sell = mine.map(a => ({a, leak: a.now - a.fwd, pct: a.fwd/a.now - 1, buy: buyers.filter(t => rbStarts(L, t, a))}))
+    .filter(x => rbVet(x.a) && (x.pct <= -.04 || (x.a.dec || 0) > 0 || (x.a.flags || []).includes("sellHigh")))
+    .sort((x, y) => y.leak - x.leak).slice(0, 10);
+  // young players to collect: 24 and under on contenders' rosters, that they don't start
+  const young = [];
+  for(const t of buyers) for(const a of optAssets(L, t)) if(a.pos !== "PICK" && a.age && a.age <= 24.5 && a.now >= 700 && !OPT_HURT.has(a.inj) && a.fwd >= a.now*.98)
+    young.push({a, t, bench: !t.starters.has(a.id)});
+  young.sort((x, y) => (y.bench - x.bench) || y.a.fwd - x.a.fwd);
+  // trades: your vets for their picks and young players
+  const act = teamActivity(lid), prof = optProfiles(lid), myIds = L.me.ids;
+  const base = (() => { try{ return lineupPts(L.lg, myIds, cache).pts; }catch(e){ return 0; } })();
+  const pool = sell.map(x => x.a).filter(a => !OPT_HURT.has(a.inj)).slice(0, 8), gives = [];
+  for(let i = 0; i < pool.length; i++){ gives.push([pool[i]]); for(let j = i + 1; j < pool.length; j++) if(pool[j].now >= pool[i].now*.3) gives.push([pool[i], pool[j]]); }
+  const cand = [];
+  for(const t of buyers){
+    const th = optAssets(L, t).filter(a => a.pos === "PICK" ? +String(a.id).split(":")[1].split("-")[0] <= next + 1 && a.round <= 2
+      : a.age && a.age <= 24.5 && a.now >= 500 && !OPT_HURT.has(a.inj) && a.fwd >= a.now*.98).sort((a, b) => b.fwd - a.fwd).slice(0, 8);
+    const gets = []; for(let i = 0; i < th.length; i++){ gets.push([th[i]]); for(let j = i + 1; j < th.length; j++) gets.push([th[i], th[j]]); }
+    const pr = prof[t.rid] || null, a0 = act[t.rid] || {trades: 0, moves: 0, last: 0}, n = pr && pr.n != null ? pr.n : a0.trades, last = Math.max(a0.last || 0, pr && pr.last || 0);
+    const actZ = (n >= 12 ? .15 : n === 0 ? -.4 : 0) + (last && Date.now() - last > 45*864e5 ? -.5 : 0), o = tOf(t);
+    for(const give of gives){
+      const fit = give.filter(a => rbStarts(L, t, a));
+      const gNow = optPm(give), gF = optPmF(give);
+      for(const get of gets){
+        if(give.length + get.length > 4) continue;
+        const r = gNow/optPm(get); if(r < RB_LO || r > RB_HI) continue;          // their side: today's prices
+        const gain = optPmF(get)/gF - 1; if(gain < RB_GAIN) continue;            // your side: next season's value
+        if(rosterRoom(L, t, get, give).over > 1) continue;
+        const room = rosterRoom(L, L.me, give, get); if(room.over > 1) continue;
+        const drop = room.over ? optDropFor(L, L.me, give) : null; if(room.over && !drop) continue;
+        let z = -.3 + 7*Math.log(r) + actZ - .2*(give.length + get.length - 2) + (fit.length ? .35*Math.min(2, fit.length) : -.35) + (o && o.po >= .7 ? .2 : 0);
+        if(pr && pr.buys && give.some(a => a.pos === pr.buys)) z += .25;
+        if(get.every(a => a.pos === "PICK") && o && o.po >= .6) z += .15;                // contenders part with picks most easily
+        const acc = 1/(1 + Math.exp(-z)); if(acc < .15) continue;
+        const out = new Set(give.map(a => a.id).concat(drop ? [drop.id] : [])), inn = get.filter(a => a.pos !== "PICK").map(a => a.id);
+        let after = base; try{ after = lineupPts(L.lg, myIds.filter(id => !out.has(id)).concat(inn), cache).pts; }catch(e){}
+        cand.push({t, give, get, drop, r, gain, fF: gF, gF: optPmF(get), acc, fit, o, prof: pr, wk: after - base, score: Math.min(gain, .35)*(.2 + acc)*(r > 1.02 ? 1 - 1.5*(r - 1.02) : 1)});
+      }
+    }
+  }
+  cand.sort((a, b) => b.score - a.score);
+  // a short board: different partners, each of your vets in at most two offers
+  const board = [], usedMine = {}, usedTheirs = new Set(), byT = {};
+  for(const strict of [true, false]) for(const c of cand){ if(board.length >= 6) break; if(board.includes(c)) continue;
+    if(c.get.some(a => usedTheirs.has(a.k)) || c.give.some(a => (usedMine[a.k] || 0) >= 2) || (byT[c.t.rid] || 0) >= (strict ? 1 : 2)) continue;
+    board.push(c); c.get.forEach(a => usedTheirs.add(a.k)); c.give.forEach(a => usedMine[a.k] = (usedMine[a.k] || 0) + 1); byT[c.t.rid] = (byT[c.t.rid] || 0) + 1; }
+  return {win, sell, young: young.slice(0, 8), offers: board, tested: cand.length, buyers, base, T};
+}
+function rbRun(D){
+  const lid = D.lid; if(RBLD.res[lid] || RBLD.busy[lid]) return;
+  if(!S.dir){ if(!S.dirLoading && typeof loadDirection === "function") loadDirection(); return; }
+  const L = S.dir.leagues && S.dir.leagues[lid]; if(!L){ RBLD.res[lid] = {err: "This league isn't in the season sim yet."}; return; }
+  RBLD.busy[lid] = ptPrep().then(() => new Promise(r => setTimeout(r, 0))).then(() => { const res = rbSearch(L, D); res.L = L; RBLD.res[lid] = res; })
+    .catch(e => { RBLD.res[lid] = {err: String(e && e.message || e)}; }).finally(() => { delete RBLD.busy[lid]; if(S.view === "rebuild") render(); });
+}
+
+/* ---------- the board: every dynasty league, best draft slot first ---------- */
+function rbBoard(lgs, cur){
+  const all = lgs.map(y => ({y, m: rbMine(y)})), ready = all.filter(z => z.m), n = lgs.length;
+  const grp = [["rb", "Rebuilding"], ["mid", "On the fence"], ["ct", "Contending"]];
+  const row = z => { const y = z.y, m = z.m, D = m.D, on = y === cur, bp = rbBp(y.lg.league_id), firsts = bp && bp.me ? bp.me.picks.filter(p => p.season === +y.lg.season + 1 && p.round === 1).length : null;
+    const seed = D.M.stand.indexOf(D.me) + 1, set = !D.M.weeks.length;
+    const sub = [poRec(y.mine), `#${seed} seed`, firsts != null ? `${firsts} ${firsts === 1 ? "first" : "firsts"} next year` : ""].filter(Boolean).join(" · ");
+    return `<button class="pbrow rbrow g-${m.g}${on ? " on" : ""}" data-rblg="${esc(y.lg.league_id)}"${on ? ' aria-current="true"' : ""}>
+      <span class="pbn"><b>${esc(y.lg.name)}</b><small>${esc(sub)}</small></span>
+      <em class="pbp">${m.none ? "—" : rbSlot(1, m.likely)}<small>${m.none ? "no 1st" : set ? "locked" : `${poPct(m.top3)} top 3`}</small></em></button>`; };
+  let body = "";
+  for(const [g, label] of grp){ const list = ready.filter(z => z.m.g === g).sort((a, b) => a.m.exp - b.m.exp);
+    if(!list.length) continue;
+    const fold = g === "ct" && !RBLD.showC && !list.some(z => z.y === cur);
+    const cap = RBLD.all[g] ? list.length : 5, ci = list.findIndex(z => z.y === cur), shown = list.filter((z, k) => k < cap || k === ci);
+    body += `<div class="pbsec rbsec g-${g}"><div class="pbsh"><span>${label}</span><small>${list.length}</small>${fold ? `<button class="linkbtn" data-rbshowc="1">Show</button>` : ""}</div>${fold ? "" : `<div class="pbrows">${shown.map(row).join("")}</div>${list.length > shown.length ? `<button class="linkbtn rbmore" data-rball="${g}">Show all ${list.length}</button>` : ""}`}</div>`; }
+  const top3 = ready.filter(z => z.m.g !== "ct" && z.m.likely <= 3).length;
+  return `<section class="poboard rbboard glass"><div class="pbh"><span class="lab">Rebuild board</span><small class="rbsum">${ready.filter(z => z.m.g === "rb").length} rebuilding · ${top3} on track for a top-3 pick</small></div>
+    ${body || `<p class="pnone">Working out your leagues…</p>`}
+    ${ready.length < n ? `<div class="poprog"><span>Working out ${ready.length} of ${n} leagues</span><i style="--p:${(ready.length/n).toFixed(3)}"></i></div>` : ""}</section>`;
+}
+
+/* ---------- the league hero ---------- */
+function rbHero(D, lgs, m){
+  const M = D.M, x = D.me, t = D.teams[x], N = M.N, i = lgs.findIndex(y => y.lg.league_id === D.lid), prev = lgs[(i - 1 + lgs.length) % lgs.length], next = lgs[(i + 1) % lgs.length];
+  const bp = rbBp(D.lid), picks = rbMyPicks(D, bp), own1 = picks.find(p => p.round === 1 && p.own), set = !M.weeks.length, rg = rbRange(D, x);
+  const nx = +D.lg.season + 1, firsts = picks.filter(p => p.round === 1), seconds = picks.filter(p => p.round === 2);
+  const res = RBLD.res[D.lid], L = res && res.L, T = res && res.T;
+  let fut = null; if(T){ const rows = [...T.values()].sort((a, b) => b.core - a.core); fut = rows.findIndex(r => r.t === L.me) + 1; }
+  const stat = (v, l, k) => `<div class="pst${k ? " " + k : ""}"><b>${v}</b><small>${l}</small></div>`;
+  const stats = [stat(m.none ? "None" : rbSlot(1, m.likely), m.none ? `${nx} 1st` : m.best && !m.best.own ? "Best pick" : "Your pick", "hot"),
+    stat(m.none ? "—" : set ? "Locked" : poPct(m.top3), set ? "Draft slot" : "Top 3 odds"),
+    stat(`${firsts.length}<i class="rbsm"> + ${seconds.length}</i>`, `${nx} 1sts + 2nds`),
+    stat(fut ? `#${fut}` : "…", `Future value of ${N}`)];
+  const g = {rb: "Rebuilding", mid: "On the fence", ct: "Contending"}[m.g];
+  const wkTxt = set ? "Regular season over: the order is set" : `${M.weeks.length} regular-season week${M.weeks.length > 1 ? "s" : ""} left`;
+  // where each of your picks is headed
+  const pl = picks.map(p => { const lk = p.d ? rbLikely(p.d) : null, r = p.j != null ? rbRange(D, p.j) : null;
+    return `<div class="rbpk${p.own ? " own" : ""}"><b>${lk ? rbSlot(p.round, lk) : p.round + ".??"}</b><span class="t"><b>${p.own ? "Your own" : `From ${esc(p.from)}`}</b><small>${r && r[0] !== r[1] ? `Could land ${rbSlot(p.round, r[0])} to ${rbSlot(p.round, r[1])}` : r ? "Locked in" : "Range still wide"}${p.d && !set && !(r && r[0] === r[1]) ? ` · ${poPct(rbTop(p.d, 3))} top 3` : ""}</small></span><em>FFU ${onum(p.val)}</em></div>`; }).join("");
+  const lines = [];
+  if(!set && own1 && rg) lines.push(rg[0] === rg[1] ? `Your own 1st is locked at <b>${rbSlot(1, rg[0])}</b> whatever happens in the last ${M.weeks.length > 1 ? M.weeks.length + " weeks" : "week"}.` : `Your own 1st can still land anywhere from <b>${rbSlot(1, rg[0])}</b> to <b>${rbSlot(1, rg[1])}</b>.`);
+  if(!own1){ const tp = bp && bp.teams.find(tt => tt.picks.some(p => p.season === nx && p.round === 1 && p.orig === t.rid)); if(tp) lines.push(`Your ${nx} 1st belongs to <b>${esc(tp.name)}</b>: losing won't help you this year.`); }
+  if(m.g === "mid") lines.push(`You're on the fence here (${pct(m.po)} playoff odds). Selling a veteran now locks in a better pick.`);
+  return `<section class="pohero rbhero glass g-${m.g}">
+    <div class="phtop"><button class="ghost sm icon" data-rblg="${esc(prev.lg.league_id)}" aria-label="Previous league">${svgI("prev", 16)}</button>
+      <span class="phlg"><b>${esc(D.lg.name)}</b><small>${esc(wkTxt)}</small></span>
+      <button class="ghost sm icon" data-rblg="${esc(next.lg.league_id)}" aria-label="Next league">${svgI("next", 16)}</button></div>
+    <div class="phme">${poAv(t, "lg")}<span class="t"><b>${esc(t.name)}</b><small>${esc(t.rec)} · #${M.stand.indexOf(x) + 1} seed · ${poPF(M.pf[x])} PF</small></span><span class="ptier">${svgI("sprout", 15)} ${g}</span></div>
+    <div class="pstats n4" style="--n:4">${stats.join("")}</div>
+    ${lines.length ? `<ul class="poscen">${lines.map(l => `<li>${l}</li>`).join("")}</ul>` : ""}
+    ${pl ? `<div class="rbpks"><span class="lab">Your ${nx} picks</span>${pl}</div>` : `<p class="pnote">You don't own a ${nx} 1st or 2nd here.</p>`}
+  </section>`;
+}
+
+/* ---------- panes ---------- */
+const rbPct = p => `${p > 0 ? "+" : "−"}${Math.abs(Math.round(p*100))}%`;
+function rbAsset(a, extra){
+  if(a.pos === "PICK") return `<div class="ptas rbas"><span class="hs mini rbpkic" aria-hidden="true">${esc(String(a.round || ""))}</span><span class="t"><b>${esc(optName(a))}</b><small>Pick · FFU ${onum(a.now)}</small></span></div>`;
+  return `<div class="ptas rbas">${headshot(a.id, "mini")}<span class="t"><b>${esc(optName(a))}</b><small>${esc(a.pos)}${a.age ? " · " + Math.floor(a.age) : ""}${a.team ? " · " + esc(a.team) : ""} · FFU ${onum(a.now)}${a.inj ? " · " + esc(a.inj) : ""}</small></span>${extra || ""}</div>`;
+}
+function rbSellPane(res){
+  if(!res.sell.length) return `<section class="glass ccempty">No veterans here are losing much value by next season. Your roster is already young.</section>`;
+  const rows = res.sell.map(x => { const a = x.a, b = x.buy;
+    return `<div class="rbsell">${headshot(a.id, "mini")}<span class="t"><b>${esc(optName(a))}</b><small>${esc(a.pos)}${a.age ? " · " + Math.floor(a.age) : ""}${a.team ? " · " + esc(a.team) : ""}${a.ros ? ` · ${a.ros} a week` : ""}</small>
+      <small class="rbby">${b.length ? `Would start for ${esc(b.slice(0, 2).map(t => t.bp.name).join(" and "))}${b.length > 2 ? ` and ${b.length - 2} more` : ""}` : "No contender would start him"}</small></span>
+      <span class="rbv"><b>${onum(a.now)}</b><small>→ ${onum(a.fwd)}</small></span><span class="rbd ${x.pct <= -.2 ? "dn" : ""}">${rbPct(x.pct)}</span></div>`; }).join("");
+  return `<section class="glass rbpane"><div class="prh"><span class="lab">Sell list</span><small>FFU price now → next season</small></div>${rows}
+    <p class="pnote">Veterans sorted by the value they lose by next season: age curve, the market's 30-day trend and injuries. Contenders listed are teams with 45%+ playoff odds he'd start for.</p></section>`;
+}
+function rbWhy(res, o){
+  const out = [], b = o.t.bp;
+  out.push(`Future value <b>${onum(o.fF)} → ${onum(o.gF)}</b> (${rbPct(o.gain)}), by next season's prices.`);
+  out.push(`${esc(b.name)} ${o.o && o.o.po >= .995 ? "has clinched" : `has ${o.o ? poPct(o.o.po) : "strong"} playoff odds`}${o.fit.length ? ` and ${esc(o.fit.map(optName).join(" and "))} would start for them` : ": depth for the title run"}.`);
+  out.push(`Fair to them at today's prices: they get ${Math.round(o.r*100)}% of what they send.`);
+  if(o.wk < -.5) out.push(`Your lineup drops ${ptN(-o.wk)} a week, which helps your draft slot.`);
+  if(o.prof && o.prof.buys && o.give.some(a => a.pos === o.prof.buys)) out.push(`Matches what they buy most: ${esc(o.prof.buys)}.`);
+  if(o.drop) out.push(`Your roster is full, so ${esc(optName(o.drop))} is dropped.`);
+  return out;
+}
+function rbOffer(res, o, i){
+  const L = res.L, b = o.t.bp, accC = o.acc >= .55 ? "hi" : o.acc >= .35 ? "md" : "lo", uid = a => a.pos === "PICK" ? "PK:" + a.k.slice(2) : a.id;
+  const build = esc(JSON.stringify({lid: L.lg.league_id, rid: o.t.rid, give: o.give.map(a => ({uid: uid(a), id: a.id})), get: o.get.map(a => ({uid: uid(a), id: a.id}))}));
+  const msg = `Hey ${b.name}, you're in a great spot this year. Would ${optList(o.give)} help your run? I'd do it for ${optList(o.get)}. Open to a counter.`;
+  const offer = esc(JSON.stringify({lid: L.lg.league_id, league: L.lg.name, partner: b.name, give: o.give.map(optName), get: o.get.map(optName), mode: "sell"}));
+  return `<article class="glass ptoff rboff rise" style="animation-delay:${Math.min(i, 6)*.05}s">
+    <div class="pthd"><div class="ptgain rbgain"><b>${rbPct(o.gain)}</b><small>future value</small></div><div class="ptwho"><b>${esc(b.name)}</b><small>${esc(b.rec || "")}${o.o ? ` · ${o.o.po >= .995 ? "clinched" : poPct(o.o.po) + " playoffs"}` : ""}</small></div><span class="acc ${accC}" title="Chance they accept">${pct(o.acc)} accept</span></div>
+    <div class="ptsides"><div class="ptside"><span class="lab">You get</span>${o.get.map(a => rbAsset(a)).join("")}</div><div class="ptside"><span class="lab">You send</span>${o.give.map(a => rbAsset(a)).join("")}${o.drop ? `<div class="sub ptdrop">+ drop ${esc(optName(o.drop))}</div>` : ""}</div></div>
+    <ul class="ptwhy">${rbWhy(res, o).map(x => `<li>${x}</li>`).join("")}</ul>
+    <div class="optact"><button class="ghost tint" data-edbuild="${build}">Open in trade builder</button><button class="ghost" data-copy="${esc(msg)}" data-offer="${offer}">Copy message</button></div></article>`;
+}
+function rbTradePane(res){
+  const w = res.win;
+  let h = `<section class="glass pthead"><div class="prh"><span class="lab">Rebuild trades</span><small>${w.open ? (w.dl ? (w.closes ? `Trades close in ${twLeft(w.closes - Date.now())}` : `Deadline week ${w.dl}`) : "No trade deadline") : "Closed until the offseason"}</small></div>
+    <p>${w.open ? "" : `<b>Trading is closed here for now.</b> These are the deals to send first when it reopens. `}Your veterans to contenders for <b>next year's picks</b> and <b>players 24 and under</b>. They pay today's price (93% to 106% of what they send) and you gain 8%+ in future value.</p></section>`;
+  h += res.offers.length ? res.offers.map((o, i) => rbOffer(res, o, i)).join("") : `<section class="glass ccempty">No contender has the picks or young players to make a fair deal for your veterans right now.</section>`;
+  if(res.young.length) h += `<section class="glass pttg"><div class="prh"><span class="lab">Young players to target</span><small>24 and under on contenders' rosters</small></div><div class="pttgl">${res.young.map(x => rbAsset(x.a, `<span class="rbon"><small>${esc(x.t.bp.name)}</small><em>${x.bench ? "Bench" : "Starter"}</em></span>`)).join("")}</div>
+    <p class="pnote">Benched young players first: a contender gives those up most easily.</p></section>`;
+  return h + `<p class="pnote ptnote">${res.tested.toLocaleString()} fair trades checked. Contenders: teams with 45%+ playoff odds. Prices: the FFU Index from real trades blended with market consensus, with injuries and recent production for today's price, and the age curve and trend for next season's.</p>`;
+}
+function rbDraft(D){
+  const ord = D.ord ||= rbOrder(D), bp = rbBp(D.lid), nx = +D.lg.season + 1, N = D.M.N;
+  const owner = {}; if(bp) for(const t of bp.teams) for(const p of t.picks) if(p.season === nx && p.round === 1) owner[p.orig] = t;
+  const myRid = D.teams[D.me].rid, set = !D.M.weeks.length;
+  const rows = D.teams.map((t, j) => ({t, j, e: rbExp(ord[j]), lk: rbLikely(ord[j]), p: ord[j][rbLikely(ord[j]) - 1]})).sort((a, b) => a.e - b.e);
+  const seen = new Set();
+  const html = rows.map((r, k) => { const slot = k + 1, own = owner[r.t.rid], mine = own && own.rid === myRid, me = r.j === D.me;
+    const sub = [r.t.rec, own && own.rid !== r.t.rid ? `owned by ${mine ? "you" : own.name}` : ""].filter(Boolean).join(" · ");
+    return `<div class="porow rbdr${mine ? " mine" : ""}${me ? " me" : ""}"><span class="seed">${rbSlot(1, slot)}</span>${poAv(r.t)}<span class="t"><b>${esc(r.t.name)}${me ? ` <em class="you">You</em>` : ""}</b><small>${esc(sub)}</small></span>
+      <span class="odds"><b>${set ? "" : poPct(ord[r.j][slot - 1])}</b><small>${set ? "" : "this slot"}</small></span></div>`; }).join("");
+  return `<section class="porace glass rbdraft"><div class="prh"><span class="lab">${nx} draft order</span><small>${set ? "set by the final standings" : "projected"}</small></div>${html}
+    <p class="pnote">Worst record picks first, then points for, the way Sleeper seeds. Playoff teams follow by seed. Leagues that order the draft by max points or a toilet bowl will differ.${set ? "" : " Odds come from 6,000 runs of the remaining schedule."}</p></section>`;
+}
+
+/* ---------- the page ---------- */
+function viewRebuild(){
+  const lgs = rbLeagues();
+  let h = `<section class="pagehead">${backBtn("home", "Home")}<h1 class="h1">Rebuilder</h1><div class="sub">Lock in an early pick and turn your veterans into picks and young players while contenders still pay for them.</div></section>`;
+  if(!lgs.length) return h + `<div class="glass ccempty">None of your dynasty or keeper leagues has a season in progress.</div>`;
+  let x = lgs.find(y => y.lg.league_id === RBLD.lid) || lgs.find(y => y.lg.league_id === RBLD.auto);
+  if(!x){ const ready = lgs.map(y => ({y, m: rbMine(y)})).filter(z => z.m && z.m.g === "rb").sort((a, b) => a.m.exp - b.m.exp); x = ready.length ? ready[0].y : lgs[0]; if(ready.length) RBLD.auto = x.lg.league_id; }
+  rbEnsure(x, lgs);
+  // the switcher order: the board's order
+  const order = lgs.map(y => ({y, m: rbMine(y)})).sort((a, b) => (a.m ? {rb: 0, mid: 1, ct: 2}[a.m.g] : 3) - (b.m ? {rb: 0, mid: 1, ct: 2}[b.m.g] : 3) || (a.m && b.m ? a.m.exp - b.m.exp : 0)).map(z => z.y);
+  h += rbBoard(lgs, x);
+  const D = PO.L[x.lg.league_id], m = rbMine(x);
+  if(!D) return h + `<div class="glass poload"><span class="pospin" aria-hidden="true"></span>Playing out the rest of ${esc(x.lg.name)}…</div>`;
+  if(D.err) return h + `<div class="glass ccempty">Couldn't work out ${esc(x.lg.name)} (${esc(D.err)}).</div>`;
+  rbRun(D);
+  const res = RBLD.res[D.lid], tab = ["sell", "trades", "draft"].includes(RBLD.tab) ? RBLD.tab : "sell", ti = {sell: 0, trades: 1, draft: 2}[tab];
+  const wait = `<section class="glass poload"><span class="pospin" aria-hidden="true"></span>${S.dirLoading ? "Simulating every league's season first…" : "Pricing your roster and finding buyers…"}</section>`;
+  const body = !res ? wait : res.err ? `<section class="glass ccempty">Couldn't build this (${esc(res.err)}).</section>` : tab === "trades" ? rbTradePane(res) : rbSellPane(res);
+  if(RBLD.jump){ RBLD.jump = false; setTimeout(() => { const e = document.querySelector(".rbhero"); if(e && e.scrollIntoView) e.scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }, 30); }
+  return h + `<div class="poshell rbshell"><div class="pomain">${rbHero(D, order, m)}
+    <div class="seg sm potabs rbtabs${tab === "draft" ? " onrace" : ""}" style="--n:3;--i:${ti}" role="tablist" aria-label="Show"><i></i><button role="tab" data-rbtab="sell" aria-selected="${tab === "sell"}">Sell list</button><button role="tab" data-rbtab="trades" aria-selected="${tab === "trades"}">Rebuild trades</button><button role="tab" data-rbtab="draft" aria-selected="${tab === "draft"}">Draft order</button></div>
+    <div class="popane pomp on${tab !== "draft" ? " mob" : ""}">${body}</div></div>
+    <aside class="poside popane${tab === "draft" ? " on" : ""}">${rbDraft(D)}</aside></div>`;
+}
+function rbPick(lid){ if(!lid || lid === RBLD.lid) return; RBLD.lid = lid; store.set("rbLid", lid); try{ haptic(); }catch(e){} render(); }
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-rblg],[data-rbtab],[data-rbshowc],[data-rball]"); if(!el) return;
+  if(el.dataset.rball){ RBLD.all[el.dataset.rball] = true; render(); return; }
+  if(el.dataset.rblg){ if(el.closest(".rbboard")) RBLD.jump = true; rbPick(el.dataset.rblg); return; }
+  if(el.dataset.rbtab){ RBLD.tab = el.dataset.rbtab; store.set("rbTab", RBLD.tab); render(); return; }
+  if(el.dataset.rbshowc){ RBLD.showC = true; render(); }
+});
+
+/* ---------- where it lives ---------- */
+{ const g = CC_TOOLS.find(c => c[0] === "Playoffs"); if(g) g[1].push(["rebuild", "Rebuilder", "sprout", "#7EE2A8", {go: "rebuild"}, 1]); else CC_TOOLS.splice(1, 0, ["Rebuild", [["rebuild", "Rebuilder", "sprout", "#7EE2A8", {go: "rebuild"}, 1]]]); }
+{ const st = WSTAGES.find(s => s.id === "in"); if(st && !st.tools.includes("rebuild")) st.tools.splice(st.tools.indexOf("playoffs") + 1, 0, "rebuild"); }
+WTOOL.rebuild = {d: "Lock in a pick, sell vets for youth", what: "For each dynasty league you're building for: where next year's pick is headed, which veterans lose the most value by next season, and trades that turn them into picks and young players from contenders.",
+  when: "Once a season is slipping away, and all offseason.", steps: ["Pick a league on the board", "Check your projected pick", "Send the rebuild trades"], min: 2};
+JUMPS.unshift({k: "rebuild", icon: "sprout", label: "Rebuilder", detail: "Lock in a pick, sell vets for youth", words: "rebuild rebuilding rebuilder tank tanking draft pick picks rookie rookies future youth young sell veterans vets draft order lottery next year", run: () => go("rebuild")});
+if(typeof RELATED !== "undefined"){ RELATED.rebuild = ["playoffs", "optimizer", "trades"]; if(RELATED.playoffs && !RELATED.playoffs.includes("rebuild")) RELATED.playoffs.push("rebuild"); }
+if(typeof TOOL_ORDER !== "undefined" && !TOOL_ORDER.includes("rebuild")){ const k = TOOL_ORDER.indexOf("playoffs"); TOOL_ORDER.splice(k < 0 ? 3 : k + 1, 0, "rebuild"); }
+{ const base = toolStatus; toolStatus = function(id){ if(id !== "rebuild") return base(id);
+    const ms = rbLeagues().map(rbMine).filter(Boolean); if(!ms.length) return {t: "Draft slots, sell list, rebuild trades"};
+    const r = ms.filter(m => m.g === "rb"), t3 = r.filter(m => m.likely <= 3).length;
+    return {t: `${r.length} rebuilding · ${t3} top-3 picks`}; }; }
+{ const base = interpret;
+  interpret = function(raw){ const I = base(raw), low = raw.toLowerCase();
+    if(/\b(rebuild\w*|tank\w*|draft (pick|slot|order)|lottery|sell (my )?(vets|veterans)|future value|next year'?s pick)\b/.test(low)){
+      const j = JUMPS.find(z => z.k === "rebuild"); I.list = I.list.filter(z => z.label !== j.label); I.list.unshift({icon: j.icon, label: j.label, detail: j.detail, run: j.run, score: 999}); }
+    return I; }; }
 
 /* =====================================================================
    Home polish (Dec 8, 2026), from Elijah's phone review of the live Home:
