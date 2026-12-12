@@ -16,7 +16,7 @@ assert ui.count('\nSPACE.init();')==1
 ui=ui.replace('\nSPACE.init();', '\n'+ui2+'\nSPACE.init();')
 head=open(B+'head.html').read()
 assert head.count('</style>\n</head>')==1
-head=head.replace('</style>\n</head>', open(B+'nav.css').read()+open(B+'polish.css').read()+open(B+'launch.css').read()+open(B+'jumpdeck.css').read()+open(B+'playoffs.css').read()+open(B+'scout.css').read()+open(B+'ptrades.css').read()+open(B+'rebuild.css').read()+open(B+'homepolish.css').read()+open(B+'intro.css').read()+open(B+'slate.css').read()+'</style>\n</head>')
+head=head.replace('</style>\n</head>', open(B+'nav.css').read()+open(B+'polish.css').read()+open(B+'launch.css').read()+open(B+'jumpdeck.css').read()+open(B+'playoffs.css').read()+open(B+'scout.css').read()+open(B+'ptrades.css').read()+open(B+'rebuild.css').read()+open(B+'homepolish.css').read()+open(B+'intro.css').read()+open(B+'slate.css').read()+open(B+'smooth.css').read()+'</style>\n</head>')
 out=head+kept+'\n'+ui+'\n</script>\n</body>\n</html>\n'
 open(os.path.join(ROOT,'index.html'),'w').write(out)
 print('ok', len(out))
