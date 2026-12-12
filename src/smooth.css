@@ -10,3 +10,29 @@
 .top .toprow{transition:opacity .18s ease}
 /* pull to refresh: when a pull is let go short of refreshing, the ball fades where it is instead of sliding back up over the title */
 .ptr{transition:opacity .2s,transform 0s .2s}
+
+/* ---------- Dec 12 spacing pass: nothing touches an edge ----------
+   Phones draw Your leagues on a solid card (no live blur), so its contents get the same inset as the ask bar. */
+@media (max-width:699px){
+  body.cc .lgpanel{padding-left:14px;padding-right:14px}
+  .lgpanel .lgcount{margin-left:2px}
+  .lghead{padding-right:0}
+}
+/* while seasons simulate, the loader sits where the lanes will land: same height, so nothing jumps when they arrive */
+.lgwaitrow{display:flex;align-items:flex-end;min-height:47px;margin-top:14px}
+.lgwaitrow .lgstatus{flex:1;display:flex;align-items:center;font:600 10px/1 var(--mono,inherit);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);padding-bottom:12px}
+.lgwaitrow .lgstatus::after{height:3px;border-radius:2px;left:0}
+/* rows still waiting on their sims: no placeholder marks, just a soft sweep on the playoff meter */
+.lgmeter.wait{position:relative;overflow:hidden;background:rgba(255,255,255,.08)}
+.lgmeter.wait::after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,rgba(160,175,255,.45),transparent);animation:lgSweep 1.6s ease-in-out infinite}
+@keyframes lgSweep{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.lgst b:empty{display:none}
+@media (prefers-reduced-motion:reduce){.lgmeter.wait::after{animation:none}}
+/* the game strip: a clear break after the week label, and a longer fade so the last game reads as "scroll for more", not cut off */
+.slsig{padding-right:12px;margin-right:2px;box-shadow:inset -1px 0 0 rgba(160,175,255,.14)}
+.slrow{-webkit-mask:linear-gradient(90deg,#000 80%,transparent);mask:linear-gradient(90deg,#000 80%,transparent)}
+.slg:first-child{padding-left:8px}
+/* the highlighted week stage stays inside the page gutter on phones (it used to reach 4px from the screen edge) */
+@media (max-width:699px){.wsec.now{margin-left:0;margin-right:0}}
+/* the step's red count sits on the left shoulder so it never collides with the NOW tag or the label */
+.wpn.now .wred{top:8px;right:auto;left:-16px;z-index:2}
