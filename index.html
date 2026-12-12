@@ -3095,6 +3095,18 @@ body.ffusoft .hh3 .ohorb canvas{animation:ffuFade 1.4s ease both}
 @media (prefers-reduced-motion:reduce){.slsig.on i,.top #refresh.spin::before,.slbox{animation:none}}
 @media (max-width:699px){.slbox{left:12px;right:12px;width:auto;transform:none;animation-name:slInM}}
 @keyframes slInM{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+/* ---------- Dec 12 smoothness pass (loads last) ----------
+   Scrolling: the header tucks with a transform only. Nothing inside it changes height, so the page under it never jumps and the
+   tuck can't flap back and forth (the game strip used to collapse from 46px to 0 on every tuck). The strip stays under the ask bar. */
+.top .hfeed,.top .hfeed.slx,.top .gorow{transition:opacity .25s}
+.top.tuck .hfeed{height:26px;margin-top:0;opacity:1;pointer-events:auto}
+.top.tuck .hfeed.slx{height:46px;opacity:1}
+.top.tuck .gorow{height:revert-layer;margin-top:0;opacity:1;pointer-events:auto}
+.top.tuck .rail{max-height:40px;margin-top:0;opacity:1;pointer-events:auto}
+/* the title row fades as it slides away instead of ghosting over the ask bar */
+.top .toprow{transition:opacity .18s ease}
+/* pull to refresh: when a pull is let go short of refreshing, the ball fades where it is instead of sliding back up over the title */
+.ptr{transition:opacity .2s,transform 0s .2s}
 </style>
 </head>
 <body>
@@ -10053,7 +10065,8 @@ document.addEventListener("click", e => { const a = e.target.closest("[data-trad
     for(let n = t; n && n !== document.body; n = n.parentElement) if(n.scrollTop > 0) return true; return false; };
   const reset = () => { ind.classList.remove("on"); ind.style.transform = ""; ind.style.opacity = ""; armed = false; };
   addEventListener("touchstart", e => { y0 = (scrollY <= 0 && e.touches.length === 1 && !blocked(e.target)) ? e.touches[0].clientY : null; d = 0; }, {passive:true});
-  addEventListener("touchmove", e => { if(y0 == null) return; const dy = e.touches[0].clientY - y0; if(dy <= 0){ reset(); return; }
+  // Dec 12: a 28px dead zone, so the small bounce at the top of a scroll doesn't slide the ball over the title
+  addEventListener("touchmove", e => { if(y0 == null) return; const dy = e.touches[0].clientY - y0 - 28; if(dy <= 0){ reset(); return; }
     d = Math.min(120, dy * .5); ind.classList.add("on");
     ind.style.transform = `translate3d(-50%, ${d}px, 0) rotate(${d * 3}deg) scale(${.6 + Math.min(.4, d / 160)})`; ind.style.opacity = Math.min(1, d / 56);
     if(d >= 66 && !armed){ armed = true; haptic(); ind.classList.add("armed"); } else if(d < 66 && armed){ armed = false; ind.classList.remove("armed"); } }, {passive:true});
@@ -12267,34 +12280,18 @@ function ffuMarkDraw(c, S, t, o){
   ring(true);
 }
 
-const ORB2_DYS = [[.0, 0, .05, .3], [1.05, .6, -.04, 1.7], [-1.0, 2.2, .035, .9], [.55, 3.6, -.03, 2.6], [-.45, 5.0, .045, 4.1]];
-function orb2Dyson(ctx, cx, cy, R, dpr, t, ph, rot, tilt){
-  const Rd = 1.5, cr = Math.cos(rot*.35), sr = Math.sin(rot*.35), ct = Math.cos(tilt), st = Math.sin(tilt), SEG = 7, ON = .62, STEPS = 18;
-  ctx.save(); ctx.lineCap = "round"; ctx.lineWidth = Math.max(1, .9*dpr); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = "#5FD6E6"; ctx.fillStyle = "#BDF4FF";
-  for(const [inc, node, w, ofs] of ORB2_DYS){
-    const nd = node + t*w, cn = Math.cos(nd), sn = Math.sin(nd), ci = Math.cos(inc), si = Math.sin(inc), drift = ofs + t*w*1.6;
-    for(let sgi = 0; sgi < SEG; sgi++){
-      const u0 = drift + sgi/SEG*ORB2_TAU, u1 = u0 + ON*ORB2_TAU/SEG; let prev = null;
-      for(let k = 0; k <= STEPS; k++){
-        const u = u0 + (u1 - u0)*k/STEPS, ox = Math.cos(u)*Rd, oz = Math.sin(u)*Rd, yy = oz*si, zz = oz*ci;
-        const x = ox*cn + zz*sn, z = -ox*sn + zz*cn, x1 = x*cr + z*sr, z1 = -x*sr + z*cr, y1 = yy*ct - z1*st, z2 = yy*st + z1*ct;
-        const f = 6/(6 - z2), sx = cx + x1*R*f, sy = cy - y1*R*f;
-        if(prev){ const zm = (z2 + prev[2])/2; ctx.globalAlpha = (zm > 0 ? .15 + .33*zm/Rd : .07 + .06*(1 + zm/Rd))*ph;
-          ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(sx, sy); ctx.stroke(); }
-        prev = [sx, sy, z2];
-      }
-      // a small node at the head of each band segment
-      if(prev && prev[2] > -.2){ ctx.globalAlpha = .45*ph*(.5 + .5*Math.max(0, prev[2]/Rd)); ctx.beginPath(); ctx.arc(prev[0], prev[1], 1.1*dpr, 0, ORB2_TAU); ctx.fill(); }
-    }
-  }
-  ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
-}
+const ORB2_VIS = {cv:null, on:true, io:null, watch(cv){ this.cv = cv; this.on = true; if(!("IntersectionObserver" in window)) return;
+  if(this.io) this.io.disconnect(); this.io = new IntersectionObserver(es => { for(const e of es) if(e.target === this.cv) this.on = e.isIntersecting; }, {rootMargin:"80px"}); this.io.observe(cv); }};
 const orb2Ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
 function orb2Frame(now){
   const cv = $("orb"); this.cv = cv;
   const dt = Math.min(.05, (now - this.last)/1000); this.last = now;
   if(!cv){ this.raw = 0; this.phase = 0; return; }   // off screen: the next ball forms fresh
-  const dpr = Math.min(cv.clientWidth >= 360 ? 2 : 1.75, window.devicePixelRatio || 1), size = cv.clientWidth, W = Math.round(size*dpr), H = Math.round(cv.clientHeight*dpr);
+  // Dec 12 speed pass: a ball scrolled out of view costs nothing (its clock keeps running, so it picks up where it would be),
+  // and a device that can't hold the frame rate draws the ball at a lower resolution instead of stuttering
+  if(cv !== ORB2_VIS.cv) ORB2_VIS.watch(cv);
+  if(!ORB2_VIS.on){ if(!this.reduce) this.t += dt*(cv._hero ? ORB2_HCALM : ORB2_CALM); return; }
+  const dpr = Math.min(cv.clientWidth >= 360 ? (ORB2_Q.q < .85 ? 1.5 : 2) : 1.75, window.devicePixelRatio || 1), size = cv.clientWidth, W = Math.round(size*dpr), H = Math.round(cv.clientHeight*dpr);
   if(!W || !H) return;
   if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
   const ctx = cv.getContext("2d"), red = this.reduce, TAU = ORB2_TAU;
@@ -12320,11 +12317,7 @@ function orb2Frame(now){
   if(hero){ g = ctx.createRadialGradient(cx - R*.12, cy - R*.15, 0, cx, cy, R*1.08); g.addColorStop(0, `rgba(232,224,255,${(.2*ph).toFixed(3)})`); g.addColorStop(.3, `rgba(165,140,255,${(.12*ph).toFixed(3)})`);
     g.addColorStop(.75, `rgba(95,72,220,${(.1*ph).toFixed(3)})`); g.addColorStop(1, "rgba(60,40,180,0)");
     ctx.fillStyle = g; ctx.fillRect(cx - R*1.1, cy - R*1.1, R*2.2, R*2.2); }
-  // Home hero (Dec 11): a Dyson-style lattice of thin segmented bands on great circles around the ball, each band drifting on its
-  // own slow axis, with the far side dimmer than the near side
-  if(hero) orb2Dyson(ctx, cx, cy, R, dpr, t, ph, this.rot, this.tilt);
-  // HUD rings draw themselves on as the ball forms
-  if(!hero){
+  // HUD rings draw themselves on as the ball forms (Dec 12: the Dyson lattice is gone, the hero keeps these quieter rings)
   ctx.save(); ctx.translate(cx,cy); ctx.strokeStyle = "#3CC4D6"; ctx.lineWidth = dpr; const hq = hero ? .6 : 1;
   ctx.globalAlpha = .5*ph*hq; ctx.setLineDash([2*dpr,6*dpr]); ctx.beginPath(); ctx.arc(0,0,R*1.8,t*.15,t*.15+Math.PI*1.3*ph); ctx.stroke();
   ctx.setLineDash([]); ctx.globalAlpha = .32*ph*hq; ctx.beginPath(); ctx.arc(0,0,R*1.92,-t*.22,-t*.22+.9*ph); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,R*1.92,-t*.22+Math.PI,-t*.22+Math.PI+.5*ph); ctx.stroke();
@@ -12335,7 +12328,6 @@ function orb2Frame(now){
   if(th > .02 && !hero){ ctx.strokeStyle = "#B9A6FF"; ctx.lineWidth = 2*dpr; ctx.globalAlpha = .8*th;
     ctx.beginPath(); ctx.arc(0,0,R*1.2,t*4,t*4+1.1); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,R*1.2,t*4+Math.PI,t*4+Math.PI+1.1); ctx.stroke(); }
   ctx.restore();
-  }
   const ga = hero ? 0 : .3*ph, Rg = R*1.1;
   if(!hero){ g = ctx.createRadialGradient(cx - R*.3, cy - R*.35, R*.1, cx, cy, Rg); g.addColorStop(0,`rgba(46,58,130,${(.3*ga).toFixed(3)})`); g.addColorStop(1,`rgba(6,8,26,${(.6*ga).toFixed(3)})`);
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, Rg, 0, TAU); ctx.fill(); }

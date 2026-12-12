@@ -1,0 +1,12 @@
+/* ---------- Dec 12 smoothness pass (loads last) ----------
+   Scrolling: the header tucks with a transform only. Nothing inside it changes height, so the page under it never jumps and the
+   tuck can't flap back and forth (the game strip used to collapse from 46px to 0 on every tuck). The strip stays under the ask bar. */
+.top .hfeed,.top .hfeed.slx,.top .gorow{transition:opacity .25s}
+.top.tuck .hfeed{height:26px;margin-top:0;opacity:1;pointer-events:auto}
+.top.tuck .hfeed.slx{height:46px;opacity:1}
+.top.tuck .gorow{height:revert-layer;margin-top:0;opacity:1;pointer-events:auto}
+.top.tuck .rail{max-height:40px;margin-top:0;opacity:1;pointer-events:auto}
+/* the title row fades as it slides away instead of ghosting over the ask bar */
+.top .toprow{transition:opacity .18s ease}
+/* pull to refresh: when a pull is let go short of refreshing, the ball fades where it is instead of sliding back up over the title */
+.ptr{transition:opacity .2s,transform 0s .2s}

@@ -57,7 +57,8 @@ document.addEventListener("click", e => { const a = e.target.closest("[data-trad
     for(let n = t; n && n !== document.body; n = n.parentElement) if(n.scrollTop > 0) return true; return false; };
   const reset = () => { ind.classList.remove("on"); ind.style.transform = ""; ind.style.opacity = ""; armed = false; };
   addEventListener("touchstart", e => { y0 = (scrollY <= 0 && e.touches.length === 1 && !blocked(e.target)) ? e.touches[0].clientY : null; d = 0; }, {passive:true});
-  addEventListener("touchmove", e => { if(y0 == null) return; const dy = e.touches[0].clientY - y0; if(dy <= 0){ reset(); return; }
+  // Dec 12: a 28px dead zone, so the small bounce at the top of a scroll doesn't slide the ball over the title
+  addEventListener("touchmove", e => { if(y0 == null) return; const dy = e.touches[0].clientY - y0 - 28; if(dy <= 0){ reset(); return; }
     d = Math.min(120, dy * .5); ind.classList.add("on");
     ind.style.transform = `translate3d(-50%, ${d}px, 0) rotate(${d * 3}deg) scale(${.6 + Math.min(.4, d / 160)})`; ind.style.opacity = Math.min(1, d / 56);
     if(d >= 66 && !armed){ armed = true; haptic(); ind.classList.add("armed"); } else if(d < 66 && armed){ armed = false; ind.classList.remove("armed"); } }, {passive:true});
