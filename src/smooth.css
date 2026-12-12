@@ -32,3 +32,7 @@
 .slsig{padding-right:12px;margin-right:2px;box-shadow:inset -1px 0 0 rgba(160,175,255,.14)}
 .slrow{-webkit-mask:linear-gradient(90deg,#000 80%,transparent);mask:linear-gradient(90deg,#000 80%,transparent)}
 .slg:first-child{padding-left:8px}
+/* the highlighted week stage stays inside the page gutter on phones (it used to reach 4px from the screen edge) */
+@media (max-width:699px){.wsec.now{margin-left:0;margin-right:0}}
+/* the step's red count moves under the NOW tag instead of colliding with it */
+.wpn.now .wred{top:auto;bottom:-5px;right:-8px}
