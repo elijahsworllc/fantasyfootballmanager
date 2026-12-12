@@ -3131,8 +3131,8 @@ body.ffusoft .hh3 .ohorb canvas{animation:ffuFade 1.4s ease both}
 .slg:first-child{padding-left:8px}
 /* the highlighted week stage stays inside the page gutter on phones (it used to reach 4px from the screen edge) */
 @media (max-width:699px){.wsec.now{margin-left:0;margin-right:0}}
-/* the step's red count moves under the NOW tag instead of colliding with it */
-.wpn.now .wred{top:auto;bottom:-5px;right:-8px}
+/* the step's red count sits on the left shoulder so it never collides with the NOW tag or the label */
+.wpn.now .wred{top:8px;right:auto;left:-16px;z-index:2}
 </style>
 </head>
 <body>
