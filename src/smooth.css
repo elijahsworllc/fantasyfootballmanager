@@ -4,6 +4,11 @@
 .top .hfeed,.top .hfeed.slx,.top .gorow{transition:opacity .25s}
 .top.tuck .hfeed{height:26px;margin-top:0;opacity:1;pointer-events:auto}
 .top.tuck .hfeed.slx{height:46px;opacity:1}
+/* Dec 13: the Home ticker keeps its 30px when the header tucks, so the header is exactly the same height either way */
+.top.tuck .hfeed.hfx{height:30px}
+/* phones: the header gets its own GPU layer, so iPhone Safari moves the sticky header and its tuck slide together
+   instead of repainting it a frame behind the scroll (that lag read as the header shaking) */
+@media (pointer:coarse){.top{will-change:transform}}
 .top.tuck .gorow{height:revert-layer;margin-top:0;opacity:1;pointer-events:auto}
 .top.tuck .rail{max-height:40px;margin-top:0;opacity:1;pointer-events:auto}
 /* the title row fades as it slides away instead of ghosting over the ask bar */
