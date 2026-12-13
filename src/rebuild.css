@@ -33,3 +33,14 @@
 .porow.rbdr{grid-template-columns:36px 34px minmax(0,1fr) auto}.rbdr .seed{text-align:left;font-variant-numeric:tabular-nums}
 .rbdr.mine{background:rgba(126,226,168,.08);box-shadow:inset 3px 0 0 var(--g-rb)}
 .rbmore{align-self:flex-start;margin:6px 2px 0}
+.rbyr{display:flex;align-items:baseline;gap:8px;padding:10px 2px 2px}.rbyr span{font:700 13px var(--display);color:var(--ink)}.rbyr small{font-size:11px;color:var(--ink-3)}
+.rbpk.t-early>b{color:var(--g-rb)}.rbpk.t-late>b{color:var(--ink-3)}
+.rbpk>b{font-size:16px}
+.rbnear{display:flex;flex-direction:column;padding-top:10px;border-top:1px solid var(--hair)}
+.rbnear>.lab{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);margin-bottom:4px}
+.rbnr{display:flex;align-items:center;gap:10px;padding:7px 6px;border-radius:10px}
+.rbnr .g{flex:none;min-width:52px;text-align:right;font:700 13px var(--display);font-variant-numeric:tabular-nums;color:var(--ink-3)}
+.rbnr.reach .g{color:#FFC07A}.rbnr.me{background:rgba(126,226,168,.08)}.rbnr.me .g{color:var(--g-rb)}
+.rbnr .t{flex:1;min-width:0;display:flex;flex-direction:column}.rbnr .t b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rbnr .t small{font-size:11.5px;color:var(--ink-2)}
+.rbnr em{flex:none;font-style:normal;font:700 13px var(--display);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.rbnear .pnote{margin:4px 0 0}
