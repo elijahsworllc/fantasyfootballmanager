@@ -20,6 +20,7 @@
 - `ptrades.js` + `ptrades.css`: Playoff Prep → Playoff trades (trades scored on your playoff-week lineup, sellers first, deadline-aware); test `tools/ptrades.js`
 - `scout.js` + `scout.css`: Leaguemate Report (scout any Sleeper manager: record, titles, trades, saturation, activity, shark-to-fish rating, data checks); server side `api/_lib/app/scout.js`; screen test `tools/scout.js`
 - `weather.js`: game weather (NWS forecast) and the projection multiplier it applies
+- `ddd.js` + `ddd.css`: FFU DDD (data-driven decisions) at the top of the team page: the call and up to five moves, every one scored in title equity; screen test `tools/ddd.js`
 - `leagues.js`: Your leagues panel on Home (lanes, sorts, first move and trade capital for teams in the middle)
 - `nav.js` + `nav.css`: navigation rail V5 (wide / slim, Right now, the five week stages, leagues that need you); `nav.css` is added to the head's styles by `assemble.py`
 

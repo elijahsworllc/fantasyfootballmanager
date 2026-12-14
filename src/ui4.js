@@ -302,11 +302,16 @@ function viewTeam(){
   const pf = r.roster.settings ? (r.roster.settings.fpts||0) + (r.roster.settings.fpts_decimal||0)/100 : 0;
   // header, Sleeper-style
   h += `<section class="tmhead glass"><span class="tav">${esc(me.name.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase())}</span><span class="t"><b>${esc(me.name)}</b><small>${esc(x.name)}</small><small>${esc(x.rec)}${pf ? ` · ${Math.round(pf)} PF` : ""}${t ? ` · ${ord(t.stand)} of ${N}` : ""} · ${esc(x.meta.split(" · ").slice(1).join(" · "))}</small></span><a class="openbtn" href="${leagueLink(id)}" target="_blank" rel="noopener">Sleeper ${ICON.ext}</a></section>`;
+  // FFU DDD (Dec 13): the call and the next moves, scored in one currency, before anything else
+  const dd = typeof dddHTML === "function" ? dddHTML(x) : "";
+  h += dd;
   // the decision
   const simMode = t ? DIR[t.dir].mode : null, simDir = simMode === "buy" ? "contend" : simMode === "sell" ? "rebuild" : null;
   const agree = !t ? null : x.dir === "none" ? null : simDir === x.dir;
   const certainty = !t ? "Reading the season…" : agree === false ? "Data points the other way" : confidence(t) === "Clear call" ? "Clear call" : confidence(t) === "Lean" ? "Lean" : "Close call";
-  const sug = simDir || x.sug;
+  // the "Data says" chip agrees with DDD's call once it has one
+  const ddp = typeof dddBuild === "function" && DDD.last && DDD.last.lid === id ? DDD.last.path : null;
+  const sug = ddp === "sell" ? "rebuild" : ddp === "buy" ? "contend" : simDir || x.sug;
   h += `<section class="decide glass rise"><div class="lab">Your direction</div><div class="dline"><b class="dn-${x.dir}">${DIR3[x.dir]}</b><span class="cert ${agree===false?"bad":certainty==="Clear call"?"good":""}">${esc(certainty)}</span></div>
     <div class="dirsel" role="radiogroup" aria-label="Team direction">${["contend","none","rebuild"].map(k=>`<button class="${k}" role="radio" data-setdir="${k}" aria-checked="${x.dir===k}">${DIR3[k]}${sug===k?"<small>Data says</small>":""}</button>`).join("")}</div>
     <ul class="evid">${t ? `<li><b>${pct(t.odds.po)}</b> playoff odds, <b>${pct(t.odds.title)}</b> title odds <span class="src">simulated</span></li>` : ""}
@@ -314,15 +319,7 @@ function viewTeam(){
       <li>${me.pl.filter(p=>me.nowStarters.has(p.id) && isOld(p)).length} of your starters are past their position's age peak · value-weighted age <b>${me.age.toFixed(1)}</b></li>
       <li><b>${me.picks.filter(p=>p.round===1).length}</b> first-round picks over the next 3 drafts <span class="src">Sleeper</span></li></ul>
     ${agree === false ? `<p class="callout" style="margin:0">The season simulation and your roster values point to <b>${DIR3[simDir]}</b>. ${esc(headline(st.L, t))}</p>` : t ? `<p class="sub" style="margin:0">${esc(headline(st.L, t))}</p>` : ""}</section>`;
-  // first steps
-  const steps = [];
-  const seenGive = new Set();
-  ov.recs.filter(([ev])=>{ const k = ev.give.map(g=>g.id).join("|") + ">" + (ev.mode === "buy" ? ev.get[0].id : ""); if(seenGive.has(k) || (ev.mode === "sell" && seenGive.has(ev.give[0].id))) return false; seenGive.add(k); seenGive.add(ev.give[0].id); return true; }).slice(0,2).forEach(([ev,mode])=>steps.push(mode === "buy" ? `Offer ${ev.give.map(a=>a.name).join(" + ")} to ${ev.them.bp.name} for ${ev.get.map(a=>a.name).join(" + ")}` : `Sell ${ev.give.map(a=>a.name).join(" + ")} to ${ev.them.bp.name} for ${ev.get.map(a=>a.name).join(" + ")}`));
-  if(ov.weak.length && x.dir !== "rebuild") steps.push(`Upgrade ${ov.weak.join(" and ")}: graded ${ov.weak.map(p=>me.grades[p]).join("/")} against this league`);
-  const old = me.pl.filter(p=>isOld(p) && p.r >= 500 && !ov.away.has(p.id)).sort((a,c)=>c.r-a.r).slice(0,2);
-  if(x.dir === "rebuild" && old.length) steps.push(`Shop ${old.map(p=>`${p.name} (${Math.floor(p.age)})`).join(" and ")} to the contenders before their value slides`);
-  if(r.sev === "crit") steps.push("Fix this week's lineup first: a starter can't play");
-  if(steps.length) h += `<section class="steps glass"><div class="lab">First steps</div><ol>${steps.slice(0,4).map(s=>`<li>${esc(s)}</li>`).join("")}</ol>${!ready ? `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>${esc((st && st.phase) || "Finding trades")}…</div>` : ""}</section>`;
+  // (First steps moved into FFU DDD at the top of the page)
   // roster, Sleeper-style
   const reserve = new Set(r.roster.reserve||[]), taxi = new Set(r.roster.taxi||[]), starters = new Set(r.current||[]);
   const bench = (r.roster.players||[]).filter(p=>!starters.has(p) && !reserve.has(p) && !taxi.has(p)).sort((a,c)=>((TEAMCTX.byId[c]||{}).v||0)-((TEAMCTX.byId[a]||{}).v||0));
