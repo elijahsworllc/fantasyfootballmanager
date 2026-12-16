@@ -41,3 +41,7 @@
 @media (max-width:699px){.wsec.now{margin-left:0;margin-right:0}}
 /* the step's red count sits on the left shoulder so it never collides with the NOW tag or the label */
 .wpn.now .wred{top:8px;right:auto;left:-16px;z-index:2}
+
+/* Dec 16: on phones the header and dock skip the live backdrop blur. Their backgrounds are already 80-90% opaque, so the blur
+   barely showed, but iPhone Safari redid it every frame over the moving sky while you scrolled, which made scrolling stutter. */
+@media (pointer:coarse){.top,.top.scrolled,body.cc .top.scrolled,.dock,#menuBtn{-webkit-backdrop-filter:none;backdrop-filter:none}}

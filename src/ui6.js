@@ -579,12 +579,11 @@ let lastY = 0, tkAnchor = 0, tkDir = 0, tkRaf = 0, tkH = 0, tkVH = 0;
 window.addEventListener("scroll", ()=>{ if(tkRaf) return; tkRaf = requestAnimationFrame(()=>{ tkRaf = 0;
   const y = window.scrollY, top = $("top"); if(!top){ lastY = y; return; }
   const H = document.documentElement.scrollHeight, VH = window.innerHeight, max = H - VH;
-  if(H !== tkH || VH !== tkVH || y < 0 || y > max - 2){ tkH = H; tkVH = VH; tkAnchor = lastY = Math.max(0, Math.min(y, max)); if(y < 140) top.classList.remove("tuck"); return; }
+  if(H !== tkH || VH !== tkVH || y < 0 || y > max - 2){ tkH = H; tkVH = VH; tkAnchor = lastY = Math.max(0, Math.min(y, max)); if(y < 140 && top.classList.contains("tuck")) top.classList.remove("tuck"); return; }
   const dir = Math.sign(y - lastY); if(dir && dir !== tkDir){ tkDir = dir; tkAnchor = lastY; }
   if(document.activeElement !== $("askq")){
-    if(y < 140) top.classList.remove("tuck");
-    else if(tkDir > 0 && y - tkAnchor > 28) top.classList.add("tuck");
-    else if(tkDir < 0 && tkAnchor - y > 28) top.classList.remove("tuck"); }
+    const was = top.classList.contains("tuck"), want = y < 140 ? false : tkDir > 0 && y - tkAnchor > 28 ? true : tkDir < 0 && tkAnchor - y > 28 ? false : was;
+    if(want !== was) top.classList.toggle("tuck", want); }   // only on a change: re-adding the class restyled the header every frame
   lastY = y; }); }, {passive:true});
 
 /* ---------- phone back gesture walks back through screens ---------- */

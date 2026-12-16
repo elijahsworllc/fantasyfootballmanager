@@ -606,7 +606,8 @@ async function startup(){
   if(store.get("savedAt", 0)){
     S.loading = true; render();
     const ok = await loadAll(null, {fast:true});
-    if(ok && S.results.length){ loadAll(S.week, {quiet:true}); return; }
+    // Dec 16: hold the Blueprints and season sims until this refresh lands, so they are built once, on fresh data
+    if(ok && S.results.length){ S.refreshWait = true; loadAll(S.week, {quiet:true}).finally(() => { S.refreshWait = false; }); return; }
   }
   loadAll(null);
 }
@@ -870,6 +871,7 @@ async function loadBlueprints(){
         fcValues(fcKey(x.lg))
       ]);
       S.bpProgress = ++done/list.length; renderStatus();
+      await uiIdle();   // Dec 16: score each roster between swipes, not during them
       return buildBlueprint(x, users, traded, fc);
     });
     S.bp = out.filter(b=>b && !b.error);
@@ -1462,7 +1464,7 @@ async function loadDirection(){
     S.dirPhase = "Simulating the rest of the season"; renderStatus();
     const leagues = {};
     let k = 0; S.dirProgress = 0;
-    for(const L of got){ k++; if(!L || L.error) continue; diagnoseLeague(L); leagues[L.lg.league_id] = L; S.dirProgress = k/got.length; renderStatus(); await new Promise(r=>setTimeout(r, 0)); }
+    for(const L of got){ k++; if(!L || L.error) continue; diagnoseLeague(L); leagues[L.lg.league_id] = L; S.dirProgress = k/got.length; renderStatus(); await uiIdle(); }
     S.dir = {leagues};
   }catch(e){ S.dirError = "Couldn't build directions: " + (e.message||e); }
   S.dirLoading = false; render();

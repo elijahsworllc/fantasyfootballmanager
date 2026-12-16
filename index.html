@@ -3149,6 +3149,10 @@ body.ffusoft .hh3 .ohorb canvas{animation:ffuFade 1.4s ease both}
 @media (max-width:699px){.wsec.now{margin-left:0;margin-right:0}}
 /* the step's red count sits on the left shoulder so it never collides with the NOW tag or the label */
 .wpn.now .wred{top:8px;right:auto;left:-16px;z-index:2}
+
+/* Dec 16: on phones the header and dock skip the live backdrop blur. Their backgrounds are already 80-90% opaque, so the blur
+   barely showed, but iPhone Safari redid it every frame over the moving sky while you scrolled, which made scrolling stutter. */
+@media (pointer:coarse){.top,.top.scrolled,body.cc .top.scrolled,.dock,#menuBtn{-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 </head>
 <body>
@@ -3451,7 +3455,8 @@ async function startup(){
   if(store.get("savedAt", 0)){
     S.loading = true; render();
     const ok = await loadAll(null, {fast:true});
-    if(ok && S.results.length){ loadAll(S.week, {quiet:true}); return; }
+    // Dec 16: hold the Blueprints and season sims until this refresh lands, so they are built once, on fresh data
+    if(ok && S.results.length){ S.refreshWait = true; loadAll(S.week, {quiet:true}).finally(() => { S.refreshWait = false; }); return; }
   }
   loadAll(null);
 }
@@ -3715,6 +3720,7 @@ async function loadBlueprints(){
         fcValues(fcKey(x.lg))
       ]);
       S.bpProgress = ++done/list.length; renderStatus();
+      await uiIdle();   // Dec 16: score each roster between swipes, not during them
       return buildBlueprint(x, users, traded, fc);
     });
     S.bp = out.filter(b=>b && !b.error);
@@ -4307,7 +4313,7 @@ async function loadDirection(){
     S.dirPhase = "Simulating the rest of the season"; renderStatus();
     const leagues = {};
     let k = 0; S.dirProgress = 0;
-    for(const L of got){ k++; if(!L || L.error) continue; diagnoseLeague(L); leagues[L.lg.league_id] = L; S.dirProgress = k/got.length; renderStatus(); await new Promise(r=>setTimeout(r, 0)); }
+    for(const L of got){ k++; if(!L || L.error) continue; diagnoseLeague(L); leagues[L.lg.league_id] = L; S.dirProgress = k/got.length; renderStatus(); await uiIdle(); }
     S.dir = {leagues};
   }catch(e){ S.dirError = "Couldn't build directions: " + (e.message||e); }
   S.dirLoading = false; render();
@@ -5453,6 +5459,20 @@ function renderStatus(){
 // a view transition skipped by the browser (the screen resized, another one started) rejects its promises: that's
 // expected, so keep it out of the console as an uncaught error
 function vtQuiet(vt){ if(vt) for(const k of ["ready", "finished", "updateCallbackDone"]) if(vt[k] && vt[k].catch) vt[k].catch(() => {}); return vt; }
+/* ---------- Dec 16: the page never fights your finger ----------
+   uiBusy() is true while a finger is dragging the page or it is still gliding from a flick. Background work (season sims,
+   league details, data refreshes) waits for uiIdle(), and a re-render no longer snaps the page back to where it was when
+   the render started (on a phone the page keeps gliding while the code runs, so that old position yanked it backwards). */
+const UIB = {touch: false, moved: false, y0: 0, scrollAt: 0, actAt: 0};
+addEventListener("touchstart", e => { UIB.touch = true; UIB.moved = false; UIB.y0 = e.touches[0] ? e.touches[0].clientY : 0; }, {passive: true, capture: true});
+addEventListener("touchmove", e => { if(e.touches[0] && Math.abs(e.touches[0].clientY - UIB.y0) > 8) UIB.moved = true; }, {passive: true, capture: true});
+addEventListener("touchend", () => { UIB.touch = false; }, {passive: true, capture: true});
+addEventListener("touchcancel", () => { UIB.touch = false; }, {passive: true, capture: true});
+addEventListener("scroll", () => { UIB.scrollAt = performance.now(); }, {passive: true, capture: true});
+addEventListener("wheel", () => { UIB.scrollAt = performance.now(); }, {passive: true, capture: true});
+for(const ev of ["click", "input", "change", "keydown", "submit", "popstate"]) addEventListener(ev, () => { UIB.actAt = performance.now(); }, {capture: true});
+function uiBusy(){ return (UIB.touch && UIB.moved) || performance.now() - UIB.scrollAt < 160; }
+function uiIdle(){ return new Promise(res => { const t = () => uiBusy() ? setTimeout(t, 90) : setTimeout(res, 0); t(); }); }
 function render(){
   if(S.warping || S.dragging){ renderStatus(); return; }
   const v = currentView(), main = $("main");
@@ -5491,7 +5511,7 @@ function render(){
   renderStatus();
   if(ready) renderChrome();
   if(fid && $(fid)){ const el = $(fid); el.focus({preventScroll:true}); try{ if(caret != null) el.setSelectionRange(caret, caret); }catch(e){} }
-  if(!changed) window.scrollTo(0, sy);
+  if(!changed && Math.abs(window.scrollY - sy) > 1 && !uiBusy()) window.scrollTo(0, sy);
   // count the home tiles up once
   if(v === "home" && !S.counted && !reduceMotion()){ S.counted = true; const els = [...document.querySelectorAll("[data-count]")], t0 = performance.now();
     const step = now => { const k = Math.min(1, (now-t0)/900), e = 1 - Math.pow(1-k, 3); els.forEach(el=>{ el.textContent = Math.round(+el.dataset.count * e); }); if(k < 1) requestAnimationFrame(step); };
@@ -5591,7 +5611,8 @@ document.addEventListener("focusout", e=>{ if(e.target.id === "uname" && current
 setInterval(()=>{ const q = $("askq"); if(!q || q.value || document.activeElement === q) return; const ideas = promptIdeas(); S.pi = ((S.pi||0) + 1) % ideas.length;
   q.style.setProperty("--x", 0); q.placeholder = ideas[S.pi]; }, 3200);
 function reanalyze(){ runAnalysis(); render(); }
-window.addEventListener("scroll", ()=>$("top").classList.toggle("scrolled", window.scrollY > 8), {passive:true});
+// Dec 16: touch the header's class only when it actually changes (rewriting it on every scroll event restyled the whole header each frame)
+{ let sc = null; window.addEventListener("scroll", ()=>{ const on = window.scrollY > 8; if(on === sc) return; sc = on; $("top").classList.toggle("scrolled", on); }, {passive:true}); }
 $("refresh").onclick = ()=>{ S.sim = {}; loadAll(S.week, {quiet: S.results.length > 0}); };
 $("wkprev").onclick = ()=>{ if(S.week > 1){ S.sim = {}; loadAll(S.week-1); } };
 $("wknext").onclick = ()=>{ if(S.week < 18){ S.sim = {}; loadAll(S.week+1); } };
@@ -7306,12 +7327,11 @@ let lastY = 0, tkAnchor = 0, tkDir = 0, tkRaf = 0, tkH = 0, tkVH = 0;
 window.addEventListener("scroll", ()=>{ if(tkRaf) return; tkRaf = requestAnimationFrame(()=>{ tkRaf = 0;
   const y = window.scrollY, top = $("top"); if(!top){ lastY = y; return; }
   const H = document.documentElement.scrollHeight, VH = window.innerHeight, max = H - VH;
-  if(H !== tkH || VH !== tkVH || y < 0 || y > max - 2){ tkH = H; tkVH = VH; tkAnchor = lastY = Math.max(0, Math.min(y, max)); if(y < 140) top.classList.remove("tuck"); return; }
+  if(H !== tkH || VH !== tkVH || y < 0 || y > max - 2){ tkH = H; tkVH = VH; tkAnchor = lastY = Math.max(0, Math.min(y, max)); if(y < 140 && top.classList.contains("tuck")) top.classList.remove("tuck"); return; }
   const dir = Math.sign(y - lastY); if(dir && dir !== tkDir){ tkDir = dir; tkAnchor = lastY; }
   if(document.activeElement !== $("askq")){
-    if(y < 140) top.classList.remove("tuck");
-    else if(tkDir > 0 && y - tkAnchor > 28) top.classList.add("tuck");
-    else if(tkDir < 0 && tkAnchor - y > 28) top.classList.remove("tuck"); }
+    const was = top.classList.contains("tuck"), want = y < 140 ? false : tkDir > 0 && y - tkAnchor > 28 ? true : tkDir < 0 && tkAnchor - y > 28 ? false : was;
+    if(want !== was) top.classList.toggle("tuck", want); }   // only on a change: re-adding the class restyled the header every frame
   lastY = y; }); }, {passive:true});
 
 /* ---------- phone back gesture walks back through screens ---------- */
@@ -7853,7 +7873,10 @@ function skyInit(){
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     if(aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); };
-  const load = (src, lv, next) => { const im = new Image(); im.decoding = "async"; im.onload = () => { upload(im, lv); if(next) next(); }; im.src = src; };
+  // Dec 16: decode the sky photo off the main thread (an <img> was decoded during the upload, a long freeze while the site opened)
+  const load = (src, lv, next) => { const done = img => { upload(img, lv); if(next) next(); };
+    const viaImg = () => { const im = new Image(); im.decoding = "async"; im.onload = () => done(im); im.src = src; };
+    if(window.createImageBitmap && window.fetch) fetch(src).then(r => r.ok ? r.blob() : Promise.reject()).then(b => createImageBitmap(b)).then(done, viaImg); else viaImg(); };
   const big = gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 8192 && window.innerWidth > 700 && !(navigator.connection && navigator.connection.saveData);
   load("sky-4k.jpg", 1, big ? () => load("sky-8k.jpg", 2) : null);
   let W = 0, H = 0, fov = 58, dim = 1; const look = {x:0, y:0, tx:0, ty:0};
@@ -10532,7 +10555,7 @@ async function poBuild(x){
   M.stand = poStand(M);
   // the exact playout, a slice at a time
   let R = poExactInit(M);
-  if(R){ while(!poExactStep(R, 8192)) await new Promise(res => setTimeout(res, 0)); } else R = poBounds(M);
+  if(R){ while(!poExactStep(R, 8192)) await uiIdle(); } else R = poBounds(M);
   const knocked = new Set(); if(Array.isArray(bracket)) for(const m of bracket) if(m.l != null) knocked.add(idx[m.l]);
   const D = {lid, lg, x, M, R, teams, weekNums, live, ps, playoffsOn, bracket: Array.isArray(bracket) ? bracket : null, idx, knocked: playoffsOn && Array.isArray(bracket) ? knocked : null, me: idx[x.mine.roster_id], at: Date.now()};
   D.status = poStatus(M, R);
@@ -11659,7 +11682,7 @@ function lgWork(){
   LGP.queued = true; next.detailBusy = true;
   const run = () => { try{ next.detail = buildDetail(next); }catch(e){ next.detail = {error:e.message || String(e)}; }
     next.detailBusy = false; LGP.queued = false; if(currentView() === "home") render(); else try{ ccSync(); }catch(e){} };
-  (window.requestIdleCallback || ((f) => setTimeout(f, 60)))(run, {timeout:1500});
+  uiIdle().then(() => (window.requestIdleCallback || ((f) => setTimeout(f, 60)))(run, {timeout:1500}));
 }
 
 function lgRows(){
@@ -14023,7 +14046,7 @@ const INTRO = {
       INTRO.fastFirst = false;
       if(store.get("savedAt", 0)){
         const ok = await _la.call(this, null, {fast:true});
-        if(ok && S.results.length){ const go = () => { if(!INTRO.later(go)) _la.call(this, S.week, {quiet:true}); }; setTimeout(go, 400); return ok; }
+        if(ok && S.results.length){ S.refreshWait = true; const go = () => { if(!INTRO.later(go)) _la.call(this, S.week, {quiet:true}).finally(() => { S.refreshWait = false; }); }; setTimeout(go, 400); return ok; }
       }
     }
     return _la.apply(this, arguments);
@@ -14181,6 +14204,24 @@ document.addEventListener("keydown", e => { if(e.key === "Escape" && SLATE.open)
 addEventListener("scroll", () => { if(SLATE.open) slateBoxSync(); }, {passive:true});
 // a mouse wheel scrolls the slate sideways
 document.addEventListener("wheel", e => { const r = e.target.closest && e.target.closest(".slrow"); if(!r || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; r.scrollLeft += e.deltaY; e.preventDefault(); }, {passive:false});
+
+/* ---------- Dec 16: background renders wait for the finger (loads last, so it wraps every other render step) ----------
+   A screen update that comes from background work (sims finishing, a league's details, a data refresh) while you are
+   dragging or the page is still gliding is held until the scroll settles, then drawn once. Taps, typing and the back
+   gesture still render right away. */
+{ const _r = render; let pend = false, seq = 0;
+  render = function(){
+    if(performance.now() - UIB.actAt > 400 && uiBusy()){
+      if(!pend){ pend = true; const at = seq; uiIdle().then(() => { pend = false; if(seq === at) render(); }); }
+      return;
+    }
+    seq++;
+    return _r.apply(this, arguments);
+  }; }
+
+/* the Blueprints and season sims wait for the opening refresh from Sleeper (see startup), so they are built once, on fresh data */
+{ const _lb = loadBlueprints; loadBlueprints = function(){ if(S.refreshWait){ const a = arguments; setTimeout(() => loadBlueprints.apply(this, a), 250); return Promise.resolve(); } return _lb.apply(this, arguments); }; }
+{ const _ld = loadDirection; loadDirection = function(){ if(S.refreshWait){ const a = arguments; setTimeout(() => loadDirection.apply(this, a), 250); return Promise.resolve(); } return _ld.apply(this, arguments); }; }
 
 SPACE.init();
 ORB.init();

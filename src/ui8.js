@@ -49,7 +49,10 @@ function skyInit(){
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     if(aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); };
-  const load = (src, lv, next) => { const im = new Image(); im.decoding = "async"; im.onload = () => { upload(im, lv); if(next) next(); }; im.src = src; };
+  // Dec 16: decode the sky photo off the main thread (an <img> was decoded during the upload, a long freeze while the site opened)
+  const load = (src, lv, next) => { const done = img => { upload(img, lv); if(next) next(); };
+    const viaImg = () => { const im = new Image(); im.decoding = "async"; im.onload = () => done(im); im.src = src; };
+    if(window.createImageBitmap && window.fetch) fetch(src).then(r => r.ok ? r.blob() : Promise.reject()).then(b => createImageBitmap(b)).then(done, viaImg); else viaImg(); };
   const big = gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 8192 && window.innerWidth > 700 && !(navigator.connection && navigator.connection.saveData);
   load("sky-4k.jpg", 1, big ? () => load("sky-8k.jpg", 2) : null);
   let W = 0, H = 0, fov = 58, dim = 1; const look = {x:0, y:0, tx:0, ty:0};
