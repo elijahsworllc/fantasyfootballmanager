@@ -129,7 +129,7 @@ function lgWork(){
   LGP.queued = true; next.detailBusy = true;
   const run = () => { try{ next.detail = buildDetail(next); }catch(e){ next.detail = {error:e.message || String(e)}; }
     next.detailBusy = false; LGP.queued = false; if(currentView() === "home") render(); else try{ ccSync(); }catch(e){} };
-  (window.requestIdleCallback || ((f) => setTimeout(f, 60)))(run, {timeout:1500});
+  uiIdle().then(() => (window.requestIdleCallback || ((f) => setTimeout(f, 60)))(run, {timeout:1500}));
 }
 
 function lgRows(){

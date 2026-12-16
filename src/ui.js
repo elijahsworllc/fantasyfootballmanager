@@ -646,6 +646,20 @@ function renderStatus(){
 // a view transition skipped by the browser (the screen resized, another one started) rejects its promises: that's
 // expected, so keep it out of the console as an uncaught error
 function vtQuiet(vt){ if(vt) for(const k of ["ready", "finished", "updateCallbackDone"]) if(vt[k] && vt[k].catch) vt[k].catch(() => {}); return vt; }
+/* ---------- Dec 16: the page never fights your finger ----------
+   uiBusy() is true while a finger is dragging the page or it is still gliding from a flick. Background work (season sims,
+   league details, data refreshes) waits for uiIdle(), and a re-render no longer snaps the page back to where it was when
+   the render started (on a phone the page keeps gliding while the code runs, so that old position yanked it backwards). */
+const UIB = {touch: false, moved: false, y0: 0, scrollAt: 0, actAt: 0};
+addEventListener("touchstart", e => { UIB.touch = true; UIB.moved = false; UIB.y0 = e.touches[0] ? e.touches[0].clientY : 0; }, {passive: true, capture: true});
+addEventListener("touchmove", e => { if(e.touches[0] && Math.abs(e.touches[0].clientY - UIB.y0) > 8) UIB.moved = true; }, {passive: true, capture: true});
+addEventListener("touchend", () => { UIB.touch = false; }, {passive: true, capture: true});
+addEventListener("touchcancel", () => { UIB.touch = false; }, {passive: true, capture: true});
+addEventListener("scroll", () => { UIB.scrollAt = performance.now(); }, {passive: true, capture: true});
+addEventListener("wheel", () => { UIB.scrollAt = performance.now(); }, {passive: true, capture: true});
+for(const ev of ["click", "input", "change", "keydown", "submit", "popstate"]) addEventListener(ev, () => { UIB.actAt = performance.now(); }, {capture: true});
+function uiBusy(){ return (UIB.touch && UIB.moved) || performance.now() - UIB.scrollAt < 160; }
+function uiIdle(){ return new Promise(res => { const t = () => uiBusy() ? setTimeout(t, 90) : setTimeout(res, 0); t(); }); }
 function render(){
   if(S.warping || S.dragging){ renderStatus(); return; }
   const v = currentView(), main = $("main");
@@ -684,7 +698,7 @@ function render(){
   renderStatus();
   if(ready) renderChrome();
   if(fid && $(fid)){ const el = $(fid); el.focus({preventScroll:true}); try{ if(caret != null) el.setSelectionRange(caret, caret); }catch(e){} }
-  if(!changed) window.scrollTo(0, sy);
+  if(!changed && Math.abs(window.scrollY - sy) > 1 && !uiBusy()) window.scrollTo(0, sy);
   // count the home tiles up once
   if(v === "home" && !S.counted && !reduceMotion()){ S.counted = true; const els = [...document.querySelectorAll("[data-count]")], t0 = performance.now();
     const step = now => { const k = Math.min(1, (now-t0)/900), e = 1 - Math.pow(1-k, 3); els.forEach(el=>{ el.textContent = Math.round(+el.dataset.count * e); }); if(k < 1) requestAnimationFrame(step); };
@@ -784,7 +798,8 @@ document.addEventListener("focusout", e=>{ if(e.target.id === "uname" && current
 setInterval(()=>{ const q = $("askq"); if(!q || q.value || document.activeElement === q) return; const ideas = promptIdeas(); S.pi = ((S.pi||0) + 1) % ideas.length;
   q.style.setProperty("--x", 0); q.placeholder = ideas[S.pi]; }, 3200);
 function reanalyze(){ runAnalysis(); render(); }
-window.addEventListener("scroll", ()=>$("top").classList.toggle("scrolled", window.scrollY > 8), {passive:true});
+// Dec 16: touch the header's class only when it actually changes (rewriting it on every scroll event restyled the whole header each frame)
+{ let sc = null; window.addEventListener("scroll", ()=>{ const on = window.scrollY > 8; if(on === sc) return; sc = on; $("top").classList.toggle("scrolled", on); }, {passive:true}); }
 $("refresh").onclick = ()=>{ S.sim = {}; loadAll(S.week, {quiet: S.results.length > 0}); };
 $("wkprev").onclick = ()=>{ if(S.week > 1){ S.sim = {}; loadAll(S.week-1); } };
 $("wknext").onclick = ()=>{ if(S.week < 18){ S.sim = {}; loadAll(S.week+1); } };

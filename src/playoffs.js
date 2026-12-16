@@ -206,7 +206,7 @@ async function poBuild(x){
   M.stand = poStand(M);
   // the exact playout, a slice at a time
   let R = poExactInit(M);
-  if(R){ while(!poExactStep(R, 8192)) await new Promise(res => setTimeout(res, 0)); } else R = poBounds(M);
+  if(R){ while(!poExactStep(R, 8192)) await uiIdle(); } else R = poBounds(M);
   const knocked = new Set(); if(Array.isArray(bracket)) for(const m of bracket) if(m.l != null) knocked.add(idx[m.l]);
   const D = {lid, lg, x, M, R, teams, weekNums, live, ps, playoffsOn, bracket: Array.isArray(bracket) ? bracket : null, idx, knocked: playoffsOn && Array.isArray(bracket) ? knocked : null, me: idx[x.mine.roster_id], at: Date.now()};
   D.status = poStatus(M, R);

@@ -375,17 +375,24 @@ const S = {
 const DATA_CACHE = "cc-data-v1";
 let FAST = false;               // true while rendering the first screen from cached data
 async function cacheGet(url){ try{ const c = await caches.open(DATA_CACHE); const m = await c.match(url); return m ? m.json() : null; }catch(e){ return null; } }
-async function cachePut(url, data){ try{ const c = await caches.open(DATA_CACHE); await c.put(url, new Response(JSON.stringify(data), {headers:{"content-type":"application/json","x-saved":String(Date.now())}})); }catch(e){} }
+async function cachePut(url, txt){ try{ const c = await caches.open(DATA_CACHE); await c.put(url, new Response(txt, {headers:{"content-type":"application/json","x-saved":String(Date.now())}})); }catch(e){} }
+/* Dec 13 smoothness pass: screens that ask for the same Sleeper file at the same time share one request
+   (sign-in used to fetch each league's users and matchups 2-3 times), league members are reused for 5 minutes and this week's scores for 30 seconds.
+   The raw text is shared and every caller parses its own copy, so no screen can change another's data. */
+const JMEM = new Map();
+const jKeep = url => /\/league\/\d+\/(users|traded_picks)$/.test(url) ? 3e5 : /\/league\/\d+\/matchups\/\d+$/.test(url) ? 3e4 : 0;   // scores: Live polls once a minute, so a 30s reuse only drops the copy fetched right after sign-in
 // opts.cache: "prefer" = use a saved copy if there is one; "only" = never touch the network
 async function getJSON(path, opts={}){
   const url = path.startsWith("http") ? path : API + path;
   const mode = opts.cache || (FAST ? "prefer" : "network");
   if(mode !== "network"){ const hit = await cacheGet(url); if(hit != null) return hit; if(mode === "only") throw new Error("not cached"); }
-  const r = await fetch(url);
-  if(!r.ok) throw new Error("Sleeper returned " + r.status + " for " + url.replace(API,"").split("?")[0]);
-  const data = await r.json();
-  cachePut(url, data);
-  return data;
+  const keep = jKeep(url), m = JMEM.get(url);
+  if(m && (m.busy || Date.now() - m.at < keep)) return JSON.parse(await m.p);
+  const e = {at: Date.now(), busy: true};
+  e.p = fetch(url).then(r => { if(!r.ok) throw new Error("Sleeper returned " + r.status + " for " + url.replace(API,"").split("?")[0]); return r.text(); });
+  JMEM.set(url, e);
+  e.p.then(txt => { e.busy = false; e.at = Date.now(); if(!keep) JMEM.delete(url); cachePut(url, txt); }, () => { if(JMEM.get(url) === e) JMEM.delete(url); });
+  return JSON.parse(await e.p);
 }
 async function pool(items, n, fn){
   const out = new Array(items.length); let i = 0;
@@ -411,7 +418,8 @@ function leagueScore(stats, sc, pos){
 }
 
 /* ---------- schedule ---------- */
-function weekdayOf(date){ if(!date) return ""; const d = new Date(date+"T12:00:00"); return d.toLocaleDateString(undefined,{weekday:"short"}); }
+const WDAY = {};   // memo: pinfo asks for the same few game dates thousands of times on sign-in
+function weekdayOf(date){ if(!date) return ""; return WDAY[date] ||= new Date(date+"T12:00:00").toLocaleDateString(undefined,{weekday:"short"}); }
 function buildSched(all, week){
   const byTeam = {};
   for(const g of all){ if(g.week !== week) continue;
@@ -598,7 +606,8 @@ async function startup(){
   if(store.get("savedAt", 0)){
     S.loading = true; render();
     const ok = await loadAll(null, {fast:true});
-    if(ok && S.results.length){ loadAll(S.week, {quiet:true}); return; }
+    // Dec 16: hold the Blueprints and season sims until this refresh lands, so they are built once, on fresh data
+    if(ok && S.results.length){ S.refreshWait = true; loadAll(S.week, {quiet:true}).finally(() => { S.refreshWait = false; }); return; }
   }
   loadAll(null);
 }
@@ -862,6 +871,7 @@ async function loadBlueprints(){
         fcValues(fcKey(x.lg))
       ]);
       S.bpProgress = ++done/list.length; renderStatus();
+      await uiIdle();   // Dec 16: score each roster between swipes, not during them
       return buildBlueprint(x, users, traded, fc);
     });
     S.bp = out.filter(b=>b && !b.error);
@@ -1454,7 +1464,7 @@ async function loadDirection(){
     S.dirPhase = "Simulating the rest of the season"; renderStatus();
     const leagues = {};
     let k = 0; S.dirProgress = 0;
-    for(const L of got){ k++; if(!L || L.error) continue; diagnoseLeague(L); leagues[L.lg.league_id] = L; S.dirProgress = k/got.length; renderStatus(); await new Promise(r=>setTimeout(r, 0)); }
+    for(const L of got){ k++; if(!L || L.error) continue; diagnoseLeague(L); leagues[L.lg.league_id] = L; S.dirProgress = k/got.length; renderStatus(); await uiIdle(); }
     S.dir = {leagues};
   }catch(e){ S.dirError = "Couldn't build directions: " + (e.message||e); }
   S.dirLoading = false; render();

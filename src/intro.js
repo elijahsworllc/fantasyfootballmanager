@@ -40,7 +40,7 @@ const INTRO = {
       INTRO.fastFirst = false;
       if(store.get("savedAt", 0)){
         const ok = await _la.call(this, null, {fast:true});
-        if(ok && S.results.length){ const go = () => { if(!INTRO.later(go)) _la.call(this, S.week, {quiet:true}); }; setTimeout(go, 400); return ok; }
+        if(ok && S.results.length){ S.refreshWait = true; const go = () => { if(!INTRO.later(go)) _la.call(this, S.week, {quiet:true}).finally(() => { S.refreshWait = false; }); }; setTimeout(go, 400); return ok; }
       }
     }
     return _la.apply(this, arguments);
