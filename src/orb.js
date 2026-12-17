@@ -283,7 +283,7 @@ const MARKS = {list:[], last:0,
   mk(S, live, cls){ const cv = document.createElement("canvas"); cv.setAttribute("class", "ffmark" + (cls ? " " + cls : "")); cv.setAttribute("aria-hidden", "true");
     cv.style.width = cv.style.height = S + "px"; const m = {cv, S, live, t:Math.random()*10, drawn:false}; this.list.push(m); return cv; },
   draw(m, dt){ const d = Math.min(3, (window.devicePixelRatio || 1)*(m.S < 40 ? 1.5 : 1)), W = Math.round(m.S*d);
-    if(m.cv.width !== W){ m.cv.width = m.cv.height = W; } m.t += dt; const c = m.cv.getContext("2d"); c.setTransform(d, 0, 0, d, 0, 0); ffuMarkDraw(c, m.S, m.t, {live:m.live}); m.drawn = true; },
+    if(m.cv.width !== W){ m.cv.width = m.cv.height = W; } m.t += dt; const c = m.cv.getContext("2d"); c.setTransform(d, 0, 0, d, 0, 0); ffuLogo(c, m.S, m.t, {live:m.live, dpr:d}); m.drawn = true; },
   sweep(){
     // header, welcome and pull-to-refresh logos: the planet SVG becomes the mark, keeping its classes so sizes and spins still apply
     document.querySelectorAll("svg.ffum").forEach(svg => { const b = svg.getBoundingClientRect(), S = Math.round(b.width || +svg.getAttribute("width") || 34) || 34;
