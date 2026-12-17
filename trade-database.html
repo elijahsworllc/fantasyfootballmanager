@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Fantasy Football Trade Database · Fantasy Football Universe</title>
-<meta name="description" content="Search real fantasy football trades by player or pick. Filter by dynasty or redraft, superflex, league size, PPR and TE premium, and see what each side was worth on the day of the trade.">
+<meta name="description" content="Search real fantasy football trades by player or pick, see market values built from hundreds of thousands of recent trades, and check any trade at market value. Superflex, 1QB, TE premium and league size.">
 <meta property="og:title" content="FFU Trade Database">
 <meta property="og:description" content="What the market actually pays: real trades from real leagues, searchable by player or pick.">
 <meta property="og:image" content="https://fantasyfootballuniverse.com/brand/app-icon-1024.png">
@@ -95,6 +95,7 @@ h1{margin:0;font:700 30px/1.1 "Space Grotesk",Inter,sans-serif;letter-spacing:-.
 .set{font-size:12px;color:var(--ink3)}
 .since{font-size:11.5px;color:var(--ink4)}
 .bo{font-size:12px;font-weight:600;text-decoration:none;padding:8px 10px;border-radius:8px;border:1px solid var(--line2);white-space:nowrap}
+button.bo{background:transparent;color:var(--cyan)}
 .more{display:flex;justify-content:center;padding:14px}
 .more button{min-height:42px;padding:0 18px;border-radius:10px;border:1px solid var(--line2);background:#1A2150;font-weight:600}
 .empty{padding:28px 20px;color:var(--ink3)}
@@ -130,15 +131,65 @@ footer{font-size:12px;color:var(--ink4);display:flex;flex-wrap:wrap;gap:6px 16px
   h1{font-size:26px}
   .lh{padding:12px 16px}
 }
+
+.tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;align-self:flex-start;max-width:100%;overflow-x:auto}
+.tabs button{min-height:42px;padding:0 18px;border:0;border-radius:10px;background:transparent;color:#AEB6DA;font:600 14px "Space Grotesk",Inter,sans-serif;white-space:nowrap}
+.tabs button[aria-selected=true]{background:linear-gradient(90deg,rgba(70,230,245,.18),rgba(155,123,255,.18));color:var(--ink);box-shadow:inset 0 0 0 1px rgba(70,230,245,.35)}
+.tabs button .new{font:700 9.5px Inter,sans-serif;letter-spacing:.08em;color:#04121A;background:var(--cyan);border-radius:5px;padding:2px 5px;margin-left:6px;vertical-align:2px}
+[data-tab][hidden]{display:none!important}
+.vsearch{flex:1 1 220px;min-width:180px;background:var(--well);border:1px solid var(--line2);border-radius:10px;padding:0 12px;min-height:40px;color:var(--ink);font:14px Inter,system-ui,sans-serif}
+.vt{width:100%;border-collapse:collapse}
+.vt th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink4);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
+.vt td{padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:middle}
+.vt tr.vr{cursor:pointer}.vt tr.vr:hover td{background:rgba(255,255,255,.025)}
+.vt .rk{color:var(--ink4);font-size:12px;width:34px;text-align:right}
+.vt .pl b{font-weight:600}.vt .pl small{display:block;color:var(--ink4);font-size:11.5px;margin-top:1px}
+.vt .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vt .val{font:700 16px "Space Grotesk",Inter,sans-serif;color:var(--ink)}
+.vt .sp{width:96px}
+.addb{min-width:40px;min-height:36px;border-radius:9px;border:1px solid var(--line2);background:#141A44;color:var(--cyan);font-weight:700}
+.addb:hover{border-color:var(--cyan)}
+.tcw{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}
+.tcs{flex:1 1 340px;min-width:0;background:var(--well);border:1px solid var(--line2);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.tcs h3{margin:0;font:700 15px "Space Grotesk",Inter,sans-serif;display:flex;justify-content:space-between;align-items:baseline}
+.tcs h3 b{font-size:20px;color:var(--cyan)}.tcs.b h3 b{color:var(--violet)}
+.tcs .box{flex:0 0 auto;background:#0B1030}
+.tci{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:#0E1438;border:1px solid var(--line)}
+.tci .nm{flex:1;min-width:0;font-weight:600}.tci .nm small{display:block;font-weight:500;color:var(--ink4);font-size:11.5px}
+.tci .v{font:700 15px "Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.tci .x{min-width:32px;min-height:32px;border-radius:8px;border:0;background:transparent;color:var(--ink3)}
+.tci .x:hover{background:rgba(255,255,255,.06);color:var(--ink)}
+.swap{align-self:center;min-height:40px;min-width:40px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);font-size:16px}
+.verdict{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.verdict .big{font:700 24px/1.2 "Space Grotesk",Inter,sans-serif}
+.verdict .bar{height:12px;border-radius:6px}
+.verdict .lab{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink3)}
+.sugg{display:flex;flex-wrap:wrap;gap:8px}
+.sugg button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:#141A44;font-size:13px;font-weight:600}
+.sugg button:hover{border-color:var(--cyan)}
+.sugg button em{font-style:normal;color:var(--ink4);font-weight:500}
+.conf{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.conf div{font-size:12.5px;color:var(--ink3);background:var(--well);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.conf b{color:var(--ink)}.conf .thin{color:var(--down)}
+.cta{display:flex;flex-wrap:wrap;gap:8px}
+.cta a,.cta button{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:#1A2150;font-weight:600;font-size:13px;color:var(--ink);text-decoration:none}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111845;border:1px solid var(--cyan);color:var(--ink);padding:10px 16px;border-radius:12px;font-size:13px;z-index:50;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+@media (max-width:860px){.vt .sp,.vt .hide-s{display:none}.vt td,.vt th{padding:8px 6px}.verdict .big{font-size:20px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="top">
-  <a class="brand" href="/" aria-label="Fantasy Football Universe home"><img src="brand/mark-44.png?v=6" alt=""><div><h1>Trade Database</h1><div class="sub">Real trades from real leagues. Search any player or pick and see what the market actually pays.</div></div></a>
+  <a class="brand" href="/" aria-label="Fantasy Football Universe home"><img src="brand/mark-44.png?v=6" alt=""><div><h1>Trade Database</h1><div class="sub">Real trades from real leagues. Search any player, see what the market pays, and check any trade at market value.</div></div></a>
   <div class="stats" id="stats"><span class="pill"><span class="skel" style="display:inline-block;width:120px"></span></span></div>
 </header>
 
+<nav class="tabs" role="tablist" aria-label="Trade database tools">
+  <button role="tab" id="tab-trades" data-go-tab="trades" aria-selected="true" aria-controls="pane-trades">Trades</button>
+  <button role="tab" id="tab-values" data-go-tab="values" aria-selected="false" aria-controls="pane-values">Values<span class="new">NEW</span></button>
+  <button role="tab" id="tab-check" data-go-tab="check" aria-selected="false" aria-controls="pane-check">Trade check<span class="new">NEW</span></button>
+</nav>
+<div data-tab="trades" id="pane-trades" role="tabpanel" aria-labelledby="tab-trades" style="display:flex;flex-direction:column;gap:18px">
 <section class="card search" aria-label="Search trades">
   <div class="boxes">
     <div class="box" id="boxP"><label class="lbl" for="qP">Trades for</label><span id="chipsP"></span><input id="qP" placeholder="Search a player or pick" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="dropP" aria-autocomplete="list"><ul class="drop" id="dropP" role="listbox" hidden></ul></div>
@@ -153,6 +204,30 @@ footer{font-size:12px;color:var(--ink4);display:flex;flex-wrap:wrap;gap:6px 16px
   <main class="main" id="main"></main>
   <aside class="side" id="side"></aside>
 </div>
+</div>
+
+<div data-tab="values" id="pane-values" role="tabpanel" aria-labelledby="tab-values" hidden style="display:flex;flex-direction:column;gap:18px">
+  <section class="card search" aria-label="Value settings">
+    <div class="filters" id="vFilters"></div>
+    <div class="filters"><label class="sr" for="vq">Filter players</label><input id="vq" class="vsearch" placeholder="Filter by name" autocomplete="off"><div id="vPos"></div></div>
+  </section>
+  <section class="card list" aria-live="polite"><div class="lh"><h2>Market values<span class="n" id="vCount"></span></h2><span class="set" id="vAsOf"></span></div><div id="vTable"></div>
+    <div class="foot">Consensus values from the FFU Index, fitted every night only on real trades in this database. A value says what the market pays: two sides with equal totals trade evenly. Tap a player to see his trades; + adds him to Trade check.</div></section>
+</div>
+
+<div data-tab="check" id="pane-check" role="tabpanel" aria-labelledby="tab-check" hidden style="display:flex;flex-direction:column;gap:18px">
+  <section class="card search" aria-label="Trade check">
+    <div class="filters" id="cFilters"></div>
+    <div class="tcw">
+      <div class="tcs a"><h3>You give <b id="totA">0</b></h3><div id="listA"></div><div class="box" id="boxA"><label class="sr" for="qA">Add a player or pick you give</label><input id="qA" placeholder="Add a player or pick" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="dropA" aria-autocomplete="list"><ul class="drop" id="dropA" role="listbox" hidden></ul></div></div>
+      <button class="swap" id="swapBtn" type="button" aria-label="Swap sides" title="Swap sides">⇄</button>
+      <div class="tcs b"><h3>You get <b id="totB">0</b></h3><div id="listB"></div><div class="box" id="boxB"><label class="sr" for="qB">Add a player or pick you get</label><input id="qB" placeholder="Add a player or pick" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="dropB" aria-autocomplete="list"><ul class="drop" id="dropB" role="listbox" hidden></ul></div></div>
+    </div>
+  </section>
+  <div id="cResult"></div>
+  <div id="cComps"></div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
 <footer><span>League names and managers are never shown. Excluded accounts, opt-outs and trades with more than a 75% value gap are left out.</span><a href="/">Open Fantasy Football Universe</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
 </div>
 <script>
@@ -165,7 +240,8 @@ const ROUND = ["", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th"], SLOT = {E: 
 const F0 = {type: "d", qb: "any", teams: "any", ppr: "any", tep: "any", assets: "any", win: "30"};
 const T = {
   meta: null, P: [], F: [], data: {}, loading: {}, err: null, sort: "new", shown: 25,
-  f: Object.assign({}, F0, store.get("f", {})), league: store.get("league", null), leagues: null, lgOpen: false
+  f: Object.assign({}, F0, store.get("f", {})), league: store.get("league", null), leagues: null, lgOpen: false,
+  tab: "trades", vals: null, vmap: null, vf: null, vpos: "all", vq: "", vshown: 100, CA: [], CB: []
 };
 
 /* ---------- assets ---------- */
@@ -365,7 +441,7 @@ async function loadLeagues(user){
     const u = await sj("/user/" + encodeURIComponent(user)); if(!u || !u.user_id) throw new Error(`No Sleeper user named "${user}".`);
     const st = await sj("/state/nfl"), ls = await sj(`/user/${u.user_id}/leagues/nfl/${st.league_season || st.season}`);
     T.leagues = (ls || []).map(l => { const rp = l.roster_positions || [], sc = l.scoring_settings || {}, t = (l.settings || {}).type || 0;
-      return {id: l.league_id, name: l.name, type: t ? "d" : "r", qb: rp.includes("SUPER_FLEX") || rp.filter(p => p === "QB").length > 1 ? "2" : "1", teams: l.total_rosters, ppr: sc.rec || 0, tep: sc.bonus_rec_te || 0}; });
+      return {id: l.league_id, name: l.name, p6: (sc.pass_td || 4) >= 6, type: t ? "d" : "r", qb: rp.includes("SUPER_FLEX") || rp.filter(p => p === "QB").length > 1 ? "2" : "1", teams: l.total_rosters, ppr: sc.rec || 0, tep: sc.bonus_rec_te || 0}; });
     store.set("user", user);
     if(!T.leagues.length) T.lgErr = "No leagues this season for that username.";
   }catch(e){ T.lgErr = e.message; }
@@ -376,6 +452,7 @@ function applyLeague(L){
   const teams = L.teams >= 14 ? "14" : [8, 10, 12].includes(L.teams) ? String(L.teams) : "any";
   const ppr = [0, .5, 1].includes(+L.ppr) ? String(+L.ppr) : "any", tep = !L.tep ? "off" : L.tep > 1 ? "pp" : "p";
   Object.assign(T.f, {type: L.type, qb: L.qb, teams, ppr, tep}); store.set("f", T.f);
+  T.vf = {qb: L.qb, tep: !L.tep ? "0" : L.tep >= 1.5 ? "1.5" : L.tep >= 1 ? "1" : "0.5", teams: L.teams >= 16 ? "16" : L.teams >= 14 ? "14" : L.teams <= 10 ? "10" : "12", p6: L.p6 ? "1" : "0"}; store.set("vf", T.vf); renderValues(); renderCheck();
   T.lgOpen = false; T.shown = 25; render();
 }
 function renderLeaguePick(){
@@ -391,7 +468,7 @@ function wireBox(which){
   const input = $("q" + which), drop = $("drop" + which); let sel = 0, opts = [];
   const close = () => { drop.hidden = true; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); };
   const show = () => {
-    opts = T.meta ? matches(input.value, T.P.concat(T.F)) : [];
+    opts = T.meta ? matches(input.value, which === "A" || which === "B" ? T.CA.concat(T.CB) : T.P.concat(T.F)) : [];
     if(!opts.length){ close(); return; }
     sel = Math.min(sel, opts.length - 1);
     drop.innerHTML = opts.map((o, i) => `<li role="option" id="opt${which}${i}" aria-selected="${i === sel}" data-i="${i}">${tag(o.k)}<span>${esc(o.n)}<br><small>${esc(o.sub)}</small></span></li>`).join("");
@@ -407,12 +484,14 @@ function wireBox(which){
     else if(e.key === "ArrowUp"){ e.preventDefault(); sel = Math.max(sel - 1, 0); show(); }
     else if(e.key === "Enter"){ e.preventDefault(); pick(sel); }
     else if(e.key === "Escape") close();
-    else if(e.key === "Backspace" && !input.value){ const L = which === "P" ? T.P : T.F; if(L.length){ L.pop(); T.shown = 25; render(); } }
+    else if(e.key === "Backspace" && !input.value){ if(which === "A" || which === "B"){ const L = which === "A" ? T.CA : T.CB; if(L.length){ L.pop(); renderCheck(); syncURL(); } return; }
+      const L = which === "P" ? T.P : T.F; if(L.length){ L.pop(); T.shown = 25; render(); } }
   });
   drop.addEventListener("mousedown", e => { const li = e.target.closest("li"); if(li){ e.preventDefault(); pick(+li.dataset.i); } });
   $("box" + which).addEventListener("click", e => { if(e.target === e.currentTarget) input.focus(); });
 }
 function add(which, k){
+  if(which === "A" || which === "B"){ const L = which === "A" ? T.CA : T.CB; if(T.CA.concat(T.CB).includes(k)) return; L.push(k); loadValues(); renderCheck(); syncURL(); return; }
   const L = which === "P" ? T.P : T.F; if(T.P.concat(T.F).includes(k)) return;
   L.push(k); T.shown = 25;
   loadAsset((T.P[0] || T.F[0])); render();
@@ -420,21 +499,147 @@ function add(which, k){
 
 /* ---------- URL: ?p=4046,K2027-1&for=6794 (shareable searches) ---------- */
 function syncURL(){
-  const q = new URLSearchParams(); if(T.P.length) q.set("p", T.P.join(",")); if(T.F.length) q.set("for", T.F.join(","));
+  const q = new URLSearchParams(); if(T.tab !== "trades") q.set("tab", T.tab);
+  if(T.tab === "trades"){ if(T.P.length) q.set("p", T.P.join(",")); if(T.F.length) q.set("for", T.F.join(",")); }
+  if(T.tab === "check"){ if(T.CA.length) q.set("give", T.CA.join(",")); if(T.CB.length) q.set("get", T.CB.join(",")); for(const [k, d] of Object.entries(VF0)) if(T.vf[k] !== d) q.set(k, T.vf[k]); }
+  if(T.tab === "values") for(const [k, d] of Object.entries(VF0)) if(T.vf[k] !== d) q.set(k, T.vf[k]);
   const s = q.toString(), url = location.pathname + (s ? "?" + s : "");
   if(url !== location.pathname + location.search) try{ history.replaceState(null, "", url); }catch(e){}
 }
 function readURL(){
   const q = new URLSearchParams(location.search), ok = s => /^(\d{1,9}|[A-Z]{2,3}|K20\d\d-[1-7])$/.test(s);
   T.P = (q.get("p") || "").split(",").filter(ok).slice(0, 4); T.F = (q.get("for") || "").split(",").filter(ok).slice(0, 4);
+  T.CA = (q.get("give") || "").split(",").filter(ok).slice(0, 8); T.CB = (q.get("get") || "").split(",").filter(ok).slice(0, 8);
+  for(const k of Object.keys(VF0)) if(q.has(k) && VOPTS[k].some(o => o[0] === q.get(k))) T.vf[k] = q.get(k);
+  if(["values", "check"].includes(q.get("tab"))) T.tab = q.get("tab");
   if(T.P[0] || T.F[0]) loadAsset(T.P[0] || T.F[0]);
 }
+
+
+/* ---------- Values and Trade check (FFU Index: consensus values from these trades) ---------- */
+const P_POW = 1.45;   // the power mean the Index is fitted with: two sides trade evenly when their power sums match
+const VF0 = {qb: "2", tep: "0", teams: "12", p6: "0"};
+const VOPTS = {qb: [["1", "1QB"], ["2", "SF"]], tep: [["0", "Off"], ["0.5", "TE+"], ["1", "TE++"], ["1.5", "TE+++"]], teams: [["10", "10"], ["12", "12"], ["14", "14"], ["16", "16"]], p6: [["0", "4-pt"], ["1", "6-pt"]]};
+const VLABEL = {qb: "QBs", tep: "TE premium", teams: "Teams", p6: "Pass TD"};
+T.vf = Object.assign({}, VF0, store.get("vf", {}));
+let valuesP = null;
+function loadValues(){
+  if(T.vals || valuesP) return valuesP;
+  try{ const c = JSON.parse(localStorage.getItem("tdb:vals") || "null"); if(c && c.built && Date.now() - c.built < 3 * 864e5) setVals(c); }catch(e){}
+  return valuesP = getJSON(`${API}?f=values`).then(v => { if(v){ setVals(v); try{ localStorage.setItem("tdb:vals", JSON.stringify(v)); }catch(e){} } })
+    .catch(e => { if(!T.vals) T.verr = e.message; }).finally(() => { renderValues(); renderCheck(); });
+}
+function setVals(v){ T.vals = v; T.vmap = {sf: new Map(v.sf.map(r => [r[0], r])), oneqb: new Map(v.oneqb.map(r => [r[0], r]))}; }
+const vshape = () => T.vf.qb === "1" ? "oneqb" : "sf";
+const catOf = k => k[0] === "K" ? "PK" : posOf(k);
+function vOf(k){   // consensus value in the chosen format, with the Index's own offsets for TE premium, size and 6-pt TDs
+  if(!T.vmap) return null; const r = T.vmap[vshape()].get(baseKey(k)); if(!r) return null;
+  let v = r[1]; const o = T.vals.offsets, c = catOf(k);
+  if(o){ const tep = +T.vf.tep, tm = (+T.vf.teams - 12) / 2;
+    if(tep && o.tep && o.tep[c]) v *= Math.pow(o.tep[c], tep);
+    if(tm && o.teams && o.teams[c]) v *= Math.pow(o.teams[c], tm);
+    if(T.vf.p6 === "1" && o.pass6 && o.pass6[c]) v *= o.pass6[c]; }
+  return Math.round(v);
+}
+const sideVal = L => { let s = 0; for(const k of L){ const v = vOf(k); if(v) s += Math.pow(v, P_POW); } return s ? Math.pow(s, 1 / P_POW) : 0; };
+function vfHTML(keys){ return keys.map(k => `<div class="fg" role="group" aria-label="${VLABEL[k]}"><span>${VLABEL[k]}</span><div class="seg">${VOPTS[k].map(([v, l]) => `<button type="button" data-vf="${k}" data-v="${v}" aria-pressed="${T.vf[k] === v}">${l}</button>`).join("")}</div></div>`).join(""); }
+function miniSpark(v){ const x = v.filter(n => n > 0); if(x.length < 2) return ""; const lo = Math.min(...x), hi = Math.max(...x), sp = hi - lo || 1;
+  const up = v[v.length - 1] >= x[0], pts = v.map((n, i) => n > 0 ? `${Math.round(i / (v.length - 1) * 90)},${Math.round(20 - (n - lo) / sp * 18)}` : null).filter(Boolean).join(" ");
+  return `<svg width="90" height="22" viewBox="0 0 90 22" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${up ? "#46E6F5" : "#FFA24C"}" stroke-width="1.8" stroke-linejoin="round"/></svg>`; }
+function trendTxt(t){ if(t == null) return `<span class="ev">–</span>`; const p = Math.round(t * 1000) / 10; return `<span class="${p > 0.5 ? "up" : p < -0.5 ? "dn" : "ev"}">${p > 0 ? "▲" : p < 0 ? "▼" : ""} ${Math.abs(p)}%</span>`; }
+function valueRows(){
+  if(!T.vals) return [];
+  const q = T.vq.trim().toLowerCase(), rows = [];
+  for(const r of T.vals[vshape()]){ const k = r[0], c = catOf(k);
+    if(T.vpos !== "all" && (T.vpos === "PK" ? c !== "PK" : c !== T.vpos)) continue;
+    if(!["QB", "RB", "WR", "TE", "PK"].includes(c)) continue;
+    rows.push({k, c, v: vOf(k), t: r[2], n: r[3], n30: r[4], sp: r[5]}); }
+  rows.sort((a, b) => b.v - a.v);
+  const pr = {}; rows.forEach((x, i) => { x.rank = i + 1; pr[x.c] = (pr[x.c] || 0) + 1; x.prk = pr[x.c]; });
+  return q ? rows.filter(x => nameOf(x.k).toLowerCase().includes(q)) : rows;
+}
+function renderValues(){
+  if(T.tab !== "values") return;
+  $("vFilters").innerHTML = vfHTML(["qb", "tep", "teams", "p6"]);
+  $("vPos").innerHTML = `<div class="seg" role="group" aria-label="Position">${[["all", "All"], ["QB", "QB"], ["RB", "RB"], ["WR", "WR"], ["TE", "TE"], ["PK", "Picks"]].map(([v, l]) => `<button type="button" data-vpos="${v}" aria-pressed="${T.vpos === v}">${l}</button>`).join("")}</div>`;
+  if(!T.vals){ $("vTable").innerHTML = T.verr ? `<div class="empty">${esc(T.verr)}</div>` : Array.from({length: 8}, () => `<div style="padding:12px 20px"><div class="skel"></div></div>`).join(""); return; }
+  const rows = valueRows(), sh = rows.slice(0, T.vshown), meta = n => { const x = T.meta && T.meta.names[n]; return x ? [x[2], x[3] ? "age " + x[3] : ""].filter(Boolean).join(" · ") : n[0] === "K" ? "Draft pick" : ""; };
+  $("vCount").textContent = ` ${rows.length.toLocaleString()} ${T.vpos === "PK" ? "picks" : "assets"}`;
+  $("vAsOf").textContent = `${T.vf.qb === "2" ? "Superflex" : "1QB"} · updated ${ago(T.vals.idxBuilt / 1000)}`;
+  $("vTable").innerHTML = rows.length ? `<table class="vt"><thead><tr><th class="rk">#</th><th>Player</th><th class="num">Value</th><th class="num">30 days</th><th class="num hide-s">Trades · 30d</th><th class="sp">90 days</th><th><span class="sr">Add to Trade check</span></th></tr></thead><tbody>${sh.map(x =>
+    `<tr class="vr" data-k="${esc(x.k)}"><td class="rk">${x.rank}</td><td class="pl"><b>${esc(nameOf(x.k))}</b> ${tag(x.k)}<small>${x.c === "PK" ? "Draft pick" : `${x.c}${x.prk}`}${meta(x.k) && x.c !== "PK" ? " · " + esc(meta(x.k)) : ""}</small></td><td class="num val">${x.v.toLocaleString()}</td><td class="num">${trendTxt(x.t)}</td><td class="num hide-s">${x.n30.toLocaleString()}</td><td class="sp">${miniSpark(x.sp)}</td><td><button type="button" class="addb" data-vadd="${esc(x.k)}" aria-label="Add ${esc(nameOf(x.k))} to Trade check">+</button></td></tr>`).join("")}</tbody></table>${rows.length > T.vshown ? `<div class="more"><button type="button" id="vMore">Show more (${(rows.length - T.vshown).toLocaleString()} left)</button></div>` : ""}`
+    : `<div class="empty">No players match.</div>`;
+}
+function itemHTML(k, w){ const v = vOf(k), r = T.vmap && T.vmap[vshape()].get(baseKey(k));
+  return `<div class="tci">${tag(k)}<div class="nm">${esc(nameOf(k))}<small>${v ? `${r[4]} trades in 30 days · ` : ""}${v ? trendTxt(r[2]) : "No market value yet"}</small></div><span class="v">${v ? v.toLocaleString() : "–"}</span><button type="button" class="x" data-rm="${w}:${esc(k)}" aria-label="Remove ${esc(nameOf(k))}">×</button></div>`; }
+async function renderCheck(){
+  if(T.tab !== "check") return;
+  $("cFilters").innerHTML = vfHTML(["qb", "tep", "teams", "p6"]);
+  $("listA").innerHTML = T.CA.map(k => itemHTML(k, "A")).join(""); $("listB").innerHTML = T.CB.map(k => itemHTML(k, "B")).join("");
+  const A = sideVal(T.CA), B = sideVal(T.CB); $("totA").textContent = Math.round(A).toLocaleString(); $("totB").textContent = Math.round(B).toLocaleString();
+  if(!T.vals){ $("cResult").innerHTML = T.verr ? `<div class="err">${esc(T.verr)}</div>` : ""; return; }
+  if(!T.CA.length || !T.CB.length){ $("cResult").innerHTML = `<section class="card verdict"><div class="big">Add players or picks to both sides</div><div class="set">Values come from the FFU Index: the market's consensus from real trades in this database, adjusted for your league's format. Tip: on the Values tab, + adds a player to "You get".</div></section>`; $("cComps").innerHTML = ""; return; }
+  const g = (A - B) / Math.max(A, B), pct = Math.round(Math.abs(g) * 100), w = Math.round(A / (A + B) * 100);
+  const big = pct < 5 ? `Fair trade: within ${Math.max(pct, 1)}% at market value` : g > 0 ? `You give ${pct}% more than you get` : `You get ${pct}% more than you give`;
+  const short = g > 0 ? "B" : "A", need = Math.pow(Math.abs(Math.pow(A, P_POW) - Math.pow(B, P_POW)), 1 / P_POW);
+  let sugg = "";
+  if(pct >= 5){ const inTrade = new Set(T.CA.concat(T.CB).map(baseKey));
+    const c = T.vals[vshape()].map(r => r[0]).filter(k => !inTrade.has(k) && ["QB", "RB", "WR", "TE", "PK"].includes(catOf(k))).map(k => ({k, v: vOf(k)})).filter(x => x.v)
+      .sort((a, b) => Math.abs(Math.log(a.v / need)) - Math.abs(Math.log(b.v / need))).slice(0, 6);
+    sugg = `<div><div class="set" style="margin-bottom:8px">To even it, ${short === "B" ? "ask for" : "add"} about <b>${Math.round(need).toLocaleString()}</b> in value on ${short === "B" ? "your side of the return (You get)" : "what you give"}, for example:</div><div class="sugg">${c.map(x => `<button type="button" data-sugg="${short}:${esc(x.k)}">${tag(x.k)}${esc(nameOf(x.k))} <em>${x.v.toLocaleString()}</em></button>`).join("")}</div></div>`; }
+  const all = T.CA.concat(T.CB), conf = all.map(k => { const r = T.vmap[vshape()].get(baseKey(k)); if(!r) return `<div><b>${esc(nameOf(k))}</b>: no market value yet (too few trades)</div>`;
+    return `<div><b>${esc(nameOf(k))}</b>: ${r[4] < 5 ? `<span class="thin">thin market, ${r[4]} trades in 30 days</span>` : `${r[4].toLocaleString()} trades in 30 days`} · value ${trendTxt(r[2])} in 30 days</div>`; }).join("");
+  const pA = T.CA.filter(k => k[0] !== "K"), pB = T.CB.filter(k => k[0] !== "K");
+  const build = pA.length && pB.length ? `<a href="/?ask=${encodeURIComponent(`trade ${pA.map(nameOf).join(" and ")} for ${pB.map(nameOf).join(" and ")}`)}">Build this in my league</a>` : "";
+  $("cResult").innerHTML = `<section class="card verdict" aria-live="polite"><div class="big ${pct < 5 ? "up" : ""}">${esc(big)}</div>
+    <div class="bar" role="img" aria-label="You give ${Math.round(A)}, you get ${Math.round(B)}"><i style="width:${w}%"></i><i style="width:${100 - w}%"></i></div>
+    <div class="lab"><span>You give ${Math.round(A).toLocaleString()}</span><span>You get ${Math.round(B).toLocaleString()}</span></div>${sugg}
+    <div class="conf">${conf}</div>
+    <div class="cta"><button type="button" id="copyCheck">Copy link to this trade</button>${build}</div>
+    <div class="set">Side values combine like the market does (a power mean): one star is worth more than several smaller pieces that add up to the same total. ${esc(T.vf.qb === "2" ? "Superflex" : "1QB")}, ${T.vf.tep === "0" ? "no TE premium" : "TE premium " + T.vf.tep}, ${T.vf.teams} teams${T.vf.p6 === "1" ? ", 6-pt passing TDs" : ""}.</div></section>`;
+  // real trades like this one: trades with the main piece of either side, closest in value on both sides
+  const mains = [T.CA, T.CB].map(L => L.slice().sort((a, b) => (vOf(b) || 0) - (vOf(a) || 0))[0]).filter(Boolean);
+  const key = JSON.stringify([T.CA, T.CB, T.vf]); T._ck = key;
+  $("cComps").innerHTML = `<section class="card list"><div class="lh"><h2>Real trades like this</h2></div><div class="empty">Loading…</div></section>`;
+  const data = await Promise.all(mains.map(k => fetchAsset(k).catch(() => null))); if(T._ck !== key) return;
+  const seen = new Set(), cand = [], qb = T.vf.qb === "2" ? 2 : 1;
+  data.forEach((d, mi) => { if(!d) return; const main = baseKey(mains[mi]), mineA = T.CA.map(baseKey).includes(main), myA = mineA ? A : B, myB = mineA ? B : A;
+    for(const r of d.t){ if(!r[1] || r[2] !== qb || !r[9] || !r[10]) continue; const id = r[0] + "|" + r[7].join() + "|" + r[8].join(); if(seen.has(id)) continue; seen.add(id);
+      const inA = r[7].map(baseKey).includes(main), vM = inA ? r[9] : r[10], vO = inA ? r[10] : r[9];
+      cand.push({r, flip: mineA ? !inA : inA, d: Math.abs(Math.log(vM / myA)) + Math.abs(Math.log(vO / myB)) + (Date.now() / 1000 - r[0]) / 86400 / 300}); } });
+  cand.sort((a, b) => a.d - b.d);
+  const keepP = T.P, keepF = T.F; T.P = T.CA.slice(); T.F = T.CB.slice();
+  const html = cand.slice(0, 8).map(tradeHTML).join(""); T.P = keepP; T.F = keepF;
+  $("cComps").innerHTML = `<section class="card list"><div class="lh"><h2>Real trades like this<span class="n">${cand.length ? `closest of ${cand.length.toLocaleString()} trades with ${mains.map(nameOf).join(" or ")}` : ""}</span></h2>${mains.map(k => `<button type="button" class="bo" id="seeTrades" data-k="${esc(baseKey(k))}">All trades for ${esc(nameOf(k))}</button>`).slice(0, 1).join("")}</div>
+    ${cand.length ? `<div class="th" aria-hidden="true"><span>When</span><span>You give side</span><span></span><span>You get side</span><span>Value on the day</span><span></span></div>${html}` : `<div class="empty">No ${qb === 2 ? "Superflex" : "1QB"} trades with these players in the last 90 days.</div>`}
+    <div class="foot">Dynasty and keeper trades in the same QB format, ranked by how close both sides' values were to this trade, newer first.</div></section>`;
+}
+function setTab(t, quiet){
+  T.tab = ["values", "check"].includes(t) ? t : "trades";
+  for(const b of document.querySelectorAll("[data-go-tab]")){ const on = b.dataset.goTab === T.tab; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; }
+  for(const p of document.querySelectorAll("[data-tab]")) p.hidden = p.dataset.tab !== T.tab;
+  if(T.tab !== "trades") loadValues();
+  if(T.tab === "trades") render(); else { renderValues(); renderCheck(); syncURL(); }
+  if(!quiet) window.scrollTo({top: 0, behavior: "auto"});
+}
+let toastT = 0;
+function toast(m){ const t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2600); }
 
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if(!b) return;
   if(b.dataset.f){ T.f[b.dataset.f] = b.dataset.v; store.set("f", T.f); if(T.league){ T.league = null; store.set("league", null); } T.shown = 25; render(); return; }
   if(b.dataset.sort){ T.sort = b.dataset.sort; T.shown = 25; render(); return; }
+  if(b.dataset.rm && (b.dataset.rm[0] === "A" || b.dataset.rm[0] === "B")){ const [w, k] = b.dataset.rm.split(":"); const L = w === "A" ? T.CA : T.CB; L.splice(L.indexOf(k), 1); renderCheck(); syncURL(); return; }
+  if(b.dataset.goTab){ setTab(b.dataset.goTab); return; }
+  if(b.dataset.vf){ T.vf[b.dataset.vf] = b.dataset.v; store.set("vf", T.vf); renderValues(); renderCheck(); syncURL(); return; }
+  if(b.dataset.vpos){ T.vpos = b.dataset.vpos; T.vshown = 100; renderValues(); return; }
+  if(b.dataset.vadd){ e.stopPropagation(); add("B", b.dataset.vadd); toast(`${nameOf(b.dataset.vadd)} added to Trade check (You get)`); return; }
+  if(b.dataset.sugg){ const [w, k] = b.dataset.sugg.split(":"); add(w, k); return; }
+  if(b.id === "swapBtn"){ [T.CA, T.CB] = [T.CB, T.CA]; renderCheck(); syncURL(); return; }
+  if(b.id === "vMore"){ T.vshown += 150; renderValues(); return; }
+  if(b.id === "copyCheck"){ const u = location.href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast("Link copied"), () => toast(u)); return; }
+  if(b.id === "seeTrades"){ T.P = [b.dataset.k]; T.F = []; T.shown = 25; loadAsset(b.dataset.k); setTab("trades"); return; }
   if(b.dataset.rm){ const [w, k] = b.dataset.rm.split(":"); const L = w === "P" ? T.P : T.F; L.splice(L.indexOf(k), 1); T.shown = 25; if(T.P[0] || T.F[0]) loadAsset(T.P[0] || T.F[0]); render(); return; }
   if(b.dataset.add){ T.P = [b.dataset.add]; T.F = []; T.shown = 25; loadAsset(b.dataset.add); render(); window.scrollTo({top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); return; }
   if(b.id === "moreBtn"){ T.shown += 50; render(); return; }
@@ -445,8 +650,12 @@ document.addEventListener("click", e => {
 document.addEventListener("pointerover", e => { const b = e.target.closest && e.target.closest("[data-add]"); if(b) prefetch(b.dataset.add); });
 document.addEventListener("change", e => { if(e.target.id === "slpL"){ const L = (T.leagues || []).find(l => l.id === e.target.value); if(L) applyLeague(L); } });
 document.addEventListener("keydown", e => { if(e.target.id === "slpU" && e.key === "Enter"){ const u = e.target.value.trim(); if(u) loadLeagues(u); } });
-wireBox("P"); wireBox("F");
-readURL(); render(); loadMeta();
+wireBox("P"); wireBox("F"); wireBox("A"); wireBox("B");
+document.addEventListener("click", e => { const tr = e.target.closest("tr[data-k]"); if(tr && !e.target.closest("button")){ T.P = [tr.dataset.k]; T.F = []; T.shown = 25; loadAsset(tr.dataset.k); setTab("trades"); } });
+$("vq").addEventListener("input", e => { T.vq = e.target.value; T.vshown = 100; renderValues(); });
+document.addEventListener("keydown", e => { const t = e.target.closest && e.target.closest('[role="tab"]'); if(!t || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+  const tabs = [...document.querySelectorAll('[role="tab"]')], i = tabs.indexOf(t), n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]; n.focus(); setTab(n.dataset.goTab); });
+readURL(); render(); setTab(T.tab, true); loadMeta().then(() => (window.requestIdleCallback || setTimeout)(() => loadValues()));
 </script>
 </body>
 </html>
