@@ -526,7 +526,8 @@ let valuesP = null;
 function loadValues(){
   if(T.vals || valuesP) return valuesP;
   try{ const c = JSON.parse(localStorage.getItem("tdb:vals") || "null"); if(c && c.built && Date.now() - c.built < 3 * 864e5) setVals(c); }catch(e){}
-  return valuesP = getJSON(`${API}?f=values`).then(v => { if(v){ setVals(v); try{ localStorage.setItem("tdb:vals", JSON.stringify(v)); }catch(e){} } })
+  return valuesP = getJSON(`${API}?f=values`).then(v => { if(v){ setVals(v); T.verr = null; try{ localStorage.setItem("tdb:vals", JSON.stringify(v)); }catch(e){} }
+      else if(!T.vals){ T.verr = "Market values arrive with the next database update (every 2 hours). Check back shortly."; valuesP = null; } })
     .catch(e => { if(!T.vals) T.verr = e.message; }).finally(() => { renderValues(); renderCheck(); });
 }
 function setVals(v){ T.vals = v; T.vmap = {sf: new Map(v.sf.map(r => [r[0], r])), oneqb: new Map(v.oneqb.map(r => [r[0], r]))}; }
