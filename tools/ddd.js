@@ -6,7 +6,7 @@
 const { chromium } = require("/opt/npm-tools/node_modules/playwright");
 const OUT = process.argv[2] || "/tmp/shots";
 const fails = []; const expect = (ok, what) => { if (!ok) fails.push(what); };
-async function run(browser, W, H, tag, lid){
+async function run(browser, W, H, tag, lid, close){
   delete require.cache[require.resolve("./mock.js")];
   const { route, serveLocal } = require("./mock.js");
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: W < 600 ? 2 : 1 });
@@ -23,6 +23,7 @@ async function run(browser, W, H, tag, lid){
   await page.fill("#uname", "jahswor"); await page.click("#connectBtn");
   await page.waitForFunction(() => typeof S !== "undefined" && S.results && S.results.length > 0 && currentView() === "home" && !S.loading, null, { timeout: 60000 });
   await page.waitForTimeout(2500);
+  if (close) await page.evaluate(() => { const real = tradeWin; window.tradeWin = tradeWin = lg => Object.assign(real(lg), {open: false, why: "Trade deadline passed (week 11)."}); });
   await page.evaluate(id => go("team", {lid: id}), lid);
   await page.waitForSelector("#ddd", { timeout: 30000 });
   // wait until DDD has finished scoring (sims, Playoff Prep's sim, waivers)
@@ -32,37 +33,39 @@ async function run(browser, W, H, tag, lid){
   await page.screenshot({ path: `${OUT}/${tag}.png` });
   await page.screenshot({ path: `${OUT}/${tag}-full.png`, fullPage: true });
   const R = await page.evaluate(id => {
-    const x = teamList().find(z => z.id === id), R = dddBuild(x), call = dddCall(R, x), r = x.r, m = r.match, eps = 1e-9;
-    const wv = R.wv, moves = R.moves.map(mv => {
-      let re = null;
-      if (mv.kind === "trade") re = mv.ev.eq.total*mv.ev.acc;
-      if (mv.kind === "lineup") re = (dddWp(m.meOpt, m.opp) - dddWp(m.me, m.opp))*wv.v;
-      return {kind: mv.kind, what: mv.what, fact: mv.fact, e: mv.e, re, keys: mv.keys || null, partner: mv.ev ? mv.ev.them.bp.name : null,
-        mutual: mv.ev ? mutualCheck(mv.ev) : null, themU: mv.ev && mv.ev.eqTh ? mv.ev.eqTh.u : null};
-    });
-    const shown = [...document.querySelectorAll("#ddd .dddmv")].map(li => li.innerText.replace(/\s+/g, " ").slice(0, 200));
-    return {tw: R.tw.open, why: R.tw.why || "", path: R.path || null, eb: R.eb, es: R.es, wv: wv && {v: wv.v, src: wv.src}, call, moves, shown,
-      text: document.querySelector("#ddd").innerText.replace(/\s+/g, " ").slice(0, 400)};
+    const x = teamList().find(z => z.id === id), R = dddBuild(x), call = R.read ? dddCall(R) : null, r = x.r, m = r.match;
+    const plans = (R.plans || []).map(c => { const again = dddCombo(R.L, c.evs, R.closed);
+      return {name: c.name, exp: c.exp, re: again.eq.total*again.chance, chance: c.chance, reChance: c.evs.reduce((s, e) => s*e.acc, 1),
+        partners: c.evs.map(e => e.them.rid), keys: c.evs.flatMap(e => e.give.concat(e.get).map(a => a.k)),
+        mutual: c.evs.map(e => mutualCheck(e)), themU: c.evs.map(e => e.eqTh ? e.eqTh.u : null), what: c.evs.map(e => `${dddNames(e.give)} -> ${e.them.bp.name} for ${dddNames(e.get)}`)}; });
+    const week = (R.week || []).map(mv => ({kind: mv.kind, e: mv.e, crit: mv.crit, re: mv.kind === "lineup" ? (dddWp(m.meOpt, m.opp) - dddWp(m.me, m.opp))*R.wv.v : null, what: mv.what}));
+    return {tw: R.tw.open, closed: R.closed, dyn: R.dyn, path: R.path || null, eb: R.eb, es: R.es, call, plans, week,
+      tiles: R.read ? R.read.F.map(f => `${f.label}: ${f.value} (${f.sub}) ${f.lean || ""}`) : [],
+      block: (R.block || []).map(z => `${z.p.name} ${z.now}% ${z.who.length} ${z.e.toFixed(4)}`),
+      shownPlans: document.querySelectorAll("#ddd .dddplan").length, shownTiles: document.querySelectorAll("#ddd .dddtile").length,
+      map: !!document.querySelector("#ddd svg.dddmap"), ends: document.querySelectorAll("#ddd .dddend").length,
+      other: document.querySelector("#ddd .dddother") ? document.querySelector("#ddd .dddother").innerText : ""};
   }, lid);
   console.log(tag, JSON.stringify(R, null, 1));
-  const M = R.moves;
-  expect(M.length <= 5, tag + ": at most five moves");
-  expect(R.shown.length === M.length, tag + ": every move is on screen");
-  expect(M.every((mv, i) => i === 0 || M[i - 1].e >= mv.e - 1e-12 || M[i - 1].crit), tag + ": sorted by expected title equity");
-  expect(M.every(mv => mv.re == null || Math.abs(mv.re - mv.e) < 1e-9), tag + ": every number recomputes");
-  const keys = M.filter(mv => mv.keys).flatMap(mv => mv.keys);
-  expect(new Set(keys).size === keys.length, tag + ": no two trades share an asset");
-  expect(R.tw || !M.some(mv => mv.kind === "trade" || mv.kind === "shop"), tag + ": no trades once trading is closed");
-  expect(M.filter(mv => mv.kind === "trade").every(mv => mv.mutual == null && mv.themU >= -0.004), tag + ": every trade passes the mutual-benefit check");
-  if (R.path === "sell") expect(R.es > R.eb, tag + ": sell call has the bigger best move");
-  if (R.path === "buy") expect(R.eb >= R.es, tag + ": buy call has the bigger best move");
-  expect(R.call && R.call.word && R.call.line, tag + ": a call is made");
+  const P = R.plans;
+  expect(R.call && R.call.word, tag + ": a call is made");
+  expect(R.map && R.shownTiles >= 5 && R.shownTiles === R.tiles.length, tag + ": league map and every fact on screen");
+  expect(P.length <= 3 && R.shownPlans === P.length && R.ends === P.length, tag + ": paths on screen and on the map");
+  expect(P.every(c => Math.abs(c.exp - c.re) < 1e-9 && Math.abs(c.chance - c.reChance) < 1e-12), tag + ": every path's number recomputes");
+  expect(P.every(c => new Set(c.keys).size === c.keys.length && new Set(c.partners).size === c.partners.length), tag + ": no shared assets or repeat partners inside a path");
+  expect(P.every(c => c.mutual.every(w => !w) && c.themU.every(u => u == null || u >= -0.004)), tag + ": every trade passes the mutual-benefit check");
+  expect(!(R.closed && !R.dyn && P.length), tag + ": no paths in redraft once trading is closed");
+  if (R.path === "sell") expect(R.es > R.eb, tag + ": sell call has the bigger best path");
+  if (R.path === "buy") expect(R.eb >= R.es, tag + ": buy call has the bigger best path");
+  const Wk = R.week;
+  expect(Wk.every((mv, i) => i === 0 || Wk[i - 1].e >= mv.e - 1e-12 || Wk[i - 1].crit), tag + ": this week sorted");
+  expect(Wk.every(mv => mv.re == null || Math.abs(mv.re - mv.e) < 1e-9), tag + ": this week recomputes");
   // the decisive trade opens in the builder
-  const t0 = await page.$("#ddd .dddmv [data-edbuild]");
-  if (t0 && M.some(mv => mv.kind === "trade")) { await t0.click(); await page.waitForTimeout(1800);
+  const t0 = await page.$("#ddd .dddplan [data-edbuild]");
+  if (t0) { await t0.click(); await page.waitForTimeout(1800);
     const tb = await page.evaluate(() => ({lid: TR.lid, give: TR.give.map(a => a.name), get: TR.get.map(a => a.name)}));
     console.log(tag, "builder:", JSON.stringify(tb));
-    expect(tb.lid === lid && tb.give.length && (tb.get.length || M[0].kind === "shop"), tag + ": trade builder loaded"); }
+    expect(tb.lid === lid && tb.give.length && tb.get.length, tag + ": trade builder loaded with path 1"); }
   console.log(errs.length ? errs.join("\n") : `${tag}: no errors`); if (errs.length) fails.push(tag + " page errors");
   await ctx.close();
 }
@@ -74,6 +77,8 @@ async function run(browser, W, H, tag, lid){
   process.env.MOCK_LATE = "1";
   await run(browser, 1440, 900, "ddd-late-open", "900001");
   await run(browser, 390, 844, "ddd-late-closed", "900000");
+  await run(browser, 1440, 900, "ddd-late-rebuild", "900003");
+  await run(browser, 1440, 900, "ddd-offseason", "900003", true);
   process.env.MOCK_PO = "1";
   await run(browser, 1440, 900, "ddd-playoffs", "900000");
   await browser.close();

@@ -2496,46 +2496,129 @@ main:has(> .schero){max-width:1120px}
 .rbnr .t{flex:1;min-width:0;display:flex;flex-direction:column}.rbnr .t b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rbnr .t small{font-size:11.5px;color:var(--ink-2)}
 .rbnr em{flex:none;font-style:normal;font:700 13px var(--display);color:var(--ink-2);font-variant-numeric:tabular-nums}
 .rbnear .pnote{margin:4px 0 0}
-/* FFU DDD (Dec 13, 2026): the call and the next moves at the top of the team page. Scoped to .ddd. */
-.ddd{border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+/* FFU DDD deep dive (Dec 16, 2026): top of the team page. Scoped to .ddd. Cyan leans contend, violet leans sell. */
+.ddd{border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:16px;position:relative;overflow:hidden}
 .ddd::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:var(--grad);opacity:.9}
 .ddd .dddtop{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .ddd .dddtag{font-family:var(--display);font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ddd .dddwhen{font-size:12px;color:var(--ink-3);white-space:nowrap}
-.ddd .dddcall{display:flex;flex-direction:column;gap:4px}
-.ddd .dddcall b{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:36px;line-height:1;letter-spacing:.01em}
-body.cc .ddd .dddcall b{font-style:normal;font-weight:700;text-transform:none;font-size:34px;letter-spacing:-.01em}
-.ddd .dddcall span{font-size:15px;color:var(--ink);line-height:1.35}
-.ddd .dddfacts{display:flex;flex-wrap:wrap;gap:6px}
-.ddd .dddfacts span{font-size:12.5px;color:var(--ink-2);padding:5px 10px;border-radius:999px;background:rgba(170,190,255,.08);box-shadow:inset 0 0 0 1px var(--hair)}
-.ddd .dddmoves{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.ddd .dddmv{display:grid;grid-template-columns:28px 1fr auto;grid-template-areas:"n t i" "n a a";gap:6px 12px;align-items:start;padding:12px;border-radius:16px;background:rgba(10,14,34,.38);box-shadow:inset 0 0 0 1px var(--hair)}
-.ddd .dddmv.dddlead{background:linear-gradient(135deg,rgba(70,230,245,.10),rgba(155,123,255,.14));box-shadow:inset 0 0 0 1px rgba(155,123,255,.45)}
-.ddd .dddn{grid-area:n;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:13px;background:rgba(170,190,255,.10);color:var(--ink-2)}
-.ddd .dddmv.dddlead .dddn{background:var(--grad);color:#0A0F1A}
-.ddd .dddt{grid-area:t;min-width:0;display:flex;flex-direction:column;gap:3px}
-.ddd .dddt b{font-size:15px;font-weight:650;line-height:1.3}
-.ddd .dddt small{font-size:12.5px;color:var(--ink-2);line-height:1.35}
-.ddd .dddt .dddfact{color:var(--ink)}
-.ddd .dddt .dddclock{color:var(--warn)}
-.ddd .dddchip{align-self:flex-start;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--violet-2);margin-bottom:1px}
-.ddd .dddimp{grid-area:i;display:flex;flex-direction:column;align-items:flex-end;gap:5px;min-width:64px}
-.ddd .dddimp b{font-family:var(--mono);font-weight:700;font-size:16px;color:var(--cyan-2);white-space:nowrap}
+.ddd h3{margin:0 0 10px;font-family:var(--display);font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.ddd .dddsec{display:flex;flex-direction:column}
+.ddd .dddchip{align-self:flex-start;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--violet-2)}
+.ddd .dddnote{margin:0 0 10px;font-size:13px;color:var(--ink-2);line-height:1.45}
+
+/* hero: the call + the league map */
+.ddd .dddhero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:18px;align-items:center}
+.ddd .dddverdict{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ddd .dddword{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;font-size:44px;line-height:.95;letter-spacing:.01em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:4px}
+body.cc .ddd .dddword{font-style:normal;font-weight:700;text-transform:none;font-size:42px;letter-spacing:-.015em}
+.ddd .dddline{margin:0;font-size:16px;color:var(--ink);line-height:1.35;font-weight:550}
+.ddd .dddsub{margin:0;font-size:13px;color:var(--ink-2);line-height:1.4}
+.ddd .dddlean{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.ddd .dddbar{display:flex;height:8px;border-radius:8px;overflow:hidden;background:rgba(170,190,255,.10)}
+.ddd .dddbar i{display:block;height:100%}
+.ddd .dddbar .n{background:var(--cyan)}.ddd .dddbar .f{background:var(--violet)}
+.ddd .dddlean small{display:flex;justify-content:space-between;font-size:12px}
+.ddd .dddlean .n{color:var(--cyan-2)}.ddd .dddlean .f{color:var(--violet-2)}
+.ddd .dddmapwrap{margin:0;padding:8px;border-radius:16px;background:rgba(6,10,26,.45);box-shadow:inset 0 0 0 1px var(--hair)}
+.ddd .dddmapwrap figcaption{font-size:11.5px;color:var(--ink-3);text-align:center;margin-top:2px}
+.ddd .dddmap{display:block;width:100%;height:auto}
+.ddd .dddax{stroke:rgba(170,190,255,.16);stroke-width:1;stroke-dasharray:3 4}
+.ddd .dddq{fill:rgba(200,210,255,.34);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.ddd .dddal{fill:rgba(200,210,255,.5);font-size:10px}
+.ddd .dddot{fill:rgba(190,200,240,.38);stroke:rgba(10,14,34,.9);stroke-width:1}
+.ddd .dddme{fill:#5FD6E6;stroke:#fff;stroke-width:2;filter:drop-shadow(0 0 6px rgba(95,214,230,.8))}
+.ddd .dddmel{fill:#fff;font-size:12px;font-weight:800}
+.ddd .dddarrow{stroke:#A08CFF;stroke-width:2;stroke-dasharray:5 4;opacity:.9}
+.ddd .dddend{fill:rgba(160,140,255,.25);stroke:#A08CFF;stroke-width:1.5}
+.ddd .dddendn{fill:#fff;font-size:10.5px;font-weight:800}
+
+.ddd .dddkey{margin:4px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--ink-2)}
+.ddd .dddkey em{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-right:2px}
+.ddd .dddkey span{padding:4px 9px;border-radius:999px;background:rgba(170,190,255,.08);box-shadow:inset 0 0 0 1px var(--hair)}
+.ddd .dddkey b{font-family:var(--mono);color:var(--ink)}
+.ddd .dddq{opacity:.8}
+/* the evidence */
+.ddd .dddtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ddd .dddtile{padding:11px 12px;border-radius:14px;background:rgba(10,14,34,.38);box-shadow:inset 0 0 0 1px var(--hair);display:flex;flex-direction:column;gap:2px;min-width:0}
+.ddd .dddtile.l-now{box-shadow:inset 0 0 0 1px rgba(95,214,230,.35),inset 3px 0 0 var(--cyan)}
+.ddd .dddtile.l-fut{box-shadow:inset 0 0 0 1px rgba(160,140,255,.4),inset 3px 0 0 var(--violet)}
+.ddd .dddtile small{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.ddd .dddtile b{font-family:var(--mono);font-size:19px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.ddd .dddtile span{font-size:12px;color:var(--ink-2);line-height:1.35}
+.ddd .dddtile p{margin:4px 0 0;font-size:12.5px;line-height:1.35;color:var(--ink)}
+.ddd .dddtile p em{font-style:normal;font-weight:700;white-space:nowrap}
+.ddd .dddtile.l-now p em{color:var(--cyan-2)}.ddd .dddtile.l-fut p em{color:var(--violet-2)}
+
+/* paths */
+.ddd .dddplans{display:flex;flex-direction:column;gap:10px}
+.ddd .dddplan{border-radius:16px;padding:12px;background:rgba(10,14,34,.38);box-shadow:inset 0 0 0 1px var(--hair);display:flex;flex-direction:column;gap:10px}
+.ddd .dddplan.dddlead{background:linear-gradient(135deg,rgba(95,214,230,.09),rgba(160,140,255,.14));box-shadow:inset 0 0 0 1px rgba(160,140,255,.45)}
+.ddd .dddplan header{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center}
+.ddd .dddpn{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-weight:800;font-size:13px;background:rgba(160,140,255,.22);color:#fff;box-shadow:inset 0 0 0 1.5px var(--violet)}
+.ddd .dddph{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ddd .dddph b{font-size:16px;font-weight:700}
+.ddd .dddph small{font-size:12.5px;color:var(--ink-2)}
+.ddd .dddres{display:flex;flex-wrap:wrap;gap:6px}
+.ddd .dddres span{font-size:12.5px;padding:5px 10px;border-radius:999px;background:rgba(170,190,255,.08);box-shadow:inset 0 0 0 1px var(--hair);white-space:nowrap}
+.ddd .dddres em{font-style:normal;color:var(--ink-3);margin-right:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.ddd .dddres i{font-style:normal;color:var(--ink-3)}
+.ddd .dddres b{color:var(--cyan-2);font-family:var(--mono)}
+.ddd .dddsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ddd .dddstep{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:10px;border-radius:12px;background:rgba(6,10,26,.35)}
+.ddd .dddsn{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--ink-2);background:rgba(170,190,255,.1)}
+.ddd .dddsb{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ddd .dddsh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ddd .dddsh b{font-size:14.5px}
+.ddd .dddsw{font-size:12px;color:var(--ink-2);white-space:nowrap}
+.ddd .dddswap{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ddd .dddswap span{font-size:13.5px;font-weight:600;line-height:1.3;padding:8px 10px;border-radius:10px;background:rgba(170,190,255,.06)}
+.ddd .dddswap em{display:block;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:2px}
+.ddd .dddswap span:last-child em{color:var(--cyan-2)}
+.ddd .dddsb small{font-size:12px;color:var(--ink-2);line-height:1.35}
+.ddd .dddother{margin:10px 0 0;font-size:13px;color:var(--ink-2);line-height:1.45}
+.ddd .dddother b{color:var(--ink)}
+
+/* block table */
+.ddd .dddtable{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--hair)}
+.ddd .dddrow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.4fr) 70px;gap:10px;padding:9px 12px;align-items:center;font-size:13.5px}
+.ddd .dddrow+.dddrow{border-top:1px solid var(--hair)}
+.ddd .dddrow small{display:block;font-size:11.5px;color:var(--ink-3)}
+.ddd .dddhead{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);background:rgba(170,190,255,.05)}
+.ddd .dddadd{font-family:var(--mono);font-weight:700;color:var(--violet-2);text-align:right}
+.ddd .dddsec>.dddact{margin-top:10px}
+
+/* impact meter, actions, this week */
+.ddd .dddimp{display:flex;flex-direction:column;align-items:flex-end;gap:5px;min-width:64px}
+.ddd .dddimp b{font-family:var(--mono);font-weight:700;font-size:17px;color:var(--cyan-2);white-space:nowrap}
 .ddd .dddimp i{display:block;width:64px;height:4px;border-radius:4px;background:rgba(170,190,255,.12);position:relative;overflow:hidden}
 .ddd .dddimp i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--grad);border-radius:4px}
-.ddd .dddact{grid-area:a;display:flex;flex-wrap:wrap;gap:8px}
+.ddd .dddact{display:flex;flex-wrap:wrap;gap:8px}
 .ddd .dddact .slpclaim{margin:0}
-.ddd .dddnone{margin:0;font-size:14px;color:var(--ink-2)}
+.ddd .dddmoves{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ddd .dddmv{display:grid;grid-template-columns:26px 1fr auto;grid-template-areas:"n t i" "n a a";gap:6px 12px;align-items:start;padding:11px;border-radius:14px;background:rgba(10,14,34,.38);box-shadow:inset 0 0 0 1px var(--hair)}
+.ddd .dddn{grid-area:n;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:12px;background:rgba(170,190,255,.10);color:var(--ink-2)}
+.ddd .dddt{grid-area:t;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ddd .dddt b{font-size:14.5px;font-weight:650;line-height:1.3}
+.ddd .dddt small{font-size:12.5px;color:var(--ink-2)}
+.ddd .dddt .dddclock{color:var(--warn)}
+.ddd .dddmv .dddimp{grid-area:i}.ddd .dddmv .dddact{grid-area:a}
 .ddd .dddhow summary{cursor:pointer;font-size:12px;color:var(--ink-3);list-style:none}
 .ddd .dddhow summary::-webkit-details-marker{display:none}
 .ddd .dddhow summary::after{content:" ›"}
 .ddd .dddhow[open] summary::after{content:" ⌄"}
-.ddd .dddhow p{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--ink-2)}
+.ddd .dddhow p{margin:6px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-2)}
+
+@media (max-width:900px){.ddd .dddtiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){.ddd .dddhero{grid-template-columns:1fr}}
 @media (max-width:600px){
-  .ddd{padding:14px}
-  .ddd .dddcall b,body.cc .ddd .dddcall b{font-size:28px}
-  .ddd .dddmv{grid-template-columns:24px 1fr auto;padding:11px;gap:6px 10px}
-  .ddd .dddn{width:24px;height:24px;font-size:12px}
+  .ddd{padding:14px;gap:14px}
+  .ddd .dddword,body.cc .ddd .dddword{font-size:34px}
+  .ddd .dddline{font-size:15px}
+  .ddd .dddtile{padding:10px}
+  .ddd .dddtile b{font-size:16px}
+  .ddd .dddswap{grid-template-columns:1fr}
+  .ddd .dddrow{grid-template-columns:minmax(0,1.5fr) 54px minmax(0,1fr) 56px;gap:8px;padding:9px 10px;font-size:13px}
   .ddd .dddimp{min-width:52px}.ddd .dddimp i{width:52px}
 }
 @media (prefers-reduced-motion:reduce){.ddd.rise{animation:none}}
@@ -6481,7 +6564,7 @@ function viewTeam(){
   const agree = !t ? null : x.dir === "none" ? null : simDir === x.dir;
   const certainty = !t ? "Reading the season…" : agree === false ? "Data points the other way" : confidence(t) === "Clear call" ? "Clear call" : confidence(t) === "Lean" ? "Lean" : "Close call";
   // the "Data says" chip agrees with DDD's call once it has one
-  const ddp = typeof dddBuild === "function" && DDD.last && DDD.last.lid === id ? DDD.last.path : null;
+  const ddp = typeof dddBuild === "function" && DDD.last && DDD.last.lid === id && !DDD.last.callWeek ? DDD.last.path : null;
   const sug = ddp === "sell" ? "rebuild" : ddp === "buy" ? "contend" : simDir || x.sug;
   h += `<section class="decide glass rise"><div class="lab">Your direction</div><div class="dline"><b class="dn-${x.dir}">${DIR3[x.dir]}</b><span class="cert ${agree===false?"bad":certainty==="Clear call"?"good":""}">${esc(certainty)}</span></div>
     <div class="dirsel" role="radiogroup" aria-label="Team direction">${["contend","none","rebuild"].map(k=>`<button class="${k}" role="radio" data-setdir="${k}" aria-checked="${x.dir===k}">${DIR3[k]}${sug===k?"<small>Data says</small>":""}</button>`).join("")}</div>
@@ -13909,44 +13992,47 @@ if(typeof TOOL_ORDER !== "undefined" && !TOOL_ORDER.includes("rebuild")){ const 
     return I; }; }
 
 /* =====================================================================
-   FFU DDD: data-driven decisions (Dec 13, 2026). The top of the team page.
-   One question: of everything this team could do right now, what moves its title chances the most?
-   Every candidate move is scored in one currency, title equity, the same one the trade engine ranks by:
+   FFU DDD: data-driven decisions. The top of the team page (v1 Dec 13; deep dive v2 Dec 16, 2026).
+   Reads the team against its league at this point in the season, says which way the data points and how clearly,
+   and lays out a few concrete paths to get there, easiest to pull off first.
+
+   One currency throughout, the trade engine's own title equity:
      this season's title odds + 0.15 × playoff odds (where most leagues pay)
-     + expected titles over the next three seasons from the team's share of future value (dynasty 2.18,
-       keeper 0.85, redraft 0; futTitles in the engine).
-   Candidates, each priced from the league's own simulations:
-   - Lineup: the change in this week's win chance (projected scores, the lineup check's curve) × what a
-     win is worth (Playoff Prep's exact sim: title and playoff odds after a win minus after a loss).
-   - Waiver claims that fill a hole or upgrade this week's lineup: the same way, on top of the lineup.
-   - Trades on both paths (the two-sided, mutual-benefit search): the equity the trade adds × the chance
-     the partner says yes.
-   - Shopping veterans (the trade block): what converting a vet into young value at 95% of his price adds
-     to future titles, minus what losing him costs this season, × the chance someone buys
-     (1 − 0.6^contenders he'd start for).
-   The call is the path whose best move adds the most; moves are ranked by expected equity, at most five,
-   and the numbers on screen are the numbers they're ranked by.
+     + expected titles over the next three seasons from the team's share of future value
+       (dynasty 2.18 seasons, keeper 0.85, redraft 0; futTitles in the engine).
+   1. The read: where the team sits on the league map (strength now × future value) and the evidence, each fact
+      ranked against the league and leaning one way or the other (playoff and title odds, record against points
+      scored, weekly strength, future value, age and how much of the value is veterans, who's hurt and for how
+      long, the remaining schedule, position ranks, timing).
+   2. Paths: every trade from the two-sided, mutual-benefit search, alone and in combinations with different
+      partners (no shared assets), each combination simulated jointly: both rosters changed for every partner,
+      one season sim, future titles with every team's future value after. Each path carries the chance it all
+      lands (product of the accept odds). Shown: the quickest (one trade, best expected gain), the biggest jump
+      (best total that still has a fair chance) and the surest (most likely of those worth at least half the best).
+      Once trading is closed (dynasty and keeper), paths are scored on future titles only: the offseason plan.
+   3. The call: the direction whose best path is worth more, with the margin, and how many of the facts agree.
+   4. The block (dynasty and keeper): veterans worth shopping, priced as converting him into young value at 95%
+      of his price minus what he's worth to this season, × the chance someone buys (1 − 0.6^contenders he'd start for).
+   5. This week: lineup and claims, priced by the change in win chance × what a win is worth (Playoff Prep's sim).
    ===================================================================== */
-const DDD = {cache: new Map(), MIN: 0.0005, MAX: 5};
+const DDD = {MIN: 0.0005, last: null};
 const dddEq = o => (o.title || 0) + 0.15*(o.po || 0);
 const dddPct = x => { const a = Math.abs(x*100); return (x < 0 ? "−" : "+") + (a < 0.1 ? "<0.1" : a < 10 ? a.toFixed(1) : Math.round(a)) + "%"; };
 const dddWp = (x, opp) => 1/(1 + Math.exp(-1.7*(x - opp)/24));   // the lineup check's win curve (res.match.win)
 const dddNames = arr => arr.map(a => a.name.replace(" (via trade)", "")).join(" + ");
 const dddUid = a => a.pos === "PICK" ? "PK:" + String(a.k || "").slice(2) : a.id;
+const dddClamp = x => Math.max(0, Math.min(1, x));
 
-// the season sim and trade search for a league (the team page's own, or Home's when it already ran)
 function dddLeague(lid){
   const st = S.sim[lid] || {}, L = st.L || (S.dir && S.dir.leagues && S.dir.leagues[lid]) || null;
   const D = st.detail || (L && L.detail && !L.detail.error ? L.detail : null);
-  return {L, D, busy: !!st.busy, phase: st.phase, err: st.error};
+  return {L, D, phase: st.phase, err: st.error};
 }
-// what one point a week, from now to the end, is worth in title equity (same seed as the trade engine's base: common random numbers)
 function dddPerPoint(L){
   if(L._dddK != null) return L._dddK;
   const base = L.base800 ||= simulate(L, null, 800, 11), up = simulate(L, {[L.me.i]: 6}, 800, 11);
   return L._dddK = Math.max(0, (dddEq(up[L.me.i]) - dddEq(base[L.me.i]))/6);
 }
-// future titles if this team's future value were y (the engine's futTitles, for one team)
 function dddFut(L, y){
   const H = futHorizon(L.lg); if(!H) return 0;
   const pw = v => Math.pow(Math.max(v, 0), FUT_K), base = L.teams.reduce((s, t) => s + pw(t.bp.young), 0) - pw(L.me.bp.young) + pw(y);
@@ -13965,171 +14051,323 @@ function dddWinValue(lid){
     if(P.knocked && P.knocked.has(P.me)) return {v: 0, src: "out"};
     const g = typeof poMyGame === "function" ? poMyGame(P) : null;
     if(!g || g.opp == null) return {v: 0, src: g && g.bye ? "bye" : "out"};
-    // later rounds as coin flips: a win keeps every one of them alive, a loss ends it
     let p2 = 1; while(p2 < P.M.P) p2 *= 2; const rounds = Math.round(Math.log2(p2));
     return {v: Math.pow(0.5, Math.max(0, rounds - g.round)), src: "playoffs", round: g.round, rounds};
   }
   return {v: 0, src: "none"};
 }
 
-// every candidate move for one team, scored and ranked
-function dddBuild(x){
-  const id = x.id, r = x.r, lg = r.league, out = {moves: [], wait: [], lid: id};
-  const {L, D, busy, phase, err} = dddLeague(id);
-  const tw = typeof tradeWin === "function" ? tradeWin(lg) : {open: true};
-  const wv = dddWinValue(id);
-  out.tw = tw; out.wv = wv; out.L = L; out.D = D;
-  if(wv == null) out.wait.push("Playing out the rest of the season");
-  if(!L || (!D && tw.open && !err)) out.wait.push(phase || "Simulating the rest of the season");
-  out.err = err;
+/* ---------- 1. the read ---------- */
+const dddOutFor = st => OUT_WEEKS[st] >= 99 ? "for the season" : OUT_WEEKS[st] >= 3 ? `about ${Math.round(OUT_WEEKS[st])} weeks` : "this week";
+function dddRead(L, x, tw){
+  const me = L.me, T = L.teams, N = T.length, lg = L.lg, dyn = futHorizon(lg) > 0, third = Math.ceil(N/3);
+  const rank = (f, t = me) => 1 + T.filter(z => z !== t && f(z) > f(t)).length;
+  const rs = (me.bp.roster && me.bp.roster.settings) || {}, games = (rs.wins || 0) + (rs.losses || 0) + (rs.ties || 0);
+  const standing = 1 + T.filter(z => z !== me && (z.wins > me.wins || (z.wins === me.wins && z.pf > me.pf))).length;
+  const pfR = rank(z => z.pf), projR = rank(z => z.proj), poR = rank(z => z.odds.po), tiR = rank(z => z.odds.title);
+  // luck: wins against what the season's points would have won (all-play by points scored)
+  const expW = games && N > 1 ? games*T.filter(z => z !== me && z.pf < me.pf).length/(N - 1) : 0, luck = me.wins - expW;
+  const ages = T.map(t => t.bp.age).sort((a, c) => a - c), medAge = ages[Math.floor(N/2)] || me.bp.age;
+  const totV = me.bp.pl.reduce((s, p) => s + (p.v || 0), 0) || 1, vetV = me.bp.pl.filter(isVet).reduce((s, p) => s + (p.v || 0), 0);
+  const top3 = new Set(me.bp.pl.slice().sort((a, c) => c.v - a.v).slice(0, 3).map(p => p.id));
+  const hurt = me.bp.pl.map(p => ({p, st: injOf(p.id)})).filter(z => z.st && OUT_WEEKS[z.st] >= 0.8).sort((a, c) => c.p.v - a.p.v);
+  const hurtV = hurt.reduce((s, z) => s + (z.p.v || 0), 0), coreOut = hurt.filter(z => top3.has(z.p.id) && OUT_WEEKS[z.st] >= 3);
+  // remaining schedule: average weekly strength of the opponents still to play (1st = easiest)
+  const left = L.weeks.filter(Boolean), sosOf = t => { let s = 0, n = 0; for(const w of left){ const pr = w.find(p => p.includes(t.i)); if(pr){ s += T[pr[0] === t.i ? pr[1] : pr[0]].mean; n++; } } return n ? s/n : null; };
+  const sos = sosOf(me), sosR = sos == null ? null : 1 + T.filter(t => t !== me && sosOf(t) != null && sosOf(t) < sos).length;
+  const pr = me.bp.posRank || {}, posL = ["QB", "RB", "WR", "TE"].filter(p => pr[p]);
+  const need = posL.slice().sort((a, c) => pr[c] - pr[a])[0], deep = posL.slice().sort((a, c) => pr[a] - pr[c])[0];
+  const firsts = (me.bp.picks || []).filter(k => k.round === 1).length;
+  const ps = (lg.settings || {}).playoff_week_start || 15, wk = S.week || 0, inPO = !L.weekNums.length && wk >= ps;
+  const F = [], add = (k, label, value, sub, lean, w, why) => F.push({k, label, value, sub, lean, w, why});
+  if(!inPO){ const po = me.odds.po;
+    add("po", "Playoff odds", pct(po), `${ord(poR)} of ${N}`, po >= 0.6 ? "now" : po <= 0.25 ? "fut" : 0, 2,
+      po >= 0.6 ? "In the field: protect it and push" : po <= 0.25 ? "Long odds to get in" : "On the bubble"); }
+  const tShot = tiR <= Math.min(3, third) && me.odds.title >= 0.08;
+  add("ti", inPO ? "Title odds, in the playoffs" : "Title odds", pct(me.odds.title), `${ord(tiR)} of ${N}`, tShot ? "now" : me.odds.title < 0.03 ? "fut" : 0, 1.5,
+    tShot ? "A real title shot" : me.odds.title < 0.03 ? "Not a title team this year" : "Outside shot");
+  if(games) add("luck", "Record vs points scored", `${rs.wins || 0}-${rs.losses || 0}${rs.ties ? "-" + rs.ties : ""}`, `${ord(standing)} in record · ${ord(pfR)} in points`,
+    luck <= -1 && !inPO ? "now" : luck >= 1.5 ? "fut" : 0, 1,
+    luck <= -1 ? `Unlucky by ${Math.abs(luck).toFixed(1)} wins: better than the record` : luck >= 1 ? `Lucky by ${luck.toFixed(1)} wins: the record flatters the team` : "Record matches the points");
+  add("now", "Weekly strength", `${Math.round(me.proj)} pts`, `${ord(projR)} of ${N} projected`, projR <= third ? "now" : projR > N - third ? "fut" : 0, 1.5,
+    projR <= third ? "A top lineup right now" : projR > N - third ? "A bottom lineup right now" : "Middle of the pack");
+  if(dyn) add("fut", "Future value", `${ord(me.bp.futRank)} of ${N}`, `${Math.round(me.bp.young).toLocaleString()} in young players and picks${firsts ? ` · ${firsts} first${firsts === 1 ? "" : "s"}` : ""}`,
+    me.bp.futRank <= third && projR > N/2 ? "fut" : me.bp.futRank > N - third && projR <= third ? "now" : 0, 1.25,
+    me.bp.futRank <= third ? "Built for later" : me.bp.futRank > N - third ? "Thin future: the window is now" : "Average future");
+  if(dyn){ const old = me.bp.age - medAge, vs = vetV/totV;
+    add("age", "Age of the roster", `${me.bp.age.toFixed(1)} yrs`, `league ${medAge.toFixed(1)} · ${Math.round(vs*100)}% of value in vets`,
+      old >= 0.8 && vs >= 0.45 ? (me.odds.po >= 0.5 ? "now" : "fut") : old <= -1 ? "fut" : 0, 1.25,
+      old >= 0.8 && vs >= 0.45 ? (me.odds.po >= 0.5 ? "Old and good: the value fades, so win now" : "Old and not winning: sell before it fades") : old <= -1 ? "Young core: time is on your side" : "Normal age mix"); }
+  add("hurt", "Injuries", hurt.length ? `${Math.round(hurtV/totV*100)}% of value out` : "Healthy", hurt.length ? hurt.slice(0, 2).map(z => `${z.p.name} (${z.st})`).join(" · ") : "No key player out",
+    coreOut.length && me.odds.po < 0.5 ? "fut" : 0, 1, coreOut.length ? `${coreOut[0].p.name} is a cornerstone and out ${dddOutFor(coreOut[0].st)}` : hurt.length ? "Depth hit, not the core" : "Nothing to work around");
+  if(sosR != null) add("sos", "Schedule left", `${ord(sosR)} easiest`, `${left.length} game${left.length === 1 ? "" : "s"} · opponents average ${Math.round(sos)} pts`,
+    sosR <= third ? "now" : sosR > N - third ? "fut" : 0, 0.5, sosR <= third ? "Soft finish" : sosR > N - third ? "Tough finish" : "Average finish");
+  add("pos", "Position ranks", posL.map(p => `${p} ${pr[p]}`).join(" · "), need && deep && need !== deep ? `Need ${need} (${ord(pr[need])}) · deep at ${deep} (${ord(pr[deep])})` : "Balanced", 0, 0,
+    need && pr[need] > N - third ? `${need} is where the points are missing` : "No glaring hole");
+  add("time", "Timing", tw.open ? (tw.left != null ? `Trades close in ${twLeft(tw.left)}` : "Trades open all season") : "Trading closed",
+    inPO ? "Playoffs under way" : L.weekNums.length ? `${L.weekNums.length} regular-season week${L.weekNums.length === 1 ? "" : "s"} left · playoffs week ${ps}` : `Playoffs week ${ps}`, 0, 0,
+    tw.open ? (tw.urg ? "Act this week" : "Time to shop around") : dyn ? "Plan the offseason" : "Lineups only");
+  const nowW = F.filter(f => f.lean === "now").reduce((s, f) => s + f.w, 0), futW = F.filter(f => f.lean === "fut").reduce((s, f) => s + f.w, 0);
+  return {F, nowW, futW, standing, projR, pfR, poR, tiR, luck, need, deep, inPO, dyn, N, ps};
+}
 
-  // 1. this week's lineup
-  const m = r.match, done = typeof isDone === "function" && isDone(id);
-  let meAfter = m ? (r.moves && r.gain > 0 && !done ? m.meOpt : m.me) : null;
-  if(m && wv && wv.v > 0 && r.moves && r.gain > 0 && !done){
+/* ---------- 2. paths: trades simulated together ---------- */
+function dddCombo(L, evs, closed){
+  const me = L.me, T = L.teams, yv = arr => arr.reduce((s, a) => s + (a.fv != null ? a.fv : a.young ? a.v : 0), 0);
+  let myIds = me.ids.slice(), myY = me.bp.young; const thIds = new Map(), thY = new Map();
+  for(const ev of evs){
+    const gIds = ev.give.filter(a => a.pos !== "PICK").map(a => a.id), rIds = ev.get.filter(a => a.pos !== "PICK").map(a => a.id), t = ev.them;
+    myIds = myIds.filter(id => !gIds.includes(id)).concat(rIds);
+    thIds.set(t, (thIds.get(t) || t.ids.slice()).filter(id => !rIds.includes(id)).concat(gIds));
+    myY += yv(ev.get) - yv(ev.give); thY.set(t, (thY.has(t) ? thY.get(t) : t.bp.young) - yv(ev.get) + yv(ev.give));
+  }
+  const dMe = lineupPts(L.lg, myIds, L.cache).pts - me.proj, adj = {[me.i]: dMe};
+  for(const [t, ids] of thIds) adj[t.i] = lineupPts(L.lg, ids, L.cache).pts - t.proj;
+  const base = L.base800 ||= simulate(L, null, 800, 11), after = simulate(L, adj, 800, 11);
+  const po1 = dddClamp(me.odds.po + after[me.i].po - base[me.i].po), t1 = dddClamp(me.odds.title + after[me.i].title - base[me.i].title);
+  const H = futHorizon(L.lg), pw = v => Math.pow(Math.max(v, 0), FUT_K), yOf = t => t === me ? myY : thY.has(t) ? thY.get(t) : t.bp.young;
+  const s0 = T.reduce((s, t) => s + pw(t.bp.young), 0) || 1, s1 = T.reduce((s, t) => s + pw(yOf(t)), 0) || 1;
+  const fut = H ? H*pw(myY)/s1 - H*pw(me.bp.young)/s0 : 0, now = closed ? 0 : (t1 - me.odds.title) + 0.15*(po1 - me.odds.po);
+  const projAfter = t => t.proj + (adj[t.i] || 0);
+  return {evs, dMe, myY, po0: me.odds.po, po1, t0: me.odds.title, t1,
+    f0: me.bp.futRank, f1: 1 + T.filter(t => t !== me && yOf(t) > myY).length,
+    r0: 1 + T.filter(t => t !== me && t.proj > me.proj).length, r1: 1 + T.filter(t => t !== me && projAfter(t) > me.proj + dMe).length,
+    eq: {now, fut, total: now + fut}, chance: evs.reduce((s, ev) => s*ev.acc, 1), steps: evs.length};
+}
+function dddPlans(L, list, closed){
+  const top = list.slice(0, 6), combos = [];
+  const disjoint = (a, b) => a.them !== b.them && !a.give.concat(a.get).some(x => b.give.concat(b.get).some(y => y.k === x.k));
+  top.forEach(a => combos.push([a]));
+  for(let i = 0; i < top.length; i++) for(let j = i + 1; j < top.length; j++) if(disjoint(top[i], top[j])) combos.push([top[i], top[j]]);
+  const C = combos.map(c => dddCombo(L, c, closed)).filter(c => c.eq.total > 0.001);
+  const pairs = C.filter(c => c.steps === 2).sort((a, c) => c.eq.total*c.chance - a.eq.total*a.chance);
+  if(pairs[0]){ const third = top.find(z => pairs[0].evs.every(e => disjoint(e, z)));
+    if(third){ const c3 = dddCombo(L, pairs[0].evs.concat(third), closed); if(c3.eq.total > pairs[0].eq.total) C.push(c3); } }
+  for(const c of C) c.exp = c.eq.total*c.chance;
+  const same = (a, b) => a && b && a.evs.length === b.evs.length && a.evs.every(e => b.evs.includes(e));
+  const quick = C.filter(c => c.steps === 1).sort((a, c) => c.exp - a.exp)[0] || null;
+  const maxTot = Math.max(0, ...C.map(c => c.eq.total));
+  const big = C.filter(c => c.chance >= 0.2 && !same(c, quick)).sort((a, c) => c.eq.total - a.eq.total)[0] || null;
+  const sure = C.filter(c => c.eq.total >= 0.5*maxTot && !same(c, quick) && !same(c, big)).sort((a, c) => c.chance - a.chance || c.eq.total - a.eq.total)[0] || null;
+  const plans = [], tr = n => `${n} trade${n === 1 ? "" : "s"}`;
+  if(quick) plans.push(Object.assign({}, quick, {name: "Quickest", note: "One trade"}));
+  if(big && (!quick || big.eq.total >= 1.15*quick.eq.total)) plans.push(Object.assign({}, big, {name: "Biggest jump", note: tr(big.steps)}));
+  if(sure && (!quick || sure.chance > quick.chance + 0.05)) plans.push(Object.assign({}, sure, {name: "Surest", note: tr(sure.steps)}));
+  return {plans, best: C.slice().sort((a, c) => c.exp - a.exp)[0] || null, n: C.length};
+}
+
+/* ---------- 4. the block ---------- */
+function dddBlock(L){
+  if(!(futHorizon(L.lg) > 0)) return [];
+  const me = L.me, k = dddPerPoint(L), out = [];
+  const buyers = L.teams.filter(t => t !== me && (BUYERS.has(t.dir) || t.odds.po >= 0.35));
+  for(const p of me.bp.pl){
+    if(!isVet(p) || (p.v || 0) < 300) continue;
+    const who = [];
+    for(const t of buyers){ const g = lineupPts(L.lg, t.ids.concat(p.id), L.cache).pts - t.proj; if(g >= 1) who.push({name: t.bp.name, g}); }
+    if(!who.length) continue;
+    const lost = me.starters.has(p.id) ? lineupPts(L.lg, me.ids.filter(z => z !== p.id), L.cache).pts - me.proj : 0;
+    const fut = dddFut(L, me.bp.young + 0.95*(p.v || 0) - futV(p)) - dddFut(L, me.bp.young);
+    const gross = fut + k*lost, chance = Math.min(0.9, 1 - Math.pow(0.6, who.length));
+    if(gross <= 0) continue;
+    const sig = typeof mktSig === "function" ? mktSig(p, L.lg) : {dir: "steady"};
+    out.push({p, who: who.sort((a, c) => c.g - a.g), lost, gross, e: gross*chance, sig, now: Math.round(((p.v || 0) - futV(p))/Math.max(p.v, 1)*100)});
+  }
+  return out.sort((a, c) => c.e - a.e).slice(0, 4);
+}
+
+/* ---------- 5. this week ---------- */
+function dddWeek(x, wv){
+  const id = x.id, r = x.r, m = r.match, out = [], done = typeof isDone === "function" && isDone(id);
+  if(!S.wv && !S.wvLoading && !S.wvError && typeof buildWaivers === "function") setTimeout(buildWaivers, 0);
+  if(!m || !wv || !(wv.v > 0)) return out;
+  let meAfter = r.moves && r.gain > 0 && !done ? m.meOpt : m.me;
+  if(r.moves && r.gain > 0 && !done){
     const p0 = dddWp(m.me, m.opp), p1 = dddWp(m.meOpt, m.opp), mv = typeof movesFor === "function" ? movesFor(r) : [];
     const first = mv.find(z => z.a) || mv[0], more = Math.max(0, mv.filter(z => z.a).length - 1);
-    const crit = r.sev === "crit";
-    out.moves.push({kind: "lineup", e: (p1 - p0)*wv.v, gross: (p1 - p0)*wv.v, crit, starts: new Set(mv.filter(z => z.a).map(z => z.a.pid || z.a.id).filter(Boolean)),
+    out.push({kind: "lineup", e: (p1 - p0)*wv.v, crit: r.sev === "crit",
       what: first && first.a ? `Start ${first.a.full}${first.b ? ` over ${first.b.full}` : ""}${more ? ` (+${more} more swap${more === 1 ? "" : "s"})` : ""}` : "Set your best lineup",
-      fact: `Win chance ${pct(p0)} → ${pct(p1)} this week`, when: (() => { const k = resDeadline(r, "startsit"); return k ? untilText(k.ts) : ""; })(),
+      fact: `Win chance ${pct(p0)} → ${pct(p1)}`, when: (() => { const k = resDeadline(r, "startsit"); return k ? untilText(k.ts) : ""; })(),
       act: `<button class="primary sm" data-slplineup="${esc(id)}">Set lineup</button>`});
   }
-  // 2. waiver claims that change this week's game
   const W = S.wv && S.wv.leagues ? S.wv.leagues.find(z => z.x && z.x.lg && z.x.lg.league_id === id) : null;
-  if(!S.wv && !S.wvLoading && !S.wvError && typeof buildWaivers === "function") setTimeout(buildWaivers, 0);
-  if(W && m && wv && wv.v > 0){
-    const drops = (W.drops || []).slice();
+  if(W){ const drops = (W.drops || []).slice();
     for(const f of (W.fills || []).slice(0, 2)){
       const p0 = dddWp(meAfter, m.opp), p1 = dddWp(meAfter + f.gain, m.opp), drop = W.open > 0 ? null : drops.shift();
-      out.moves.push({kind: "claim", e: (p1 - p0)*wv.v, gross: (p1 - p0)*wv.v, crit: f.hole,
-        what: `Claim ${f.a.f.full}${drop ? `, drop ${drop.f.full}` : ""}`,
+      out.push({kind: "claim", e: (p1 - p0)*wv.v, crit: f.hole, what: `Claim ${f.a.f.full}${drop ? `, drop ${drop.f.full}` : ""}`,
         fact: `${f.hole ? "Fills an empty spot" : `+${fmt(f.gain)} pts at ${SLOT_LABEL[f.slot] || f.slot}`} · win chance ${pct(p0)} → ${pct(p1)}`,
         when: f.bid != null && W.faab ? `Bid $${f.bid} of $${W.faab.remaining}` : "",
         act: typeof slpClaimBtn === "function" ? slpClaimBtn(id, f.a.id, drop ? drop.id : null, f.bid, !!W.faab).trim() : ""});
-      meAfter += f.gain;
-    }
-  }
-  // 3. trades on both paths, and 4. the trade block
-  if(L && L.me && tw.open && D){
-    const k = dddPerPoint(L), me = L.me;
-    const trade = (ev, mode) => ({kind: "trade", mode, ev, e: ev.eq.total*ev.acc, gross: ev.eq.total,
-      what: mode === "buy" ? `Get ${dddNames(ev.get)} from ${ev.them.bp.name} for ${dddNames(ev.give)}` : `Sell ${dddNames(ev.give)} to ${ev.them.bp.name} for ${dddNames(ev.get)}`,
-      fact: [youResult(L, ev), likely(ev.acc)].filter(Boolean).join(" · "), why: ev.whyThem || "",
-      keys: ev.give.concat(ev.get).map(a => a.k)});
-    const buys = (D.buy || []).filter(ev => ev.eq && ev.eq.total > 0).map(ev => trade(ev, "buy"));
-    const sells = (D.sell || []).filter(ev => ev.eq && ev.eq.total > 0).map(ev => trade(ev, "sell"));
-    const byE = (a, c) => c.e - a.e;
-    buys.sort(byE); sells.sort(byE);
-    // the block: veterans whose value leaks most by next season, priced for this team
-    const shop = [];
-    if(futHorizon(L.lg) > 0){
-      const buyers = L.teams.filter(t => t !== me && (BUYERS.has(t.dir) || t.odds.po >= 0.35));
-      for(const p of me.bp.pl){
-        if(!isVet(p) || (p.v || 0) < 300) continue;
-        let need = 0; const who = [];
-        for(const t of buyers){ const g = lineupPts(L.lg, t.ids.concat(p.id), L.cache).pts - t.proj; if(g >= 1){ need++; who.push({name: t.bp.name, g}); } }
-        if(!need) continue;
-        const lost = me.starters.has(p.id) ? lineupPts(L.lg, me.ids.filter(z => z !== p.id), L.cache).pts - me.proj : 0;
-        const fut = dddFut(L, me.bp.young + 0.95*(p.v || 0) - futV(p)) - dddFut(L, me.bp.young);
-        const gross = fut + k*lost, chance = Math.min(0.9, 1 - Math.pow(0.6, need));
-        if(gross <= 0) continue;
-        const sig = typeof mktSig === "function" ? mktSig(p, L.lg) : {dir: "steady"};
-        shop.push({p, need, who: who.sort((a, c) => c.g - a.g), lost, gross, e: gross*chance, sig, leak: (p.v || 0) - futV(p)});
-      }
-      shop.sort(byE);
-    }
-    const eb = buys[0] ? buys[0].e : 0, es = Math.max(sells[0] ? sells[0].e : 0, shop[0] ? shop[0].e : 0);
+      meAfter += f.gain; } }
+  return out.filter(mv => mv.e >= DDD.MIN || mv.crit).sort((a, c) => c.e - a.e);
+}
+
+/* ---------- putting it together ---------- */
+function dddBuild(x){
+  const id = x.id, lg = x.r.league, out = {lid: id, wait: []};
+  const {L, D, phase, err} = dddLeague(id);
+  const tw = typeof tradeWin === "function" ? tradeWin(lg) : {open: true};
+  const wv = dddWinValue(id);
+  Object.assign(out, {L, D, tw, wv, err});
+  if(!L || !L.me || !L.me.odds){ out.wait.push(phase || "Simulating the rest of the season"); return out; }
+  const dyn = futHorizon(L.lg) > 0, closed = !tw.open, tradable = tw.open || (dyn && !(lg.settings || {}).disable_trades);
+  out.closed = closed; out.dyn = dyn; out.tradable = tradable;
+  if(!D && tradable && !err) out.wait.push(phase || "Searching every team for trades that work for both sides");
+  if(wv == null) out.wait.push("Playing out the rest of the season");
+  out.read = dddRead(L, x, tw);
+  out.week = dddWeek(x, wv);
+  if(D && tradable){
+    const score = ev => closed ? ev.eq.fut : ev.eq.total;
+    const ok = ev => ev.eq && score(ev) > 0, val = ev => score(ev)*ev.acc;
+    const buys = (D.buy || []).filter(ok).sort((a, c) => val(c) - val(a)), sells = (D.sell || []).filter(ok).sort((a, c) => val(c) - val(a));
+    if(!L._dddP || L._dddP.D !== D || L._dddP.closed !== closed) L._dddP = {D, closed, buy: dddPlans(L, buys, closed), sell: dddPlans(L, sells, closed), block: dddBlock(L)};
+    const P = L._dddP;
+    out.block = P.block; out.nCombos = P.buy.n + P.sell.n;
+    const eb = P.buy.best ? P.buy.best.exp : 0, es = Math.max(P.sell.best ? P.sell.best.exp : 0, P.block[0] ? P.block[0].e : 0);
+    out.eb = eb; out.es = es;
     out.path = Math.max(eb, es) < 0.002 ? "hold" : es > eb ? "sell" : "buy";
-    out.eb = eb; out.es = es; out.bestBuy = buys[0] || null; out.bestSell = sells[0] || null; out.shopTop = shop[0] || null;
-    // moves on the chosen path; the other path's best only when the call is close (within 25%)
-    const pathMoves = out.path === "sell" ? sells : out.path === "buy" ? buys : [], used = new Set(), parts = {};
-    const close = Math.min(eb, es) > 0 && Math.max(eb, es) < 1.25*Math.min(eb, es);
-    const take = mv => { if(mv.keys.some(kk => used.has(kk)) || (parts[mv.ev.them.rid] || 0) >= 2) return false;
-      mv.keys.forEach(kk => used.add(kk)); parts[mv.ev.them.rid] = (parts[mv.ev.them.rid] || 0) + 1; out.moves.push(mv); return true; };
-    pathMoves.forEach(take);
-    if(close){ const alt = (out.path === "sell" ? buys : sells).find(mv => !mv.keys.some(kk => used.has(kk))); if(alt){ alt.alt = true; take(alt); } }
-    if(out.path !== "buy" && shop.length){
-      const inTrades = new Set(out.moves.filter(mv => mv.kind === "trade").flatMap(mv => mv.ev.give.map(a => a.id)));
-      const list = shop.filter(z => !inTrades.has(z.p.id)).slice(0, 3);
-      if(list.length){ const e = list.reduce((s, z) => s + z.e, 0), z0 = list[0];
-        const sigTxt = z0.sig && z0.sig.dir === "up" && z0.sig.short ? ` · price ${z0.sig.short}` : z0.sig && z0.sig.dir === "down" && z0.sig.short ? ` · price ${z0.sig.short}, wait for a bounce if you can` : "";
-        out.moves.push({kind: "shop", e, gross: list.reduce((s, z) => s + z.gross, 0), list,
-          what: `Put ${list.map(z => z.p.name).join(", ").replace(/, ([^,]*)$/, " and $1")} on the block`,
-          fact: `${z0.p.name} starts for ${z0.need} contender${z0.need === 1 ? "" : "s"} (${z0.who.slice(0, 2).map(w => w.name).join(", ")}) and ${Math.round(z0.leak/Math.max(z0.p.v, 1)*100)}% of his price is this season alone${sigTxt}`,
-          act: `<button class="ghost tint sm" data-edbuild="${esc(JSON.stringify({lid: id, rid: null, give: list.map(z => ({uid: z.p.id, id: z.p.id})), get: []}))}">Shop in trade builder</button>`});
-      }
-    }
+    out.plans = out.path === "sell" ? P.sell.plans : out.path === "buy" ? P.buy.plans : [];
+    const ob = P.buy.best, os = P.sell.best;
+    out.other = out.path === "sell" ? ob : out.path === "buy" ? os : (ob && os ? (ob.exp > os.exp ? ob : os) : ob || os);
+    out.otherDir = out.other && out.other === ob ? "buy" : "sell";
   }
-  // rank by expected equity; lineup problems that leave a starter who can't play always stay on the list
-  out.moves = out.moves.filter(mv => mv.e >= DDD.MIN || mv.crit).sort((a, c) => c.e - a.e).slice(0, DDD.MAX);
-  // a lineup change that starts a player a trade above it sends away: do the lineup first
-  const lu = out.moves.find(mv => mv.kind === "lineup" && mv.starts);
-  if(lu){ const gone = out.moves.filter(mv => mv.kind === "trade" && mv.e > lu.e && mv.ev.give.some(a => lu.starts.has(a.id)));
-    if(gone.length) lu.fact += ` · set it before trade ${out.moves.indexOf(gone[0]) + 1} goes through`; }
-  out.top = out.moves[0] || null;
+  // trading closed and still alive: the call is this week. Offseason paths are priced on future value only, which can't
+  // see next year's contention, so they're shown only to teams that aren't a title threat now.
+  if(closed && (L.me.odds.title >= 0.05 || (wv && wv.v > 0))){
+    out.callWeek = true;
+    if(L.me.odds.title >= 0.05){ out.plans = []; out.other = null; out.block = []; }
+  }
   return out;
 }
 
-// the call: which way to go, said once, with the number that decides it
-function dddCall(R, x){
-  const L = R.L, tw = R.tw, wv = R.wv;
-  if(tw.open && R.path){
-    const b = R.bestBuy, s = R.bestSell || null, sh = R.shopTop;
-    const sFact = s && R.es === s.e ? `Best sale: ${youResult(L, s.ev) || dddPct(s.gross) + " title equity"}` : sh ? `Shopping ${sh.p.name} adds ${dddPct(sh.e)} title equity` : "";
-    const bFact = b ? `Best buy: ${youResult(L, b.ev) || dddPct(b.gross) + " title equity"}` : "No buy raises your odds";
-    if(R.path === "hold") return {word: "Hold", line: `No trade adds more than 0.2% title equity. ${wv && wv.v > 0 ? "Win the week." : "Keep your value."}`, facts: [bFact, sFact].filter(Boolean)};
-    const hi = R.path === "sell" ? R.es : R.eb, lo = R.path === "sell" ? R.eb : R.es;
-    const ratio = lo > 0 ? hi/lo : null;
-    const line = R.path === "sell"
-      ? (ratio == null ? "No buy raises your title odds. Selling does." : ratio < 1.25 ? `Selling edges out buying (${ratio.toFixed(1)}×). Close, but the numbers say sell.` : `Selling is worth ${ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)}× your best buy.`)
-      : (ratio == null ? "Selling only costs you. Buying adds." : ratio < 1.25 ? `Buying edges out selling (${ratio.toFixed(1)}×). Close, but the numbers say buy.` : `Your best buy is worth ${ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)}× your best sale.`);
-    const word = R.path === "sell" ? (futHorizon(L.lg) > 0 && L.me.odds.po < 0.2 ? "Rebuild" : "Sell") : (L.me.odds.po >= 0.6 ? "Buy to win it" : "Buy");
-    return {word, line, facts: R.path === "sell" ? [sFact, b ? bFact : ""].filter(Boolean) : [bFact, sFact].filter(Boolean)};
+// the call: which way, by how much, and how many of the facts agree
+function dddCall(R){
+  const me = R.L.me, rd = R.read;
+  if(R.path && !R.callWeek){
+    const hi = R.path === "sell" ? R.es : R.eb, lo = R.path === "sell" ? R.eb : R.es, ratio = lo > 0 ? hi/lo : null;
+    const agreeW = R.path === "sell" ? rd.futW : R.path === "buy" ? rd.nowW : 0, otherW = R.path === "sell" ? rd.nowW : R.path === "buy" ? rd.futW : 0;
+    const word = R.path === "hold" ? (R.closed ? "Hold your core" : "Hold")
+      : R.path === "sell" ? (R.closed ? "Sell this offseason" : rd.dyn && me.odds.po < 0.2 ? "Rebuild" : "Sell")
+      : R.closed ? "Buy this offseason" : me.odds.po >= 0.6 ? "Buy to win it" : "Buy";
+    const rx = ratio == null ? null : ratio >= 10 ? Math.round(ratio) + "×" : ratio.toFixed(1) + "×";
+    const line = R.path === "hold" ? `No trade path adds more than 0.2% title equity${R.closed ? " for next season" : ""}. Standing pat is the right move.`
+      : R.path === "sell" ? (rx ? `Selling is worth ${rx} what buying is.` : "No buy raises your title equity. Selling does.")
+      : rx ? `Buying is worth ${rx} what selling is.` : "Selling only costs you. Buying adds.";
+    const strength = R.path === "hold" ? "Clear call" : ratio != null && ratio < 1.3 ? "Close call" : agreeW >= otherW ? "Clear call" : "Numbers over feel";
+    const sub = strength === "Numbers over feel" ? "Some facts point the other way, but the trades actually available make this the better path."
+      : strength === "Close call" ? "Both directions are close. This one is ahead on the numbers." : "";
+    return {word, line, strength, sub};
   }
-  // trades closed (or not loaded): what's left is this week
+  const wv = R.wv;
   if(wv && wv.v > 0){
     let won;
     if(wv.src === "season"){
-      // say the swing that's biggest: playoff odds, then a first-round bye, then the title
       const sw = [["playoff", wv.poW, wv.poL], ["bye", wv.byW, wv.byL], ["title", wv.tiW, wv.tiL]].filter(z => z[1] != null).sort((a, c) => Math.abs(c[1] - c[2]) - Math.abs(a[1] - a[2]))[0];
-      won = sw && Math.abs(sw[1] - sw[2]) >= 0.01 ? `A win puts your ${sw[0]} odds at ${pct(sw[1])}, a loss at ${pct(sw[2])}` : "This week's result barely moves your odds, so take the free points";
-    }else won = `Win and you're still alive: ${wv.rounds - wv.round} more round${wv.rounds - wv.round === 1 ? "" : "s"} to the title`;
-    return {word: "Win this week", line: won + ".", facts: [tw.open ? "" : tw.why || "Trading is closed."].filter(Boolean)};
+      won = sw && Math.abs(sw[1] - sw[2]) >= 0.01 ? `A win puts your ${sw[0]} odds at ${pct(sw[1])}, a loss at ${pct(sw[2])}.` : "This week's result barely moves your odds. Take the free points.";
+    }else won = `Win and you're still alive: ${wv.rounds - wv.round} more round${wv.rounds - wv.round === 1 ? "" : "s"} to the title.`;
+    return {word: "Win this week", line: won, strength: "", sub: R.tw.why || ""};
   }
-  if(wv && wv.src === "bye") return {word: "Bye week", line: "You're through to the next round. Set next week's lineup once it's out.", facts: []};
-  if(futHorizon(lg0(x)) > 0) return {word: "Next season", line: "Nothing this season changes your title equity now. Your sell list and draft slot are on Rebuild.", facts: [tw.why || ""].filter(Boolean)};
-  return {word: "Season's done", line: "Nothing left here moves your title odds.", facts: []};
+  if(wv && wv.src === "bye") return {word: "Bye week", line: "You're through to the next round.", strength: "", sub: ""};
+  if(R.callWeek && me.odds.title >= 0.05) return {word: "Ride it out", line: `Trading is closed and you're a title team (${pct(me.odds.title)} title odds, ${ord(rd.tiR)} in the league). Your lineup is the only lever left.`, strength: "", sub: ""};
+  return {word: "Season's done", line: "Nothing left here moves your title odds.", strength: "", sub: R.tw.why || ""};
 }
-const lg0 = x => x.r.league;
+
+/* ---------- drawing ---------- */
+// the league map: strength now across, future value up (redraft: playoff odds up); you, everyone else, and where each path lands
+function dddMap(R){
+  const L = R.L, me = L.me, T = L.teams, dyn = R.dyn;
+  const yOf = t => dyn ? t.bp.young : t.odds.po;
+  const pts = T.map(t => ({t, x: t.proj, y: yOf(t)}));
+  const ends = (R.plans || []).map((c, i) => ({i, x: me.proj + c.dMe, y: dyn ? c.myY : c.po1}));
+  const xs = pts.map(p => p.x).concat(ends.map(e => e.x)), ys = pts.map(p => p.y).concat(ends.map(e => e.y));
+  const W = 340, H = 236, pad = {l: 24, r: 14, t: 14, b: 26};
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const dx = (x1 - x0) || 1, dy = (y1 - y0) || 1;
+  const X = v => pad.l + (v - x0 + dx*0.06)/(dx*1.12)*(W - pad.l - pad.r), Y = v => H - pad.b - (v - y0 + dy*0.08)/(dy*1.16)*(H - pad.t - pad.b);
+  const med = arr => { const s = arr.slice().sort((a, c) => a - c); return s[Math.floor(s.length/2)]; };
+  const mx = X(med(T.map(t => t.proj))), my = Y(med(T.map(yOf))), f1 = v => v.toFixed(1);
+  let s = `<svg class="dddmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="League map: strength now across, ${dyn ? "future value" : "playoff odds"} up">`;
+  s += `<line x1="${f1(mx)}" y1="${pad.t}" x2="${f1(mx)}" y2="${H - pad.b}" class="dddax"/><line x1="${pad.l}" y1="${f1(my)}" x2="${W - pad.r}" y2="${f1(my)}" class="dddax"/>`;
+  if(dyn){ s += `<text x="${pad.l + 4}" y="${pad.t + 10}" class="dddq">Building</text><text x="${W - pad.r - 4}" y="${pad.t + 10}" class="dddq" text-anchor="end">Powerhouse</text>`;
+    s += `<text x="${pad.l + 4}" y="${H - pad.b - 6}" class="dddq">Stuck</text><text x="${W - pad.r - 4}" y="${H - pad.b - 6}" class="dddq" text-anchor="end">Win now</text>`; }
+  s += `<text x="${W - pad.r}" y="${H - 8}" class="dddal" text-anchor="end">Strength now →</text><text x="12" y="${pad.t}" class="dddal" transform="rotate(-90 12 ${pad.t})" text-anchor="end">${dyn ? "Future value →" : "Playoff odds →"}</text>`;
+  for(const p of pts) if(p.t !== me) s += `<circle cx="${f1(X(p.x))}" cy="${f1(Y(p.y))}" r="4.5" class="dddot"><title>${esc(p.t.bp.name)}: ${Math.round(p.t.proj)} pts a week, ${dyn ? `future ${ord(p.t.bp.futRank)}` : `playoffs ${pct(p.t.odds.po)}`}</title></circle>`;
+  const mX = X(me.proj), mY = Y(yOf(me));
+  for(const e of ends){ const ex = X(e.x), ey = Y(e.y);
+    s += `<line x1="${f1(mX)}" y1="${f1(mY)}" x2="${f1(ex)}" y2="${f1(ey)}" class="dddarrow"/><circle cx="${f1(ex)}" cy="${f1(ey)}" r="9" class="dddend"/><text x="${f1(ex)}" y="${f1(ey + 3.5)}" class="dddendn" text-anchor="middle">${e.i + 1}</text>`; }
+  s += `<circle cx="${f1(mX)}" cy="${f1(mY)}" r="8" class="dddme"/><text x="${f1(mX + (mX > W - 60 ? -12 : 12))}" y="${f1(mY + 4)}" class="dddmel" text-anchor="${mX > W - 60 ? "end" : "start"}">You</text>`;
+  return s + `</svg>`;
+}
+const DDD_LEAN = {now: "contend", fut: "sell"};
+function dddPlanHTML(R, c, i, x){
+  const dyn = R.dyn, closed = R.closed, res = [];
+  if(!closed && !R.read.inPO && Math.abs(c.po1 - c.po0) >= 0.01) res.push(["Playoffs", pct(c.po0), pct(c.po1)]);
+  if(!closed && Math.abs(c.t1 - c.t0) >= 0.005) res.push(["Title", pct(c.t0), pct(c.t1)]);
+  if(dyn && c.f1 !== c.f0) res.push(["Future", ord(c.f0), ord(c.f1)]);
+  if(c.r1 !== c.r0) res.push(["Weekly", ord(c.r0), ord(c.r1)]);
+  const maxE = Math.max(...R.plans.map(z => z.exp), 1e-9);
+  const steps = c.evs.map((ev, k) => {
+    const build = esc(JSON.stringify({lid: x.id, rid: ev.them.rid, give: ev.give.map(a => ({uid: dddUid(a), id: a.id})), get: ev.get.map(a => ({uid: dddUid(a), id: a.id}))}));
+    const pf = ev.pf || {}, act = pf.n ? `${pf.n} trade${pf.n === 1 ? "" : "s"} this season${pf.days != null && pf.days < 21 ? ", active lately" : ""}` : "";
+    const th0 = typeof themResult === "function" ? themResult(ev) : "", th = closed && /title|playoffs/.test(th0) ? "" : th0;
+    return `<li class="dddstep"><span class="dddsn">${k + 1}</span><div class="dddsb">
+      <div class="dddsh"><b>${esc(ev.them.bp.name)}</b><span class="dddsw">${esc(likely(ev.acc))} · ${pct(ev.acc)}</span></div>
+      <div class="dddswap"><span><em>Send</em>${esc(dddNames(ev.give))}</span><span><em>Get</em>${esc(dddNames(ev.get))}</span></div>
+      <small>${esc([ev.whyThem, th ? `For them: ${th}` : "", act].filter(Boolean).join(" · "))}</small>
+      <div class="dddact"><button class="${i === 0 && k === 0 ? "primary" : "ghost tint"} sm" data-edbuild="${build}">Open in trade builder</button><button class="ghost sm" data-copy="${esc(pitchText(ev, ev.mode))}">Copy message</button></div>
+    </div></li>`; }).join("");
+  return `<article class="dddplan${i === 0 ? " dddlead" : ""}">
+    <header><span class="dddpn">${i + 1}</span><div class="dddph"><b>${esc(c.name)}</b><small>${esc(c.note)} · ${c.steps === 1 ? "chance it lands" : "chance it all lands"} ${pct(c.chance)}</small></div>
+      <div class="dddimp" title="Title equity this path adds × the chance it all lands"><b>${dddPct(c.exp)}</b><i style="--w:${Math.max(6, Math.round(c.exp/maxE*100))}%"></i></div></header>
+    ${res.length ? `<div class="dddres">${res.map(r => `<span><em>${r[0]}</em>${r[1]} <i>→</i> <b>${r[2]}</b></span>`).join("")}</div>` : ""}
+    <ol class="dddsteps">${steps}</ol></article>`;
+}
 
 function dddHTML(x){
-  const R = dddBuild(x), call = dddCall(R, x); DDD.last = R;
-  const max = Math.max(...R.moves.map(mv => mv.e), 1e-9);
-  const wk = S.week ? `Week ${S.week}` : "", tw = R.tw;
-  const when = [wk, tw.open && tw.left != null && tw.urg ? `trades close in ${twLeft(tw.left)}` : ""].filter(Boolean).join(" · ");
-  const waiting = R.wait.length && !R.err;
+  const R = dddBuild(x); DDD.last = R;
+  const tw = R.tw, wk = S.week ? `Week ${S.week}` : "";
   let h = `<section class="ddd glass rise" id="ddd" aria-label="FFU DDD: data-driven decisions">
-    <div class="dddtop"><span class="dddtag">FFU DDD</span><span class="dddwhen">${esc(when)}</span></div>`;
-  if(waiting && !R.moves.length) return h + `<div class="dddcall"><b>Scoring every move…</b><span>${esc(R.wait[0])}</span></div><div class="skel" aria-hidden="true"><i style="height:64px"></i><i style="height:64px"></i></div></section>`;
-  h += `<div class="dddcall"><b>${esc(call.word)}</b><span>${esc(call.line)}</span></div>`;
-  if(call.facts.length) h += `<div class="dddfacts">${call.facts.map(f => `<span>${esc(f)}</span>`).join("")}</div>`;
-  if(R.moves.length){
-    h += `<ol class="dddmoves">${R.moves.map((mv, i) => {
-      const tag = i === 0 && mv.kind === "trade" ? "Decisive trade" : i === 0 ? "Do this first" : mv.alt ? "Other path" : "";
-      let act = mv.act || "";
-      if(mv.kind === "trade"){ const ev = mv.ev, build = esc(JSON.stringify({lid: x.id, rid: ev.them.rid, give: ev.give.map(a => ({uid: dddUid(a), id: a.id})), get: ev.get.map(a => ({uid: dddUid(a), id: a.id}))}));
-        act = `<button class="${i === 0 ? "primary" : "ghost tint"} sm" data-edbuild="${build}">Open in trade builder</button><button class="ghost sm" data-copy="${esc(pitchText(ev, mv.mode))}">Copy message</button>`; }
-      const why = mv.kind === "trade" && mv.why ? mv.why : "";
-      const tw2 = mv.kind === "trade" && tw.urg ? `Trades close in ${twLeft(tw.left)}` : mv.when || "";
-      return `<li class="dddmv${i === 0 ? " dddlead" : ""}"><span class="dddn">${i + 1}</span>
-        <div class="dddt">${tag ? `<em class="dddchip">${esc(tag)}</em>` : ""}<b>${esc(mv.what)}</b>${why ? `<small>${esc(why)}</small>` : ""}<small class="dddfact">${esc(mv.fact)}</small>${tw2 ? `<small class="dddclock">${esc(tw2)}</small>` : ""}</div>
-        <div class="dddimp" title="Expected title equity: what this move adds × the chance it happens"><b>${dddPct(mv.e)}</b><i style="--w:${Math.max(4, Math.round(mv.e/max*100))}%"></i></div>
-        ${act ? `<div class="dddact">${act}</div>` : ""}</li>`; }).join("")}</ol>`;
-  }else if(!waiting && !/^(Bye week|Season's done|Next season)$/.test(call.word)) h += `<p class="dddnone">No move adds more than 0.05% title equity right now. Holding is the call.</p>`;
+    <div class="dddtop"><span class="dddtag">FFU DDD · Deep dive</span><span class="dddwhen">${esc([wk, tw.open ? (tw.left != null && tw.urg ? `trades close in ${twLeft(tw.left)}` : "trades open") : "trading closed"].filter(Boolean).join(" · "))}</span></div>`;
+  if(!R.read) return h + `<div class="dddverdict"><b class="dddword">Reading your league…</b><p class="dddline">${esc(R.wait[0] || "")}</p></div><div class="skel" aria-hidden="true"><i style="height:180px"></i><i style="height:90px"></i></div></section>`;
+  const call = dddCall(R), rd = R.read, waiting = R.wait.length && !R.err;
+  const tot = rd.nowW + rd.futW, nN = rd.F.filter(f => f.lean === "now").length, nF = rd.F.filter(f => f.lean === "fut").length;
+  h += `<div class="dddhero"><div class="dddverdict">
+      ${call.strength ? `<em class="dddchip">${esc(call.strength)}</em>` : ""}
+      <b class="dddword">${esc(call.word)}</b><p class="dddline">${esc(call.line)}</p>${call.sub ? `<p class="dddsub">${esc(call.sub)}</p>` : ""}
+      ${(() => { const dir = R.callWeek ? null : R.path === "sell" ? "fut" : R.path === "buy" ? "now" : null, key = dir ? rd.F.filter(f => f.lean === dir).sort((a, c) => c.w - a.w).slice(0, 3) : [];
+        return key.length ? `<p class="dddkey"><em>Driven by</em>${key.map(f => `<span>${esc(f.label)} <b>${esc(f.value)}</b></span>`).join("")}</p>` : ""; })()}
+      ${tot > 0 ? `<div class="dddlean"><div class="dddbar" role="img" aria-label="${nN} facts lean contend, ${nF} lean sell"><i class="n" style="width:${Math.round(rd.nowW/tot*100)}%"></i><i class="f" style="width:${Math.round(rd.futW/tot*100)}%"></i></div>
+        <small><span class="n">${nN} fact${nN === 1 ? "" : "s"} lean contend</span><span class="f">${nF} lean sell</span></small></div>` : ""}
+    </div><figure class="dddmapwrap">${dddMap(R)}<figcaption>${R.plans && R.plans.length ? "Where each path takes you" : "Where you sit in the league"}</figcaption></figure></div>`;
+  h += `<div class="dddsec"><h3>What the data says</h3><div class="dddtiles">${rd.F.map(f => `<div class="dddtile${f.lean ? " l-" + f.lean : ""}">
+      <small>${esc(f.label)}</small><b>${esc(f.value)}</b><span>${esc(f.sub)}</span><p>${esc(f.why)}${f.lean ? ` <em>→ ${DDD_LEAN[f.lean]}</em>` : ""}</p></div>`).join("")}</div></div>`;
+  if(R.plans && R.plans.length){
+    const goal = R.path === "sell" ? "sell" : "buy";
+    h += `<div class="dddsec"><h3>${R.closed ? "Offseason plan: paths" : "Paths"} to ${esc(goal)}, easiest first</h3>${R.closed ? `<p class="dddnote">${esc(tw.why || "Trading is closed.")} These are priced on future titles only, ready for when trading reopens.</p>` : ""}
+      <div class="dddplans">${R.plans.map((c, i) => dddPlanHTML(R, c, i, x)).join("")}</div>`;
+    if(R.other && R.other.exp > 0){ const o = R.other, best = Math.max(...R.plans.map(z => z.exp)), ratio = best/o.exp;
+      h += `<p class="dddother"><b>The other way:</b> the best ${R.otherDir === "buy" ? "buy" : "sale"} (${esc(o.evs.map(ev => `${dddNames(ev.give)} to ${ev.them.bp.name}`).join("; "))}) adds ${dddPct(o.exp)}${ratio >= 1.05 ? `, ${ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)}× less than path 1` : ""}.</p>`; }
+    h += `</div>`;
+  }else if(R.path === "hold"){
+    h += `<div class="dddsec"><h3>Paths</h3><p class="dddnote">${R.other && R.other.exp > 0 ? `The best trade available adds only ${dddPct(R.other.exp)} title equity. Not worth giving anything up for.` : "No trade found helps both sides enough to send."}</p></div>`;
+  }else if(R.path && !R.plans.length && R.block && R.block.length){
+    h += `<div class="dddsec"><h3>Paths to sell</h3><p class="dddnote">No ready-made trade yet. The fastest way in is to shop the players below to the teams that would start them.</p></div>`;
+  }
+  if(R.block && R.block.length && R.path !== "buy"){
+    h += `<div class="dddsec"><h3>Your trade block</h3><div class="dddtable" role="table">
+      <div class="dddrow dddhead" role="row"><span role="columnheader">Player</span><span role="columnheader">Value that's this season</span><span role="columnheader">Contenders who'd start him</span><span role="columnheader">Adds</span></div>
+      ${R.block.map(z => `<div class="dddrow" role="row"><span role="cell"><b>${esc(z.p.name)}</b><small>${esc(z.p.pos)} · ${z.p.age ? Math.round(z.p.age) : "?"} yrs${z.sig && z.sig.short ? ` · ${esc(z.sig.short)}` : ""}</small></span>
+        <span role="cell">${z.now}%</span><span role="cell">${z.who.length}<small>${esc(z.who.slice(0, 2).map(w => w.name).join(", "))}</small></span><span role="cell" class="dddadd">${dddPct(z.e)}</span></div>`).join("")}
+    </div><div class="dddact"><button class="ghost tint sm" data-edbuild="${esc(JSON.stringify({lid: x.id, rid: null, give: R.block.slice(0, 3).map(z => ({uid: z.p.id, id: z.p.id})), get: []}))}">Shop them in the trade builder</button></div></div>`;
+  }
+  if(R.week && R.week.length){
+    h += `<div class="dddsec"><h3>This week</h3><ol class="dddmoves">${R.week.map((mv, i) => `<li class="dddmv"><span class="dddn">${i + 1}</span>
+      <div class="dddt"><b>${esc(mv.what)}</b><small class="dddfact">${esc(mv.fact)}</small>${mv.when ? `<small class="dddclock">${esc(mv.when)}</small>` : ""}</div>
+      <div class="dddimp" title="Title equity: win chance gained × what a win is worth"><b>${dddPct(mv.e)}</b></div>${mv.act ? `<div class="dddact">${mv.act}</div>` : ""}</li>`).join("")}</ol></div>`;
+  }
   if(waiting) h += `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>${esc(R.wait[0])}…</div>`;
-  if(R.err) h += `<p class="dddnone">${esc(R.err)}</p>`;
-  h += `<details class="dddhow"><summary>How DDD decides</summary><p>Every move is scored in one number: title equity, your chance to win the title this season plus 15% of your playoff odds${futHorizon(R.L ? R.L.lg : x.r.league) > 0 ? ", plus expected titles over the next three seasons from your share of the league's future value" : ""}. Lineup changes and claims are priced by how much they raise this week's win chance times what a win is worth in the season simulation. Trades are priced by the simulated season with both rosters changed, times the chance the other manager says yes; nobody is offered a trade that hurts their own plan. The list is sorted by that number.</p></details>`;
+  if(R.err) h += `<p class="dddnote">${esc(R.err)}</p>`;
+  h += `<details class="dddhow"><summary>How DDD decides</summary><p>Everything is scored in one number, title equity: your chance to win the title this season, plus 15% of your playoff odds${R.dyn ? ", plus expected titles over the next three seasons from your share of the league's future value" : ""}. Paths come from a search of every team that keeps only deals that help both sides by their own plans. Each path's trades are simulated together (every roster involved changed, the rest of the season replayed) and scored by what they add × the chance they all get accepted${R.nCombos ? ` (${R.nCombos} combinations checked for this team)` : ""}. The call goes to the direction whose best path is worth more. The facts are ranked against your league, and the bar shows which way they lean.</p></details>`;
   return h + `</section>`;
 }
 

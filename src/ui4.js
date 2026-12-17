@@ -310,7 +310,7 @@ function viewTeam(){
   const agree = !t ? null : x.dir === "none" ? null : simDir === x.dir;
   const certainty = !t ? "Reading the season…" : agree === false ? "Data points the other way" : confidence(t) === "Clear call" ? "Clear call" : confidence(t) === "Lean" ? "Lean" : "Close call";
   // the "Data says" chip agrees with DDD's call once it has one
-  const ddp = typeof dddBuild === "function" && DDD.last && DDD.last.lid === id ? DDD.last.path : null;
+  const ddp = typeof dddBuild === "function" && DDD.last && DDD.last.lid === id && !DDD.last.callWeek ? DDD.last.path : null;
   const sug = ddp === "sell" ? "rebuild" : ddp === "buy" ? "contend" : simDir || x.sug;
   h += `<section class="decide glass rise"><div class="lab">Your direction</div><div class="dline"><b class="dn-${x.dir}">${DIR3[x.dir]}</b><span class="cert ${agree===false?"bad":certainty==="Clear call"?"good":""}">${esc(certainty)}</span></div>
     <div class="dirsel" role="radiogroup" aria-label="Team direction">${["contend","none","rebuild"].map(k=>`<button class="${k}" role="radio" data-setdir="${k}" aria-checked="${x.dir===k}">${DIR3[k]}${sug===k?"<small>Data says</small>":""}</button>`).join("")}</div>
