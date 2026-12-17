@@ -2,6 +2,7 @@
 //
 // Turns the FFU trade database (trades-db.json from the crawl + market.json from the users' own leagues) into small
 // files the trade database page can read fast:
+//   tradedb/values.json      every player's and pick's consensus value from the FFU Index, per format (Values + Trade check)
 //   tradedb/meta.json        counts, most traded (7 days vs the 7 before), Index risers/fallers, a name for every asset
 //   tradedb/s/NN.json.gz     64 shards. Each asset (player id, or "K2027-1" for a pick) lives in one shard (FNV-1a of
 //                            the key, mod 64) with its newest trades (90 days, up to 400) and, for players, a summary
@@ -176,6 +177,24 @@ function main() {
     recent: rows.slice(0, 120).map(x => x.r),   // the page's opening list before anyone searches
     method: "Completed two-team trades from the FFU trade database (Sleeper), last 90 days. Excluded and opted-out accounts and trades with a gap over 75% at trade-day FFU Index values are left out. Values: power sums (P 1.45) of FFU Index values on the trade's day and today; none for redraft trades." };
   fs.writeFileSync(path.join(outDir, "meta.json"), JSON.stringify(meta));
+
+  // ---- values.json: the market's consensus value of every player and pick, from the FFU Index (fitted only on these
+  // trades), for the page's Values chart and Trade check. Per format: [key, value, 30-day trend, trades backing it,
+  // trades in 30 days (dynasty/keeper, this format), 10-point 90-day sparkline]. Format offsets let the page adjust
+  // for TE premium, league size and 6-point passing TDs the way the Index itself does.
+  if (idx) {
+    const n30 = { sf: new Map(), oneqb: new Map() };
+    for (const x of rows) { if (!x.type || x.ts < W30) continue; const m = n30[x.sh]; for (const a of new Set(x.A.concat(x.B).filter(a => a[0] !== "F").map(baseKey))) m.set(a, (m.get(a) || 0) + 1); }
+    const vals = { built: NOW, idxBuilt: idx.built, offsets: idx.formatOffsets || null, scale: "top 24 Superflex assets average 9,000",
+      method: "FFU Index: fitted nightly only on real trades in this database (power mean P 1.45, 30-day half-life). Values for TE premium, league size and 6-pt passing TDs apply the Index's own format offsets." };
+    for (const sh of ["sf", "oneqb"]) {
+      vals[sh] = Object.entries(idx[sh] || {}).map(([k, r]) => { const key = /^\d{4}-\d$/.test(k) ? "K" + k : k;
+        return [key, r[0], r[2], r[1], n30[sh].get(key) || 0, sparkDays.map(ts => { const v = valOn(sh, k, ts); return v > 0 ? Math.round(v) : 0; })]; })
+        .filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+    }
+    fs.writeFileSync(path.join(outDir, "values.json"), JSON.stringify(vals));
+    console.log(`tradedb: values.json ${vals.sf.length} Superflex / ${vals.oneqb.length} 1QB assets`);
+  }
   const sz = fs.readdirSync(sDir).reduce((s, f) => s + fs.statSync(path.join(sDir, f)).size, 0);
   console.log(`tradedb: ${rows.length} trades (${counts.d30} dynasty/keeper + ${counts.r30} redraft in 30 days, ${counts.d24} in 24 hours); ${byAsset.size} assets in ${SHARDS} shards (${(sz / 1e6).toFixed(1)} MB gz); ${Object.keys(used).length} names${NAMES_FRESH ? " (refreshed from Sleeper)" : ""}`);
 }

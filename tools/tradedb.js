@@ -30,6 +30,7 @@ fs.writeFileSync(path.join(DIR, "trades-db.json"), JSON.stringify({ season: 2026
 const base = id => 9000 - ids.indexOf(id) * 300, idx = { sf: {}, oneqb: {} };
 for (const id of ids) { const qb = NAMES[ids.indexOf(id)][1] === "QB"; idx.sf[id] = [Math.round(base(id) * (qb ? 1.15 : 1)), 40, ((ids.indexOf(id) % 7) - 3) / 25]; idx.oneqb[id] = [Math.round(base(id) * (qb ? .6 : .95)), 30, ((ids.indexOf(id) % 5) - 2) / 30]; }
 idx.sf["2027-1"] = [3600, 99, 0]; idx.oneqb["2027-1"] = [3300, 99, 0]; idx.sf["2027-2"] = [1500, 60, 0]; idx.oneqb["2027-2"] = [1300, 60, 0];
+idx.built = NOW; idx.formatOffsets = { sf: { QB: 1.27, RB: 1, WR: 1, TE: 1, PK: 1 }, tep: { QB: 1, RB: 1, WR: 1, TE: 1.11, PK: 1 }, teams: { QB: 1, RB: 1, WR: 1, TE: 1, PK: 0.98 }, pass6: { QB: 1.02, RB: 1, WR: 1, TE: 1, PK: 1 } };
 fs.writeFileSync(path.join(DIR, "ffu-index.json"), JSON.stringify(idx));
 for (let k = 0; k <= 92; k += 2) { const s = { sf: {}, oneqb: {} }, d = new Date(NOW - k * D).toISOString().slice(0, 10);
   for (const sh of ["sf", "oneqb"]) for (const [key, r] of Object.entries(idx[sh])) s[sh][key] = Math.round(r[0] * (1 - r[2] * k / 30)); fs.writeFileSync(path.join(DIR, "index-history", d + ".json"), JSON.stringify(s)); }
@@ -37,8 +38,10 @@ fs.writeFileSync(path.join(DIR, "dp.json"), JSON.stringify({ players: Object.fro
 console.log(execFileSync("node", [path.join(__dirname, "../backend/tradedb.mjs"), DIR]).toString().trim());
 // team names in meta (dp has no team): add them so the search list shows teams
 const meta = JSON.parse(fs.readFileSync(path.join(DIR, "tradedb/meta.json"), "utf8")); ids.forEach((id, i) => { if (meta.names[id]) meta.names[id][2] = NAMES[i][2]; });
+const values = JSON.parse(fs.readFileSync(path.join(DIR, "tradedb/values.json"), "utf8"));
 const shard = a => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(DIR, "tradedb/s", String(shardOf(a)).padStart(2, "0") + ".json.gz"))).toString());
 function api(url) {
+  if (new URL(url).searchParams.get("f") === "values") return values;
   const a = new URL(url).searchParams.get("a"); if (!a) return meta;
   const s = shard(a), e = s.a[a]; return { built: s.built, a, s: e ? e.s : null, t: e ? e.t.map(i => s.t[i]) : [] };
 }
@@ -86,6 +89,24 @@ async function run(browser, W, H, tag) {
   await page.goto("http://localhost:8765/trade-database.html?p=4002"); await page.waitForSelector(".mc .nm");
   console.log(tag, "url load:", await page.evaluate(() => document.querySelector(".mc .nm").textContent));
   const bo = await page.evaluate(() => (document.querySelector(".trade .bo") || {}).href || "none"); console.log(tag, "build offer:", decodeURIComponent(bo).slice(0, 120));
+  // Values tab
+  await page.click('[data-go-tab="values"]'); await page.waitForSelector(".vt tbody tr");
+  const v1 = await page.evaluate(() => ({ rows: document.querySelectorAll(".vt tbody tr").length, top: document.querySelector(".vt tbody tr .pl b").textContent, val: document.querySelector(".vt tbody tr .val").textContent, url: location.search }));
+  await page.click('[data-vf="tep"][data-v="1.5"]'); await page.click('[data-vpos="TE"]');
+  const v2 = await page.evaluate(() => [...document.querySelectorAll(".vt tbody tr")].slice(0, 2).map(r => r.querySelector(".pl b").textContent + " " + r.querySelector(".val").textContent).join(" / "));
+  console.log(tag, "values:", JSON.stringify(v1), "| TE, TE+++:", v2);
+  await page.screenshot({ path: `${OUT}/${tag}-5-values.png`, fullPage: false });
+  await page.click('[data-vpos="all"]'); await page.click('[data-vf="tep"][data-v="0"]');
+  await page.click(".vt tbody tr:nth-child(3) .addb"); await page.click(".vt tbody tr:nth-child(5) .addb");
+  // Trade check tab
+  await page.click('[data-go-tab="check"]'); await page.fill("#qA", "puka"); await page.waitForSelector("#dropA li"); await page.keyboard.press("Enter");
+  await page.waitForSelector(".verdict .big"); await page.waitForTimeout(600);
+  const c1 = await page.evaluate(() => ({ verdict: document.querySelector(".verdict .big").textContent, give: document.getElementById("totA").textContent, get: document.getElementById("totB").textContent, sugg: document.querySelectorAll(".sugg button").length, comps: document.querySelectorAll("#cComps .trade").length, url: location.search }));
+  console.log(tag, "check:", JSON.stringify(c1));
+  await page.screenshot({ path: `${OUT}/${tag}-6-check.png`, fullPage: W < 600 });
+  if (c1.sugg) { await page.click(".sugg button"); await page.waitForTimeout(300); console.log(tag, "after a suggestion:", await page.evaluate(() => document.querySelector(".verdict .big").textContent)); }
+  await page.goto("http://localhost:8765/trade-database.html" + c1.url); await page.waitForSelector(".verdict .big");
+  console.log(tag, "shared link reopens:", await page.evaluate(() => document.querySelectorAll(".tci").length + " items, " + document.querySelector(".verdict .big").textContent));
   if (errs.length) { console.log(tag, "ERRORS:\n" + errs.join("\n")); process.exitCode = 1; } else console.log(tag, "no errors");
   await ctx.close();
 }
