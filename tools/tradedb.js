@@ -66,8 +66,13 @@ async function run(browser, W, H, tag) {
   await page.waitForSelector(".trade .as b", { timeout: 15000 });
   await page.screenshot({ path: `${OUT}/${tag}-1-open.png`, fullPage: W < 600 });
   await page.waitForTimeout(500); await page.evaluate(() => document.querySelector(".list .trade").scrollIntoView()); await page.screenshot({ path: `${OUT}/${tag}-1b-trades.png` });
+  await page.click(".list .trade .bdb"); await page.waitForSelector(".list .trade .bd");
+  console.log(tag, "breakdown:", await page.evaluate(() => [...document.querySelectorAll(".list .trade .bd .bdr")].map(r => r.innerText.replace(/\s+/g, " ").trim()).join(" | ") + " || " + [...document.querySelectorAll(".list .trade .bd .pill2")].map(x => x.textContent).join(", ") + " chart=" + !!document.querySelector(".list .trade .bd svg")));
+  await page.waitForTimeout(400); await page.evaluate(() => document.querySelector(".list .trade").scrollIntoView()); await page.screenshot({ path: `${OUT}/${tag}-1c-breakdown.png` });
+  await page.click(".list .trade [data-bdbar]"); console.log(tag, "bar toggles:", await page.evaluate(() => !document.querySelector(".list .trade .bd")));
   await page.click(".list .trade [data-check]"); await page.waitForSelector(".verdict .big");
   console.log(tag, "card Check →", await page.evaluate(() => document.querySelectorAll(".tci").length + " items, " + document.querySelector(".verdict .big").textContent));
+  await page.waitForTimeout(400); await page.evaluate(() => document.querySelector(".verdict .bd").scrollIntoView()); await page.screenshot({ path: `${OUT}/${tag}-1d-check-bd.png` });
   await page.click('[data-go-tab="trades"]'); await page.waitForSelector(".trade .tside");
   const open = await page.evaluate(() => ({ title: document.querySelector(".lh h2").textContent, rows: document.querySelectorAll(".trade").length, most: document.querySelectorAll(".side .row").length }));
   console.log(tag, "opening list:", JSON.stringify(open));
