@@ -474,11 +474,16 @@ function optimize(slots, current, poolIds, info){
 }
 
 /* ---------- analyze one league ---------- */
+// a league with games this week: the regular season, or its playoffs (Sleeper says "post_season" from the first playoff week)
+function lgLive(lg){ return !!lg && (lg.status === "in_season" || lg.status === "post_season"); }
 function analyze(league, roster, matchups){
   const res = {league, roster, issues:[], sev:"ok", moves:null, gain:0, firstGame:null};
   const info = pid => pid && pid!=="0" ? (res._c[pid] ||= pinfo(pid, league)) : null; res._c = {};
   const set = league.settings || {};
-  if(league.status !== "in_season"){ res.sev = "off"; res.issues.push({sev:"info", text: "League is " + (league.status||"not active").replace(/_/g," ")}); return res; }
+  if(!lgLive(league)){ res.sev = "off"; res.issues.push({sev:"info", text: "League is " + (league.status||"not active").replace(/_/g," ")}); return res; }
+  // playoffs: no game for you this week (a first-round bye, or you're out with no consolation game) means nothing to set
+  if(league.status === "post_season" && Array.isArray(matchups) && roster){ const me = matchups.find(m => m.roster_id === roster.roster_id);
+    if(!me || me.matchup_id == null){ res.sev = "off"; res.noGame = true; res.issues.push({sev:"info", text:"No playoff game for you this week"}); return res; } }
   if(set.best_ball === 1){ res.sev = "off"; res.bestBall = true; res.issues.push({sev:"info", text:"Best ball — Sleeper sets this lineup for you"}); return res; }
   if(!roster){ res.sev = "off"; res.issues.push({sev:"info", text:"No team found for you in this league"}); return res; }
 
@@ -583,7 +588,7 @@ async function loadAll(week, opts={}){
     const raw = await pool(leagues, 16, async (lg)=>{
       const [rosters, matchups] = await Promise.all([
         getJSON(`/v1/league/${lg.league_id}/rosters`),
-        lg.status === "in_season" ? getJSON(`/v1/league/${lg.league_id}/matchups/${week}`).catch(()=>null) : Promise.resolve(null)
+        lgLive(lg) ? getJSON(`/v1/league/${lg.league_id}/matchups/${week}`).catch(()=>null) : Promise.resolve(null)
       ]);
       S.progress = ++done / leagues.length; if(!quiet) renderStatus();
       const mine = rosters.find(r=>r.owner_id===S.userId || (r.co_owners||[]).includes(S.userId));
@@ -884,7 +889,7 @@ const CB = {mode:"start", league:"all", a:[], b:[], qa:"", qb:"", answers:[], la
 const FOG_LINES = ["Consulting the spirits…","Reading the tea leaves…","Asking the football gods…","Shaking the ball…","Peering into Sunday…"];
 const erf = x => { const t = 1/(1+0.3275911*Math.abs(x)); const y = 1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x); return x>=0?y:-y; };
 const Phi = z => 0.5*(1+erf(z/Math.SQRT2));
-const cbLeagues = () => (S.raw||[]).filter(x=>!x.error && x.mine && x.lg.status==="in_season" && x.lg.roster_positions && (x.mine.players||[]).length);
+const cbLeagues = () => (S.raw||[]).filter(x=>!x.error && x.mine && lgLive(x.lg) && x.lg.roster_positions && (x.mine.players||[]).length);
 const cbLg = () => CB.league==="all" ? null : cbLeagues().find(x=>x.lg.league_id===CB.league) || null;
 function pname(pid){ const p = S.proj[pid] && S.proj[pid].player; if(p && p.first_name) return (p.first_name+" "+(p.last_name||"")).trim(); const d = S.dp && S.dp.players && S.dp.players[pid]; if(d && d[6]) return d[6]; return isNaN(+pid) ? pid+" D/ST" : "Player "+pid; }
 function pmeta(pid){ const p = S.proj[pid] && S.proj[pid].player || {}; return (p.position||"") + (p.team ? " · "+p.team : ""); }

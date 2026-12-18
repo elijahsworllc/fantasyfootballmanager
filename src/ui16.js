@@ -22,6 +22,7 @@ function tradeWin(lg){
   if(!lg) return {open:false, why:"League not loaded."};
   const set = lg.settings || {}, wk = S.nflWeek || S.week;
   if(set.disable_trades) return {open:false, why:"Trades are turned off in this league."};
+  if(lg.status === "post_season") return {open:false, why:"Trades are closed for the playoffs."};
   if(lg.status && lg.status !== "in_season") return {open:false, why: lg.status === "complete" ? "This season is over." : "The season isn't underway."};
   const dl = set.trade_deadline;
   if(!dl || dl >= 99) return {open:true, dl:null};

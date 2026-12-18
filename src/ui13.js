@@ -187,6 +187,7 @@ function leagueOpen(L){
   if(set.disable_trades) return {ok:false, why:"Trades are turned off in this league."};
   const dl = set.trade_deadline;
   if(dl && dl < 99 && S.week > dl) return {ok:false, why:`The trade deadline was week ${dl}.`};
+  if(L.lg.status === "post_season") return {ok:false, why:"Trades are closed for the playoffs."};
   if(L.lg.status !== "in_season") return {ok:false, why:"The season isn't underway."};
   return {ok:true, deadline: dl && dl < 99 ? dl : null};
 }

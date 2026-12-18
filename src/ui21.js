@@ -73,7 +73,7 @@ const mkBig = f => f && f.mk && Math.abs(mkGap(f)) >= 2 && Math.abs(mkGap(f)) >=
 function mktPlayers(){
   const by = {};
   for(const x of S.raw || []){
-    if(!x || x.error || !x.mine || !x.lg || x.lg.status !== "in_season") continue;
+    if(!x || x.error || !x.mine || !x.lg || !lgLive(x.lg)) continue;
     const starters = new Set(x.mine.starters || []);
     for(const pid of x.mine.players || []){
       const f = pinfo(pid, x.lg); if(!f || !f.mk || f.reason) continue;
