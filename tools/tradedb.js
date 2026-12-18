@@ -65,16 +65,17 @@ async function run(browser, W, H, tag) {
   await page.goto("http://localhost:8765/trade-database.html");
   await page.waitForSelector(".trade .as b", { timeout: 15000 });
   await page.screenshot({ path: `${OUT}/${tag}-1-open.png`, fullPage: W < 600 });
+  await page.evaluate(() => document.querySelector(".list .trade").scrollIntoView()); await page.screenshot({ path: `${OUT}/${tag}-1b-trades.png` });
   const open = await page.evaluate(() => ({ title: document.querySelector(".lh h2").textContent, rows: document.querySelectorAll(".trade").length, most: document.querySelectorAll(".side .row").length }));
   console.log(tag, "opening list:", JSON.stringify(open));
   await page.fill("#qP", "puka"); await page.waitForSelector("#dropP li"); await page.keyboard.press("Enter");
   await page.waitForSelector(".mc .nm"); await page.waitForTimeout(300);
   await page.screenshot({ path: `${OUT}/${tag}-2-puka.png` }); if (W < 600) { await page.evaluate(() => document.querySelector(".list").scrollIntoView()); await page.screenshot({ path: `${OUT}/${tag}-2b-list.png` }); }
   const card = await page.evaluate(() => ({ name: document.querySelector(".mc .nm").textContent, val: document.querySelector(".mc .val b").textContent, facts: [...document.querySelectorAll(".mc .fact")].map(f => f.textContent.trim()).join(" | "), title: document.querySelector(".lh h2").textContent, url: location.search,
-    allHavePuka: [...document.querySelectorAll(".trade")].every(t => t.querySelector(".sd").textContent.includes("Puka Nacua")) }));
+    allHavePuka: [...document.querySelectorAll(".trade")].every(t => t.querySelector(".tside").textContent.includes("Puka Nacua")) }));
   console.log(tag, "search:", JSON.stringify(card));
   await page.fill("#qF", "2027 1"); await page.waitForSelector("#dropF li"); await page.keyboard.press("Enter"); await page.waitForTimeout(300);
-  const both = await page.evaluate(() => ({ title: document.querySelector(".lh h2").textContent, rightHasPick: [...document.querySelectorAll(".trade")].every(t => t.querySelectorAll(".sd")[1].textContent.includes("2027 1st")) }));
+  const both = await page.evaluate(() => ({ title: document.querySelector(".lh h2").textContent, rightHasPick: [...document.querySelectorAll(".trade")].every(t => t.querySelectorAll(".tside")[1].textContent.includes("2027 1st")) }));
   console.log(tag, "traded for:", JSON.stringify(both));
   await page.click('[data-sort="fair"]'); await page.click('[data-f="win"][data-v="90"]'); await page.click('[data-f="qb"][data-v="2"]'); await page.waitForTimeout(200);
   console.log(tag, "filters:", await page.evaluate(() => document.querySelector(".lh .n").textContent + " · settings shown: " + [...document.querySelectorAll(".trade .set")].slice(0, 2).map(s => s.textContent).join(" / ")));

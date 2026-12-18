@@ -118,15 +118,10 @@ button.bo{background:transparent;color:var(--cyan)}
 .volx{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink4);margin-top:3px}
 .th{display:grid;grid-template-columns:72px minmax(0,1fr) 18px minmax(0,1fr) minmax(180px,.9fr) auto;gap:10px 18px;padding:8px 20px;border-bottom:1px solid var(--rule);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink4);font-weight:600}
 @media (max-width:860px){.th{display:none}}
+#filters,#vFilters,#cFilters{display:block}
 .err{padding:12px 16px;border-radius:12px;border:1px solid #5a2a3a;background:rgba(90,30,50,.35);color:#FFC2CF;font-size:13px}
 footer{font-size:12px;color:var(--ink4);display:flex;flex-wrap:wrap;gap:6px 16px}footer a{color:var(--ink3)}
 @media (max-width:860px){
-  .trade{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr);grid-template-areas:"w w o" "a x b" "v v v";padding:14px 16px;gap:8px 10px}
-  .trade .when{grid-area:w;align-self:center}
-  .trade .sd:nth-of-type(2){grid-area:a}.trade .x{grid-area:x}.trade .sd:nth-of-type(4){grid-area:b}
-  .trade .vb{grid-area:v}
-  .trade>.bo,.trade>span:last-child{grid-area:o;justify-self:end;padding:6px 10px}
-  .trade .as b{white-space:normal}
   .mc{padding:16px}.mc .val b{font-size:30px}
   h1{font-size:26px}
   .lh{padding:12px 16px}
@@ -175,19 +170,116 @@ footer{font-size:12px;color:var(--ink4);display:flex;flex-wrap:wrap;gap:6px 16px
 .cta a,.cta button{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:#1A2150;font-weight:600;font-size:13px;color:var(--ink);text-decoration:none}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111845;border:1px solid var(--cyan);color:var(--ink);padding:10px 16px;border-radius:12px;font-size:13px;z-index:50;box-shadow:0 12px 30px rgba(0,0,0,.5)}
 @media (max-width:860px){.vt .sp,.vt .hide-s{display:none}.vt td,.vt th{padding:8px 6px}.verdict .big{font-size:20px}}
+
+/* ===== Dec 18 redesign: hero, per-tool accents, clean filters, trade cards ===== */
+body{--acc:#46E6F5;--acc2:#7FF0FA;--acc-ink:#04121A;--acc-soft:rgba(70,230,245,.12)}
+body[data-tab=values]{--acc:#9B7BFF;--acc2:#C2AEFF;--acc-ink:#0D0626;--acc-soft:rgba(155,123,255,.14)}
+body[data-tab=check]{--acc:#F472D0;--acc2:#FFA8E8;--acc-ink:#24071C;--acc-soft:rgba(244,114,208,.13)}
+.hero{position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px 28px;align-items:center;padding:26px 28px;border-radius:22px;
+  background:radial-gradient(120% 140% at 0% 0%,var(--acc-soft),transparent 55%),linear-gradient(135deg,rgba(18,22,60,.92),rgba(10,12,34,.92));border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);transition:background .4s}
+.hero::after{content:"";position:absolute;inset:auto -10% -60% 30%;height:120%;background:radial-gradient(closest-side,var(--acc-soft),transparent);pointer-events:none}
+.logo{position:relative;display:block;width:112px;height:112px;flex:none;text-decoration:none}
+.logo img{position:relative;z-index:2;width:112px;height:112px;animation:ffloat 6s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(155,123,255,.55))}
+.logo .halo{position:absolute;inset:-10px;border-radius:50%;z-index:1;background:conic-gradient(from 0deg,transparent 0 62%,var(--acc) 72%,#9B7BFF 80%,transparent 90%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));animation:fspin 9s linear infinite;opacity:.9}
+.logo .glow{position:absolute;inset:8px;border-radius:50%;z-index:0;background:radial-gradient(closest-side,rgba(155,123,255,.55),transparent);animation:fpulse 4s ease-in-out infinite}
+@keyframes ffloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+@keyframes fspin{to{transform:rotate(360deg)}}
+@keyframes fpulse{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.logo img,.logo .halo,.logo .glow{animation:none}}
+.ht{min-width:0;position:relative;z-index:1}
+.eyebrow{font:700 11.5px Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--acc);transition:color .3s}
+.hero h1{font:700 clamp(34px,5.2vw,56px)/1.02 "Space Grotesk",Inter,sans-serif;letter-spacing:-.03em;margin:6px 0 10px;background:linear-gradient(90deg,#fff 30%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{margin:0;font-size:16px;line-height:1.5;color:var(--ink2);max-width:640px}
+.lede b{color:#fff}
+.props{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.props li{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:rgba(7,10,26,.55);border:1px solid var(--line);font-size:13px;color:var(--ink2)}
+.props li i{width:7px;height:7px;border-radius:50%;flex:none}
+.hero .stats{position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:10px}
+.stat{padding:12px 14px;border-radius:14px;background:rgba(7,10,26,.6);border:1px solid var(--line);min-width:0}
+.stat b{display:block;font:700 22px/1.1 "Space Grotesk",Inter,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.stat span{display:block;font-size:11.5px;color:var(--ink4);margin-top:3px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:transparent;border:0;padding:0;align-self:stretch;overflow:visible}
+.tabs button{--c:#46E6F5;display:flex;align-items:center;gap:14px;text-align:left;min-height:74px;padding:12px 18px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink2);transition:transform .15s,border-color .2s,background .2s,box-shadow .2s}
+.tabs button[data-go-tab=values]{--c:#9B7BFF}.tabs button[data-go-tab=check]{--c:#F472D0}
+.tabs button:hover{border-color:var(--c);transform:translateY(-1px)}
+.tabs .ti{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.tabs .tt{min-width:0}.tabs .tt b{display:block;font:700 17px "Space Grotesk",Inter,sans-serif;color:var(--ink)}.tabs .tt small{display:block;font-size:12.5px;color:var(--ink4);margin-top:1px}
+.tabs button[aria-selected=true]{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 26%,#0E1330),color-mix(in srgb,var(--c) 8%,#0E1330));border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 12px 34px color-mix(in srgb,var(--c) 28%,transparent)}
+.tabs button[aria-selected=true] .ti{background:var(--c);color:#070A1A}
+.tabs button[aria-selected=true] small{color:var(--ink2)}
+.tabs button .new{font:700 9.5px Inter,sans-serif;letter-spacing:.08em;color:#070A1A;background:var(--c);border-radius:5px;padding:2px 5px;margin-left:6px;vertical-align:3px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px 16px;align-items:end}
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fld>.fl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink4);font-weight:700}
+.fld .seg{display:flex;flex-wrap:nowrap;padding:3px;gap:2px;border-radius:11px;background:rgba(7,10,26,.75)}
+.fld .seg button{flex:1 1 0;min-width:0;padding:0 6px;min-height:38px;font-size:13px}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
+.fbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.fbar .note{font-size:12px;color:var(--ink4)}
+.reset{min-height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--line2);background:transparent;color:var(--ink3);font-size:12.5px;font-weight:600}
+.reset:hover{color:var(--ink);border-color:var(--acc)}
+.box:focus-within{border-color:var(--acc)}
+.chip{background:var(--acc-soft);color:var(--acc2)}
+.match{border-color:var(--acc);color:var(--acc)}
+.card.search{border-top:2px solid var(--acc)}
+.lh h2{position:relative}
+.lh h2::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--acc);margin-right:10px;vertical-align:2px}
+/* trade cards */
+.trade{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px 20px 16px;border-bottom:1px solid var(--rule);grid-template-columns:none}
+.trade.alt{background:rgba(155,123,255,.075)}
+.tmeta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.tmeta .when{font-weight:700;color:var(--ink2);font-size:12.5px}
+.tmeta .set{flex:1;min-width:160px;color:var(--ink4);font-size:12px}
+.tsides{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:10px;align-items:stretch}
+.tside{display:flex;flex-direction:column;gap:6px;min-width:0;padding:10px 12px;border-radius:12px;background:rgba(7,10,26,.5);border:1px solid var(--line)}
+.tside.win{border-color:rgba(70,230,245,.55);background:linear-gradient(180deg,rgba(70,230,245,.09),rgba(7,10,26,.5))}
+.tside .sh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink4);font-weight:700}
+.badge{font:700 11px Inter,sans-serif;letter-spacing:.02em;text-transform:none;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.badge.win{background:var(--cyan);color:#04121A}.badge.lose{background:rgba(255,162,76,.16);color:#FFC48F}.badge.even{background:rgba(201,208,240,.12);color:var(--ink2)}
+.tside .as{display:flex;gap:8px;align-items:baseline;min-width:0}
+.tside .as b{font-weight:600;font-size:14.5px;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.tside .sh{flex-wrap:wrap;row-gap:4px}
+.sv .short{display:none}
+.tside .as.hit b{color:#9FF3FA}
+.tside .sv{margin-top:auto;padding-top:6px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--ink4)}
+.tside .sv b{font:700 17px "Space Grotesk",Inter,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.tvs{display:grid;place-items:center;font:700 11px Inter,sans-serif;color:#5A6398;letter-spacing:.08em}
+.tverdict{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:13px}
+.tverdict .bar{flex:1 1 220px;height:8px}
+.tverdict .vt1{font-weight:600;color:var(--ink)}
+.tverdict .vt1 .d{color:var(--cyan)}
+.tverdict .since{font-size:12px;color:var(--ink4)}
+@media (max-width:860px){
+  .hero{grid-template-columns:auto minmax(0,1fr);padding:20px 18px;gap:16px}
+  .hero .stats{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .logo,.logo img{width:76px;height:76px}
+  .lede{font-size:14.5px}.props{display:none}
+  .tabs{gap:6px}.tabs button{flex-direction:column;align-items:flex-start;gap:6px;min-height:0;padding:10px}.tabs .ti{width:32px;height:32px;border-radius:9px}.tabs .tt b{font-size:14.5px}.tabs .tt small{display:none}.tabs button .new{display:none}
+  .fgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .trade{padding:12px 14px 14px}
+  .tsides{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:6px}
+  .tside{padding:8px 9px}.tside .as b{font-size:13.5px}.tside .as{gap:6px}.tside .as .pos{min-width:22px}
+  .sv .long{display:none}.sv .short{display:inline}.tside .sv b{font-size:15.5px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header class="top">
-  <a class="brand" href="/" aria-label="Fantasy Football Universe home"><img src="brand/mark-44.png?v=6" alt=""><div><h1>Trade Database</h1><div class="sub">Real trades from real leagues. Search any player, see what the market pays, and check any trade at market value.</div></div></a>
-  <div class="stats" id="stats"><span class="pill"><span class="skel" style="display:inline-block;width:120px"></span></span></div>
+<header class="hero">
+  <a class="logo" href="/" aria-label="Fantasy Football Universe home"><span class="glow"></span><span class="halo"></span><img src="brand/mark-72.png?v=6" width="112" height="112" alt=""></a>
+  <div class="ht">
+    <div class="eyebrow">Fantasy Football Universe</div>
+    <h1>Trade Database</h1>
+    <p class="lede">What dynasty managers are <b>actually paying</b>. Built from <b id="heroCount">hundreds of thousands of</b> real trades in real leagues, refreshed every two hours.</p>
+    <ul class="props"><li><i style="background:#46E6F5"></i>Search every trade for any player or pick</li><li><i style="background:#9B7BFF"></i>Values set by real trades, not opinions</li><li><i style="background:#F472D0"></i>Check any deal before you send it</li></ul>
+  </div>
+  <div class="stats" id="stats"><div class="stat"><b class="skel" style="width:80px;height:22px"></b><span>loading</span></div></div>
 </header>
 
 <nav class="tabs" role="tablist" aria-label="Trade database tools">
-  <button role="tab" id="tab-trades" data-go-tab="trades" aria-selected="true" aria-controls="pane-trades">Trades</button>
-  <button role="tab" id="tab-values" data-go-tab="values" aria-selected="false" aria-controls="pane-values">Values<span class="new">NEW</span></button>
-  <button role="tab" id="tab-check" data-go-tab="check" aria-selected="false" aria-controls="pane-check">Trade check<span class="new">NEW</span></button>
+  <button role="tab" id="tab-trades" data-go-tab="trades" aria-selected="true" aria-controls="pane-trades"><span class="ti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-4-4M17 17H4l4 4"/></svg></span><span class="tt"><b>Trades</b><small>Search real trades</small></span></button>
+  <button role="tab" id="tab-values" data-go-tab="values" aria-selected="false" aria-controls="pane-values"><span class="ti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span><span class="tt"><b>Values<span class="new">NEW</span></b><small>Market consensus</small></span></button>
+  <button role="tab" id="tab-check" data-go-tab="check" aria-selected="false" aria-controls="pane-check"><span class="ti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 7h14M5 7l-3 7a3.5 3.5 0 0 0 6 0zM19 7l-3 7a3.5 3.5 0 0 0 6 0z"/></svg></span><span class="tt"><b>Trade check<span class="new">NEW</span></b><small>Weigh any deal</small></span></button>
 </nav>
 <div data-tab="trades" id="pane-trades" role="tabpanel" aria-labelledby="tab-trades" style="display:flex;flex-direction:column;gap:18px">
 <section class="card search" aria-label="Search trades">
@@ -237,10 +329,10 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store = { get(k, d){ try{ const v = localStorage.getItem("tdb:" + k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem("tdb:" + k, JSON.stringify(v)); }catch(e){} } };
 const ROUND = ["", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th"], SLOT = {E: "Early", M: "Mid", L: "Late"};
-const F0 = {type: "d", qb: "any", teams: "any", ppr: "any", tep: "any", assets: "any", win: "30"};
+const F0 = {type: "d", qb: "any", teams: "12", ppr: "any", tep: "any", assets: "any", win: "30"};
 const T = {
   meta: null, P: [], F: [], data: {}, loading: {}, err: null, sort: "new", shown: 25,
-  f: Object.assign({}, F0, store.get("f", {})), league: store.get("league", null), leagues: null, lgOpen: false,
+  f: Object.assign({}, F0, store.get("f2", {})), league: store.get("league", null), leagues: null, lgOpen: false,
   tab: "trades", vals: null, vmap: null, vf: null, vpos: "all", vq: "", vshown: 100, CA: [], CB: []
 };
 
@@ -347,19 +439,27 @@ function settingsText(r){
   return t.join(" · ");
 }
 function sideHTML(list, hits){ return list.map(k => `<div class="as${hits.has(baseKey(k)) ? " hit" : ""}">${tag(k)}<b>${esc(nameOf(k))}</b></div>`).join(""); }
-function tradeHTML({r, flip}){
+function lead(list){   // the side's headline asset: its most valuable player or pick today
+  return list.slice().sort((a, b) => (vOf(b) || (T.meta && T.meta.names[b] ? 1 : 0)) - (vOf(a) || (T.meta && T.meta.names[a] ? 1 : 0)))[0] || list[0];
+}
+function tradeHTML({r, flip}, i){
   const A = flip ? r[8] : r[7], B = flip ? r[7] : r[8], vA = flip ? r[10] : r[9], vB = flip ? r[9] : r[10], nA = flip ? r[12] : r[11], nB = flip ? r[11] : r[12];
-  const hits = new Set(T.P.concat(T.F).map(baseKey));
-  let vb = `<div class="vb"><div class="set">${esc(settingsText(r))}</div></div>`;
-  if(vA && vB){
-    const g = (vA - vB) / Math.max(vA, vB), w = Math.round(vA / (vA + vB) * 100);
-    const lab = Math.abs(g) < .05 ? `<span class="g ev">Even</span>` : `<span class="g ${g > 0 ? "up" : "dn"}">${g > 0 ? "Left" : "Right"} side +${Math.round(Math.abs(g) * 100)}%</span>`;
-    let since = ""; if(nA && nB){ const s = (nA - nB) / Math.max(nA, nB); since = Math.abs(s - g) >= .05 ? `<div class="since">Since: ${Math.abs(s) < .05 ? "even now" : `${s > 0 ? "left" : "right"} side +${Math.round(Math.abs(s) * 100)}% at today's values`}</div>` : ""; }
-    vb = `<div class="vb"><div class="bar" role="img" aria-label="Value on the day: left ${vA.toLocaleString()}, right ${vB.toLocaleString()}"><i style="width:${w}%"></i><i style="width:${100 - w}%"></i></div><div class="vl">${lab}<span class="set">${esc(settingsText(r))}</span></div>${since}</div>`;
-  }
-  const pA = A.filter(k => k[0] !== "K"), pB = B.filter(k => k[0] !== "K");
-  const build = pA.length && pB.length ? `<a class="bo" href="/?ask=${encodeURIComponent(`trade ${pA.map(nameOf).join(" and ")} for ${pB.map(nameOf).join(" and ")}`)}" title="Open this deal in your leagues">Build offer</a>` : `<span></span>`;
-  return `<article class="trade"><div class="when">${ago(r[0])}</div><div class="sd">${sideHTML(A, hits)}</div><div class="x" aria-label="for">⇄</div><div class="sd">${sideHTML(B, hits)}</div>${vb}${build}</article>`;
+  const hits = new Set(T.P.concat(T.F).map(baseKey)), lA = nameOf(lead(A)), lB = nameOf(lead(B));
+  let g = null, win = 0; if(vA && vB){ g = (vA - vB) / Math.max(vA, vB); win = Math.abs(g) < .05 ? 0 : g > 0 ? 1 : 2; }
+  const pct = g == null ? 0 : Math.round(Math.abs(g) * 100);
+  const badge = side => g == null ? "" : win === 0 ? `<span class="badge even">Even</span>` : win === side ? `<span class="badge win">Won +${pct}%</span>` : `<span class="badge lose">Paid ${pct}% more</span>`;
+  const sideBox = (L, v, side, label) => `<div class="tside${win === side ? " win" : ""}"><div class="sh"><span>${label}</span>${badge(side)}</div>${L.map(k => `<div class="as${hits.has(baseKey(k)) ? " hit" : ""}">${tag(k)}<b>${esc(nameOf(k))}</b></div>`).join("")}${v ? `<div class="sv"><span><span class="long">Value on the day</span><span class="short">Value</span></span><b>${v.toLocaleString()}</b></div>` : ""}</div>`;
+  let verdict = "";
+  if(g != null){
+    const diff = Math.abs(vA - vB), wA = Math.round(vA / (vA + vB) * 100);
+    const line = win === 0 ? `Even trade: ${vA.toLocaleString()} vs ${vB.toLocaleString()}` : `<b>${esc(win === 1 ? lA : lB)} side</b> came out ahead by ${pct}% · ${Math.max(vA, vB).toLocaleString()} vs ${Math.min(vA, vB).toLocaleString()} <span class="d">(+${diff.toLocaleString()})</span>`;
+    let since = ""; if(nA && nB){ const s2 = (nA - nB) / Math.max(nA, nB); if(Math.abs(s2 - g) >= .05) since = `<span class="since">Today: ${Math.abs(s2) < .05 ? "even at current values" : `${esc(s2 > 0 ? lA : lB)} side ahead by ${Math.round(Math.abs(s2) * 100)}% at current values`}</span>`; }
+    verdict = `<div class="tverdict"><div class="bar" role="img" aria-label="Value on the day: ${esc(lA)} side ${vA.toLocaleString()}, ${esc(lB)} side ${vB.toLocaleString()}"><i style="width:${wA}%"></i><i style="width:${100 - wA}%"></i></div><span class="vt1">${line}</span>${since}</div>`;
+  } else if(!r[1]) verdict = `<div class="tverdict"><span class="since">Redraft trade: market values are for dynasty and keeper leagues.</span></div>`;
+  const pA = A.filter(k => k[0] !== "K" && k[0] !== "F"), pB = B.filter(k => k[0] !== "K" && k[0] !== "F");
+  const build = pA.length && pB.length ? `<a class="bo" href="/?ask=${encodeURIComponent(`trade ${pA.map(nameOf).join(" and ")} for ${pB.map(nameOf).join(" and ")}`)}" title="Open this deal in your leagues">Build offer</a>` : "";
+  return `<article class="trade${i % 2 ? " alt" : ""}"><div class="tmeta"><span class="when">${ago(r[0])}</span><span class="set">${esc(settingsText(r))}</span>${build}</div>
+    <div class="tsides">${sideBox(A, vA, 1, "Team 1 got")}<div class="tvs" aria-label="traded for">VS</div>${sideBox(B, vB, 2, "Team 2 got")}</div>${verdict}</article>`;
 }
 function spark(vals){
   const v = vals.filter(x => x > 0); if(v.length < 2) return "";
@@ -390,7 +490,9 @@ function marketCard(){
     <div class="fact wide"><small>Typical deal</small><b>${esc(typText)}</b></div>${volBars(s.vol, "Trades a week · last 12 weeks")}</div></section>`;
 }
 function filtersHTML(){
-  return GROUPS.map(g => `<div class="fg" role="group" aria-label="${g.label}"><span>${g.label}</span><div class="seg">${g.opts.map(([v, l]) => `<button type="button" data-f="${g.k}" data-v="${v}" aria-pressed="${T.f[g.k] === v}">${l}</button>`).join("")}</div></div>`).join("");
+  const changed = Object.keys(F0).some(k => T.f[k] !== F0[k]);
+  return `<div class="fgrid">${GROUPS.map(g => `<div class="fld" role="group" aria-label="${g.label}"><span class="fl">${g.label}</span><div class="seg">${g.opts.map(([v, l]) => `<button type="button" data-f="${g.k}" data-v="${v}" aria-pressed="${T.f[g.k] === v}">${l}</button>`).join("")}</div></div>`).join("")}</div>
+    <div class="fbar"><span class="note">${T.league ? `Matched to ${esc(T.league.name)}` : "Filters update instantly"}</span>${changed ? `<button type="button" class="reset" id="resetF">Reset filters</button>` : ""}</div>`;
 }
 function sideHTMLPanel(){
   if(!T.meta && T.err) return `<section class="card"><h2>Most traded · 7 days</h2><p class="hint">Coming with the first feed.</p></section>`;
@@ -410,7 +512,8 @@ function render(){
   $("chipsP").innerHTML = chipsHTML(T.P, "P"); $("chipsF").innerHTML = chipsHTML(T.F, "F");
   $("filters").innerHTML = filtersHTML();
   const m = T.meta;
-  $("stats").innerHTML = m ? `<span class="pill"><b>${m.counts.d30.toLocaleString()}</b> dynasty trades · 30 days</span>${m.stats && m.stats.avgWeek ? `<span class="pill"><b>${m.stats.avgWeek.toLocaleString()}</b> trades a week</span>` : ""}<span class="pill"><b>${m.counts.d24.toLocaleString()}</b> in the last 24 hours</span><span class="pill">Updated ${esc(ago(m.built / 1000))}</span>` : T.err ? "" : $("stats").innerHTML;
+  $("stats").innerHTML = m ? `<div class="stat"><b>${m.counts.d30.toLocaleString()}</b><span>dynasty trades · 30 days</span></div>${m.stats && m.stats.avgWeek ? `<div class="stat"><b>${m.stats.avgWeek.toLocaleString()}</b><span>trades a week</span></div>` : ""}<div class="stat"><b>${m.counts.d24.toLocaleString()}</b><span>in the last 24 hours</span></div><div class="stat"><b>${esc(ago(m.built / 1000))}</b><span>last update</span></div>` : T.err ? "" : $("stats").innerHTML;
+  if(m && m.stats && m.stats.total) $("heroCount").textContent = m.stats.total >= 1e6 ? (Math.floor(m.stats.total / 1e5) / 10) + " million" : m.stats.total.toLocaleString();
   $("matchBtn").classList.toggle("on", !!T.league); $("matchBtn").textContent = T.league ? `Matched: ${T.league.name}` : "Match my league";
   $("matchBtn").setAttribute("aria-expanded", String(T.lgOpen));
   renderLeaguePick();
@@ -424,9 +527,8 @@ function render(){
   else if(!R) body = Array.from({length: 5}, () => `<div class="trade"><div class="skel"></div><div class="skel"></div><div></div><div class="skel"></div><div class="skel"></div><div></div></div>`).join("");
   else if(!R.rows.length) body = `<div class="empty">${R.source === "recent" ? "No recent trades match these filters." : "No trades match. Try a wider window, Any on the filters, or fewer players."}</div>`;
   else body = R.rows.slice(0, T.shown).map(tradeHTML).join("") + (R.rows.length > T.shown ? `<div class="more"><button type="button" id="moreBtn">Show more (${(R.rows.length - T.shown).toLocaleString()} left)</button></div>` : "");
-  const th = R && R.source === "search" && R.rows.length && (T.P[0] || T.F[0]) ? `<div class="th" aria-hidden="true"><span>When</span><span>${T.P.length ? `Team that got ${esc(nameOf(T.P[0]))}` : "One team got"}</span><span></span><span>${T.P.length ? "Other team got" : `Team that got ${esc(nameOf(T.F[0]))}`}</span><span>Value on the day</span><span></span></div>` : "";
-  h += `<section class="card list" aria-live="polite"><div class="lh"><h2>${esc(title)}${R ? `<span class="n">${R.rows.length.toLocaleString()} trade${R.rows.length === 1 ? "" : "s"}</span>` : ""}</h2>${sorts}</div>${th}${body}
-    <div class="foot">Bars show each side's FFU value on the day of the trade (left side in cyan). "Since" appears when today's values tell a different story.${R && R.source === "recent" ? " Search a player or pick to see up to 90 days of trades." : ""}</div></section>`;
+  h += `<section class="card list" aria-live="polite"><div class="lh"><h2>${esc(title)}${R ? `<span class="n">${R.rows.length.toLocaleString()} trade${R.rows.length === 1 ? "" : "s"}</span>` : ""}</h2>${sorts}</div>${body}
+    <div class="foot">Each side shows its market value on the day of the trade; the side that got more is marked "Won". "Today" appears when current values tell a different story.${R && R.source === "recent" ? " Search a player or pick to see up to 90 days of trades." : ""}</div></section>`;
   $("main").innerHTML = h;
   $("side").innerHTML = sideHTMLPanel();
   syncURL();
@@ -451,7 +553,7 @@ function applyLeague(L){
   T.league = L; store.set("league", L);
   const teams = L.teams >= 14 ? "14" : [8, 10, 12].includes(L.teams) ? String(L.teams) : "any";
   const ppr = [0, .5, 1].includes(+L.ppr) ? String(+L.ppr) : "any", tep = !L.tep ? "off" : L.tep > 1 ? "pp" : "p";
-  Object.assign(T.f, {type: L.type, qb: L.qb, teams, ppr, tep}); store.set("f", T.f);
+  Object.assign(T.f, {type: L.type, qb: L.qb, teams, ppr, tep}); store.set("f2", T.f);
   T.vf = {qb: L.qb, tep: !L.tep ? "0" : L.tep >= 1.5 ? "1.5" : L.tep >= 1 ? "1" : "0.5", teams: L.teams >= 16 ? "16" : L.teams >= 14 ? "14" : L.teams <= 10 ? "10" : "12", p6: L.p6 ? "1" : "0"}; store.set("vf", T.vf); renderValues(); renderCheck();
   T.lgOpen = false; T.shown = 25; render();
 }
@@ -543,7 +645,7 @@ function vOf(k){   // consensus value in the chosen format, with the Index's own
   return Math.round(v);
 }
 const sideVal = L => { let s = 0; for(const k of L){ const v = vOf(k); if(v) s += Math.pow(v, P_POW); } return s ? Math.pow(s, 1 / P_POW) : 0; };
-function vfHTML(keys){ return keys.map(k => `<div class="fg" role="group" aria-label="${VLABEL[k]}"><span>${VLABEL[k]}</span><div class="seg">${VOPTS[k].map(([v, l]) => `<button type="button" data-vf="${k}" data-v="${v}" aria-pressed="${T.vf[k] === v}">${l}</button>`).join("")}</div></div>`).join(""); }
+function vfHTML(keys){ return `<div class="fgrid">${keys.map(k => `<div class="fld" role="group" aria-label="${VLABEL[k]}"><span class="fl">${VLABEL[k]}</span><div class="seg">${VOPTS[k].map(([v, l]) => `<button type="button" data-vf="${k}" data-v="${v}" aria-pressed="${T.vf[k] === v}">${l}</button>`).join("")}</div></div>`).join("")}</div>`; }
 function miniSpark(v){ const x = v.filter(n => n > 0); if(x.length < 2) return ""; const lo = Math.min(...x), hi = Math.max(...x), sp = hi - lo || 1;
   const up = v[v.length - 1] >= x[0], pts = v.map((n, i) => n > 0 ? `${Math.round(i / (v.length - 1) * 90)},${Math.round(20 - (n - lo) / sp * 18)}` : null).filter(Boolean).join(" ");
   return `<svg width="90" height="22" viewBox="0 0 90 22" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${up ? "#46E6F5" : "#FFA24C"}" stroke-width="1.8" stroke-linejoin="round"/></svg>`; }
@@ -612,11 +714,11 @@ async function renderCheck(){
   const keepP = T.P, keepF = T.F; T.P = T.CA.slice(); T.F = T.CB.slice();
   const html = cand.slice(0, 8).map(tradeHTML).join(""); T.P = keepP; T.F = keepF;
   $("cComps").innerHTML = `<section class="card list"><div class="lh"><h2>Real trades like this<span class="n">${cand.length ? `closest of ${cand.length.toLocaleString()} trades with ${mains.map(nameOf).join(" or ")}` : ""}</span></h2>${mains.map(k => `<button type="button" class="bo" id="seeTrades" data-k="${esc(baseKey(k))}">All trades for ${esc(nameOf(k))}</button>`).slice(0, 1).join("")}</div>
-    ${cand.length ? `<div class="th" aria-hidden="true"><span>When</span><span>You give side</span><span></span><span>You get side</span><span>Value on the day</span><span></span></div>${html}` : `<div class="empty">No ${qb === 2 ? "Superflex" : "1QB"} trades with these players in the last 90 days.</div>`}
+    ${cand.length ? html : `<div class="empty">No ${qb === 2 ? "Superflex" : "1QB"} trades with these players in the last 90 days.</div>`}
     <div class="foot">Dynasty and keeper trades in the same QB format, ranked by how close both sides' values were to this trade, newer first.</div></section>`;
 }
 function setTab(t, quiet){
-  T.tab = ["values", "check"].includes(t) ? t : "trades";
+  T.tab = ["values", "check"].includes(t) ? t : "trades"; document.body.dataset.tab = T.tab;
   for(const b of document.querySelectorAll("[data-go-tab]")){ const on = b.dataset.goTab === T.tab; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; }
   for(const p of document.querySelectorAll("[data-tab]")) p.hidden = p.dataset.tab !== T.tab;
   if(T.tab !== "trades") loadValues();
@@ -629,7 +731,7 @@ function toast(m){ const t = $("toast"); t.textContent = m; t.hidden = false; cl
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if(!b) return;
-  if(b.dataset.f){ T.f[b.dataset.f] = b.dataset.v; store.set("f", T.f); if(T.league){ T.league = null; store.set("league", null); } T.shown = 25; render(); return; }
+  if(b.dataset.f){ T.f[b.dataset.f] = b.dataset.v; store.set("f2", T.f); if(T.league){ T.league = null; store.set("league", null); } T.shown = 25; render(); return; }
   if(b.dataset.sort){ T.sort = b.dataset.sort; T.shown = 25; render(); return; }
   if(b.dataset.rm && (b.dataset.rm[0] === "A" || b.dataset.rm[0] === "B")){ const [w, k] = b.dataset.rm.split(":"); const L = w === "A" ? T.CA : T.CB; L.splice(L.indexOf(k), 1); renderCheck(); syncURL(); return; }
   if(b.dataset.goTab){ setTab(b.dataset.goTab); return; }
@@ -637,6 +739,7 @@ document.addEventListener("click", e => {
   if(b.dataset.vpos){ T.vpos = b.dataset.vpos; T.vshown = 100; renderValues(); return; }
   if(b.dataset.vadd){ e.stopPropagation(); add("B", b.dataset.vadd); toast(`${nameOf(b.dataset.vadd)} added to Trade check (You get)`); return; }
   if(b.dataset.sugg){ const [w, k] = b.dataset.sugg.split(":"); add(w, k); return; }
+  if(b.id === "resetF"){ T.f = Object.assign({}, F0); T.league = null; store.set("league", null); store.set("f2", T.f); T.shown = 25; render(); return; }
   if(b.id === "swapBtn"){ [T.CA, T.CB] = [T.CB, T.CA]; renderCheck(); syncURL(); return; }
   if(b.id === "vMore"){ T.vshown += 150; renderValues(); return; }
   if(b.id === "copyCheck"){ const u = location.href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast("Link copied"), () => toast(u)); return; }
