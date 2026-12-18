@@ -164,8 +164,11 @@ const PO_TIER = {title: {t: "Alive for the title", s: "Alive for the title", c: 
 // leagues with a regular season or playoffs going on, in Sleeper's own order
 function poLeagues(){ return (S.raw || []).filter(x => !x.error && x.mine && x.lg && lgLive(x.lg) && Array.isArray(x.rosters) && x.rosters.length >= 4 && ((x.lg.settings || {}).playoff_teams || 6) > 0); }
 const poRec = r => { const s = (r && r.settings) || {}; return `${s.wins || 0}-${s.losses || 0}${s.ties ? "-" + s.ties : ""}`; };
-const poPF = n => (Math.round(n*10)/10).toLocaleString(undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1});
+// one shared formatter: toLocaleString builds a new one per call, which shows up on a 70-league board
+const PO_NF = new Intl.NumberFormat(undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1}), poPF = n => PO_NF.format(Math.round(n*10)/10);
 // odds are never shown as 100% or 0%: only the math can say clinched or eliminated
+// "week 17" or "weeks 16–17"
+const poWks = (a, b) => a === b ? `week ${a}` : `weeks ${a}–${b}`;
 const poPct = p => p >= .995 ? ">99%" : p <= .005 ? "<1%" : pct(p);
 /* ---------- the playoffs: Sleeper's winners bracket, played forward ----------
    Decided games keep their winners; the rest are simulated round by round (each team's strength leans on this week's
@@ -232,22 +235,31 @@ async function poBuild(x){
   M.stand = poStand(M);
   // the exact playout, a slice at a time
   let R = poExactInit(M);
-  if(R){ while(!poExactStep(R, 8192)) await uiIdle(); } else R = poBounds(M);
+  if(R){ while(!poExactStep(R, 4096)) await uiIdle(); } else R = poBounds(M);
+  await uiIdle();   // the math and the sim in separate slices
   const knocked = new Set(); if(Array.isArray(bracket)) for(const m of bracket) if(m.l != null) knocked.add(idx[m.l]);
   const D = {lid, lg, x, M, R, teams, weekNums, live, ps, playoffsOn, bracket: Array.isArray(bracket) ? bracket : null, idx, knocked: playoffsOn && Array.isArray(bracket) ? knocked : null, me: idx[x.mine.roster_id], at: Date.now()};
   D.status = poStatus(M, R);
-  D.sim = poSim(M, weekNums.length ? 6000 : 3000, 17);
+  // 4,000 finishes keep every odd within about a point; once the regular season is over the seeds are set and
+  // title odds come from the bracket, so a small run is enough there
+  D.sim = poSim(M, weekNums.length ? 4000 : playoffsOn ? 300 : 1500, 17);
   D.lu = lus;
   // the playoffs: title odds from the bracket itself (games played count as played, the rest simulated)
-  if(playoffsOn && D.bracket){ D.pb = poBracketSim(D, 6000); if(D.pb) D.sim.forEach((z, i) => { z.title = D.pb.title[i]; }); }
+  if(playoffsOn && D.bracket){ await uiIdle(); D.pb = poBracketSim(D, 6000); if(D.pb) D.sim.forEach((z, i) => { z.title = D.pb.title[i]; }); }
+  // the Rebuilder's draft-order sim reads this league too (in the rail on every redraw): run it now, in its own idle slot,
+  // so no redraw has to pay for it
+  if(typeof rbOrder === "function" && (set.type || 0) > 0 && weekNums.length){ await uiIdle(); try{ rbOrder(D); }catch(e){} }
   return D;
 }
+// redraws for leagues worked out in the background are batched (at most about two a second);
+// the league you're looking at redraws at once
+function poRenderSoon(){ if(PO.rs) return; PO.rs = setTimeout(() => { PO.rs = null; if(S.view === "playoffs") render(); }, 1000); }
 function poLoad(x){
   const lid = x.lg.league_id;
   if(PO.L[lid]) return Promise.resolve(PO.L[lid]);
   return PO.busy[lid] ||= poBuild(x).catch(e => ({lid, err: String(e && e.message || e)})).then(D => {
     PO.L[lid] = D; delete PO.busy[lid];
-    if(S.view === "playoffs") render(); return D; });
+    if(S.view === "playoffs"){ if(lid === PO.lid || !PO.L[PO.lid]) render(); else poRenderSoon(); } return D; });
 }
 // the open league first, then every other league quietly (one at a time) so the switcher can show each one's status
 function poEnsure(x, lgs){
@@ -321,7 +333,8 @@ function poPoScen(D, g, knock){
   if(g.final) out.push(`<b>This is the championship.</b> Beat ${esc(o)} and you win the league.`);
   else { const tw = g.win ? sim.title/g.win : 0;
     out.push(`<b>Win the ${nm.toLowerCase()}</b> against ${esc(o)} and you're in the ${poRoundName(D, g.round + 1).toLowerCase()} in week ${S.week + 1}: your title odds go from ${poPct(sim.title)} to ${poPct(Math.min(1, tw))}.`); }
-  if(g.win != null) out.push(g.win < .45 ? `You're the underdog (${poPct(g.win)} by projection): look at the waiver targets and your matchup chips below for an edge.` : g.win > .6 ? `You're favored (${poPct(g.win)} by projection). Check injuries before kickoff so it stays that way.` : `It's close (${poPct(g.win)} by projection): every start/sit call counts.`);
+  const how = g.live ? "live" : "by projection";
+  if(g.win != null) out.push(g.win < .45 ? `You're the underdog (${poPct(g.win)} ${how}): ${g.live ? "every player still to play counts" : "look at the waiver targets and your matchup chips below for an edge"}.` : g.win > .6 ? `You're favored (${poPct(g.win)} ${how}).${g.live ? "" : " Check injuries before kickoff so it stays that way."}` : `It's close (${poPct(g.win)} ${how}): every start/sit call counts.`);
   return out;
 }
 function poTieLine(D, x){
@@ -444,7 +457,9 @@ function poHero(D, lgs){
   const stats = [stat(`#${seedNow}`, D.playoffsOn ? "Seed" : "Seed now")];
   if(D.playoffsOn && !knock && s !== "out"){
     stats.push(stat(pgx && pgx.opp != null ? poRoundName(D, pgx.round).replace("Championship", "Final") : pgx && pgx.bye ? "Bye" : "—", "This round"));
-    if(pgx && pgx.win != null) stats.push(stat(pgx.g.w != null ? (pgx.win ? "Won" : "Lost") : poPct(pgx.win), "To win this week", "hot"));
+    const lvw = poLiveRow(D);
+    if(pgx && pgx.win != null){ const live = lvw && lvw.win != null && lvw.left && pgx.g.w == null; if(live) pgx.win = lvw.win, pgx.live = true;
+      stats.push(stat(pgx.g.w != null ? (pgx.win ? "Won" : "Lost") : poPct(pgx.win), live ? "To win (live)" : "To win this week", "hot")); }
     stats.push(stat(poPct(sim.title), "Title odds", "hot")); }
   if(M.weeks.length){ if(s !== "in" && s !== "bye") stats.push(stat(poPct(sim.po), "Playoffs", s === "alive" ? "hot" : ""));
     if(B && s !== "out") stats.push(stat(s === "bye" ? "Locked" : poPct(sim.bye), "Bye", s === "in" ? "hot" : ""));
@@ -600,7 +615,7 @@ function poRoster(D){
     if(!ranks.length) continue; const avg = ranks.reduce((a, b) => a + b, 0)/ranks.length, tone = avg <= 12 ? "soft" : avg >= 21 ? "tough" : "mid";
     out.push(`<div class="pout ${tone}" title="Your ${P} starters face defenses that rank ${avg.toFixed(1)} on average (1 = gives up the most points to ${P}s)"><b>${P}</b><span>${tone === "soft" ? "Soft" : tone === "tough" ? "Tough" : "Neutral"}</span><small>avg ${ord(Math.round(avg))}</small></div>`); }
   return poMomCard(D, starters, bench) + (typeof powTargets === "function" ? powTargets(D) : "") + (typeof powSection === "function" ? powSection(D) : "") + `<section class="poroster glass"><div class="prh"><span class="lab">Your roster</span><small>${esc(ro && D.teams[D.me].name)} · ${fmt(total)} projected this week</small></div>
-    ${out.length ? `<div class="pouts"><span class="lab">Playoff schedule for your starters${poC.length ? `, weeks ${poC[0].w}–${poC[poC.length - 1].w}` : ""}</span><div class="pocells">${out.join("")}</div></div>` : ""}
+    ${out.length ? `<div class="pouts"><span class="lab">Playoff schedule for your starters${poC.length ? `, ${poWks(poC[0].w, poC[poC.length - 1].w)}` : ""}</span><div class="pocells">${out.join("")}</div></div>` : ""}
     ${sec("Starters", starters, (p, k) => slots[k])}${sec("Bench", bench, () => "BN")}${sec("Injured reserve", [...res], () => "IR")}${sec("Taxi", [...tx], () => "TX")}
     <p class="pnote">Opponents after this week are colored by how many points that defense has given up to the position this season: <span class="pm soft">soft</span> top 8, <span class="pm tough">tough</span> bottom 8.${cols.some(c => c.bye) ? " You've clinched a bye, so the first playoff week is greyed out." : ""}</p></section>` + (typeof powSchedule === "function" ? powSchedule(D) : "");
 }
@@ -695,11 +710,13 @@ function viewPlayoffs(){
   const D = PO.L[x.lg.league_id];
   if(!D) return h + `<div class="glass poload"><span class="pospin" aria-hidden="true"></span>Playing out every remaining game in ${esc(x.lg.name)}…</div>`;
   if(D.err) return h + `<div class="glass ccempty">Couldn't work out ${esc(x.lg.name)} (${esc(D.err)}). <button class="ghost sm" data-poretry="1">Try again</button></div>`;
-  const tab = ["roster", "trades", "race"].includes(PO.tab) ? PO.tab : "roster", ti = {roster: 0, trades: 1, race: 2}[tab];
+  // the playoffs: trading is closed in every league, so the Playoff trades tab steps aside (two tabs: your team, live race)
+  const tabs = D.playoffsOn ? ["roster", "race"] : ["roster", "trades", "race"];
+  const tab = tabs.includes(PO.tab) ? PO.tab : "roster", ti = tabs.indexOf(tab);
   if(PO.jump){ PO.jump = false; setTimeout(() => { const h = document.querySelector(".pohero"); if(h && h.scrollIntoView) h.scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }, 30); }
   setTimeout(() => { const on = document.querySelector(".polg.on"); if(on && on.scrollIntoView) on.scrollIntoView({block: "nearest", inline: "nearest"}); }, 0);
   return h + `<div class="poshell"><div class="pomain">${poHero(D, lgs)}
-    <div class="seg sm potabs${tab === "race" ? " onrace" : ""}" style="--n:3;--i:${ti}" role="tablist" aria-label="Show"><i></i><button role="tab" data-potab="roster" aria-selected="${tab === "roster"}">Your team</button><button role="tab" data-potab="trades" aria-selected="${tab === "trades"}">Playoff trades</button><button role="tab" data-potab="race" aria-selected="${tab === "race"}">${D.playoffsOn ? "Live race" : "Playoff race"}</button></div>
+    <div class="seg sm potabs${tab === "race" ? " onrace" : ""}" style="--n:${tabs.length};--i:${ti}" role="tablist" aria-label="Show"><i></i><button role="tab" data-potab="roster" aria-selected="${tab === "roster"}">Your team</button>${tabs.includes("trades") ? `<button role="tab" data-potab="trades" aria-selected="${tab === "trades"}">Playoff trades</button>` : ""}<button role="tab" data-potab="race" aria-selected="${tab === "race"}">${D.playoffsOn ? "Live race" : "Playoff race"}</button></div>
     <div class="popane pomp${tab === "roster" || tab === "race" ? " on" : ""}${tab === "roster" ? " mob" : ""}">${poRoster(D)}</div>
     <div class="popane pomp ptpane${tab === "trades" ? " on mob" : ""}">${tab === "trades" ? ptPane(D) : ""}</div></div>
     <aside class="poside popane${tab === "race" ? " on" : ""}">${poRace(D)}</aside></div>`;

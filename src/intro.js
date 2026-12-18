@@ -51,13 +51,15 @@ const INTRO = {
 { const _r = render; render = function(){ const r = _r.apply(this, arguments);
     // full hyperdrive the whole time the leagues load (the base render eases it to a cruise)
     if((INTRO.pending && document.querySelector("#main .cine")) || document.body.classList.contains("ffuhyper")) SPACE.warpTarget = 1;
-    if(INTRO.pending && !S.warping && S.view === "home" && S.results.length){ INTRO.pending = false;
+    // any screen, not only Home: an open straight into another screen (a ?go= link, or the screen you left) used to sit
+    // behind the stars until the safety below cleared it (Dec 18). Off Home there's no ball to dock; the deck just lands.
+    if(INTRO.pending && !S.warping && S.results.length){ INTRO.pending = false;
       // the jump always lasts long enough to feel; a fast account waits behind the stars (hidden by ffuhyper) until then
       const w = Math.max(0, INTRO.hyperUntil - performance.now()); INTRO.until = performance.now() + w + INTRO.LEN;
       setTimeout(() => requestAnimationFrame(() => INTRO.play()), w); }
     return r; }; }
 // safety: never leave the deck hidden if something goes sideways
-setInterval(() => { const b = document.body; if(b.classList.contains("ffuhyper") && performance.now() > INTRO.hyperUntil + 20000 + (INTRO.pending ? 0 : -16000)){ INTRO.pending = false; b.classList.remove("ffuhyper"); } }, 2000);
+setInterval(() => { const b = document.body; if(b.classList.contains("ffuhyper") && performance.now() > INTRO.hyperUntil + 9000 + (INTRO.pending ? 0 : -5000)){ INTRO.pending = false; b.classList.remove("ffuhyper"); } }, 1000);
 // coming back (Dec 11): an account that is already signed in skips the login screen, so it never played the arrival. Every fresh open
 // now makes a short jump and docks too. With Reduce Motion on, the deck and the ball simply fade in instead.
 INTRO.soft = false;
@@ -70,11 +72,12 @@ INTRO.soft = false;
     return _st.apply(this, arguments); }; }
 { const _w2 = warpIn; warpIn = function(){ if(reduceMotion() && store.get("introFx", "on") !== "off") INTRO.soft = true; return _w2.apply(this, arguments); }; }
 { const _r2 = render; render = function(){ const r = _r2.apply(this, arguments);
-    if(INTRO.soft && S.view === "home" && S.results.length && !S.warping){ INTRO.soft = false; const b = document.body; b.classList.add("ffusoft"); setTimeout(() => b.classList.remove("ffusoft"), 1700); }
+    if(INTRO.soft && S.results.length && !S.warping){ INTRO.soft = false; const b = document.body; b.classList.add("ffusoft"); setTimeout(() => b.classList.remove("ffusoft"), 1700); }
     return r; }; }
 // heavy work waits for the entrance to settle
 { const _lw = lgWork; lgWork = function(){ if(INTRO.later(lgWork)) return; return _lw.apply(this, arguments); }; }
-{ const _lb = loadBlueprints; loadBlueprints = function(){ if(INTRO.busy()){ const a = arguments; INTRO.later(() => loadBlueprints.apply(this, a)); return Promise.resolve(); } return _lb.apply(this, arguments); }; }
+// waits out the intro, then resolves when Blueprints are really built (callers await it: resolving early left the season sim empty)
+{ const _lb = loadBlueprints; loadBlueprints = function(){ if(INTRO.busy()){ const a = arguments; return new Promise(res => { if(!INTRO.later(() => res(loadBlueprints.apply(this, a)))) res(loadBlueprints.apply(this, a)); }); } return _lb.apply(this, arguments); }; }
 
 /* ---------- hyperdrive (Dec 11): while the leagues load, nothing but stars streaking past ----------
    No ball and no counter here: the ball arrives at the end and docks on Home. One quiet line at the bottom and a hairline

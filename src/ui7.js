@@ -89,7 +89,7 @@ document.addEventListener("visibilitychange", async ()=>{ if(document.visibility
 async function lineupSetInSleeper(lid){
   const r = S.results.find(x=>x.league && x.league.league_id === lid); if(!r || !r.moves || !r.roster) return null;
   try{
-    const ms = await getJSON(`/v1/league/${lid}/matchups/${S.week}`, {cache:"network"});
+    const ms = await getJSON(`/v1/league/${lid}/matchups/${S.week}`, {cache:"network", fresh:true});
     const me = (ms || []).find(m=>m.roster_id === r.roster.roster_id); if(!me || !Array.isArray(me.starters)) return null;
     const st = new Set(me.starters.map(String)), ins = (r.moves.ins || []).map(x=>String(x.pid)), outs = (r.moves.outs || []).filter(Boolean).map(x=>String(x.pid));
     if(!ins.length && !outs.length) return null;

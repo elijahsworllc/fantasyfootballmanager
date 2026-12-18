@@ -2241,7 +2241,7 @@ main:has(> .poshell){max-width:1180px}
 .poboard{padding:14px 14px 12px;border-radius:20px;display:flex;flex-direction:column;gap:10px;container-type:inline-size}
 .poboard .pbh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.poboard .pbh small{flex:1;min-width:200px;font-size:11.5px;color:var(--ink-3);line-height:1.4}
 .poboard.min .pbh{justify-content:space-between}
-.pbtiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.pbtiles{display:grid;grid-template-columns:repeat(var(--tn,6),minmax(0,1fr));gap:8px}
 @container (max-width:700px){.pbtiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .pbt{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:10px 11px;border:0;border-radius:14px;cursor:pointer;text-align:left;color:var(--ink);font:inherit;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--hair);--tc:var(--ink-2)}
 .pbt b{font-family:var(--display);font-size:24px;font-weight:700;line-height:1.05;color:var(--tc);font-variant-numeric:tabular-nums}
@@ -2277,8 +2277,9 @@ main:has(> .poshell){max-width:1180px}
 .pbsec.t-title{--tc:var(--t-title)}.pbsec.t-knocked{--tc:var(--t-out)}
 .pbrow.t-title{--tc:var(--t-title)}.pbrow.t-knocked{--tc:var(--t-out);opacity:.7}
 .polg.t-title .dot{background:var(--t-title);box-shadow:0 0 8px var(--t-title)}.polg.t-knocked{opacity:.62}
-.pbtiles{grid-template-columns:repeat(var(--tn,6),minmax(0,1fr))}
 .pbs b small{display:block;font-size:11px;font-weight:500;color:var(--ink-3);margin-top:1px}
+/* sections below the fold skip layout and paint until they come near the screen (big boards, long rosters) */
+.poboard .pbsec,.poshell .poroster,.poshell .pwsec,.poshell .pomom,.poshell .porace{content-visibility:auto;contain-intrinsic-size:auto 520px}
 /* ---------- Leaguemate Report (src/scout.js) ---------- */
 main:has(> .schero){max-width:1120px}
 @media (min-width:1100px){body.cc.cc-ready main:has(> .schero){--nvW:min(1120px,calc(100vw - var(--nvL) - var(--nvR)))}}
@@ -3366,12 +3367,13 @@ async function cachePut(url, txt){ try{ const c = await caches.open(DATA_CACHE);
 const JMEM = new Map();
 const jKeep = url => /\/league\/\d+\/(users|traded_picks)$/.test(url) ? 3e5 : /\/league\/\d+\/matchups\/\d+$/.test(url) ? 3e4 : 0;   // scores: Live polls once a minute, so a 30s reuse only drops the copy fetched right after sign-in
 // opts.cache: "prefer" = use a saved copy if there is one; "only" = never touch the network
+// opts.fresh: skip the short in-memory reuse too (checks that must see a change made seconds ago, like coming back from Sleeper)
 async function getJSON(path, opts={}){
   const url = path.startsWith("http") ? path : API + path;
   const mode = opts.cache || (FAST ? "prefer" : "network");
   if(mode !== "network"){ const hit = await cacheGet(url); if(hit != null) return hit; if(mode === "only") throw new Error("not cached"); }
-  const keep = jKeep(url), m = JMEM.get(url);
-  if(m && (m.busy || Date.now() - m.at < keep)) return JSON.parse(await m.p);
+  const keep = opts.fresh ? 0 : jKeep(url), m = JMEM.get(url);
+  if(m && !opts.fresh && (m.busy || Date.now() - m.at < keep)) return JSON.parse(await m.p);
   const e = {at: Date.now(), busy: true};
   e.p = fetch(url).then(r => { if(!r.ok) throw new Error("Sleeper returned " + r.status + " for " + url.replace(API,"").split("?")[0]); return r.text(); });
   JMEM.set(url, e);
@@ -4298,7 +4300,8 @@ const games = n => `${n % 1 ? n.toFixed(1) : n} game${n===1?"":"s"}`;
 
 // seeded random numbers so before/after comparisons use the same simulated seasons
 function rng(seed){ let a = seed>>>0; return ()=>{ a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a>>>15, 1 | a); t = t + Math.imul(t ^ t>>>7, 61 | t) ^ t; return ((t ^ t>>>14)>>>0) / 4294967296; }; }
-function gauss(r){ let u = 0; while(!u) u = r(); return Math.sqrt(-2*Math.log(u)) * Math.cos(2*Math.PI*r()); }
+// Box-Muller makes two independent normals per draw: keep the second on the generator for its next call (half the log/sqrt/trig work)
+function gauss(r){ if(r._g != null){ const v = r._g; r._g = null; return v; } let u = 0; while(!u) u = r(); const R = Math.sqrt(-2*Math.log(u)), t = 2*Math.PI*r(); r._g = R*Math.sin(t); return R*Math.cos(t); }
 
 // points per week in this league's scoring: average of this week and next (covers byes), discounted for injuries
 const ROS_FACTOR = {IR:0, PUP:0, Sus:0, NA:0, DNR:0, COV:0.5, Out:0.6, Doubtful:0.8, Questionable:0.95};   // kept for injOf (which tags matter)
@@ -4438,6 +4441,8 @@ async function loadDirection(){
   S.dirLoading = true; S.dirError = null; S.dirProgress = 0; S.dirPhase = "Building Blueprints"; render();
   try{
     if(!S.bp) await loadBlueprints();
+    while(S.bpLoading) await new Promise(r => setTimeout(r, 200));   // a build already running: wait for it, don't sim an empty list
+    if(!S.bp) throw new Error(S.bpError || "Blueprints aren't ready yet");
     S.dirPhase = "Reading trades and next week's projections"; renderStatus();
     const wk3 = Math.min(18, (S.week || 1) + 4);
     const [p2, p3] = await Promise.all([
@@ -7572,7 +7577,7 @@ document.addEventListener("visibilitychange", async ()=>{ if(document.visibility
 async function lineupSetInSleeper(lid){
   const r = S.results.find(x=>x.league && x.league.league_id === lid); if(!r || !r.moves || !r.roster) return null;
   try{
-    const ms = await getJSON(`/v1/league/${lid}/matchups/${S.week}`, {cache:"network"});
+    const ms = await getJSON(`/v1/league/${lid}/matchups/${S.week}`, {cache:"network", fresh:true});
     const me = (ms || []).find(m=>m.roster_id === r.roster.roster_id); if(!me || !Array.isArray(me.starters)) return null;
     const st = new Set(me.starters.map(String)), ins = (r.moves.ins || []).map(x=>String(x.pid)), outs = (r.moves.outs || []).filter(Boolean).map(x=>String(x.pid));
     if(!ins.length && !outs.length) return null;
@@ -8880,6 +8885,9 @@ document.addEventListener("click", e => {
     const ok = () => { SLP.copied = true; renderSlp(); setTimeout(() => { SLP.copied = false; if(SLP.sheet === "connect") renderSlp(); }, 4000); };
     (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(ok, () => { try{ const ta = document.createElement("textarea"); ta.value = v; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); ok(); }catch(_){ showToast("Couldn't copy. Try on a computer instead."); } }); }
 });
+// Escape closes whichever bottom sheet is open (Sleeper, Player check, ...), the same as tapping its backdrop (Dec 18)
+document.addEventListener("keydown", e => { if(e.key !== "Escape") return; const sh = document.querySelector('#sheet[data-open="1"]'); const bg = sh && sh.querySelector(".sheet-bg");
+  if(bg && !(SLP.sheet && SLP.busy)){ bg.click(); e.stopPropagation(); } });
 
 /* =====================================================================
    Trade Optimizer v3 (Nov 28, 2026)
@@ -10652,8 +10660,11 @@ const PO_TIER = {title: {t: "Alive for the title", s: "Alive for the title", c: 
 // leagues with a regular season or playoffs going on, in Sleeper's own order
 function poLeagues(){ return (S.raw || []).filter(x => !x.error && x.mine && x.lg && lgLive(x.lg) && Array.isArray(x.rosters) && x.rosters.length >= 4 && ((x.lg.settings || {}).playoff_teams || 6) > 0); }
 const poRec = r => { const s = (r && r.settings) || {}; return `${s.wins || 0}-${s.losses || 0}${s.ties ? "-" + s.ties : ""}`; };
-const poPF = n => (Math.round(n*10)/10).toLocaleString(undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1});
+// one shared formatter: toLocaleString builds a new one per call, which shows up on a 70-league board
+const PO_NF = new Intl.NumberFormat(undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1}), poPF = n => PO_NF.format(Math.round(n*10)/10);
 // odds are never shown as 100% or 0%: only the math can say clinched or eliminated
+// "week 17" or "weeks 16–17"
+const poWks = (a, b) => a === b ? `week ${a}` : `weeks ${a}–${b}`;
 const poPct = p => p >= .995 ? ">99%" : p <= .005 ? "<1%" : pct(p);
 /* ---------- the playoffs: Sleeper's winners bracket, played forward ----------
    Decided games keep their winners; the rest are simulated round by round (each team's strength leans on this week's
@@ -10720,22 +10731,31 @@ async function poBuild(x){
   M.stand = poStand(M);
   // the exact playout, a slice at a time
   let R = poExactInit(M);
-  if(R){ while(!poExactStep(R, 8192)) await uiIdle(); } else R = poBounds(M);
+  if(R){ while(!poExactStep(R, 4096)) await uiIdle(); } else R = poBounds(M);
+  await uiIdle();   // the math and the sim in separate slices
   const knocked = new Set(); if(Array.isArray(bracket)) for(const m of bracket) if(m.l != null) knocked.add(idx[m.l]);
   const D = {lid, lg, x, M, R, teams, weekNums, live, ps, playoffsOn, bracket: Array.isArray(bracket) ? bracket : null, idx, knocked: playoffsOn && Array.isArray(bracket) ? knocked : null, me: idx[x.mine.roster_id], at: Date.now()};
   D.status = poStatus(M, R);
-  D.sim = poSim(M, weekNums.length ? 6000 : 3000, 17);
+  // 4,000 finishes keep every odd within about a point; once the regular season is over the seeds are set and
+  // title odds come from the bracket, so a small run is enough there
+  D.sim = poSim(M, weekNums.length ? 4000 : playoffsOn ? 300 : 1500, 17);
   D.lu = lus;
   // the playoffs: title odds from the bracket itself (games played count as played, the rest simulated)
-  if(playoffsOn && D.bracket){ D.pb = poBracketSim(D, 6000); if(D.pb) D.sim.forEach((z, i) => { z.title = D.pb.title[i]; }); }
+  if(playoffsOn && D.bracket){ await uiIdle(); D.pb = poBracketSim(D, 6000); if(D.pb) D.sim.forEach((z, i) => { z.title = D.pb.title[i]; }); }
+  // the Rebuilder's draft-order sim reads this league too (in the rail on every redraw): run it now, in its own idle slot,
+  // so no redraw has to pay for it
+  if(typeof rbOrder === "function" && (set.type || 0) > 0 && weekNums.length){ await uiIdle(); try{ rbOrder(D); }catch(e){} }
   return D;
 }
+// redraws for leagues worked out in the background are batched (at most about two a second);
+// the league you're looking at redraws at once
+function poRenderSoon(){ if(PO.rs) return; PO.rs = setTimeout(() => { PO.rs = null; if(S.view === "playoffs") render(); }, 1000); }
 function poLoad(x){
   const lid = x.lg.league_id;
   if(PO.L[lid]) return Promise.resolve(PO.L[lid]);
   return PO.busy[lid] ||= poBuild(x).catch(e => ({lid, err: String(e && e.message || e)})).then(D => {
     PO.L[lid] = D; delete PO.busy[lid];
-    if(S.view === "playoffs") render(); return D; });
+    if(S.view === "playoffs"){ if(lid === PO.lid || !PO.L[PO.lid]) render(); else poRenderSoon(); } return D; });
 }
 // the open league first, then every other league quietly (one at a time) so the switcher can show each one's status
 function poEnsure(x, lgs){
@@ -10809,7 +10829,8 @@ function poPoScen(D, g, knock){
   if(g.final) out.push(`<b>This is the championship.</b> Beat ${esc(o)} and you win the league.`);
   else { const tw = g.win ? sim.title/g.win : 0;
     out.push(`<b>Win the ${nm.toLowerCase()}</b> against ${esc(o)} and you're in the ${poRoundName(D, g.round + 1).toLowerCase()} in week ${S.week + 1}: your title odds go from ${poPct(sim.title)} to ${poPct(Math.min(1, tw))}.`); }
-  if(g.win != null) out.push(g.win < .45 ? `You're the underdog (${poPct(g.win)} by projection): look at the waiver targets and your matchup chips below for an edge.` : g.win > .6 ? `You're favored (${poPct(g.win)} by projection). Check injuries before kickoff so it stays that way.` : `It's close (${poPct(g.win)} by projection): every start/sit call counts.`);
+  const how = g.live ? "live" : "by projection";
+  if(g.win != null) out.push(g.win < .45 ? `You're the underdog (${poPct(g.win)} ${how}): ${g.live ? "every player still to play counts" : "look at the waiver targets and your matchup chips below for an edge"}.` : g.win > .6 ? `You're favored (${poPct(g.win)} ${how}).${g.live ? "" : " Check injuries before kickoff so it stays that way."}` : `It's close (${poPct(g.win)} ${how}): every start/sit call counts.`);
   return out;
 }
 function poTieLine(D, x){
@@ -10932,7 +10953,9 @@ function poHero(D, lgs){
   const stats = [stat(`#${seedNow}`, D.playoffsOn ? "Seed" : "Seed now")];
   if(D.playoffsOn && !knock && s !== "out"){
     stats.push(stat(pgx && pgx.opp != null ? poRoundName(D, pgx.round).replace("Championship", "Final") : pgx && pgx.bye ? "Bye" : "—", "This round"));
-    if(pgx && pgx.win != null) stats.push(stat(pgx.g.w != null ? (pgx.win ? "Won" : "Lost") : poPct(pgx.win), "To win this week", "hot"));
+    const lvw = poLiveRow(D);
+    if(pgx && pgx.win != null){ const live = lvw && lvw.win != null && lvw.left && pgx.g.w == null; if(live) pgx.win = lvw.win, pgx.live = true;
+      stats.push(stat(pgx.g.w != null ? (pgx.win ? "Won" : "Lost") : poPct(pgx.win), live ? "To win (live)" : "To win this week", "hot")); }
     stats.push(stat(poPct(sim.title), "Title odds", "hot")); }
   if(M.weeks.length){ if(s !== "in" && s !== "bye") stats.push(stat(poPct(sim.po), "Playoffs", s === "alive" ? "hot" : ""));
     if(B && s !== "out") stats.push(stat(s === "bye" ? "Locked" : poPct(sim.bye), "Bye", s === "in" ? "hot" : ""));
@@ -11088,7 +11111,7 @@ function poRoster(D){
     if(!ranks.length) continue; const avg = ranks.reduce((a, b) => a + b, 0)/ranks.length, tone = avg <= 12 ? "soft" : avg >= 21 ? "tough" : "mid";
     out.push(`<div class="pout ${tone}" title="Your ${P} starters face defenses that rank ${avg.toFixed(1)} on average (1 = gives up the most points to ${P}s)"><b>${P}</b><span>${tone === "soft" ? "Soft" : tone === "tough" ? "Tough" : "Neutral"}</span><small>avg ${ord(Math.round(avg))}</small></div>`); }
   return poMomCard(D, starters, bench) + (typeof powTargets === "function" ? powTargets(D) : "") + (typeof powSection === "function" ? powSection(D) : "") + `<section class="poroster glass"><div class="prh"><span class="lab">Your roster</span><small>${esc(ro && D.teams[D.me].name)} · ${fmt(total)} projected this week</small></div>
-    ${out.length ? `<div class="pouts"><span class="lab">Playoff schedule for your starters${poC.length ? `, weeks ${poC[0].w}–${poC[poC.length - 1].w}` : ""}</span><div class="pocells">${out.join("")}</div></div>` : ""}
+    ${out.length ? `<div class="pouts"><span class="lab">Playoff schedule for your starters${poC.length ? `, ${poWks(poC[0].w, poC[poC.length - 1].w)}` : ""}</span><div class="pocells">${out.join("")}</div></div>` : ""}
     ${sec("Starters", starters, (p, k) => slots[k])}${sec("Bench", bench, () => "BN")}${sec("Injured reserve", [...res], () => "IR")}${sec("Taxi", [...tx], () => "TX")}
     <p class="pnote">Opponents after this week are colored by how many points that defense has given up to the position this season: <span class="pm soft">soft</span> top 8, <span class="pm tough">tough</span> bottom 8.${cols.some(c => c.bye) ? " You've clinched a bye, so the first playoff week is greyed out." : ""}</p></section>` + (typeof powSchedule === "function" ? powSchedule(D) : "");
 }
@@ -11183,11 +11206,13 @@ function viewPlayoffs(){
   const D = PO.L[x.lg.league_id];
   if(!D) return h + `<div class="glass poload"><span class="pospin" aria-hidden="true"></span>Playing out every remaining game in ${esc(x.lg.name)}…</div>`;
   if(D.err) return h + `<div class="glass ccempty">Couldn't work out ${esc(x.lg.name)} (${esc(D.err)}). <button class="ghost sm" data-poretry="1">Try again</button></div>`;
-  const tab = ["roster", "trades", "race"].includes(PO.tab) ? PO.tab : "roster", ti = {roster: 0, trades: 1, race: 2}[tab];
+  // the playoffs: trading is closed in every league, so the Playoff trades tab steps aside (two tabs: your team, live race)
+  const tabs = D.playoffsOn ? ["roster", "race"] : ["roster", "trades", "race"];
+  const tab = tabs.includes(PO.tab) ? PO.tab : "roster", ti = tabs.indexOf(tab);
   if(PO.jump){ PO.jump = false; setTimeout(() => { const h = document.querySelector(".pohero"); if(h && h.scrollIntoView) h.scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }, 30); }
   setTimeout(() => { const on = document.querySelector(".polg.on"); if(on && on.scrollIntoView) on.scrollIntoView({block: "nearest", inline: "nearest"}); }, 0);
   return h + `<div class="poshell"><div class="pomain">${poHero(D, lgs)}
-    <div class="seg sm potabs${tab === "race" ? " onrace" : ""}" style="--n:3;--i:${ti}" role="tablist" aria-label="Show"><i></i><button role="tab" data-potab="roster" aria-selected="${tab === "roster"}">Your team</button><button role="tab" data-potab="trades" aria-selected="${tab === "trades"}">Playoff trades</button><button role="tab" data-potab="race" aria-selected="${tab === "race"}">${D.playoffsOn ? "Live race" : "Playoff race"}</button></div>
+    <div class="seg sm potabs${tab === "race" ? " onrace" : ""}" style="--n:${tabs.length};--i:${ti}" role="tablist" aria-label="Show"><i></i><button role="tab" data-potab="roster" aria-selected="${tab === "roster"}">Your team</button>${tabs.includes("trades") ? `<button role="tab" data-potab="trades" aria-selected="${tab === "trades"}">Playoff trades</button>` : ""}<button role="tab" data-potab="race" aria-selected="${tab === "race"}">${D.playoffsOn ? "Live race" : "Playoff race"}</button></div>
     <div class="popane pomp${tab === "roster" || tab === "race" ? " on" : ""}${tab === "roster" ? " mob" : ""}">${poRoster(D)}</div>
     <div class="popane pomp ptpane${tab === "trades" ? " on mob" : ""}">${tab === "trades" ? ptPane(D) : ""}</div></div>
     <aside class="poside popane${tab === "race" ? " on" : ""}">${poRace(D)}</aside></div>`;
@@ -13588,8 +13613,14 @@ function ptPrep(){ return PT.prep ||= Promise.all([loadIndex(), loadNfl(), optLo
   (typeof MG !== "undefined" && !MG.data && !MG.busy && typeof buildManagers === "function") ? buildManagers().catch(() => {}) : null]).catch(() => {}); }
 function ptEnsure(D){
   const lid = D.lid; if(PT.res[lid] || PT.busy[lid]) return;
-  if(!S.dir){ if(!S.dirLoading && typeof loadDirection === "function") loadDirection(); return; }
-  const L = S.dir.leagues && S.dir.leagues[lid]; if(!L){ PT.res[lid] = {err: "This league isn't in the season sim yet."}; return; }
+  // a result set while this pane is drawing shows on the next draw
+  const now = r => { PT.res[lid] = r; setTimeout(() => { if(S.view === "playoffs") render(); }, 0); };
+  // what needs no season sim: trading closed, no playoff weeks left for you, or out of the race
+  const win = tradeWin(D.lg); if(!win.open) return now({closed: win.why, win});
+  if(!ptWeeks(D).length) return now({done: true, win});
+  if(D.status[D.me] === "out") return now({out: true, win, weeks: ptWeeks(D)});
+  if(!S.dir){ if(S.dirError) return now({err: S.dirError}); if(!S.dirLoading && typeof loadDirection === "function") loadDirection(); return; }
+  const L = S.dir.leagues && S.dir.leagues[lid]; if(!L) return now({err: "This league isn't in the season sim yet."});
   PT.busy[lid] = Promise.all([ptPrep(), PO.nflP || null]).then(() => new Promise(r => setTimeout(r, 0))).then(() => { const res = ptSearch(L, D); res.L = L; res.at = Date.now(); PT.res[lid] = res; })
     .catch(e => { PT.res[lid] = {err: String(e && e.message || e)}; }).finally(() => { delete PT.busy[lid]; if(S.view === "playoffs") render(); });
 }
@@ -13642,7 +13673,8 @@ function ptTargets(res){
     <p class="pnote">+ = points per playoff week your best lineup gains with him added. Cells: his opponent and projected points each playoff week (colored by points that defense allows to his position).</p></section>`;
 }
 function ptOpenElsewhere(cur){
-  const open = poOrdered().filter(y => y.lg.league_id !== cur && tradeWin(y.lg).open && !["out"].includes((PO.L[y.lg.league_id] || {status: []}).status[(PO.L[y.lg.league_id] || {}).me]));
+  // leagues still open to trades where you're still playing (each appears once its race is worked out)
+  const open = poOrdered().filter(y => { const D = PO.L[y.lg.league_id]; return y.lg.league_id !== cur && D && !D.err && tradeWin(y.lg).open && D.status[D.me] !== "out" && !(D.knocked && D.knocked.has(D.me)); });
   return open.length ? `<div class="ptopen"><small>Still open to trades</small>${open.slice(0, 8).map(y => { const w = tradeWin(y.lg); return `<button class="scchip" data-polg="${esc(y.lg.league_id)}" data-potab="trades">${esc(y.lg.name)}${w.dl ? ` · wk ${w.dl}` : ""}</button>`; }).join("")}</div>` : `<p class="pnote">None of your leagues in the playoff race is still open to trades.</p>`;
 }
 function ptPane(D){
@@ -13755,7 +13787,7 @@ function powSection(D){
     return `<section class="pwsec glass">${head("")}<p class="pnone"><span class="pospin sm" aria-hidden="true"></span>Checking every free agent against your playoff weeks…</p></section>`; }
   if(res.err) return `<section class="pwsec glass">${head("")}<p class="pnone">Couldn't check waivers: ${esc(res.err)}</p></section>`;
   if(res.none) return "";
-  const wk = res.weeks, cols = wk.slice(-5), wkTxt = `weeks ${wk[0].w}–${wk[wk.length - 1].w}`;
+  const wk = res.weeks, cols = wk.slice(-5), wkTxt = poWks(wk[0].w, wk[wk.length - 1].w);
   const hd = cols.length ? `<span class="pwk hd" style="--c:${cols.length}">${cols.map(x => `<i class="${x.w >= D.ps ? "po" : ""}">${x.w}${x.w >= D.ps ? "<s>PO</s>" : ""}</i>`).join("")}</span>` : "";
   const row = c => { const f = pinfo(c.id, D.lg) || {pos: c.p.position, team: c.p.team, full: pname(c.id)};
     return `<div class="pwrow"><button class="pwas" data-pcpick-open="${esc(c.id)}">${headshot(c.id, "mini")}<span class="pn"><b>${esc(f.full)}${c.mo ? poArrow(c.mo) : ""}</b><small>${esc(f.pos)}${f.team ? " · " + esc(f.team) : ""} · ${fmt(ppw(c.id, D.lg, {}))}/wk</small></span>
@@ -13786,7 +13818,7 @@ function powSchedule(D){
     return `<button class="pwas" data-pcpick-open="${esc(z.id)}">${headshot(z.id, "mini")}<span class="pn"><b>${esc(f.full)}</b><small>${esc(f.pos)} · ${esc(f.team || "FA")} · ${fmt(z.r)}/wk${tab === "trade" && oi != null ? ` · ${esc(D.teams[oi].name)}${D.status[oi] === "out" ? " (eliminated)" : ""}` : ""}</small></span>
       <span class="pwk" style="--c:${cols.length}">${cols.map(c => poChip(f, c)).join("")}</span><span class="pwval">${ord(Math.round(z.sc))}<small>avg</small></span></button>`; };
   const hd = `<span class="pwk hd" style="--c:${cols.length}">${cols.map(c => `<i class="po">${c.w}<s>PO</s></i>`).join("")}</span>`;
-  return `<section class="pwsec glass"><div class="prh"><span class="lab">Playoff schedule edge</span><small>weeks ${cols[0].w}–${cols[cols.length - 1].w}, by points allowed to the position</small></div>
+  return `<section class="pwsec glass"><div class="prh"><span class="lab">Playoff schedule edge</span><small>${poWks(cols[0].w, cols[cols.length - 1].w)}, by points allowed to the position</small></div>
     <div class="seg sm" style="--n:${tabs.length};--i:${tabs.findIndex(t => t[0] === tab)}" role="tablist" aria-label="Players"><i></i>${tabs.map(t => `<button role="tab" data-powtab="${t[0]}" aria-selected="${t[0] === tab}">${t[1]}</button>`).join("")}</div>
     <div class="pwsh"><span class="lab">Easiest</span>${hd}</div>${easy.length ? easy.map(row).join("") : `<p class="pnone">No one with a soft playoff schedule here.</p>`}
     ${tough.length ? `<div class="pwsh"><span class="lab">Toughest</span>${hd}</div>${tough.map(row).join("")}` : ""}
@@ -13804,6 +13836,7 @@ document.addEventListener("click", e => { const el = e.target.closest("[data-pow
 function powTargets(D){
   if(D.status[D.me] === "out" || (D.knocked && D.knocked.has(D.me))) return "";
   const head = sub => `<div class="prh"><span class="lab">Key playoff targets</span><small>${sub}</small></div>`;
+  if(D.playoffsOn) return "";
   const tw = typeof tradeWin === "function" ? tradeWin(D.lg) : {open: true};
   if(!tw.open) return `<section class="pwsec glass slim">${head(esc(tw.why || "Trades are closed in this league"))}</section>`;
   const cols = poCols(D).filter(c => c.po && !c.bye); if(!cols.length) return "";
@@ -13831,7 +13864,7 @@ function powTargets(D){
       <span class="pwk" style="--c:${cols.length}">${cols.map(c => poChip(f, c)).join("")}</span><span class="pwval">${g >= .1 ? "+" + fmt(g) : "—"}<small>for you/wk</small></span></button>
       <div class="pwtags"><span class="pwt ${mode === "sch" ? "soft" : "up"}">${esc(why)}</span>${sell ? `<span class="pwt hot">Seller</span>` : ""}<button class="ghost sm" data-edbuild="${build}">Build offer</button></div></div>`; };
   const hd = `<span class="pwk hd" style="--c:${cols.length}">${cols.map(c => `<i class="po">${c.w}<s>PO</s></i>`).join("")}</span>`;
-  return `<section class="pwsec glass">${head(`on other rosters · weeks ${wl[0]}–${wl[wl.length - 1]}${tw.dl ? ` · trades open to week ${tw.dl}` : ""}${tw.urg && tw.left != null ? ` (closes in ${twLeft(tw.left)})` : ""}`)}
+  return `<section class="pwsec glass">${head(`on other rosters · ${poWks(wl[0], wl[wl.length - 1])}${tw.dl ? ` · trades open to week ${tw.dl}` : ""}${tw.urg && tw.left != null ? ` (closes in ${twLeft(tw.left)})` : ""}`)}
     <div class="pwsh"><span class="lab">Best playoff schedules</span>${hd}</div>${sched.length ? sched.map(z => row(z, "sch")).join("") : `<p class="pnone">No useful player on another roster has a soft playoff schedule.</p>`}
     <div class="pwsh"><span class="lab">Heating up late</span>${hd}</div>${moms == null ? `<p class="pnone"><span class="pospin sm" aria-hidden="true"></span>Reading every game so far…</p>` : moms.length ? moms.map(z => row(z, "mom")).join("") : `<p class="pnone">Nobody on another roster is trending up hard.</p>`}
     <p class="pnote">Schedules: players projecting 7+ a week whose playoff opponents give up the most to their position, ranked by projected points per playoff week (form and matchups included), at most two per position. Heating up: last three games against the rest of the season (points, targets + carries, snaps), favoring players who already score. "For you" is what he'd add to your best lineup per playoff week. Build offer opens the trade builder with him in it; the Playoff trades tab finds full, fair offers.</p></section>`;
@@ -14816,13 +14849,15 @@ const INTRO = {
 { const _r = render; render = function(){ const r = _r.apply(this, arguments);
     // full hyperdrive the whole time the leagues load (the base render eases it to a cruise)
     if((INTRO.pending && document.querySelector("#main .cine")) || document.body.classList.contains("ffuhyper")) SPACE.warpTarget = 1;
-    if(INTRO.pending && !S.warping && S.view === "home" && S.results.length){ INTRO.pending = false;
+    // any screen, not only Home: an open straight into another screen (a ?go= link, or the screen you left) used to sit
+    // behind the stars until the safety below cleared it (Dec 18). Off Home there's no ball to dock; the deck just lands.
+    if(INTRO.pending && !S.warping && S.results.length){ INTRO.pending = false;
       // the jump always lasts long enough to feel; a fast account waits behind the stars (hidden by ffuhyper) until then
       const w = Math.max(0, INTRO.hyperUntil - performance.now()); INTRO.until = performance.now() + w + INTRO.LEN;
       setTimeout(() => requestAnimationFrame(() => INTRO.play()), w); }
     return r; }; }
 // safety: never leave the deck hidden if something goes sideways
-setInterval(() => { const b = document.body; if(b.classList.contains("ffuhyper") && performance.now() > INTRO.hyperUntil + 20000 + (INTRO.pending ? 0 : -16000)){ INTRO.pending = false; b.classList.remove("ffuhyper"); } }, 2000);
+setInterval(() => { const b = document.body; if(b.classList.contains("ffuhyper") && performance.now() > INTRO.hyperUntil + 9000 + (INTRO.pending ? 0 : -5000)){ INTRO.pending = false; b.classList.remove("ffuhyper"); } }, 1000);
 // coming back (Dec 11): an account that is already signed in skips the login screen, so it never played the arrival. Every fresh open
 // now makes a short jump and docks too. With Reduce Motion on, the deck and the ball simply fade in instead.
 INTRO.soft = false;
@@ -14835,11 +14870,12 @@ INTRO.soft = false;
     return _st.apply(this, arguments); }; }
 { const _w2 = warpIn; warpIn = function(){ if(reduceMotion() && store.get("introFx", "on") !== "off") INTRO.soft = true; return _w2.apply(this, arguments); }; }
 { const _r2 = render; render = function(){ const r = _r2.apply(this, arguments);
-    if(INTRO.soft && S.view === "home" && S.results.length && !S.warping){ INTRO.soft = false; const b = document.body; b.classList.add("ffusoft"); setTimeout(() => b.classList.remove("ffusoft"), 1700); }
+    if(INTRO.soft && S.results.length && !S.warping){ INTRO.soft = false; const b = document.body; b.classList.add("ffusoft"); setTimeout(() => b.classList.remove("ffusoft"), 1700); }
     return r; }; }
 // heavy work waits for the entrance to settle
 { const _lw = lgWork; lgWork = function(){ if(INTRO.later(lgWork)) return; return _lw.apply(this, arguments); }; }
-{ const _lb = loadBlueprints; loadBlueprints = function(){ if(INTRO.busy()){ const a = arguments; INTRO.later(() => loadBlueprints.apply(this, a)); return Promise.resolve(); } return _lb.apply(this, arguments); }; }
+// waits out the intro, then resolves when Blueprints are really built (callers await it: resolving early left the season sim empty)
+{ const _lb = loadBlueprints; loadBlueprints = function(){ if(INTRO.busy()){ const a = arguments; return new Promise(res => { if(!INTRO.later(() => res(loadBlueprints.apply(this, a)))) res(loadBlueprints.apply(this, a)); }); } return _lb.apply(this, arguments); }; }
 
 /* ---------- hyperdrive (Dec 11): while the leagues load, nothing but stars streaking past ----------
    No ball and no counter here: the ball arrives at the end and docks on Home. One quiet line at the bottom and a hairline
@@ -14979,8 +15015,9 @@ document.addEventListener("wheel", e => { const r = e.target.closest && e.target
   }; }
 
 /* the Blueprints and season sims wait for the opening refresh from Sleeper (see startup), so they are built once, on fresh data */
-{ const _lb = loadBlueprints; loadBlueprints = function(){ if(S.refreshWait){ const a = arguments; setTimeout(() => loadBlueprints.apply(this, a), 250); return Promise.resolve(); } return _lb.apply(this, arguments); }; }
-{ const _ld = loadDirection; loadDirection = function(){ if(S.refreshWait){ const a = arguments; setTimeout(() => loadDirection.apply(this, a), 250); return Promise.resolve(); } return _ld.apply(this, arguments); }; }
+// deferred, not skipped: the promise resolves when the real load is done (callers await it)
+{ const _lb = loadBlueprints; loadBlueprints = function(){ if(S.refreshWait){ const a = arguments; return new Promise(res => setTimeout(() => res(loadBlueprints.apply(this, a)), 250)); } return _lb.apply(this, arguments); }; }
+{ const _ld = loadDirection; loadDirection = function(){ if(S.refreshWait){ const a = arguments; return new Promise(res => setTimeout(() => res(loadDirection.apply(this, a)), 250)); } return _ld.apply(this, arguments); }; }
 
 SPACE.init();
 ORB.init();

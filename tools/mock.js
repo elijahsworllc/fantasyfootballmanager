@@ -44,7 +44,9 @@ function schedule(){
 }
 const SC = {rec:1, rec_yd:0.1, rush_yd:0.1, pass_yd:0.04, pass_td:4, rec_td:6, rush_td:6, xpm:1, fgm_30_39:3, sack:1, int:2, def_td:6, bonus_rec_te:0.5};
 const ROSTER_POS = ["QB","RB","RB","WR","WR","TE","FLEX","SUPER_FLEX","K","DEF","BN","BN","BN","BN","BN","BN","BN","BN"];
-const NAMES = ["Gridiron Dynasty SF","Devy Dreamers","The Taxi Squad League","Dynasty Degenerates 12T","Superflex Sickos","Best Ball Mania VII"];
+const NAMES0 = ["Gridiron Dynasty SF","Devy Dreamers","The Taxi Squad League","Dynasty Degenerates 12T","Superflex Sickos","Best Ball Mania VII"];
+// MOCK_N=60: that many leagues (the six above, repeated with a number), for speed checks at a real account's size
+const NAMES = Array.from({length: Math.max(6, +(typeof process !== "undefined" && process.env.MOCK_N) || 6)}, (_, i) => i < 6 ? NAMES0[i] : `${NAMES0[i % 6]} ${Math.floor(i / 6) + 1}`);
 // MOCK_LEAGUES=N (N > 6) adds more dynasty leagues, for screens that list many leagues (home leagues panel)
 { const extra = ["Fourth and Long","Red Zone Royalty","Waiver Wire Warriors","Dynasty Dads","Bench Mob","Gold Jacket League","Taxi Squad Two","The Commish Cup","Hail Mary League","Rookie Fever","Cap Space","Two Minute Drill","Playoff Push SF","Garbage Time","Sunday Scaries","Trade Bait 14","Moneyball Dynasty","Zero RB Club","Fantasy Fight Club","Endzone Elite","Couch GMs","Mock Draft Legends","Dynasty Den","Hard Count","Prime Time"];
   const n = +(typeof process !== "undefined" && process.env.MOCK_LEAGUES || 0); for(let i = 6; i < n; i++) NAMES.push(extra[(i - 6) % extra.length] + (i - 6 >= extra.length ? " " + (i - 5) : "")); }

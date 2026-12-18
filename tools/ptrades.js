@@ -22,6 +22,8 @@ async function run(browser, W, H, tag){
   await page.waitForSelector(".pohero", { timeout: 30000 });
   await page.evaluate(() => { PO.lid = "900000"; PO.tab = "trades"; render(); });
   await page.waitForSelector(".ptclosed, .pthead", { timeout: 60000 });
+  // the "still open to trades" list fills in as each league's race is worked out in the background
+  await page.waitForFunction(() => document.querySelector(".ptopen") || poLeagues().every(y => PO.L[y.lg.league_id]), null, { timeout: 60000 }).catch(() => {});
   await page.waitForTimeout(500);
   const closed = await page.$eval(".ptpane", el => el.innerText.replace(/\s+/g, " ").slice(0, 220));
   console.log(tag, "league 1:", closed);
