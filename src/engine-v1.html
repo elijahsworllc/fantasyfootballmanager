@@ -382,12 +382,13 @@ async function cachePut(url, txt){ try{ const c = await caches.open(DATA_CACHE);
 const JMEM = new Map();
 const jKeep = url => /\/league\/\d+\/(users|traded_picks)$/.test(url) ? 3e5 : /\/league\/\d+\/matchups\/\d+$/.test(url) ? 3e4 : 0;   // scores: Live polls once a minute, so a 30s reuse only drops the copy fetched right after sign-in
 // opts.cache: "prefer" = use a saved copy if there is one; "only" = never touch the network
+// opts.fresh: skip the short in-memory reuse too (checks that must see a change made seconds ago, like coming back from Sleeper)
 async function getJSON(path, opts={}){
   const url = path.startsWith("http") ? path : API + path;
   const mode = opts.cache || (FAST ? "prefer" : "network");
   if(mode !== "network"){ const hit = await cacheGet(url); if(hit != null) return hit; if(mode === "only") throw new Error("not cached"); }
-  const keep = jKeep(url), m = JMEM.get(url);
-  if(m && (m.busy || Date.now() - m.at < keep)) return JSON.parse(await m.p);
+  const keep = opts.fresh ? 0 : jKeep(url), m = JMEM.get(url);
+  if(m && !opts.fresh && (m.busy || Date.now() - m.at < keep)) return JSON.parse(await m.p);
   const e = {at: Date.now(), busy: true};
   e.p = fetch(url).then(r => { if(!r.ok) throw new Error("Sleeper returned " + r.status + " for " + url.replace(API,"").split("?")[0]); return r.text(); });
   JMEM.set(url, e);
@@ -1314,7 +1315,8 @@ const games = n => `${n % 1 ? n.toFixed(1) : n} game${n===1?"":"s"}`;
 
 // seeded random numbers so before/after comparisons use the same simulated seasons
 function rng(seed){ let a = seed>>>0; return ()=>{ a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a>>>15, 1 | a); t = t + Math.imul(t ^ t>>>7, 61 | t) ^ t; return ((t ^ t>>>14)>>>0) / 4294967296; }; }
-function gauss(r){ let u = 0; while(!u) u = r(); return Math.sqrt(-2*Math.log(u)) * Math.cos(2*Math.PI*r()); }
+// Box-Muller makes two independent normals per draw: keep the second on the generator for its next call (half the log/sqrt/trig work)
+function gauss(r){ if(r._g != null){ const v = r._g; r._g = null; return v; } let u = 0; while(!u) u = r(); const R = Math.sqrt(-2*Math.log(u)), t = 2*Math.PI*r(); r._g = R*Math.sin(t); return R*Math.cos(t); }
 
 // points per week in this league's scoring: average of this week and next (covers byes), discounted for injuries
 const ROS_FACTOR = {IR:0, PUP:0, Sus:0, NA:0, DNR:0, COV:0.5, Out:0.6, Doubtful:0.8, Questionable:0.95};   // kept for injOf (which tags matter)
@@ -1454,6 +1456,8 @@ async function loadDirection(){
   S.dirLoading = true; S.dirError = null; S.dirProgress = 0; S.dirPhase = "Building Blueprints"; render();
   try{
     if(!S.bp) await loadBlueprints();
+    while(S.bpLoading) await new Promise(r => setTimeout(r, 200));   // a build already running: wait for it, don't sim an empty list
+    if(!S.bp) throw new Error(S.bpError || "Blueprints aren't ready yet");
     S.dirPhase = "Reading trades and next week's projections"; renderStatus();
     const wk3 = Math.min(18, (S.week || 1) + 4);
     const [p2, p3] = await Promise.all([

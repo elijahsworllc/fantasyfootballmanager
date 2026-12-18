@@ -318,3 +318,6 @@ document.addEventListener("click", e => {
     const ok = () => { SLP.copied = true; renderSlp(); setTimeout(() => { SLP.copied = false; if(SLP.sheet === "connect") renderSlp(); }, 4000); };
     (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(ok, () => { try{ const ta = document.createElement("textarea"); ta.value = v; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); ok(); }catch(_){ showToast("Couldn't copy. Try on a computer instead."); } }); }
 });
+// Escape closes whichever bottom sheet is open (Sleeper, Player check, ...), the same as tapping its backdrop (Dec 18)
+document.addEventListener("keydown", e => { if(e.key !== "Escape") return; const sh = document.querySelector('#sheet[data-open="1"]'); const bg = sh && sh.querySelector(".sheet-bg");
+  if(bg && !(SLP.sheet && SLP.busy)){ bg.click(); e.stopPropagation(); } });

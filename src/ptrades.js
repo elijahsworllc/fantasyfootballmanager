@@ -128,8 +128,14 @@ function ptPrep(){ return PT.prep ||= Promise.all([loadIndex(), loadNfl(), optLo
   (typeof MG !== "undefined" && !MG.data && !MG.busy && typeof buildManagers === "function") ? buildManagers().catch(() => {}) : null]).catch(() => {}); }
 function ptEnsure(D){
   const lid = D.lid; if(PT.res[lid] || PT.busy[lid]) return;
-  if(!S.dir){ if(!S.dirLoading && typeof loadDirection === "function") loadDirection(); return; }
-  const L = S.dir.leagues && S.dir.leagues[lid]; if(!L){ PT.res[lid] = {err: "This league isn't in the season sim yet."}; return; }
+  // a result set while this pane is drawing shows on the next draw
+  const now = r => { PT.res[lid] = r; setTimeout(() => { if(S.view === "playoffs") render(); }, 0); };
+  // what needs no season sim: trading closed, no playoff weeks left for you, or out of the race
+  const win = tradeWin(D.lg); if(!win.open) return now({closed: win.why, win});
+  if(!ptWeeks(D).length) return now({done: true, win});
+  if(D.status[D.me] === "out") return now({out: true, win, weeks: ptWeeks(D)});
+  if(!S.dir){ if(S.dirError) return now({err: S.dirError}); if(!S.dirLoading && typeof loadDirection === "function") loadDirection(); return; }
+  const L = S.dir.leagues && S.dir.leagues[lid]; if(!L) return now({err: "This league isn't in the season sim yet."});
   PT.busy[lid] = Promise.all([ptPrep(), PO.nflP || null]).then(() => new Promise(r => setTimeout(r, 0))).then(() => { const res = ptSearch(L, D); res.L = L; res.at = Date.now(); PT.res[lid] = res; })
     .catch(e => { PT.res[lid] = {err: String(e && e.message || e)}; }).finally(() => { delete PT.busy[lid]; if(S.view === "playoffs") render(); });
 }
@@ -182,7 +188,8 @@ function ptTargets(res){
     <p class="pnote">+ = points per playoff week your best lineup gains with him added. Cells: his opponent and projected points each playoff week (colored by points that defense allows to his position).</p></section>`;
 }
 function ptOpenElsewhere(cur){
-  const open = poOrdered().filter(y => y.lg.league_id !== cur && tradeWin(y.lg).open && !["out"].includes((PO.L[y.lg.league_id] || {status: []}).status[(PO.L[y.lg.league_id] || {}).me]));
+  // leagues still open to trades where you're still playing (each appears once its race is worked out)
+  const open = poOrdered().filter(y => { const D = PO.L[y.lg.league_id]; return y.lg.league_id !== cur && D && !D.err && tradeWin(y.lg).open && D.status[D.me] !== "out" && !(D.knocked && D.knocked.has(D.me)); });
   return open.length ? `<div class="ptopen"><small>Still open to trades</small>${open.slice(0, 8).map(y => { const w = tradeWin(y.lg); return `<button class="scchip" data-polg="${esc(y.lg.league_id)}" data-potab="trades">${esc(y.lg.name)}${w.dl ? ` · wk ${w.dl}` : ""}</button>`; }).join("")}</div>` : `<p class="pnote">None of your leagues in the playoff race is still open to trades.</p>`;
 }
 function ptPane(D){

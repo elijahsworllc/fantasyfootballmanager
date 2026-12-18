@@ -360,6 +360,21 @@ Sleeper switches a league's status from `in_season` to `post_season` at its firs
 - Mock: `MOCK_PO=1` is now week 16 with `post_season` leagues, round 1 played, semifinals set, a final and 3rd-place game, and no matchup for teams without a game.
 - Test note: `tools/ptrades.js` (times out waiting for `.ptclosed, .pthead`) and `tools/scout.js` ("cached reopen fast") fail the same way on main before this change.
 
+## Polish: Playoff Prep speed at 70 leagues, the stuck arrival, Finish in Sleeper (Dec 18, 2026)
+Profiled Playoff Prep with 70 leagues on a 4× slowed CPU (`MOCK_N=70`), regular season and playoffs.
+- Background redraws batched to about one a second while leagues are worked out (your open league still redraws at once).
+- Sections below the fold (`content-visibility:auto`) skip layout and paint until they're near the screen.
+- One shared number formatter for points (toLocaleString built a new one per call).
+- The Rebuilder's draft-order sim (read by the rail on every redraw) now runs in its own idle slot right after each league is worked out, never inside a redraw.
+- `gauss` keeps Box-Muller's second normal: every season/bracket sim in the app does half the log/sqrt/trig work.
+- Result (4× slowdown): regular season: freezes while loading 5.4 s → 2.2 s total, worst 386 → 233 ms, a redraw 210 → 51 ms; playoffs: 2.2 s → 0.7 s, worst 375 → 187 ms.
+- **Arrival animation fix (`intro.js`):** it only finished on Home, so opening straight into any other screen (`?go=` links, reopening where you left off) left the page hidden behind the stars until a 20 s safety. It now finishes on any screen; safety cut to ~9 s. (This was also why `ptrades.js` and `scout.js` failed.)
+- **Finish in Sleeper fix:** the 30 s in-memory reuse of Sleeper responses (smoothness pass) meant that coming back from Sleeper re-read the old lineup, so the league wasn't marked done. `getJSON(..., {fresh:true})` skips the reuse; the back-from-Sleeper check uses it.
+- Escape closes any open bottom sheet (Sleeper, Player check, ...), like tapping its backdrop.
+- Playoff mode: the Playoff trades tab and Key playoff targets step aside (trading is closed in every league's playoffs); the hero's "To win" uses the live win chance once the game is on; "week 17" instead of "weeks 17–17".
+- New test `tools/powalk.js`: every Playoff Prep control, regular season and playoffs, desktop and phone (direct ?go=playoffs open visible within 12 s, board tiles filter, collapse/expand, rows open leagues, next/← follow the board order, tabs, Claim → Finish in Sleeper, Escape closes sheets, player rows → Player check, schedule edge tabs, Build offer → trade builder).
+- `tools/ptrades.js` waits for the "still open to trades" list to fill in.
+
 ## Next up (proposed order)
 1. **Payout spots per league** — read payouts from the league's early chat/description, or a per-league override, so bubble risk means "one spot out of the money."
 2. **Market data beyond your leagues** — FantasyCalc trade database (needs permission for commercial use) or our own crawl of public Sleeper dynasty leagues for comps.

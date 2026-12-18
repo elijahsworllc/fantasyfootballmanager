@@ -229,3 +229,5 @@ main:has(> .poshell){max-width:1180px}
 .pbrow.t-title{--tc:var(--t-title)}.pbrow.t-knocked{--tc:var(--t-out);opacity:.7}
 .polg.t-title .dot{background:var(--t-title);box-shadow:0 0 8px var(--t-title)}.polg.t-knocked{opacity:.62}
 .pbs b small{display:block;font-size:11px;font-weight:500;color:var(--ink-3);margin-top:1px}
+/* sections below the fold skip layout and paint until they come near the screen (big boards, long rosters) */
+.poboard .pbsec,.poshell .poroster,.poshell .pwsec,.poshell .pomom,.poshell .porace{content-visibility:auto;contain-intrinsic-size:auto 520px}

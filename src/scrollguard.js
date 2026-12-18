@@ -13,5 +13,6 @@
   }; }
 
 /* the Blueprints and season sims wait for the opening refresh from Sleeper (see startup), so they are built once, on fresh data */
-{ const _lb = loadBlueprints; loadBlueprints = function(){ if(S.refreshWait){ const a = arguments; setTimeout(() => loadBlueprints.apply(this, a), 250); return Promise.resolve(); } return _lb.apply(this, arguments); }; }
-{ const _ld = loadDirection; loadDirection = function(){ if(S.refreshWait){ const a = arguments; setTimeout(() => loadDirection.apply(this, a), 250); return Promise.resolve(); } return _ld.apply(this, arguments); }; }
+// deferred, not skipped: the promise resolves when the real load is done (callers await it)
+{ const _lb = loadBlueprints; loadBlueprints = function(){ if(S.refreshWait){ const a = arguments; return new Promise(res => setTimeout(() => res(loadBlueprints.apply(this, a)), 250)); } return _lb.apply(this, arguments); }; }
+{ const _ld = loadDirection; loadDirection = function(){ if(S.refreshWait){ const a = arguments; return new Promise(res => setTimeout(() => res(loadDirection.apply(this, a)), 250)); } return _ld.apply(this, arguments); }; }

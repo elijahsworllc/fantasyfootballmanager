@@ -93,7 +93,7 @@ function powSection(D){
     return `<section class="pwsec glass">${head("")}<p class="pnone"><span class="pospin sm" aria-hidden="true"></span>Checking every free agent against your playoff weeks…</p></section>`; }
   if(res.err) return `<section class="pwsec glass">${head("")}<p class="pnone">Couldn't check waivers: ${esc(res.err)}</p></section>`;
   if(res.none) return "";
-  const wk = res.weeks, cols = wk.slice(-5), wkTxt = `weeks ${wk[0].w}–${wk[wk.length - 1].w}`;
+  const wk = res.weeks, cols = wk.slice(-5), wkTxt = poWks(wk[0].w, wk[wk.length - 1].w);
   const hd = cols.length ? `<span class="pwk hd" style="--c:${cols.length}">${cols.map(x => `<i class="${x.w >= D.ps ? "po" : ""}">${x.w}${x.w >= D.ps ? "<s>PO</s>" : ""}</i>`).join("")}</span>` : "";
   const row = c => { const f = pinfo(c.id, D.lg) || {pos: c.p.position, team: c.p.team, full: pname(c.id)};
     return `<div class="pwrow"><button class="pwas" data-pcpick-open="${esc(c.id)}">${headshot(c.id, "mini")}<span class="pn"><b>${esc(f.full)}${c.mo ? poArrow(c.mo) : ""}</b><small>${esc(f.pos)}${f.team ? " · " + esc(f.team) : ""} · ${fmt(ppw(c.id, D.lg, {}))}/wk</small></span>
@@ -124,7 +124,7 @@ function powSchedule(D){
     return `<button class="pwas" data-pcpick-open="${esc(z.id)}">${headshot(z.id, "mini")}<span class="pn"><b>${esc(f.full)}</b><small>${esc(f.pos)} · ${esc(f.team || "FA")} · ${fmt(z.r)}/wk${tab === "trade" && oi != null ? ` · ${esc(D.teams[oi].name)}${D.status[oi] === "out" ? " (eliminated)" : ""}` : ""}</small></span>
       <span class="pwk" style="--c:${cols.length}">${cols.map(c => poChip(f, c)).join("")}</span><span class="pwval">${ord(Math.round(z.sc))}<small>avg</small></span></button>`; };
   const hd = `<span class="pwk hd" style="--c:${cols.length}">${cols.map(c => `<i class="po">${c.w}<s>PO</s></i>`).join("")}</span>`;
-  return `<section class="pwsec glass"><div class="prh"><span class="lab">Playoff schedule edge</span><small>weeks ${cols[0].w}–${cols[cols.length - 1].w}, by points allowed to the position</small></div>
+  return `<section class="pwsec glass"><div class="prh"><span class="lab">Playoff schedule edge</span><small>${poWks(cols[0].w, cols[cols.length - 1].w)}, by points allowed to the position</small></div>
     <div class="seg sm" style="--n:${tabs.length};--i:${tabs.findIndex(t => t[0] === tab)}" role="tablist" aria-label="Players"><i></i>${tabs.map(t => `<button role="tab" data-powtab="${t[0]}" aria-selected="${t[0] === tab}">${t[1]}</button>`).join("")}</div>
     <div class="pwsh"><span class="lab">Easiest</span>${hd}</div>${easy.length ? easy.map(row).join("") : `<p class="pnone">No one with a soft playoff schedule here.</p>`}
     ${tough.length ? `<div class="pwsh"><span class="lab">Toughest</span>${hd}</div>${tough.map(row).join("")}` : ""}
@@ -142,6 +142,7 @@ document.addEventListener("click", e => { const el = e.target.closest("[data-pow
 function powTargets(D){
   if(D.status[D.me] === "out" || (D.knocked && D.knocked.has(D.me))) return "";
   const head = sub => `<div class="prh"><span class="lab">Key playoff targets</span><small>${sub}</small></div>`;
+  if(D.playoffsOn) return "";
   const tw = typeof tradeWin === "function" ? tradeWin(D.lg) : {open: true};
   if(!tw.open) return `<section class="pwsec glass slim">${head(esc(tw.why || "Trades are closed in this league"))}</section>`;
   const cols = poCols(D).filter(c => c.po && !c.bye); if(!cols.length) return "";
@@ -169,7 +170,7 @@ function powTargets(D){
       <span class="pwk" style="--c:${cols.length}">${cols.map(c => poChip(f, c)).join("")}</span><span class="pwval">${g >= .1 ? "+" + fmt(g) : "—"}<small>for you/wk</small></span></button>
       <div class="pwtags"><span class="pwt ${mode === "sch" ? "soft" : "up"}">${esc(why)}</span>${sell ? `<span class="pwt hot">Seller</span>` : ""}<button class="ghost sm" data-edbuild="${build}">Build offer</button></div></div>`; };
   const hd = `<span class="pwk hd" style="--c:${cols.length}">${cols.map(c => `<i class="po">${c.w}<s>PO</s></i>`).join("")}</span>`;
-  return `<section class="pwsec glass">${head(`on other rosters · weeks ${wl[0]}–${wl[wl.length - 1]}${tw.dl ? ` · trades open to week ${tw.dl}` : ""}${tw.urg && tw.left != null ? ` (closes in ${twLeft(tw.left)})` : ""}`)}
+  return `<section class="pwsec glass">${head(`on other rosters · ${poWks(wl[0], wl[wl.length - 1])}${tw.dl ? ` · trades open to week ${tw.dl}` : ""}${tw.urg && tw.left != null ? ` (closes in ${twLeft(tw.left)})` : ""}`)}
     <div class="pwsh"><span class="lab">Best playoff schedules</span>${hd}</div>${sched.length ? sched.map(z => row(z, "sch")).join("") : `<p class="pnone">No useful player on another roster has a soft playoff schedule.</p>`}
     <div class="pwsh"><span class="lab">Heating up late</span>${hd}</div>${moms == null ? `<p class="pnone"><span class="pospin sm" aria-hidden="true"></span>Reading every game so far…</p>` : moms.length ? moms.map(z => row(z, "mom")).join("") : `<p class="pnone">Nobody on another roster is trending up hard.</p>`}
     <p class="pnote">Schedules: players projecting 7+ a week whose playoff opponents give up the most to their position, ranked by projected points per playoff week (form and matchups included), at most two per position. Heating up: last three games against the rest of the season (points, targets + carries, snaps), favoring players who already score. "For you" is what he'd add to your best lineup per playoff week. Build offer opens the trade builder with him in it; the Playoff trades tab finds full, fair offers.</p></section>`;
