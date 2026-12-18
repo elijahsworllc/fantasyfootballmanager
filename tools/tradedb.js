@@ -65,7 +65,10 @@ async function run(browser, W, H, tag) {
   await page.goto("http://localhost:8765/trade-database.html");
   await page.waitForSelector(".trade .as b", { timeout: 15000 });
   await page.screenshot({ path: `${OUT}/${tag}-1-open.png`, fullPage: W < 600 });
-  await page.evaluate(() => document.querySelector(".list .trade").scrollIntoView()); await page.screenshot({ path: `${OUT}/${tag}-1b-trades.png` });
+  await page.waitForTimeout(500); await page.evaluate(() => document.querySelector(".list .trade").scrollIntoView()); await page.screenshot({ path: `${OUT}/${tag}-1b-trades.png` });
+  await page.click(".list .trade [data-check]"); await page.waitForSelector(".verdict .big");
+  console.log(tag, "card Check →", await page.evaluate(() => document.querySelectorAll(".tci").length + " items, " + document.querySelector(".verdict .big").textContent));
+  await page.click('[data-go-tab="trades"]'); await page.waitForSelector(".trade .tside");
   const open = await page.evaluate(() => ({ title: document.querySelector(".lh h2").textContent, rows: document.querySelectorAll(".trade").length, most: document.querySelectorAll(".side .row").length }));
   console.log(tag, "opening list:", JSON.stringify(open));
   await page.fill("#qP", "puka"); await page.waitForSelector("#dropP li"); await page.keyboard.press("Enter");

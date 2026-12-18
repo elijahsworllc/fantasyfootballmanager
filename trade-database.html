@@ -165,7 +165,7 @@ footer{font-size:12px;color:var(--ink4);display:flex;flex-wrap:wrap;gap:6px 16px
 .sugg button em{font-style:normal;color:var(--ink4);font-weight:500}
 .conf{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
 .conf div{font-size:12.5px;color:var(--ink3);background:var(--well);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-.conf b{color:var(--ink)}.conf .thin{color:var(--down)}
+.tci .thin{color:var(--down)}
 .cta{display:flex;flex-wrap:wrap;gap:8px}
 .cta a,.cta button{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:#1A2150;font-weight:600;font-size:13px;color:var(--ink);text-decoration:none}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111845;border:1px solid var(--cyan);color:var(--ink);padding:10px 16px;border-radius:12px;font-size:13px;z-index:50;box-shadow:0 12px 30px rgba(0,0,0,.5)}
@@ -261,6 +261,26 @@ body[data-tab=check]{--acc:#F472D0;--acc2:#FFA8E8;--acc-ink:#24071C;--acc-soft:r
   .tside{padding:8px 9px}.tside .as b{font-size:13.5px}.tside .as{gap:6px}.tside .as .pos{min-width:22px}
   .sv .long{display:none}.sv .short{display:inline}.tside .sv b{font-size:15.5px}
 }
+
+.tmeta{flex-wrap:nowrap}
+.tmeta .pills{display:flex;gap:5px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.tmeta .pills::-webkit-scrollbar{display:none}
+.pill2{flex:none;font-size:11.5px;font-weight:600;color:var(--ink2);background:rgba(7,10,26,.6);border:1px solid var(--line);border-radius:7px;padding:3px 7px;white-space:nowrap}
+.acts{display:flex;gap:6px;flex:none}
+.tb{display:inline-flex;align-items:center;min-height:32px;padding:0 11px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--acc);font-size:12.5px;font-weight:700;text-decoration:none}
+.tb:hover{border-color:var(--acc);background:var(--acc-soft)}
+.tside .as{align-items:center}
+.tside .as .av{margin-left:auto;padding-left:6px;font-size:12px;color:var(--ink4);font-variant-numeric:tabular-nums}
+.tside .sv{justify-content:space-between;align-items:center}
+.tside .sv .then{font:700 17px "Space Grotesk",Inter,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.nw{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.tbar{display:flex;align-items:center;gap:10px}
+.tbar .bar{flex:1;height:8px}
+.dd{flex:none;font:700 14px "Space Grotesk",Inter,sans-serif;color:var(--cyan);font-variant-numeric:tabular-nums}.dd.ev{color:var(--ink2)}
+.sub2{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 10px}
+.mini{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.mini span{font-size:12px;color:var(--ink3)}.mini b{color:var(--ink);font-weight:700}
+@media (max-width:860px){.tmeta{flex-wrap:wrap;row-gap:8px}.tmeta .acts{margin-left:auto}.tmeta .pills{order:3;flex-basis:100%;flex-wrap:wrap}
+  .tb{min-height:30px;padding:0 9px;font-size:12px}.tside .as .av{display:none}.tside .sv .then{font-size:15.5px}}
 </style>
 </head>
 <body>
@@ -303,8 +323,7 @@ body[data-tab=check]{--acc:#F472D0;--acc2:#FFA8E8;--acc-ink:#24071C;--acc-soft:r
     <div class="filters" id="vFilters"></div>
     <div class="filters"><label class="sr" for="vq">Filter players</label><input id="vq" class="vsearch" placeholder="Filter by name" autocomplete="off"><div id="vPos"></div></div>
   </section>
-  <section class="card list" aria-live="polite"><div class="lh"><h2>Market values<span class="n" id="vCount"></span></h2><span class="set" id="vAsOf"></span></div><div id="vTable"></div>
-    <div class="foot">Consensus values from the FFU Index, fitted every night only on real trades in this database. A value says what the market pays: two sides with equal totals trade evenly. Tap a player to see his trades; + adds him to Trade check.</div></section>
+  <section class="card list" aria-live="polite"><div class="lh"><h2>Market values<span class="n" id="vCount"></span></h2><span class="set" id="vAsOf"></span></div><div id="vTable"></div></section>
 </div>
 
 <div data-tab="check" id="pane-check" role="tabpanel" aria-labelledby="tab-check" hidden style="display:flex;flex-direction:column;gap:18px">
@@ -433,10 +452,20 @@ function rowsNow(){
 function ago(ts){ const s = Date.now() / 1000 - ts; if(s < 3600) return Math.max(1, Math.round(s / 60)) + "m ago"; if(s < 86400) return Math.round(s / 3600) + "h ago";
   if(s < 7 * 86400) return Math.round(s / 86400) + "d ago"; return new Date(ts * 1000).toLocaleDateString(undefined, {month: "short", day: "numeric"}); }
 const pct = x => (x > 0 ? "+" : "") + Math.round(x * 100) + "%";
+function settingsPills(r){
+  const t = [r[1] === 1 && T.f.type === "d" ? "Keeper" : "", r[2] === 2 ? "SF" : "1QB", r[3] ? r[3] + "T" : "", r[4] != null ? (+r[4]) + " PPR" : "", r[5] > 0 ? "TE+ " + (+r[5]) : ""].filter(Boolean);
+  return t.map(x => `<span class="pill2">${esc(x)}</span>`).join("");
+}
 function settingsText(r){
-  const t = [r[2] === 2 ? "SF" : "1QB", r[3] ? r[3] + " tm" : "", r[4] != null ? (+r[4]) + " PPR" : "", r[5] > 0 ? (r[5] > 1 ? "TE++ " : "TE+ ") + (+r[5]) : "", r[6] ? "Start " + r[6] : ""].filter(Boolean);
+  const t = [r[2] === 2 ? "SF" : "1QB", r[3] ? r[3] + "T" : "", r[4] != null ? (+r[4]) + " PPR" : "", r[5] > 0 ? "TE+ " + (+r[5]) : ""].filter(Boolean);
   if(T.f.type === "d" && r[1] === 1) t.unshift("Keeper");
   return t.join(" · ");
+}
+function vAt(k, r){   // an asset's market value today in this trade's format (QBs, TE premium, league size)
+  if(!T.vmap || !r[1] || k[0] === "F") return null; const row = T.vmap[r[2] === 2 ? "sf" : "oneqb"].get(baseKey(k)); if(!row) return null;
+  let v = row[1]; const o = T.vals.offsets, c = catOf(k);
+  if(o){ if(r[5] > 0 && o.tep && o.tep[c]) v *= Math.pow(o.tep[c], r[5]); if(r[3] && o.teams && o.teams[c]) v *= Math.pow(o.teams[c], (r[3] - 12) / 2); }
+  return Math.round(v);
 }
 function sideHTML(list, hits){ return list.map(k => `<div class="as${hits.has(baseKey(k)) ? " hit" : ""}">${tag(k)}<b>${esc(nameOf(k))}</b></div>`).join(""); }
 function lead(list){   // the side's headline asset: its most valuable player or pick today
@@ -444,22 +473,23 @@ function lead(list){   // the side's headline asset: its most valuable player or
 }
 function tradeHTML({r, flip}, i){
   const A = flip ? r[8] : r[7], B = flip ? r[7] : r[8], vA = flip ? r[10] : r[9], vB = flip ? r[9] : r[10], nA = flip ? r[12] : r[11], nB = flip ? r[11] : r[12];
-  const hits = new Set(T.P.concat(T.F).map(baseKey)), lA = nameOf(lead(A)), lB = nameOf(lead(B));
+  const hits = new Set(T.P.concat(T.F).map(baseKey));
   let g = null, win = 0; if(vA && vB){ g = (vA - vB) / Math.max(vA, vB); win = Math.abs(g) < .05 ? 0 : g > 0 ? 1 : 2; }
   const pct = g == null ? 0 : Math.round(Math.abs(g) * 100);
-  const badge = side => g == null ? "" : win === 0 ? `<span class="badge even">Even</span>` : win === side ? `<span class="badge win">Won +${pct}%</span>` : `<span class="badge lose">Paid ${pct}% more</span>`;
-  const sideBox = (L, v, side, label) => `<div class="tside${win === side ? " win" : ""}"><div class="sh"><span>${label}</span>${badge(side)}</div>${L.map(k => `<div class="as${hits.has(baseKey(k)) ? " hit" : ""}">${tag(k)}<b>${esc(nameOf(k))}</b></div>`).join("")}${v ? `<div class="sv"><span><span class="long">Value on the day</span><span class="short">Value</span></span><b>${v.toLocaleString()}</b></div>` : ""}</div>`;
-  let verdict = "";
-  if(g != null){
-    const diff = Math.abs(vA - vB), wA = Math.round(vA / (vA + vB) * 100);
-    const line = win === 0 ? `Even trade: ${vA.toLocaleString()} vs ${vB.toLocaleString()}` : `<b>${esc(win === 1 ? lA : lB)} side</b> came out ahead by ${pct}% · ${Math.max(vA, vB).toLocaleString()} vs ${Math.min(vA, vB).toLocaleString()} <span class="d">(+${diff.toLocaleString()})</span>`;
-    let since = ""; if(nA && nB){ const s2 = (nA - nB) / Math.max(nA, nB); if(Math.abs(s2 - g) >= .05) since = `<span class="since">Today: ${Math.abs(s2) < .05 ? "even at current values" : `${esc(s2 > 0 ? lA : lB)} side ahead by ${Math.round(Math.abs(s2) * 100)}% at current values`}</span>`; }
-    verdict = `<div class="tverdict"><div class="bar" role="img" aria-label="Value on the day: ${esc(lA)} side ${vA.toLocaleString()}, ${esc(lB)} side ${vB.toLocaleString()}"><i style="width:${wA}%"></i><i style="width:${100 - wA}%"></i></div><span class="vt1">${line}</span>${since}</div>`;
-  } else if(!r[1]) verdict = `<div class="tverdict"><span class="since">Redraft trade: market values are for dynasty and keeper leagues.</span></div>`;
+  const badge = side => g == null ? "" : win === 0 ? (side === 1 ? `<span class="badge even">Even</span>` : "") : win === side ? `<span class="badge win">+${pct}%</span>` : "";
+  const now = (then, n) => { if(!then || !n) return ""; const d = (n - then) / then; if(Math.abs(d) < .02) return ""; return `<span class="nw ${d > .02 ? "up" : d < -.02 ? "dn" : "ev"}" title="Value today">${d > .02 ? "▲" : d < -.02 ? "▼" : "→"} ${n.toLocaleString()}</span>`; };
+  const sideBox = (L, v, n, side, label) => `<div class="tside${win === side ? " win" : ""}"><div class="sh"><span>${label}</span>${badge(side)}</div>${L.map(k => { const cv = vAt(k, r);
+      return `<div class="as${hits.has(baseKey(k)) ? " hit" : ""}">${tag(k)}<b>${esc(nameOf(k))}</b>${cv ? `<span class="av" title="Value today">${cv.toLocaleString()}</span>` : ""}</div>`; }).join("")}
+    ${v ? `<div class="sv"><span class="then" title="Side value on the day of the trade">${v.toLocaleString()}</span>${now(v, n)}</div>` : ""}</div>`;
+  let bar = "";
+  if(g != null){ const wA = Math.round(vA / (vA + vB) * 100), diff = Math.abs(vA - vB);
+    bar = `<div class="tbar"><div class="bar" role="img" aria-label="Team 1 side ${vA.toLocaleString()}, Team 2 side ${vB.toLocaleString()}"><i style="width:${wA}%"></i><i style="width:${100 - wA}%"></i></div><span class="dd ${win ? "" : "ev"}">${win ? `${win === 1 ? "◀" : ""} +${diff.toLocaleString()} ${win === 2 ? "▶" : ""}` : "Even"}</span></div>`; }
+  const gave = B.filter(k => k[0] !== "F"), got = A.filter(k => k[0] !== "F");
   const pA = A.filter(k => k[0] !== "K" && k[0] !== "F"), pB = B.filter(k => k[0] !== "K" && k[0] !== "F");
-  const build = pA.length && pB.length ? `<a class="bo" href="/?ask=${encodeURIComponent(`trade ${pA.map(nameOf).join(" and ")} for ${pB.map(nameOf).join(" and ")}`)}" title="Open this deal in your leagues">Build offer</a>` : "";
-  return `<article class="trade${i % 2 ? " alt" : ""}"><div class="tmeta"><span class="when">${ago(r[0])}</span><span class="set">${esc(settingsText(r))}</span>${build}</div>
-    <div class="tsides">${sideBox(A, vA, 1, "Team 1 got")}<div class="tvs" aria-label="traded for">VS</div>${sideBox(B, vB, 2, "Team 2 got")}</div>${verdict}</article>`;
+  const offer = pA.length && pB.length ? `<a class="tb" href="/?ask=${encodeURIComponent(`trade ${pA.map(nameOf).join(" and ")} for ${pB.map(nameOf).join(" and ")}`)}" title="Open this deal in your leagues">Offer</a>` : "";
+  const check = r[1] && got.length && gave.length ? `<button type="button" class="tb" data-check="${esc(gave.join(","))}|${esc(got.join(","))}" title="Open in Trade check">Check</button>` : "";
+  return `<article class="trade${i % 2 ? " alt" : ""}"><div class="tmeta"><span class="when">${ago(r[0])}</span><span class="pills">${settingsPills(r)}</span><span class="acts">${check}${offer}</span></div>
+    <div class="tsides">${sideBox(A, vA, nA, 1, "Team 1 got")}<div class="tvs" aria-label="traded for">VS</div>${sideBox(B, vB, nB, 2, "Team 2 got")}</div>${bar}</article>`;
 }
 function spark(vals){
   const v = vals.filter(x => x > 0); if(v.length < 2) return "";
@@ -484,7 +514,7 @@ function marketCard(){
     typText = `${[k].concat(rest).map(nameOf).join(" + ")} for ${other.map(nameOf).join(" + ")}`; }
   const tr = s.t30 == null ? "" : `<span class="tr ${s.t30 >= 0 ? "up" : "dn"}">${s.t30 >= 0 ? "▲" : "▼"} ${Math.abs(Math.round(s.t30 * 1000) / 10)}% · 30d</span>`;
   return `<section class="card mc" aria-label="${esc(nameOf(k))} market summary"><div class="who"><div class="meta">${esc(n ? [n[1], n[2], n[3] ? "age " + n[3] : ""].filter(Boolean).join(" · ") : "")} · ${shape() === "sf" ? "Superflex" : "1QB"}</div><div class="nm">${esc(nameOf(k))}</div>
-    <div class="val"><b>${s.v.toLocaleString()}</b>${tr}</div><div class="meta">FFU value (from real trades only)</div></div>${spark(s.spark)}
+    <div class="val"><b>${s.v.toLocaleString()}</b>${tr}</div><div class="meta">FFU value</div></div>${spark(s.spark)}
     <div class="facts"><div class="fact"><small>Trades · 30 days</small><b>${s.n30.toLocaleString()}</b></div><div class="fact"><small>Most-traded rank</small><b>${rank >= 0 ? "#" + (rank + 1) : "–"}</b></div>
     <div class="fact"><small>Clears at</small><b>${s.paid ? Math.round(s.paid * 100) + "% of value" : "–"}</b></div><div class="fact"><small>Price checks</small><b>${s.comps}</b></div>
     <div class="fact wide"><small>Typical deal</small><b>${esc(typText)}</b></div>${volBars(s.vol, "Trades a week · last 12 weeks")}</div></section>`;
@@ -503,9 +533,9 @@ function sideHTMLPanel(){
   const mv = T.f.type === "r" ? null : (T.meta.movers || {})[shape()];
   const mvRows = mv ? mv.up.slice(0, 4).concat(mv.down.slice(0, 4)).map(([k, t]) => `<button class="row" data-add="${esc(k)}"><span class="nm">${esc(nameOf(k))} ${tag(k)}</span><span class="d ${t >= 0 ? "up" : "dn"}" style="width:64px">${t >= 0 ? "▲" : "▼"} ${Math.abs(Math.round(t * 1000) / 10)}%</span></button>`).join("") : "";
   const st = T.meta.stats, wk = st ? Object.entries(st.weeks).slice(-12) : [];
-  const volCard = wk.length ? `<section class="card"><h2>Market volume</h2><div class="hint">${st.total.toLocaleString()} trades from ${st.leagues.toLocaleString()} leagues in the FFU database. Trades a week by trade date${st.avgWeek ? `, about ${st.avgWeek.toLocaleString()} a week lately` : ""}.</div>${volBars(wk.map(([, v]) => v[0] + v[1]), "", wk[0][0], "This week")}</section>` : "";
-  return volCard + `<section class="card"><h2>Most traded · 7 days</h2><div class="hint">${sh === "redraft" ? "Redraft leagues" : shape() === "sf" ? "Superflex dynasty" : "1QB dynasty"}. Tap to search. Change is vs the week before.</div>${rows || `<p class="hint">No trades yet.</p>`}</section>
-    ${mvRows ? `<section class="card"><h2>Biggest moves · 30 days</h2><div class="hint">FFU value change, players worth a roster spot.</div>${mvRows}</section>` : ""}`;
+  const volCard = wk.length ? `<section class="card"><h2>Market volume</h2><div class="mini"><span><b>${st.total.toLocaleString()}</b> trades</span><span><b>${st.leagues.toLocaleString()}</b> leagues</span>${st.avgWeek ? `<span><b>${st.avgWeek.toLocaleString()}</b>/week</span>` : ""}</div>${volBars(wk.map(([, v]) => v[0] + v[1]), "", wk[0][0], "This week")}</section>` : "";
+  return volCard + `<section class="card"><h2>Most traded · 7 days</h2><div class="sub2"><span class="pill2">${sh === "redraft" ? "Redraft" : shape() === "sf" ? "SF dynasty" : "1QB dynasty"}</span><span class="pill2">± vs last week</span></div>${rows || `<p class="hint">No trades yet.</p>`}</section>
+    ${mvRows ? `<section class="card"><h2>Biggest moves · 30 days</h2><div class="sub2"><span class="pill2">FFU value change</span></div>${mvRows}</section>` : ""}`;
 }
 function chipsHTML(list, which){ return list.map(k => `<button type="button" class="chip" data-rm="${which}:${esc(k)}" aria-label="Remove ${esc(nameOf(k))}">${esc(nameOf(k))}<span aria-hidden="true">×</span></button>`).join(""); }
 function render(){
@@ -528,7 +558,7 @@ function render(){
   else if(!R.rows.length) body = `<div class="empty">${R.source === "recent" ? "No recent trades match these filters." : "No trades match. Try a wider window, Any on the filters, or fewer players."}</div>`;
   else body = R.rows.slice(0, T.shown).map(tradeHTML).join("") + (R.rows.length > T.shown ? `<div class="more"><button type="button" id="moreBtn">Show more (${(R.rows.length - T.shown).toLocaleString()} left)</button></div>` : "");
   h += `<section class="card list" aria-live="polite"><div class="lh"><h2>${esc(title)}${R ? `<span class="n">${R.rows.length.toLocaleString()} trade${R.rows.length === 1 ? "" : "s"}</span>` : ""}</h2>${sorts}</div>${body}
-    <div class="foot">Each side shows its market value on the day of the trade; the side that got more is marked "Won". "Today" appears when current values tell a different story.${R && R.source === "recent" ? " Search a player or pick to see up to 90 days of trades." : ""}</div></section>`;
+</section>`;
   $("main").innerHTML = h;
   $("side").innerHTML = sideHTMLPanel();
   syncURL();
@@ -630,7 +660,7 @@ function loadValues(){
   try{ const c = JSON.parse(localStorage.getItem("tdb:vals") || "null"); if(c && c.built && Date.now() - c.built < 3 * 864e5) setVals(c); }catch(e){}
   return valuesP = getJSON(`${API}?f=values`).then(v => { if(v){ setVals(v); T.verr = null; try{ localStorage.setItem("tdb:vals", JSON.stringify(v)); }catch(e){} }
       else if(!T.vals){ T.verr = "Market values arrive with the next database update (every 2 hours). Check back shortly."; valuesP = null; } })
-    .catch(e => { if(!T.vals) T.verr = e.message; }).finally(() => { renderValues(); renderCheck(); });
+    .catch(e => { if(!T.vals) T.verr = e.message; }).finally(() => { renderValues(); renderCheck(); if(T.tab === "trades") render(); });
 }
 function setVals(v){ T.vals = v; T.vmap = {sf: new Map(v.sf.map(r => [r[0], r])), oneqb: new Map(v.oneqb.map(r => [r[0], r]))}; }
 const vshape = () => T.vf.qb === "1" ? "oneqb" : "sf";
@@ -674,14 +704,14 @@ function renderValues(){
     : `<div class="empty">No players match.</div>`;
 }
 function itemHTML(k, w){ const v = vOf(k), r = T.vmap && T.vmap[vshape()].get(baseKey(k));
-  return `<div class="tci">${tag(k)}<div class="nm">${esc(nameOf(k))}<small>${v ? `${r[4]} trades in 30 days · ` : ""}${v ? trendTxt(r[2]) : "No market value yet"}</small></div><span class="v">${v ? v.toLocaleString() : "–"}</span><button type="button" class="x" data-rm="${w}:${esc(k)}" aria-label="Remove ${esc(nameOf(k))}">×</button></div>`; }
+  return `<div class="tci">${tag(k)}<div class="nm">${esc(nameOf(k))}<small>${v ? `<span class="${r[4] < 5 ? "thin" : ""}">${r[4]} trades/30d</span> · ${trendTxt(r[2])}` : "No value yet"}</small></div><span class="v">${v ? v.toLocaleString() : "–"}</span><button type="button" class="x" data-rm="${w}:${esc(k)}" aria-label="Remove ${esc(nameOf(k))}">×</button></div>`; }
 async function renderCheck(){
   if(T.tab !== "check") return;
   $("cFilters").innerHTML = vfHTML(["qb", "tep", "teams", "p6"]);
   $("listA").innerHTML = T.CA.map(k => itemHTML(k, "A")).join(""); $("listB").innerHTML = T.CB.map(k => itemHTML(k, "B")).join("");
   const A = sideVal(T.CA), B = sideVal(T.CB); $("totA").textContent = Math.round(A).toLocaleString(); $("totB").textContent = Math.round(B).toLocaleString();
   if(!T.vals){ $("cResult").innerHTML = T.verr ? `<div class="err">${esc(T.verr)}</div>` : ""; return; }
-  if(!T.CA.length || !T.CB.length){ $("cResult").innerHTML = `<section class="card verdict"><div class="big">Add players or picks to both sides</div><div class="set">Values come from the FFU Index: the market's consensus from real trades in this database, adjusted for your league's format. Tip: on the Values tab, + adds a player to "You get".</div></section>`; $("cComps").innerHTML = ""; return; }
+  if(!T.CA.length || !T.CB.length){ $("cResult").innerHTML = `<section class="card verdict"><div class="big">Add players or picks to both sides</div></section>`; $("cComps").innerHTML = ""; return; }
   const g = (A - B) / Math.max(A, B), pct = Math.round(Math.abs(g) * 100), w = Math.round(A / (A + B) * 100);
   const big = pct < 5 ? `Fair trade: within ${Math.max(pct, 1)}% at market value` : g > 0 ? `You give ${pct}% more than you get` : `You get ${pct}% more than you give`;
   const short = g > 0 ? "B" : "A", need = Math.pow(Math.abs(Math.pow(A, P_POW) - Math.pow(B, P_POW)), 1 / P_POW);
@@ -689,17 +719,16 @@ async function renderCheck(){
   if(pct >= 5){ const inTrade = new Set(T.CA.concat(T.CB).map(baseKey));
     const c = T.vals[vshape()].map(r => r[0]).filter(k => !inTrade.has(k) && ["QB", "RB", "WR", "TE", "PK"].includes(catOf(k))).map(k => ({k, v: vOf(k)})).filter(x => x.v)
       .sort((a, b) => Math.abs(Math.log(a.v / need)) - Math.abs(Math.log(b.v / need))).slice(0, 6);
-    sugg = `<div><div class="set" style="margin-bottom:8px">To even it, ${short === "B" ? "ask for" : "add"} about <b>${Math.round(need).toLocaleString()}</b> in value on ${short === "B" ? "your side of the return (You get)" : "what you give"}, for example:</div><div class="sugg">${c.map(x => `<button type="button" data-sugg="${short}:${esc(x.k)}">${tag(x.k)}${esc(nameOf(x.k))} <em>${x.v.toLocaleString()}</em></button>`).join("")}</div></div>`; }
-  const all = T.CA.concat(T.CB), conf = all.map(k => { const r = T.vmap[vshape()].get(baseKey(k)); if(!r) return `<div><b>${esc(nameOf(k))}</b>: no market value yet (too few trades)</div>`;
-    return `<div><b>${esc(nameOf(k))}</b>: ${r[4] < 5 ? `<span class="thin">thin market, ${r[4]} trades in 30 days</span>` : `${r[4].toLocaleString()} trades in 30 days`} · value ${trendTxt(r[2])} in 30 days</div>`; }).join("");
+    sugg = `<div><div class="fl" style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink4);font-weight:700;margin-bottom:8px">Evens it: +${Math.round(need).toLocaleString()} to ${short === "B" ? "You get" : "You give"}</div><div class="sugg">${c.map(x => `<button type="button" data-sugg="${short}:${esc(x.k)}">${tag(x.k)}${esc(nameOf(x.k))} <em>${x.v.toLocaleString()}</em></button>`).join("")}</div></div>`; }
+
   const pA = T.CA.filter(k => k[0] !== "K"), pB = T.CB.filter(k => k[0] !== "K");
   const build = pA.length && pB.length ? `<a href="/?ask=${encodeURIComponent(`trade ${pA.map(nameOf).join(" and ")} for ${pB.map(nameOf).join(" and ")}`)}">Build this in my league</a>` : "";
   $("cResult").innerHTML = `<section class="card verdict" aria-live="polite"><div class="big ${pct < 5 ? "up" : ""}">${esc(big)}</div>
     <div class="bar" role="img" aria-label="You give ${Math.round(A)}, you get ${Math.round(B)}"><i style="width:${w}%"></i><i style="width:${100 - w}%"></i></div>
     <div class="lab"><span>You give ${Math.round(A).toLocaleString()}</span><span>You get ${Math.round(B).toLocaleString()}</span></div>${sugg}
-    <div class="conf">${conf}</div>
+
     <div class="cta"><button type="button" id="copyCheck">Copy link to this trade</button>${build}</div>
-    <div class="set">Side values combine like the market does (a power mean): one star is worth more than several smaller pieces that add up to the same total. ${esc(T.vf.qb === "2" ? "Superflex" : "1QB")}, ${T.vf.tep === "0" ? "no TE premium" : "TE premium " + T.vf.tep}, ${T.vf.teams} teams${T.vf.p6 === "1" ? ", 6-pt passing TDs" : ""}.</div></section>`;
+    <div class="sub2" style="margin:0">${[T.vf.qb === "2" ? "SF" : "1QB", T.vf.teams + "T", T.vf.tep === "0" ? "" : "TE+ " + T.vf.tep, T.vf.p6 === "1" ? "6-pt TD" : ""].filter(Boolean).map(x => `<span class="pill2">${x}</span>`).join("")}</div></div></section>`;
   // real trades like this one: trades with the main piece of either side, closest in value on both sides
   const mains = [T.CA, T.CB].map(L => L.slice().sort((a, b) => (vOf(b) || 0) - (vOf(a) || 0))[0]).filter(Boolean);
   const key = JSON.stringify([T.CA, T.CB, T.vf]); T._ck = key;
@@ -713,9 +742,9 @@ async function renderCheck(){
   cand.sort((a, b) => a.d - b.d);
   const keepP = T.P, keepF = T.F; T.P = T.CA.slice(); T.F = T.CB.slice();
   const html = cand.slice(0, 8).map(tradeHTML).join(""); T.P = keepP; T.F = keepF;
-  $("cComps").innerHTML = `<section class="card list"><div class="lh"><h2>Real trades like this<span class="n">${cand.length ? `closest of ${cand.length.toLocaleString()} trades with ${mains.map(nameOf).join(" or ")}` : ""}</span></h2>${mains.map(k => `<button type="button" class="bo" id="seeTrades" data-k="${esc(baseKey(k))}">All trades for ${esc(nameOf(k))}</button>`).slice(0, 1).join("")}</div>
+  $("cComps").innerHTML = `<section class="card list"><div class="lh"><h2>Real trades like this<span class="n">${cand.length ? `${cand.length.toLocaleString()} matches` : ""}</span></h2>${mains.map(k => `<button type="button" class="bo" id="seeTrades" data-k="${esc(baseKey(k))}">All trades for ${esc(nameOf(k))}</button>`).slice(0, 1).join("")}</div>
     ${cand.length ? html : `<div class="empty">No ${qb === 2 ? "Superflex" : "1QB"} trades with these players in the last 90 days.</div>`}
-    <div class="foot">Dynasty and keeper trades in the same QB format, ranked by how close both sides' values were to this trade, newer first.</div></section>`;
+    </section>`;
 }
 function setTab(t, quiet){
   T.tab = ["values", "check"].includes(t) ? t : "trades"; document.body.dataset.tab = T.tab;
@@ -739,6 +768,7 @@ document.addEventListener("click", e => {
   if(b.dataset.vpos){ T.vpos = b.dataset.vpos; T.vshown = 100; renderValues(); return; }
   if(b.dataset.vadd){ e.stopPropagation(); add("B", b.dataset.vadd); toast(`${nameOf(b.dataset.vadd)} added to Trade check (You get)`); return; }
   if(b.dataset.sugg){ const [w, k] = b.dataset.sugg.split(":"); add(w, k); return; }
+  if(b.dataset.check){ const [g, t] = b.dataset.check.split("|"); T.CA = g.split(",").filter(Boolean); T.CB = t.split(",").filter(Boolean); setTab("check"); return; }
   if(b.id === "resetF"){ T.f = Object.assign({}, F0); T.league = null; store.set("league", null); store.set("f2", T.f); T.shown = 25; render(); return; }
   if(b.id === "swapBtn"){ [T.CA, T.CB] = [T.CB, T.CA]; renderCheck(); syncURL(); return; }
   if(b.id === "vMore"){ T.vshown += 150; renderValues(); return; }
