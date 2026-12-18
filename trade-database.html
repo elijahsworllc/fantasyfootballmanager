@@ -498,13 +498,15 @@ function sideHTML(list, hits){ return list.map(k => `<div class="as${hits.has(ba
 function lead(list){   // the side's headline asset: its most valuable player or pick today
   return list.slice().sort((a, b) => (vOf(b) || (T.meta && T.meta.names[b] ? 1 : 0)) - (vOf(a) || (T.meta && T.meta.names[a] ? 1 : 0)))[0] || list[0];
 }
+// sides combine like the market does (power mean, P 1.45): the same rule as the trade-day values and Trade check
+const pmean = vs => { let t = 0; for(const v of vs) if(v) t += Math.pow(v, 1.45); return t ? Math.round(Math.pow(t, 1 / 1.45)) : 0; };
 // ---- Trade breakdown: grades, values then vs today, top asset, pieces, picks, momentum, market depth, 90-day chart
 const GR = [[.40, "A+"], [.25, "A"], [.15, "A-"], [.05, "B+"], [-.05, "B"], [-.15, "B-"], [-.25, "C"], [-.40, "D"]];
 function grade(mine, theirs){ if(!mine || !theirs) return null; const p = (mine - theirs) / Math.max(mine, theirs); for(const [t, g] of GR) if(p >= t) return g; return "F"; }
 const gCls = g => g ? (g[0] === "A" ? "ga" : g === "B+" || g === "B" ? "gb" : g === "B-" || g === "C" ? "gc" : "gf") : "";
 function sideStats(L, val, row){
   const items = L.filter(k => k[0] !== "F").map(k => ({k, v: val(k), r: row(k)}));
-  const v = items.reduce((t, x) => t + (x.v || 0), 0), top = items.filter(x => x.v).sort((a, b) => b.v - a.v)[0] || null;
+  const v = pmean(items.map(x => x.v)), raw = items.reduce((t, x) => t + (x.v || 0), 0), top = items.filter(x => x.v).sort((a, b) => b.v - a.v)[0] || null;
   const picks = items.filter(x => x.k[0] === "K"), pv = picks.reduce((t, x) => t + (x.v || 0), 0);
   const tw = items.filter(x => x.v && x.r && x.r[2] != null), trend = tw.length ? tw.reduce((t, x) => t + x.v * x.r[2], 0) / tw.reduce((t, x) => t + x.v, 0) : null;
   const dep = items.filter(x => x.r).map(x => x.r[4]), depth = dep.length ? Math.min(...dep) : null;
@@ -512,8 +514,9 @@ function sideStats(L, val, row){
   let line = null;   // side value over the last 90 days in this format (each asset's spark scaled to its value here)
   for(const x of items){ if(!x.r || !x.v || !x.r[5]) continue; const sp = x.r[5].slice(), f = x.v / (x.r[1] || x.v);
     for(let i = sp.length - 2; i >= 0; i--) if(!sp[i]) sp[i] = sp[i + 1];
-    line = line || sp.map(() => 0); sp.forEach((y, i) => line[i] += (y || 0) * f); }
-  return {n: items.length, picks: picks.length, v, top, pshare: v ? pv / v : 0, trend, depth, faab, line};
+    line = line || sp.map(() => 0); sp.forEach((y, i) => line[i] += Math.pow((y || 0) * f, P_POW)); }
+  if(line) line = line.map(x => x ? Math.pow(x, 1 / P_POW) : 0);
+  return {n: items.length, picks: picks.length, v, top, pshare: raw ? pv / raw : 0, trend, depth, faab, line};
 }
 function bdChart(a, b, ts){
   if(!a || !b) return "";
@@ -543,7 +546,7 @@ function breakdownHTML({labels, L, then, today, val, row, ts, cons, mine}){
   if(S[0].n !== S[1].n && S[0].n && S[1].n){ const c = S[0].n < S[1].n ? 0 : 1; chips.push(`${Math.min(S[0].n, S[1].n)}-for-${Math.max(S[0].n, S[1].n)} · ${(cons || labels.map(l => l + " consolidated"))[c]}`); }
   if(then && hasNow){ const w0 = then[0] > then[1] ? 0 : 1, w1 = now[0] > now[1] ? 0 : 1; const g0 = Math.abs(then[0] - then[1]) / Math.max(...then), g1 = Math.abs(now[0] - now[1]) / Math.max(...now);
     if(g0 >= .05 && g1 >= .05) chips.push(w0 === w1 ? `${labels[w0]} still ahead` : `Flipped to ${labels[w1]}`); else if(g0 < .05 && g1 >= .05) chips.push(`Now ${labels[w1]} +${Math.round(g1 * 100)}%`); else if(g0 >= .05 && g1 < .05) chips.push("Even today"); }
-  const dmin = Math.min(...S.map(x => x.depth == null ? 0 : x.depth)); if(hasNow) chips.push(`<span class="${dmin >= 20 ? "up" : dmin >= 5 ? "" : "thin"}">Confidence ${dmin >= 20 ? "high" : dmin >= 5 ? "medium" : "low"}</span>`);
+  const dmin = Math.min(...S.map(x => x.depth == null ? 0 : x.depth)); if(hasNow) chips.push(`<span class="${dmin >= 150 ? "up" : dmin >= 30 ? "" : "thin"}">Confidence ${dmin >= 150 ? "high" : dmin >= 30 ? "medium" : "low"}</span>`);   // fewest trades behind any piece
   const ch = bdChart(S[0].line, S[1].line, ts);
   return `<div class="bd"><div class="bdt" role="table"><div class="bdr bdh" role="row"><span role="columnheader"></span><span role="columnheader" class="c1">${labels[0]}</span><span role="columnheader" class="c2">${labels[1]}</span></div>
     ${rows.map(([m, a, b, w]) => `<div class="bdr" role="row"><span role="rowheader">${m}</span><span class="c1${w[0]}" role="cell">${a}</span><span class="c2${w[1]}" role="cell">${b}</span></div>`).join("")}</div>
@@ -557,7 +560,7 @@ function cardBreakdown(c){
 function tradeHTML({r, flip}, i){
   const A = flip ? r[8] : r[7], B = flip ? r[7] : r[8], vA = flip ? r[10] : r[9], vB = flip ? r[9] : r[10], nA = flip ? r[12] : r[11], nB = flip ? r[11] : r[12];
   const hits = new Set(T.P.concat(T.F).map(baseKey));
-  const todayOf = (L, fb) => { const ks = L.filter(k => k[0] !== "F"), vs = ks.map(k => vAt(k, r)); return ks.length && vs.every(Boolean) ? vs.reduce((t, x) => t + x, 0) : fb; };   // same numbers the card shows per player
+  const todayOf = (L, fb) => { const ks = L.filter(k => k[0] !== "F"), vs = ks.map(k => vAt(k, r)); return ks.length && vs.every(Boolean) ? pmean(vs) : fb; };   // same numbers the card shows per player
   const tA = todayOf(A, nA), tB = todayOf(B, nB);
   let g = null, win = 0; if(vA && vB){ g = (vA - vB) / Math.max(vA, vB); win = Math.abs(g) < .05 ? 0 : g > 0 ? 1 : 2; }
   const pct = g == null ? 0 : Math.round(Math.abs(g) * 100);
