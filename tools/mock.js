@@ -2,7 +2,7 @@
 let seed = 42;
 // MOCK_LATE=1: week 13 of 14 regular-season weeks (Playoff Prep): 12 games played, league 2 has a median game, league 3 has divisions
 // MOCK_PO=1 (with MOCK_LATE): week 15, the regular season is over and the playoffs have started (winners bracket, live points)
-const LATE = !!(typeof process !== "undefined" && process.env.MOCK_LATE), POON = LATE && !!process.env.MOCK_PO, CUR = POON ? 15 : LATE ? 13 : 6; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const LATE = !!(typeof process !== "undefined" && process.env.MOCK_LATE), POON = LATE && !!process.env.MOCK_PO, CUR = POON ? 16 : LATE ? 13 : 6; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const TEAMS = ["ARI","ATL","BAL","BUF","CAR","CHI","CIN","CLE","DAL","DEN","DET","GB","HOU","IND","JAX","KC","LV","LAC","LAR","MIA","MIN","NE","NO","NYG","NYJ","PHI","PIT","SF","SEA","TB","TEN","WAS"];
 const FIRST = ["Puka","Garrett","Bijan","Jaylen","Rashee","Kyren","Drake","Ladd","Bo","Derrick","Mike","Kenneth","Tyjae","Rome","Jayden","Xavier","Bucky","Dalton","George","Jonathan","Josh","Lamar","Jalen","Joe","CJ","Caleb","Malik","Tee","Zay","Amon","Nico","Brock","Sam","Trey","Breece","Saquon","Jahmyr","Travis","Davante","Cooper"];
 const LAST = ["Nacua","Wilson","Robinson","Waddle","Rice","Williams","London","McConkey","Nix","Henry","Evans","Walker","Spears","Odunze","Reed","Legette","Irving","Kincaid","Kittle","Taylor","Allen","Jackson","Hurts","Burrow","Stroud","Williams2","Nabers","Higgins","Flowers","St. Brown","Collins","Bowers","LaPorta","McBride","Hall","Barkley","Gibbs","Kelce","Adams","Kupp"];
@@ -48,7 +48,7 @@ const NAMES = ["Gridiron Dynasty SF","Devy Dreamers","The Taxi Squad League","Dy
 // MOCK_LEAGUES=N (N > 6) adds more dynasty leagues, for screens that list many leagues (home leagues panel)
 { const extra = ["Fourth and Long","Red Zone Royalty","Waiver Wire Warriors","Dynasty Dads","Bench Mob","Gold Jacket League","Taxi Squad Two","The Commish Cup","Hail Mary League","Rookie Fever","Cap Space","Two Minute Drill","Playoff Push SF","Garbage Time","Sunday Scaries","Trade Bait 14","Moneyball Dynasty","Zero RB Club","Fantasy Fight Club","Endzone Elite","Couch GMs","Mock Draft Legends","Dynasty Den","Hard Count","Prime Time"];
   const n = +(typeof process !== "undefined" && process.env.MOCK_LEAGUES || 0); for(let i = 6; i < n; i++) NAMES.push(extra[(i - 6) % extra.length] + (i - 6 >= extra.length ? " " + (i - 5) : "")); }
-const leagues = NAMES.map((name, i) => ({league_id: String(900000 + i), name, season:"2026", status:"in_season", total_rosters:12,
+const leagues = NAMES.map((name, i) => ({league_id: String(900000 + i), name, season:"2026", status: POON ? "post_season" : "in_season", total_rosters:12,
   roster_positions: ROSTER_POS, scoring_settings: SC,
   settings: {...(LATE && i === 1 ? {league_average_match: 1} : {}), ...(LATE && i === 2 ? {divisions: 2} : {}), type: 2, max_subs: i % 2 ? 0 : 2, waiver_type: 2, waiver_budget: 100, waiver_bid_min: 0, playoff_teams: 6, playoff_week_start: 15, start_week: 1, draft_rounds: 4, best_ball: i === 5 ? 1 : 0, trade_deadline: (LATE ? [6, 99, 5, 99, 11, 9] : [6, 7, 5, 99, 11, 9])[i % 6], disable_trades: i === 7 ? 1 : 0}}));
 const ME = "1064668485038567424";
@@ -94,14 +94,18 @@ function matchups(lid, week){
     let pts = Math.round(Object.values(pp).reduce((a, b) => a + b, 0)*100)/100;
     if(POON && week === CUR && !pts){ pts = Math.round((70 + ((i*37 + (+lid % 7)*11) % 45))*10)/10; }
     const mid = LATE ? (week % 2 ? Math.floor(i/2) + 1 : 1 + Math.min(i, (i + 3) % 12 === i ? i : 0) % 6) : Math.floor(i/2) + 1;
+    if(POON && week === CUR){ const pm = poMid(lid); return {roster_id: r.roster_id, matchup_id: pm[r.roster_id] ?? null, starters: r.starters, players: r.players, players_points: pp, points: pm[r.roster_id] ? pts : 0}; }
     return {roster_id: r.roster_id, matchup_id: LATE && week % 2 === 0 ? [1,2,3,1,4,2,5,3,6,4,5,6][i] : mid, starters: r.starters, players: r.players, players_points: pp, points: pts}; });
 }
-// playoffs: seeds 3v6 and 4v5 in round 1, the top two waiting in round 2
+// playoffs, week 16 (as Sleeper has it now): round 1 played (3 beat 6, 5 upset 4), the semifinals set, then the final and 3rd place
 function winnersBracket(lid){
   const R = ROSTERS[lid].slice().sort((a, b) => b.settings.wins - a.settings.wins || b.settings.fpts - a.settings.fpts), id = k => R[k].roster_id;
-  return [{r: 1, m: 1, t1: id(2), t2: id(5), w: null, l: null}, {r: 1, m: 2, t1: id(3), t2: id(4), w: null, l: null},
-    {r: 2, m: 3, t1: id(0), t2: null, t2_from: {w: 2}}, {r: 2, m: 4, t1: id(1), t2: null, t2_from: {w: 1}}];
+  return [{r: 1, m: 1, t1: id(2), t2: id(5), w: id(2), l: id(5)}, {r: 1, m: 2, t1: id(3), t2: id(4), w: id(4), l: id(3)},
+    {r: 2, m: 3, t1: id(0), t2: id(4), t2_from: {w: 2}, w: null, l: null}, {r: 2, m: 4, t1: id(1), t2: id(2), t2_from: {w: 1}, w: null, l: null},
+    {r: 3, m: 5, t1: null, t2: null, t1_from: {w: 3}, t2_from: {w: 4}, w: null, l: null, p: 1}, {r: 3, m: 6, t1: null, t2: null, t1_from: {l: 3}, t2_from: {l: 4}, w: null, l: null, p: 3}];
 }
+// this week's playoff pairings: the two semifinals, a 5th-place game; everyone else has no game (matchup_id null)
+function poMid(lid){ const b = winnersBracket(lid), o = {}; o[b[2].t1] = o[b[2].t2] = 1; o[b[3].t1] = o[b[3].t2] = 2; o[b[0].l] = o[b[1].l] = 3; return o; }
 function users(lid, li){ return ROSTERS[lid].map(r => ({user_id: r.owner_id, display_name: r.owner_id === ME ? "jahswor" : "Mgr " + r.roster_id, metadata: {team_name: r.owner_id === ME ? "My Team" : ["Win Now Willie","Rebuild Rangers","Tank Commander","Gridiron Gang","QB Hoarder","Taxi Kings","The Bench Mob","Sunday Funday","Waiver Wolves","Flex Appeal","Hail Marys"][r.roster_id-2]}})); }
 function transactions(lid, week){
   if(week > CUR - 1) return [];

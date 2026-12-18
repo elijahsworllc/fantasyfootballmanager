@@ -1,5 +1,5 @@
 /* ---------- Playoff Prep (src/playoffs.js) ---------- */
-:root{--t-bye:#F2CF7E;--t-in:#46E6F5;--t-alive:#B39BFF;--t-out:#6F7C8A;
+:root{--t-title:#FFD36E;--t-bye:#F2CF7E;--t-in:#46E6F5;--t-alive:#B39BFF;--t-out:#6F7C8A;
   --p-QB:#FF5C86;--p-RB:#2EE0BE;--p-WR:#5BB4FF;--p-TE:#FFAE57;--p-K:#C590FF;--p-DEF:#E98D6B;--p-IDP:#9AA7B5}
 main:has(> .poshell){max-width:1180px}
 @media (min-width:1100px){body.cc.cc-ready main:has(> .poshell){--nvW:min(1180px,calc(100vw - var(--nvL) - var(--nvR)))}}
@@ -192,7 +192,7 @@ main:has(> .poshell){max-width:1180px}
 .poboard{padding:14px 14px 12px;border-radius:20px;display:flex;flex-direction:column;gap:10px;container-type:inline-size}
 .poboard .pbh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.poboard .pbh small{flex:1;min-width:200px;font-size:11.5px;color:var(--ink-3);line-height:1.4}
 .poboard.min .pbh{justify-content:space-between}
-.pbtiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.pbtiles{display:grid;grid-template-columns:repeat(var(--tn,6),minmax(0,1fr));gap:8px}
 @container (max-width:700px){.pbtiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .pbt{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:10px 11px;border:0;border-radius:14px;cursor:pointer;text-align:left;color:var(--ink);font:inherit;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--hair);--tc:var(--ink-2)}
 .pbt b{font-family:var(--display);font-size:24px;font-weight:700;line-height:1.05;color:var(--tc);font-variant-numeric:tabular-nums}
@@ -222,3 +222,10 @@ main:has(> .poshell){max-width:1180px}
 .pbp small{font-family:var(--body);font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);margin-top:3px}
 .poshell .pwsec.slim{padding:12px 14px}.poshell .pwsec.slim .prh{margin:0}
 @container (max-width:520px){.pbt{padding:8px 10px}.pbt b{font-size:20px}.pbt span{font-size:10px;letter-spacing:.03em}.pbrow{padding:9px 10px 9px 13px}.pbp{font-size:18px}}
+/* the playoffs: alive for the title / knocked out */
+.pohero.t-title{--tc:var(--t-title)}
+.pbt.t-title{--tc:var(--t-title)}.pbt.t-knocked{--tc:var(--t-out)}
+.pbsec.t-title{--tc:var(--t-title)}.pbsec.t-knocked{--tc:var(--t-out)}
+.pbrow.t-title{--tc:var(--t-title)}.pbrow.t-knocked{--tc:var(--t-out);opacity:.7}
+.polg.t-title .dot{background:var(--t-title);box-shadow:0 0 8px var(--t-title)}.polg.t-knocked{opacity:.62}
+.pbs b small{display:block;font-size:11px;font-weight:500;color:var(--ink-3);margin-top:1px}

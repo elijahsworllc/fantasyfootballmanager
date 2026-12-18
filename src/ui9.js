@@ -26,7 +26,7 @@ async function liveRefresh(manual){
   if(LIVE.busy) return; LIVE.busy = true; LIVE.err = null; if(manual) render();
   try{
     const st = await getJSON("/v1/state/nfl", {cache:"network"}), season = st.season, week = st.week;
-    const leagues = (S.raw || []).filter(x => !x.error && x.mine && x.lg.status === "in_season");
+    const leagues = (S.raw || []).filter(x => !x.error && x.mine && lgLive(x.lg));
     const [games, proj] = await Promise.all([liveGames(season, week).catch(()=>({by:{}, any:false, next:null})),
       week === S.week ? Promise.resolve(S.proj) : LIVE.proj[week] ? Promise.resolve(LIVE.proj[week]) : getJSON(`${API}/projections/nfl/${season}/${week}?season_type=regular&${["QB","RB","WR","TE","K","DEF","DL","LB","DB"].map(p=>"position%5B%5D="+p).join("&")}`, {cache:"prefer"}).then(a=>{ const m = {}; for(const e of a) m[e.player_id] = e; return LIVE.proj[week] = m; }).catch(()=>({}))]);
     const noClock = !Object.keys(games.by).length;

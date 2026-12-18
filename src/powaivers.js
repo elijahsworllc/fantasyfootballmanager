@@ -19,6 +19,7 @@ const POW = {res: {}, busy: {}, trend: null, trendP: null, tab: store.get("powTa
 function powWeeks(D, i){
   const st = D.status[i], cur = S.week || 1, rounds = Math.max(1, Math.ceil(Math.log2(Math.max(2, D.M.P)))), po = D.sim[i].po, out = [];
   if(st === "out" || (D.knocked && D.knocked.has(i))) return out;
+  if(D.playoffsOn && D.pb){ D.pb.wk.forEach((w, k) => { const p = D.pb.reach[k][i]; if(w >= cur && p > .02) out.push({w, k: p}); }); return out; }
   for(const w of D.weekNums) if(w >= cur) out.push({w, k: st === "alive" ? 1 : st === "in" ? .4 : 0});
   for(let w = D.ps; w < D.ps + rounds && w <= 18; w++){ if(w < cur) continue;
     out.push({w, k: st === "bye" && w === D.ps ? 0 : st === "alive" ? Math.max(.25, po) : 1}); }

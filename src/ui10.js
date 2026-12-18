@@ -54,7 +54,7 @@ function toolStatus(id){
   return {t:""};
 }
 function topTools(n){
-  const defs = toolDefs(), use = USE.all(), inSeason = S.results.some(r=>r.league && r.league.status === "in_season");
+  const defs = toolDefs(), use = USE.all(), inSeason = S.results.some(r=>r.league && lgLive(r.league));
   return TOOL_ORDER.filter(id => defs[id] && (id !== "live" || inSeason))
     .map((id, i) => ({id, i, u: use[id] || 0, pin: id === "fix" && fixCounts().fix ? 1 : 0}))
     .sort((a, b) => b.pin - a.pin || b.u - a.u || a.i - b.i).slice(0, n).map(x => defs[x.id]);

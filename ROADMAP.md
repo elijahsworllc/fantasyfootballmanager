@@ -347,6 +347,19 @@ Tap a team: the top of its page makes the call and lists the next moves, at most
 - Replaces the old First steps list. Trades that fit, the roster and Your direction stay below as the evidence.
 - Test: `node tools/ddd.js <shots>` (mid-season, late season open and closed, playoffs; recomputes every move's number, order, asset overlap, no trades when closed, mutual check, call vs path, trade builder loads).
 
+## Playoff Prep: playoff mode, and playoff leagues counted as live app-wide (Dec 18, 2026)
+Sleeper switches a league's status from `in_season` to `post_season` at its first playoff week. The app only treated `in_season` as live, so from week 15 Playoff Prep went blank, lineup checks skipped every playoff league, this week's matchups weren't fetched and Live showed nothing.
+- `lgLive(lg)` (engine): `in_season` or `post_season`. Used by lineup checks (`analyze`), this week's matchups, Live, the top-tools Live slot, Market Watch's roster list, Start/Sit leagues and Playoff Prep. Trade screens say "Trades are closed for the playoffs."
+- Lineup checks in the playoffs: no matchup for you this week (a bye, or out with no consolation game) shows "No playoff game for you this week" and nothing to set.
+- **Playoff mode in Playoff Prep** (from the first playoff week):
+  - Title odds from Sleeper's winners bracket: games played stay played, the rest are simulated round by round (strength = 45% points per game + 55% this week's projected lineup), 6,000 runs. Also each team's chance of reaching each round.
+  - Board: Alive for the title (by title odds), Knocked out, Missed the playoffs (folded), plus regular-season tiers for any league not in its playoffs yet. Flags: lineup problems, "Semifinal vs X", favored / close game / underdog with win chance, title odds. "Need you" = a lineup problem, a game at 60% or less, or a championship game.
+  - Hero: seed, this round (Quarterfinal / Semifinal / Final), win chance this week, title odds; what a win does ("title odds go from 53% to 65%"), live score once games start.
+  - Race tab: this round's games with win chance, title odds and live scores; still alive (by title odds) and knocked out.
+  - Waiver targets: each remaining playoff week counts by your chance of still playing in it.
+- Mock: `MOCK_PO=1` is now week 16 with `post_season` leagues, round 1 played, semifinals set, a final and 3rd-place game, and no matchup for teams without a game.
+- Test note: `tools/ptrades.js` (times out waiting for `.ptclosed, .pthead`) and `tools/scout.js` ("cached reopen fast") fail the same way on main before this change.
+
 ## Next up (proposed order)
 1. **Payout spots per league** — read payouts from the league's early chat/description, or a per-league override, so bubble risk means "one spot out of the money."
 2. **Market data beyond your leagues** — FantasyCalc trade database (needs permission for commercial use) or our own crawl of public Sleeper dynasty leagues for comps.
