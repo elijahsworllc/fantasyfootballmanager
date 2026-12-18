@@ -10676,15 +10676,24 @@ function poBracketSim(D, n){
   const rounds = [...new Set(main.map(m => m.r))].sort((a, b) => a - b), last = rounds[rounds.length - 1];
   const fin = main.filter(m => m.r === last).sort((a, b) => (b.p === 1) - (a.p === 1))[0];
   const title = new Float64Array(N), reach = rounds.map(() => new Float64Array(N)), r = rng(31);
+  const seedOf = rid => rid != null && idx[rid] != null ? D.M.stand.indexOf(idx[rid]) : 99;
   for(let s = 0; s < n; s++){ const res = {};
-    rounds.forEach((rd, k) => { for(const m of main){ if(m.r !== rd) continue;
-      const side = (t, f) => t != null ? t : f && f.w != null ? (res[f.w] || {}).w : f && f.l != null ? (res[f.l] || {}).l : null;
-      const a = side(m.t1, m.t1_from), b = side(m.t2, m.t2_from);
+    rounds.forEach((rd, k) => {
+      const ms = main.filter(m => m.r === rd), side = (t, f) => t != null ? t : f && f.w != null ? (res[f.w] || {}).w : f && f.l != null ? (res[f.l] || {}).l : null;
+      const sides = ms.map(m => [side(m.t1, m.t1_from), side(m.t2, m.t2_from)]);
+      // re-seeding leagues: a slot with no team and no "winner of game X" link is filled after the round before ends,
+      // the best seed waiting against the lowest seed still alive (Sleeper's re-seed). Without this the top seed walked through.
+      if(k > 0){ const placed = new Set(sides.flat().filter(v => v != null));
+        const pool = main.filter(m => m.r === rounds[k - 1]).map(m => (res[m.m] || {}).w).filter(v => v != null && !placed.has(v)).sort((a, b) => seedOf(b) - seedOf(a));
+        const open = ms.map((m, i) => i).filter(i => (sides[i][0] == null && !ms[i].t1_from) || (sides[i][1] == null && !ms[i].t2_from))
+          .sort((i, j) => seedOf(sides[i][0] != null ? sides[i][0] : sides[i][1]) - seedOf(sides[j][0] != null ? sides[j][0] : sides[j][1]));
+        for(const i of open) for(const q of [0, 1]) if(sides[i][q] == null && !ms[i][q ? "t2_from" : "t1_from"] && pool.length) sides[i][q] = pool.shift(); }
+      ms.forEach((m, i) => { const [a, b] = sides[i];
       if(a != null && idx[a] != null) reach[k][idx[a]]++; if(b != null && idx[b] != null) reach[k][idx[b]]++;
-      if(m.w != null){ res[m.m] = {w: m.w, l: m.l}; continue; }
-      if(a == null || b == null){ res[m.m] = {w: a != null ? a : b, l: null}; continue; }
-      const ia = idx[a], ib = idx[b]; if(ia == null || ib == null){ res[m.m] = {w: a, l: b}; continue; }
-      res[m.m] = str[ia] + sd[ia]*gauss(r) >= str[ib] + sd[ib]*gauss(r) ? {w: a, l: b} : {w: b, l: a}; } });
+      if(m.w != null){ res[m.m] = {w: m.w, l: m.l}; return; }
+      if(a == null || b == null){ res[m.m] = {w: a != null ? a : b, l: null}; return; }
+      const ia = idx[a], ib = idx[b]; if(ia == null || ib == null){ res[m.m] = {w: a, l: b}; return; }
+      res[m.m] = str[ia] + sd[ia]*gauss(r) >= str[ib] + sd[ib]*gauss(r) ? {w: a, l: b} : {w: b, l: a}; }); });
     const c = res[fin.m] && res[fin.m].w; if(c != null && idx[c] != null) title[idx[c]]++;
   }
   return {title: Array.from(title, v => v/n), reach: reach.map(a => Array.from(a, v => v/n)), rounds, last, fin, wk: rounds.map(x => D.ps + x - 1), str, sd};
@@ -10871,13 +10880,17 @@ function poAttn(y){
   const r = (S.results || []).find(z => z.league && z.league.league_id === lid);
   if(s === "out" || s === "knocked") return {flags: [], act: false};
   if(s === "title"){   // the playoffs: your lineup, this round's game and how close it is, the final
+    // "Need you" in the playoffs = something you can do: fix or improve the lineup, or it's the championship.
+    // (Checked on the user's 32 live playoff leagues, Dec 18: counting close games flagged 24 of 32; lineups catch what's actionable.)
     let act = false;
-    if(r && r.sev === "crit" && r.issues.length){ const i = r.issues.filter(q => q.sev === "crit"); flags.push({k: "crit", t: i.length > 1 ? `Lineup: ${i.length} problems` : `Lineup: ${i[0].text}`}); act = true; }
-    const g = poMyGame(D);
+    const g = poMyGame(D), noGame = !(g && g.opp != null) && (g && g.bye || (r && r.noGame));
+    if(r && r.bestBall && !noGame) flags.push({k: "dim", t: "Best ball: Sleeper sets it"});
+    else if(r && ["crit", "warn", "up"].includes(r.sev) && r.issues.length){ const lvl = r.sev, i = r.issues.filter(q => q.sev === lvl);
+      flags.push({k: lvl === "up" ? "warn" : lvl, t: lvl === "up" ? `Lineup: ${i[0].text.replace(/^Better lineup available: /, "better by ")}` : i.length > 1 ? `Lineup: ${i.length} to fix` : `Lineup: ${i[0].text.split(" · ")[0]}`}); act = true; }
     if(g && g.opp != null){ const nm = poRoundName(D, g.round); flags.push({k: g.final ? "hot" : "info", t: `${nm} vs ${D.teams[g.opp].name}`}); if(g.final) act = true;
-      if(g.win != null && g.g.w == null){ const w = g.win; flags.push({k: w < .45 ? "warn" : w > .6 ? "good" : "warn", t: w < .45 ? `Underdog: ${pct(w)} to win` : w > .6 ? `Favored: ${pct(w)} to win` : `Close game: ${pct(w)} to win`}); if(w <= .6) act = true; } }
-    else if(g && g.bye || (r && r.noGame)) flags.push({k: "info", t: "Bye this round"});
-    if(sim.title >= .05) flags.push({k: "good", t: `Title odds ${poPct(sim.title)}`});
+      if(g.win != null && g.g.w == null){ const w = g.win; flags.push({k: w > .6 ? "good" : "info", t: w < .45 ? `Underdog: ${pct(w)} to win` : w > .6 ? `Favored: ${pct(w)} to win` : `Close game: ${pct(w)} to win`}); } }
+    else if(noGame) flags.push({k: "info", t: "Bye this round"});
+    if(sim.title >= .2) flags.push({k: "good", t: `Title odds ${poPct(sim.title)}`});
     return {flags, act};
   }
   if(r && r.sev === "crit" && r.issues.length){ const i = r.issues.filter(q => q.sev === "crit"); flags.push({k: "crit", t: i.length > 1 ? `Lineup: ${i.length} problems` : `Lineup: ${i[0].text}`}); }
@@ -10905,7 +10918,7 @@ function poBoard(lgs, cur){
   // the playoffs: alive / knocked out / missed; before them: bye / clinched / hunt / out. Mixed seasons show what's in play.
   const tt = [["title", "Alive for title"], ["bye", "Clinched bye"], ["in", "Clinched"], ["alive", "In the hunt"], ["knocked", "Knocked out"], ["out", po ? "Missed / out" : "Out"]]
     .filter(([k]) => cnt[k] || (po ? ["title", "knocked", "out"] : ["bye", "in", "alive", "out"]).includes(k));
-  const tiles = `<div class="pbtiles" style="--tn:${tt.length + 2}">${tile("all", "Leagues", n, ready.length < n ? `${ready.length} worked out` : "all worked out")}${tile("attn", "Need you", nAct, po ? "set lineups, close games" : "act this week")}${tt.map(([k, l]) => tile(k, l, cnt[k], pcT(k))).join("")}</div>`;
+  const tiles = `<div class="pbtiles" style="--tn:${tt.length + 2}">${tile("all", "Leagues", n, ready.length < n ? `${ready.length} worked out` : "all worked out")}${tile("attn", "Need you", nAct, po ? "lineup fixes, finals" : "act this week")}${tt.map(([k, l]) => tile(k, l, cnt[k], pcT(k))).join("")}</div>`;
   if(PO.boardMin) return `<section class="poboard glass min"><div class="pbh"><span class="lab">Playoff board</span><button class="linkbtn" data-pobmin="0">Show all leagues</button></div>${tiles}</section>` + poStrip(lgs, cur);
   const row = z => { const y = z.y, m = z.m, D = m && m.D, a = attn.get(y) || {flags: []}, st = (y.mine && y.mine.settings) || {}, on = y === cur;
     const seed = D ? D.M.stand.indexOf(D.me) + 1 : null, bb = (y.lg.settings || {}).best_ball === 1;
@@ -10925,7 +10938,7 @@ function poBoard(lgs, cur){
   if(wait.length && f === "all") body += `<div class="pbsec t-wait"><div class="pbsh"><span>Working out</span><small>${wait.length}</small></div><div class="pbrows">${wait.map(row).join("")}</div></div>`;
   if(!body) body = `<p class="pnone">${f === "attn" ? "Nothing needs you right now in any league." : "No leagues here."}</p>`;
   return `<section class="poboard glass"><div class="pbh"><span class="lab">Playoff board</span><button class="linkbtn" data-pobmin="1">Collapse</button></div>
-    ${tiles}${body}<p class="pnote">${po ? "Leagues still alive for a title first, by title odds (from the bracket: games played stay played, the rest are simulated), then record and points for. \"Need you\" means a lineup problem, a close game (60% or less to win) or a championship game." : "Leagues sorted by your playoff odds, then record, then points for. \"Need you\" means a lineup problem, a pivotal week (25%+ swing), the bubble, a bye race, a trade window closing soon, or 3+ starters cooling off."} Tap a tile to filter, a league to open it.</p>${ready.length < n ? `<div class="poprog"><span>Working out ${ready.length} of ${n} leagues</span><i style="--p:${(ready.length/n).toFixed(3)}"></i></div>` : ""}</section>`;
+    ${tiles}${body}<p class="pnote">${po ? "Leagues still alive for a title first, by title odds (from the bracket: games played stay played, the rest are simulated), then record and points for. \"Need you\" means your lineup can be fixed or improved, or it's a championship game." : "Leagues sorted by your playoff odds, then record, then points for. \"Need you\" means a lineup problem, a pivotal week (25%+ swing), the bubble, a bye race, a trade window closing soon, or 3+ starters cooling off."} Tap a tile to filter, a league to open it.</p>${ready.length < n ? `<div class="poprog"><span>Working out ${ready.length} of ${n} leagues</span><i style="--p:${(ready.length/n).toFixed(3)}"></i></div>` : ""}</section>`;
 }
 // the switcher: one card per league with your playoff %, best odds first; leagues you're out of fold away at the end
 function poStrip(lgs, cur){

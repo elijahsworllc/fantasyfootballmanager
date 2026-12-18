@@ -375,6 +375,11 @@ Profiled Playoff Prep with 70 leagues on a 4× slowed CPU (`MOCK_N=70`), regular
 - New test `tools/powalk.js`: every Playoff Prep control, regular season and playoffs, desktop and phone (direct ?go=playoffs open visible within 12 s, board tiles filter, collapse/expand, rows open leagues, next/← follow the board order, tabs, Claim → Finish in Sleeper, Escape closes sheets, player rows → Player check, schedule edge tabs, Build offer → trade builder).
 - `tools/ptrades.js` waits for the "still open to trades" list to fill in.
 
+## Real-data check: re-seeding brackets, "Need you" in the playoffs (Dec 18, 2026)
+Checked Playoff Prep on a real 80-league account in the playoffs (32 still alive).
+- **Re-seeding brackets:** in 26 of the 80 leagues Sleeper leaves round 2 slots blank (no "winner of game X" link) until round 1 ends, then the best seed waiting meets the lowest seed still alive. The bracket sim treated the blank slot as a walkover, so the bye teams walked to the final: title odds showed 0% for teams still alive in 8 leagues and the top seeds were inflated (e.g. 66% → 49% once fixed). `poBracketSim` now fills blank slots each round the way Sleeper re-seeds. New test `tools/pobracket.js` (linked and re-seeding 6-team brackets: odds sum to 1, every team can win, the strong 6 seed meets seed 2 when linked and seed 1 when re-seeded).
+- **"Need you" in the playoffs** now means something to do: your lineup can be fixed or improved (Questionable starter, empty slot, better lineup by +X), or it's the championship. Close games and underdog spots are still shown but don't count; best ball leagues say "Sleeper sets it" and byes say "Bye this round". Title odds show from 20%. On the real account: 24 of 32 → 15 of 32, and every one of the 15 has a lineup item.
+
 ## Next up (proposed order)
 1. **Payout spots per league** — read payouts from the league's early chat/description, or a per-league override, so bubble risk means "one spot out of the money."
 2. **Market data beyond your leagues** — FantasyCalc trade database (needs permission for commercial use) or our own crawl of public Sleeper dynasty leagues for comps.
