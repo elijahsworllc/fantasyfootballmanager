@@ -165,7 +165,7 @@ footer{font-size:12px;color:var(--ink4);display:flex;flex-wrap:wrap;gap:6px 16px
 .sugg button em{font-style:normal;color:var(--ink4);font-weight:500}
 .conf{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
 .conf div{font-size:12.5px;color:var(--ink3);background:var(--well);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-.conf b{color:var(--ink)}.conf .thin{color:var(--down)}
+.tci .thin{color:var(--down)}
 .cta{display:flex;flex-wrap:wrap;gap:8px}
 .cta a,.cta button{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:#1A2150;font-weight:600;font-size:13px;color:var(--ink);text-decoration:none}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111845;border:1px solid var(--cyan);color:var(--ink);padding:10px 16px;border-radius:12px;font-size:13px;z-index:50;box-shadow:0 12px 30px rgba(0,0,0,.5)}
@@ -704,7 +704,7 @@ function renderValues(){
     : `<div class="empty">No players match.</div>`;
 }
 function itemHTML(k, w){ const v = vOf(k), r = T.vmap && T.vmap[vshape()].get(baseKey(k));
-  return `<div class="tci">${tag(k)}<div class="nm">${esc(nameOf(k))}<small>${v ? `${r[4]} trades in 30 days · ` : ""}${v ? trendTxt(r[2]) : "No market value yet"}</small></div><span class="v">${v ? v.toLocaleString() : "–"}</span><button type="button" class="x" data-rm="${w}:${esc(k)}" aria-label="Remove ${esc(nameOf(k))}">×</button></div>`; }
+  return `<div class="tci">${tag(k)}<div class="nm">${esc(nameOf(k))}<small>${v ? `<span class="${r[4] < 5 ? "thin" : ""}">${r[4]} trades/30d</span> · ${trendTxt(r[2])}` : "No value yet"}</small></div><span class="v">${v ? v.toLocaleString() : "–"}</span><button type="button" class="x" data-rm="${w}:${esc(k)}" aria-label="Remove ${esc(nameOf(k))}">×</button></div>`; }
 async function renderCheck(){
   if(T.tab !== "check") return;
   $("cFilters").innerHTML = vfHTML(["qb", "tep", "teams", "p6"]);
@@ -720,14 +720,13 @@ async function renderCheck(){
     const c = T.vals[vshape()].map(r => r[0]).filter(k => !inTrade.has(k) && ["QB", "RB", "WR", "TE", "PK"].includes(catOf(k))).map(k => ({k, v: vOf(k)})).filter(x => x.v)
       .sort((a, b) => Math.abs(Math.log(a.v / need)) - Math.abs(Math.log(b.v / need))).slice(0, 6);
     sugg = `<div><div class="fl" style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink4);font-weight:700;margin-bottom:8px">Evens it: +${Math.round(need).toLocaleString()} to ${short === "B" ? "You get" : "You give"}</div><div class="sugg">${c.map(x => `<button type="button" data-sugg="${short}:${esc(x.k)}">${tag(x.k)}${esc(nameOf(x.k))} <em>${x.v.toLocaleString()}</em></button>`).join("")}</div></div>`; }
-  const all = T.CA.concat(T.CB), conf = all.map(k => { const r = T.vmap[vshape()].get(baseKey(k)); if(!r) return `<div><b>${esc(nameOf(k))}</b>: no market value yet (too few trades)</div>`;
-    return `<div><b>${esc(nameOf(k))}</b>: ${r[4] < 5 ? `<span class="thin">thin market, ${r[4]} trades in 30 days</span>` : `${r[4].toLocaleString()} trades in 30 days`} · value ${trendTxt(r[2])} in 30 days</div>`; }).join("");
+
   const pA = T.CA.filter(k => k[0] !== "K"), pB = T.CB.filter(k => k[0] !== "K");
   const build = pA.length && pB.length ? `<a href="/?ask=${encodeURIComponent(`trade ${pA.map(nameOf).join(" and ")} for ${pB.map(nameOf).join(" and ")}`)}">Build this in my league</a>` : "";
   $("cResult").innerHTML = `<section class="card verdict" aria-live="polite"><div class="big ${pct < 5 ? "up" : ""}">${esc(big)}</div>
     <div class="bar" role="img" aria-label="You give ${Math.round(A)}, you get ${Math.round(B)}"><i style="width:${w}%"></i><i style="width:${100 - w}%"></i></div>
     <div class="lab"><span>You give ${Math.round(A).toLocaleString()}</span><span>You get ${Math.round(B).toLocaleString()}</span></div>${sugg}
-    <div class="conf">${conf}</div>
+
     <div class="cta"><button type="button" id="copyCheck">Copy link to this trade</button>${build}</div>
     <div class="sub2" style="margin:0">${[T.vf.qb === "2" ? "SF" : "1QB", T.vf.teams + "T", T.vf.tep === "0" ? "" : "TE+ " + T.vf.tep, T.vf.p6 === "1" ? "6-pt TD" : ""].filter(Boolean).map(x => `<span class="pill2">${x}</span>`).join("")}</div></div></section>`;
   // real trades like this one: trades with the main piece of either side, closest in value on both sides
@@ -743,7 +742,7 @@ async function renderCheck(){
   cand.sort((a, b) => a.d - b.d);
   const keepP = T.P, keepF = T.F; T.P = T.CA.slice(); T.F = T.CB.slice();
   const html = cand.slice(0, 8).map(tradeHTML).join(""); T.P = keepP; T.F = keepF;
-  $("cComps").innerHTML = `<section class="card list"><div class="lh"><h2>Real trades like this<span class="n">${cand.length ? `closest of ${cand.length.toLocaleString()} trades with ${mains.map(nameOf).join(" or ")}` : ""}</span></h2>${mains.map(k => `<button type="button" class="bo" id="seeTrades" data-k="${esc(baseKey(k))}">All trades for ${esc(nameOf(k))}</button>`).slice(0, 1).join("")}</div>
+  $("cComps").innerHTML = `<section class="card list"><div class="lh"><h2>Real trades like this<span class="n">${cand.length ? `${cand.length.toLocaleString()} matches` : ""}</span></h2>${mains.map(k => `<button type="button" class="bo" id="seeTrades" data-k="${esc(baseKey(k))}">All trades for ${esc(nameOf(k))}</button>`).slice(0, 1).join("")}</div>
     ${cand.length ? html : `<div class="empty">No ${qb === 2 ? "Superflex" : "1QB"} trades with these players in the last 90 days.</div>`}
     </section>`;
 }
