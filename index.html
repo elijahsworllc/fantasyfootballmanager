@@ -3242,6 +3242,29 @@ body.ffusoft .hh3 .ohorb canvas{animation:ffuFade 1.4s ease both}
 @media (prefers-reduced-motion:reduce){.slsig.on i,.top #refresh.spin::before,.slbox{animation:none}}
 @media (max-width:699px){.slbox{left:12px;right:12px;width:auto;transform:none;animation-name:slInM}}
 @keyframes slInM{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+/* ---------- Week Path, one step at a time (Dec 18) ---------- */
+.wsec.wf:not(.wshow){display:none}
+.wsec.wshow{animation:wfIn .35s cubic-bezier(.16,1,.3,1) both}
+@keyframes wfIn{from{opacity:0;transform:translateY(6px)}}
+.wpn.sel .wdot{box-shadow:0 0 0 2px var(--h),0 0 18px color-mix(in srgb,var(--h) 60%,transparent);color:#fff}
+.wpn.sel .wnm{color:#fff}
+.wpath .wpn:not(.sel){opacity:.72;transition:opacity .2s}
+.wpath .wpn:not(.sel):hover{opacity:1}
+.wnext{display:flex;align-items:center;gap:10px;width:100%;margin:2px 0 4px;padding:12px 2px;background:none;border:0;border-top:1px solid rgba(160,175,255,.12);cursor:pointer;color:var(--ink-2);text-align:left;font:inherit}
+.wnext small{font:600 9.5px/1 var(--mono,inherit);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3)}
+.wnext .wdot2{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font:700 11px/1 var(--mono,inherit);color:var(--h);box-shadow:inset 0 0 0 1.5px var(--h)}
+.wnext b{color:#fff;font-size:14.5px}
+.wnext em{font-style:normal;font-size:12px;color:var(--ink-3)}
+.wnext i{margin-left:auto;width:7px;height:7px;border-right:1.5px solid var(--ink-2);border-top:1.5px solid var(--ink-2);transform:rotate(45deg);margin-right:6px}
+.wnext:hover b{color:var(--h)}
+/* tool rows always fill: three across, and when a step's count doesn't divide by three the last rows go two across (4 = 2+2, 5 = 3+2, 7 = 3+2+2) */
+@media (min-width:720px){
+  .wgrid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .wgrid > .wtile{grid-column:span 2}
+  .wgrid > .wtile:nth-child(3n+1):nth-last-child(2),.wgrid > .wtile:nth-child(3n+1):nth-last-child(2) ~ .wtile{grid-column:span 3}
+  .wgrid > .wtile:nth-child(3n+1):nth-last-child(4),.wgrid > .wtile:nth-child(3n+1):nth-last-child(4) ~ .wtile{grid-column:span 3}
+}
+@media (prefers-reduced-motion:reduce){.wsec.wshow{animation:none}}
 /* ---------- Dec 12 smoothness pass (loads last) ----------
    Scrolling: the header tucks with a transform only. Nothing inside it changes height, so the page under it never jumps and the
    tuck can't flap back and forth (the game strip used to collapse from 46px to 0 on every tuck). The strip stays under the ask bar. */
@@ -15012,6 +15035,28 @@ document.addEventListener("keydown", e => { if(e.key === "Escape" && SLATE.open)
 addEventListener("scroll", () => { if(SLATE.open) slateBoxSync(); }, {passive:true});
 // a mouse wheel scrolls the slate sideways
 document.addEventListener("wheel", e => { const r = e.target.closest && e.target.closest(".slrow"); if(!r || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; r.scrollLeft += e.deltaY; e.preventDefault(); }, {passive:false});
+
+/* ---------- Week Path, one step at a time (Dec 18) ----------
+   Home opens on this week's step and shows only its tools. Tapping a step number swaps its tools in place,
+   and an "Up next" line under the tools leads to the following step. The pick lasts for the visit only. */
+const WSTEP = { sel:null };
+const wStepSel = () => WSTEP.sel == null ? weekStage() : WSTEP.sel;
+{ const base = viewHomeWeek; viewHomeWeek = function(){
+    let h = base(); const sel = wStepSel(), n = WSTAGES.length, nx = (sel + 1) % n, s = WSTAGES[nx];
+    h = h.replace(/<button class="wpn([^"]*)" style="([^"]*)" data-wstage="(\d+)"/g, (m, c, st, k) => `<button class="wpn${c}${+k === sel ? " sel" : ""}" style="${st}" data-wstage="${k}" aria-pressed="${+k === sel}"`);
+    h = h.replace(/<section class="wsec([^"]*)" id="wsec-(\d+)"/g, (m, c, k) => `<section class="wsec wf${c}${+k === sel ? " wshow" : ""}" id="wsec-${k}"`);
+    const nextB = `<button class="wnext" data-wnx="${nx}" style="--h:${s.hue}"><small>Up next</small><span class="wdot2">${nx + 1}</span><b>${esc(s.name)}</b><em>${esc(s.when)}</em><i aria-hidden="true"></i></button>`;
+    const i = h.indexOf('<div class="wfoot">');
+    return i >= 0 ? h.slice(0, i) + nextB + h.slice(i) : h;
+  }; }
+// runs before the Week Path's own handler (which scrolls to a stage), so a tap picks the step instead
+addEventListener("click", e => {
+  const pn = e.target.closest("[data-wstage],[data-wnx]"); if(!pn || !pn.closest("main")) return;
+  e.stopPropagation(); e.preventDefault();
+  WSTEP.sel = +(pn.dataset.wstage ?? pn.dataset.wnx); render();
+  if(pn.dataset.wnx != null){ const w = document.querySelector(".wpath"); if(w) w.scrollIntoView({behavior: reduceMotion() ? "auto" : "smooth", block:"start"}); }
+}, true);
+{ const t = WSTEPS.find(x => x.sel === '[data-wtour="path"]'); if(t) t.p = "Every tool lives in one of five steps, from Check in on Tuesday to Game day on Sunday. Home opens on today's step. Tap any step to see its tools."; }
 
 /* ---------- Dec 16: background renders wait for the finger (loads last, so it wraps every other render step) ----------
    A screen update that comes from background work (sims finishing, a league's details, a data refresh) while you are
