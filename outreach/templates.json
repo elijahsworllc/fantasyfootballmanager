@@ -1,0 +1,40 @@
+{
+  "_note": "Live formats: filled from the FFU trade database each week. Approve a format once in the Studio (Templates tab); with auto-post on, each week's post then goes out by itself. Times are New York time. Caption slots: {n} etc. are filled by outreach/lib/live.mjs.",
+  "templates": [
+    {
+      "id": "value-movers",
+      "name": "Value movers (weekly)",
+      "day": 2, "time": "10:00",
+      "platforms": ["x", "threads", "bluesky", "instagram", "facebook", "discord"],
+      "card": "movers",
+      "captions": {
+        "default": "Biggest 30-day value moves in Superflex dynasty, from {trades} real trades in the FFU database:\n\nUp: {up}\nDown: {down}\n\nSee every trade behind them: {link}",
+        "instagram": "Biggest 30-day value moves in Superflex dynasty, priced from {trades} real fantasy trades (not opinions).\n\nUp: {up}\nDown: {down}\n\nCheck any player's trades and value in FFU. {link}"
+      },
+      "rules": "Skip the week if the trade database is older than 3 days or fewer than 3 risers and 3 fallers qualify (value 1,500+)."
+    },
+    {
+      "id": "most-traded",
+      "name": "Most traded this week",
+      "day": 4, "time": "11:00",
+      "platforms": ["x", "threads", "bluesky", "instagram", "facebook", "discord"],
+      "card": "most-traded",
+      "captions": {
+        "default": "The most traded players in dynasty this week ({d7} trades in the FFU database):\n\n{top}\n\nWhat each one is costing: {link}",
+        "instagram": "The most traded players in dynasty this week, from {d7} real trades in the FFU database.\n\n{top}\n\nSee what each one costs in real trades. {link}"
+      },
+      "rules": "Skip if fewer than 200 dynasty trades in the last 7 days."
+    },
+    {
+      "id": "db-milestone",
+      "name": "Trade database milestone",
+      "day": null, "time": "13:00",
+      "platforms": ["x", "threads", "bluesky", "instagram", "facebook", "discord"],
+      "card": "milestone",
+      "captions": {
+        "default": "The FFU trade database just passed {milestone} real fantasy trades. Every FFU value comes from trades like these, not from someone's rankings. Search them free: {link}"
+      },
+      "rules": "Posts once each time the total passes a multiple of 50,000."
+    }
+  ]
+}

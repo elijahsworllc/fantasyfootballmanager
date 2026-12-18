@@ -532,3 +532,11 @@ The trade database page (`/trade-database`) is now three tabs:
 - **Trade check**: build both sides with typeahead; each side's market value is the power mean the Index is fitted with (P 1.45), so one star beats several smaller pieces of the same total. Verdict (fair within 5%, or who gets more), what evens it (the value to add and the six closest players/picks, one tap to add), market confidence per asset (trades in 30 days, thin-market warning, trend), "Real trades like this" (same QB format, closest on both sides' values, from the main pieces' trades), shareable link (`?tab=check&give=…&get=…&qb=…`), and "Build this in my league" (`/?ask=`). Match my league also sets the value format.
 - Feed: `tradedb/values.json` (both formats, offsets, 30-day trades, trend, sparkline) from `backend/tradedb.mjs`; served by `/api/app/tradedb?f=values` (edge 30 min), cached on the device.
 - Test: `node tools/tradedb.js` now drives both new tabs on desktop and phone.
+
+## Outreach agent (Dec 18, 2026)
+Social posts drafted, filmed, branded and published by the repo itself; reviewed in the Studio (`/studio`, owner only). See `outreach/README.md`.
+- Daily (`outreach-daily.yml`, job clock 13:05 UTC): films app scenes on the test mocks (sample leagues) and the real public trade database, renders 4:5 cards and 9:16 videos from `outreach/brand.json`, fills live formats (Value movers Tue, Most traded Thu, milestones), schedules approved posts, ntfy alert when posts wait for review.
+- Every 15 minutes (`outreach-publish.yml`): Bluesky, Discord, Instagram, Facebook, Threads direct (free); X, TikTok, YouTube via Buffer's free plan (handed over up to 48 h early). Reddit drafts only. No keys = dry run. Kill switch in the Studio.
+- Review pack every 2 weeks (Studio → Results): posts by platform, failures, `?ref=` visits and loaded leagues (`src/ref.js` → `/api/app/ref`), Bluesky engagement.
+- `/discord` and `/.well-known/atproto-did` come from Studio settings (no redeploy, no DNS change).
+- Setup: run `outreach/supabase-outreach.sql`; platform keys as GitHub secrets. Test: `node tools/outreach.mjs`.
