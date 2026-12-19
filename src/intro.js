@@ -7,11 +7,19 @@
 const INTRO = {
   on(){ try{ const q = new URLSearchParams(location.search).get("intro"); if(q) store.set("introFx", q); }catch(_){ } return store.get("introFx", "on") !== "off" && !reduceMotion(); },
   pending: false, t: 0, until: 0, hyperUntil: 0, fastFirst: false, refresh: false, LEN: 4800,
+  // Dec 18: coming back (already signed in) gets a quick arrival: a short jump, then the deck slides into place in about a second.
+  // The full docking (≥1.6 s jump + 4.8 s entrance, with heavy work held until it ends) is kept for the sign-in itself.
+  quick: false, QLEN: 1000, len(){ return this.quick ? this.QLEN : this.LEN; },
   busy(){ return performance.now() < this.until; },
   later(fn){ const w = this.until - performance.now(); if(w <= 0) return false; setTimeout(fn, w + 80); return true; },
   // Dec 11: hyperdrive, then the live ball glides in from the vanishing point and docks in its place; the deck assembles around it
   play(){
     this.pending = false; const b = document.body; clearTimeout(this.t);
+    if(this.quick){ this.quick = false; this.until = performance.now() + this.QLEN;
+      b.classList.remove("ffuintro"); void b.offsetWidth; b.classList.add("ffuquick"); b.classList.remove("ffuhyper");
+      SPACE.warpTarget = 0; SPACE.decay = 1.5; setTimeout(() => { SPACE.decay = 0; }, 1800);
+      if(typeof heroCount === "function") setTimeout(heroCount, 250);
+      this.t = setTimeout(() => b.classList.remove("ffuquick", "ffuwarp"), this.QLEN + 200); return; }
     this.until = performance.now() + this.LEN;
     b.classList.remove("ffuintro"); void b.offsetWidth;
     const holo = document.querySelector("#markBtn .holo");
@@ -45,7 +53,7 @@ const INTRO = {
     }
     return _la.apply(this, arguments);
   }; }
-{ const _w = warpIn; warpIn = function(){ INTRO.pending = INTRO.on(); INTRO.fastFirst = true;
+{ const _w = warpIn; warpIn = function(){ INTRO.pending = INTRO.on(); INTRO.fastFirst = true; INTRO.quick = false;
     if(INTRO.pending){ const now = performance.now(); INTRO.hyperUntil = now + 2700; INTRO.until = INTRO.hyperUntil + INTRO.LEN; document.body.classList.add("ffuwarp", "ffuhyper"); }
     return _w.apply(this, arguments); }; }
 { const _r = render; render = function(){ const r = _r.apply(this, arguments);
@@ -55,7 +63,7 @@ const INTRO = {
     // behind the stars until the safety below cleared it (Dec 18). Off Home there's no ball to dock; the deck just lands.
     if(INTRO.pending && !S.warping && S.results.length){ INTRO.pending = false;
       // the jump always lasts long enough to feel; a fast account waits behind the stars (hidden by ffuhyper) until then
-      const w = Math.max(0, INTRO.hyperUntil - performance.now()); INTRO.until = performance.now() + w + INTRO.LEN;
+      const w = Math.max(0, INTRO.hyperUntil - performance.now()); INTRO.until = performance.now() + w + INTRO.len();
       setTimeout(() => requestAnimationFrame(() => INTRO.play()), w); }
     return r; }; }
 // safety: never leave the deck hidden if something goes sideways
@@ -65,7 +73,7 @@ setInterval(() => { const b = document.body; if(b.classList.contains("ffuhyper")
 INTRO.soft = false;
 { const _st = startup; startup = function(){
     if(S.username && store.get("introFx", "on") !== "off"){
-      if(INTRO.on()){ const now = performance.now(); INTRO.pending = true; INTRO.hyperUntil = now + 1600; INTRO.until = INTRO.hyperUntil + INTRO.LEN;
+      if(INTRO.on()){ const now = performance.now(); INTRO.pending = true; INTRO.quick = true; INTRO.hyperUntil = now + 600; INTRO.until = INTRO.hyperUntil + INTRO.len();
         document.body.classList.add("ffuwarp", "ffuhyper"); SPACE.warpFrom = null; SPACE.warpTarget = 1; }
       else INTRO.soft = true;
     }

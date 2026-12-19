@@ -32,6 +32,18 @@ body.ffuintro #markBtn .holo{animation:ffuLand 1.1s cubic-bezier(.2,.9,.25,1) 3.
 @keyframes ffuShock{0%{opacity:0;transform:scaleX(.15)}25%{opacity:1}100%{opacity:0;transform:scaleX(1.25)}}
 @media (prefers-reduced-motion:reduce){body.ffuintro *,.ffujets *{animation:none!important}}
 
+/* the quick arrival (Dec 18): coming back when already signed in. The deck slides in from the jump in about a second. */
+body.ffuquick #ccrail,body.ffuquick #ccside,body.ffuquick .top .askwrap,body.ffuquick .top .hfeed,body.ffuquick #main > *,body.ffuquick .dock{will-change:transform,opacity}
+body.ffuquick #ccrail{animation:ffuL .75s cubic-bezier(.2,.8,.2,1) both}
+body.ffuquick #ccside{animation:ffuR .75s cubic-bezier(.2,.8,.2,1) both}
+body.ffuquick .top .askwrap,body.ffuquick .top .hfeed{animation:ffuDn .6s cubic-bezier(.2,.8,.2,1) .1s both}
+body.ffuquick .top .toprow > *{animation:ffuFade .5s ease both}
+body.ffuquick #main > *{--ii:5;animation:ffuQUp .65s cubic-bezier(.2,.8,.2,1) both!important;animation-delay:calc(.05s + var(--ii) * .05s)!important}
+body.ffuquick #main > :nth-child(1){--ii:0}body.ffuquick #main > :nth-child(2){--ii:1}body.ffuquick #main > :nth-child(3){--ii:2}body.ffuquick #main > :nth-child(4){--ii:3}body.ffuquick #main > :nth-child(5){--ii:4}
+body.ffuquick .dock{animation:ffuDock .7s cubic-bezier(.2,.8,.2,1) .15s both}
+@keyframes ffuQUp{from{transform:translate3d(0,36px,0);opacity:0}40%{opacity:1}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){body.ffuquick *{animation:none!important}}
+
 /* ---------- hyperdrive (Dec 11) ----------
    While the leagues load the screen is only the jump: the starfield streaks at full speed and the deck stays hidden. */
 body.ffuhyper #ccrail,body.ffuhyper #ccside,body.ffuhyper .top,body.ffuhyper .dock,body.ffuhyper #main > :not(.cine){opacity:0!important;pointer-events:none}

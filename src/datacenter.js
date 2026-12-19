@@ -211,7 +211,7 @@ function dcWarm(lgs){
   if(!S.tx && !DC.txAsk && typeof loadTx === "function"){ DC.txAsk = true; loadTx().then(dcSoon).catch(() => {}); }
   // which playoff games are for the title: Playoff Prep works each league out, one at a time, in the background
   if(!DC.poQ && typeof poLoad === "function"){ const ps = lgs.filter(x => x.lg.status === "post_season" && !PO.L[x.lg.league_id]);
-    if(ps.length){ DC.poQ = true; (async () => { for(const y of ps){ if(!PO.L[y.lg.league_id]) await poLoad(y); dcSoon(); await new Promise(r => setTimeout(r, 30)); } })(); } }
+    if(ps.length){ DC.poQ = true; if(typeof poQueue === "function") poQueue(ps, () => dcSoon()); else (async () => { for(const y of ps){ if(!PO.L[y.lg.league_id]) await poLoad(y); dcSoon(); } })(); } }
 }
 function viewDataCenter(){
   let h = `<section class="pagehead">${backBtn("home", "Home")}<h1 class="h1">Data Center</h1><div class="sub">Only what changes a move you can still make. Worked out from your rosters, exact lock times and your matchups, and nothing you'd find on a default screen.</div></section>`;

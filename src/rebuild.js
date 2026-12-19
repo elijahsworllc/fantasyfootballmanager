@@ -132,11 +132,10 @@ function rbMine(y){
 /* ---------- loading ---------- */
 function rbEnsure(x, lgs){
   const kick = y => poLoad(y).then(() => { if(S.view === "rebuild") render(); });
-  if(!PO.L[x.lg.league_id]) kick(x);
+  if(!poFresh(x.lg.league_id)) kick(x);
   if(!S.bp && !S.bpLoading && typeof loadBlueprints === "function") loadBlueprints();
   if(RBLD.queued) return; RBLD.queued = true;
-  (async () => { await new Promise(r => setTimeout(r, 400));
-    for(const y of lgs){ if(PO.L[y.lg.league_id]) continue; await kick(y); await new Promise(r => setTimeout(r, 30)); } })();
+  setTimeout(() => poQueue(lgs, () => { if(S.view === "rebuild") render(); }), 150);
 }
 { const base = loadAll; loadAll = async function(){ const r = await base.apply(this, arguments); if(!FAST && !S.error){ RBLD.res = {}; RBLD.busy = {}; RBLD.queued = false; } return r; }; }
 
