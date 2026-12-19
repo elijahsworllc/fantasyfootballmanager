@@ -123,6 +123,7 @@ function renderMenu(){
       <button class="mtile" data-go="trades">${svgI("trades",18)}Trade finder</button>
       <button class="mtile" data-opentool="compare">${svgI("compare",18)}Compare players</button>
       <button class="mtile" data-go="offers">${svgI("offers",18)}Offer tracker${INBOX.all().filter(x=>x.status === "open").length ? ` <span class="ct warn">${INBOX.all().filter(x=>x.status === "open").length}</span>` : ""}</button>
+      <button class="mtile" data-href="/database">${svgI("market",18)}Trade database</button>
       <button class="mtile" data-nav="trades:market">${svgI("market",18)}Trade market</button>
       <button class="mtile" data-opentool="start">${svgI("start",18)}Start / Sit</button>
       <button class="mtile" data-go="matchups">${svgI("matchup",18)}Matchup preview</button>
@@ -193,7 +194,7 @@ function viewTrades(){
   const list = all.filter(x=>tw[x.id].open).sort((a,b)=>slpCmp(a.id, b.id));
   let h = `<section class="pagehead"><h1 class="h1">Trades</h1><div class="sub">Pick a team for recs built around its direction, check any offer, or see what a player actually cost.</div></section>
     <button class="optcta glass" data-go="optimizer">${svgI("trades",24)}<span class="t"><b>Trade optimizer</b><small>The best value-backed offers in every league, matched to each league-mate's direction</small></span><span class="chev" aria-hidden="true">›</span></button>
-    <a class="optcta glass" href="/trade-database" target="_blank" rel="noopener" style="text-decoration:none">${svgI("market",24)}<span class="t"><b>Trade database</b><small>Every real trade for any player or pick, filtered to leagues like yours</small></span><span class="chev" aria-hidden="true">›</span></a>
+    <a class="optcta glass" href="/database" target="_blank" rel="noopener" style="text-decoration:none">${svgI("market",24)}<span class="t"><b>Trade database</b><small>Every real trade for any player or pick, filtered to leagues like yours</small></span><span class="chev" aria-hidden="true">›</span></a>
     ${twBanner()}
     <section class="hub3">
       <button class="ttile glass" data-opentool="trade">${svgI("trades",24)}<b>Trade check</b><small>Build any offer and grade it</small></button>

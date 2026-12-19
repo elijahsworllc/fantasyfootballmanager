@@ -40,6 +40,7 @@ function toolStatus(id){
     case "waivers": return {t:"Holes to fill, bids that win"};
     case "trades": { const tws = typeof twSoon === "function" ? twSoon() : []; return tws.length ? {t:`${tws.length} league${tws.length > 1 ? "s close" : " closes"} to trades soon`, hot:"warn"} : {t:"Trades built for each team"}; }
     case "trade": return {t:"Grade any offer"};
+    case "database": return {t:"Every real trade, searchable"};
     case "ask": return {t:"Ask anything about your teams"};
     case "start": return {t:"Who to start, side by side"};
     case "teams": return {t:"Contend or rebuild, per team"};
@@ -59,7 +60,7 @@ function topTools(n){
     .map((id, i) => ({id, i, u: use[id] || 0, pin: id === "fix" && fixCounts().fix ? 1 : 0}))
     .sort((a, b) => b.pin - a.pin || b.u - a.u || a.i - b.i).slice(0, n).map(x => defs[x.id]);
 }
-function toolAttr(how){ return how.go ? `data-go="${how.go}"` : how.tool ? `data-opentool="${how.tool}"` : how.nav ? `data-nav="${how.nav}"` : `data-ccrun="1"`; }
+function toolAttr(how){ return how.href ? `data-href="${how.href}"` : how.go ? `data-go="${how.go}"` : how.tool ? `data-opentool="${how.tool}"` : how.nav ? `data-nav="${how.nav}"` : `data-ccrun="1"`; }
 function toolTiles(n, big){
   return `<div class="tgrid${big ? " big" : ""}">${topTools(n).map(t => { const st = toolStatus(t.id);
     return `<button class="ttile glass${st.hot ? " " + st.hot : ""}" style="--tc:${t.col}" ${toolAttr(t.how)}><span class="tic">${svgI(t.ic, big ? 22 : 20)}</span><span class="tt"><b>${esc(t.label)}</b><small>${esc(st.t)}</small></span>${ccBadge(t.id)}</button>`; }).join("")}</div>`;

@@ -94,7 +94,7 @@ const HERO = { get(){ try{ const q = new URLSearchParams(location.search).get("h
 
 
 /* ---------- go-to tools (Dec 10): FFU originals stand apart from the classics FFU rebuilt ---------- */
-{ const ORIG = new Set(["optimizer"]);
+{ const ORIG = new Set(["optimizer", "database"]);
   const _gt = goTilesHTML; goTilesHTML = function(){
     if(S.view !== "home") return _gt.apply(this, arguments);
     return `<section class="gotools" aria-label="Your go-to tools"><div class="lab">Your go-to tools<small><i class="gk o"></i>FFU original<i class="gk c"></i>Rebuilt classic</small></div>${GOTOOLS.map(t => { const o = ORIG.has(t.id);

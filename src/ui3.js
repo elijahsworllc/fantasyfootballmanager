@@ -218,6 +218,8 @@ function tradeHTML(){
     <div class="cselrow">${chipSelect("Show", "trpos", ["ALL","QB","RB","WR","TE","PICK","STASH"].map(p=>[p, p === "PICK" ? "Picks" : p === "ALL" ? "All positions" : p === "STASH" ? "IR / Taxi" : p]), TR.pos)}</div>
     ${playerSearch("trq", TR.q, "Search this roster")}
     <div class="plist2">${assets.map(a=>`<button class="prow-btn" data-tradd="${esc(a.uid)}">${a.pk ? `<span class="mini pk">PK</span>` : headshot(a.id,"mini")}<span class="t"><b>${esc(a.name)}${trTag(a)}</b><small>${a.pk ? "Draft pick" : `${a.pos}${a.age ? " · " + Math.floor(a.age) : ""}${a.v ? "" : " · no market value"}`}</small></span><span class="v">${Math.round(a.v).toLocaleString()}</span><b class="why" data-trwhy="pool|${esc(a.uid)}" role="button" aria-label="How ${esc(a.name)}'s value is built">i</b></button>`).join("") || `<p class="note">Nothing left to add here.</p>`}</div></section>
+    ${(() => { const ids = k => TR[k].filter(x => !x.pk && /^\d+$/.test(String(x.id))).map(x => x.id).slice(0, 8); const g = ids("give"), t = ids("get");
+      return g.length && t.length ? `<a class="dblink" href="/database?tab=check&give=${g.join(",")}&get=${t.join(",")}" target="_blank" rel="noopener">${svgI("market",15)}Real trades like this, at market value ↗</a>` : ""; })()}
     <button class="askbtn" id="trCheck" ${TR.give.length && TR.get.length && !TR.busy ? "" : "disabled"}>${TR.busy ? "Reading the league…" : "Run the full trade check"}</button>
     ${TR.answer ? answerHTML(TR.answer) : ""}
     ${TR.give.length && TR.get.length && TR.partner != null ? `<button class="primary slpsend" data-slptrade="1">Send in Sleeper</button>` : ""}
@@ -278,6 +280,7 @@ function compareHTML(){
   h += `<section class="h2h glass rise"><div class="h2hhead">${P.map((z,i)=>`<div class="pc${vw===i?" win":""}">${headshot(z.o.id,"big")}<b>${esc(z.o.name)}</b><small>${esc(pmeta(z.o.id))}</small></div>`).join(`<span class="vsb">VS</span>`)}</div>
     <div class="verdict"><span class="lab">Long term</span><b>${gap < .05 ? "Dead even" : esc(N[vw])}</b><span class="sub">${gap < .05 ? "Within 5% in dynasty value. Fit and age should decide." : `${Math.round(gap*100)}% more dynasty value.`} This week: ${esc(N[ww])} by ${fmt(Math.abs(a.f.eff - b.f.eff))} projected PPR.</span></div>
     ${chart}<div class="crows">${rows}</div>
+    <div class="dblinks">${[A, B].map(o => /^\d+$/.test(String(o.id)) ? `<a class="dblink" href="/database?p=${o.id}" target="_blank" rel="noopener">${svgI("market",15)}Real trades: ${esc(o.name)} ↗</a>` : "").join("")}</div>
     <p class="src">Dynasty values and 30-day trends: FantasyCalc (Superflex, 12 teams, PPR), built from real trades. Season stats: Sleeper. This week: Sleeper (Rotowire) PPR projection.</p></section>`;
   return h;
 }
@@ -290,7 +293,7 @@ function renderCB(){
   const mode = TOOL.mode;
   let h = `<div class="tools" role="tablist">${TOOLS.map(([k,l,s])=>`<button role="tab" class="tool${mode===k?" on":""}" data-tool="${k}" aria-selected="${mode===k}"><b>${l}</b><small>${s}</small></button>`).join("")}</div>`;
   // the other trade tools, one tap from Trade check
-  if(mode === "trade") h += `<nav class="trmore" aria-label="More trade tools"><button class="ghost sm" data-go="optimizer">${svgI("trades",15)}Optimizer</button><button class="ghost sm" data-go="trades">${svgI("trades",15)}Trade finder</button><button class="ghost sm" data-go="offers">${svgI("offers",15)}Offers</button><button class="ghost sm" data-go="managers">${svgI("managers",15)}Managers</button><a class="ghost sm" href="/trade-database" target="_blank" rel="noopener">${svgI("trades",15)}Trade database</a></nav>`;
+  if(mode === "trade") h += `<nav class="trmore" aria-label="More trade tools"><button class="ghost sm" data-go="optimizer">${svgI("trades",15)}Optimizer</button><button class="ghost sm" data-go="trades">${svgI("trades",15)}Trade finder</button><button class="ghost sm" data-go="offers">${svgI("offers",15)}Offers</button><button class="ghost sm" data-go="managers">${svgI("managers",15)}Managers</button><a class="ghost sm" href="/database" target="_blank" rel="noopener">${svgI("trades",15)}Trade database</a></nav>`;
   h += mode === "start" ? startSitHTML() : mode === "trade" ? tradeHTML() : compareHTML();
   body.innerHTML = h;
   const mn = document.querySelector("main"); if(mn) mn.classList.toggle("tradeask", mode === "trade");
