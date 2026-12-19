@@ -32,28 +32,44 @@ body.ffuintro #markBtn .holo{animation:ffuLand 1.1s cubic-bezier(.2,.9,.25,1) 3.
 @keyframes ffuShock{0%{opacity:0;transform:scaleX(.15)}25%{opacity:1}100%{opacity:0;transform:scaleX(1.25)}}
 @media (prefers-reduced-motion:reduce){body.ffuintro *,.ffujets *{animation:none!important}}
 
-/* the quick arrival (Dec 18; Dec 19 eased to ~2.6 s, easeOutCubic so the motion reads across the whole time): coming back when already signed in. The stars slow and a veil lifts, the ball
-   settles into its seat, the panels ease in from a short distance on a long, soft tail. Transform and opacity only. */
-body.ffuquick #ccrail,body.ffuquick #ccside,body.ffuquick .top .askwrap,body.ffuquick .top .hfeed,body.ffuquick #main > *,body.ffuquick .dock,body.ffuquick #markBtn .holo{will-change:transform,opacity}
-body.ffuquick #ffuveil{animation:ffuQVeil 2s cubic-bezier(.4,0,.2,1) both}
-body.ffuquick #ccrail{animation:ffuQL 1.5s cubic-bezier(.33,1,.68,1) .25s both}
-body.ffuquick #ccside{animation:ffuQR 1.5s cubic-bezier(.33,1,.68,1) .25s both}
-body.ffuquick .top .askwrap,body.ffuquick .top .hfeed{animation:ffuQDn 1.3s cubic-bezier(.33,1,.68,1) .4s both}
-body.ffuquick .top .toprow > :not(.mark){animation:ffuFade 1.1s ease .3s both}
-body.ffuquick #markBtn .holo{animation:ffuQDn 1.4s cubic-bezier(.33,1,.68,1) .5s both}
-body.ffuquick #main > *{--ii:5;animation:ffuQUp 1.4s cubic-bezier(.33,1,.68,1) both!important;animation-delay:calc(.35s + var(--ii) * .1s)!important}
-body.ffuquick #main > :nth-child(1){--ii:0}body.ffuquick #main > :nth-child(2){--ii:1}body.ffuquick #main > :nth-child(3){--ii:2}body.ffuquick #main > :nth-child(4){--ii:3}body.ffuquick #main > :nth-child(5){--ii:4}
-body.ffuquick #main > .hh3{animation:ffuFade 1.2s ease .15s both!important}
-body.ffuquick .hh3 .ohorb canvas{transform-origin:50% 47%;will-change:transform,opacity;animation:ffuQOrb 1.9s cubic-bezier(.33,1,.68,1) .1s both}
-body.ffuquick .dock{animation:ffuQDock 1.3s cubic-bezier(.33,1,.68,1) .55s both}
-@keyframes ffuQVeil{0%{opacity:1}20%{opacity:1}100%{opacity:0}}
-@keyframes ffuQL{from{transform:translate3d(-64px,0,0);opacity:0}55%{opacity:1}to{transform:none;opacity:1}}
-@keyframes ffuQR{from{transform:translate3d(64px,0,0);opacity:0}55%{opacity:1}to{transform:none;opacity:1}}
-@keyframes ffuQUp{from{transform:translate3d(0,32px,0);opacity:0}55%{opacity:1}to{transform:none;opacity:1}}
-@keyframes ffuQDn{from{transform:translate3d(0,-16px,0);opacity:0}55%{opacity:1}to{transform:none;opacity:1}}
-@keyframes ffuQOrb{from{transform:scale(.8);opacity:0}40%{opacity:1}to{transform:none;opacity:1}}
-@keyframes ffuQDock{from{transform:translate3d(-50%,60%,0);opacity:0}to{transform:translateX(-50%);opacity:1}}
-@media (prefers-reduced-motion:reduce){body.ffuquick *{animation:none!important}}
+/* the return arrival, v3 (Dec 19 pm). Three beats, all transform/opacity so the GPU runs them even while the app is busy:
+   1) the jump: a picture of streaks (drawn once, #ffuhs) scales up from the center, speeding up (0.95 s)
+   2) the drop out: the streaks fly past and fade, a soft flash blooms behind where the ball will be
+   3) the arrival: the ball comes in from the distance and the page settles around it (~1.5 s) */
+#ffuhs{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
+#ffuhs canvas{position:absolute;left:50%;top:50%;width:var(--hs);height:var(--hs);margin:calc(var(--hs) / -2) 0 0 calc(var(--hs) / -2);opacity:0;transform:scale(.3);will-change:transform,opacity}
+#ffuhs .g{position:absolute;left:50%;top:50%;width:120vmax;height:120vmax;margin:-60vmax 0 0 -60vmax;border-radius:50%;opacity:0;will-change:transform,opacity;
+  background:radial-gradient(circle,rgba(232,236,255,.95) 0,rgba(170,150,255,.5) 5%,rgba(92,120,255,.16) 16%,rgba(60,196,214,.05) 30%,transparent 46%)}
+/* waiting on the page to be built (usually a few tenths of a second): a slow breath at the center, nothing else */
+#ffuhs.wait .g{animation:hsWait 1.6s ease-in-out infinite alternate}
+@keyframes hsWait{from{opacity:.12;transform:scale(.55)}to{opacity:.3;transform:scale(.7)}}
+#ffuhs.go canvas{animation:hsGo .95s cubic-bezier(.6,0,.8,.4) both}
+#ffuhs.go .g{animation:hsGlow .95s cubic-bezier(.5,0,.75,0) both}
+@keyframes hsGo{0%{opacity:0;transform:scale(.28)}30%{opacity:1}100%{opacity:1;transform:scale(1.3)}}
+@keyframes hsGlow{from{opacity:.25;transform:scale(.6)}to{opacity:.8;transform:scale(1)}}
+#ffuhs.out canvas{animation:hsOut .85s cubic-bezier(.12,.75,.3,1) both}
+#ffuhs.out .g{animation:hsFlash 1.1s cubic-bezier(.2,.7,.3,1) both}
+@keyframes hsOut{from{opacity:1;transform:scale(1.3)}to{opacity:0;transform:scale(2.8)}}
+@keyframes hsFlash{0%{opacity:.8;transform:scale(1)}18%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:scale(1.9)}}
+/* while waiting, the loading line ("Hyperdrive engaged") stays out of a return: it only belongs to the sign-in */
+body.ffuqwait .cinefoot{opacity:0}
+/* 3) the arrival: the ball from the distance, then the header, the page and the dock settle in. Only what's on screen moves. */
+body.ffuquick .hh3 .ohorb canvas{transform-origin:50% 47%;animation:ffuQOrb 1.3s cubic-bezier(.16,1,.3,1) both}
+body.ffuquick #main > *{animation:none!important}
+body.ffuquick #main > :nth-child(-n+4):not(.hh3){animation:ffuQUp 1.15s cubic-bezier(.22,1,.36,1) both!important;animation-delay:calc(.22s + var(--ii,0) * .08s)!important}
+body.ffuquick #main > :nth-child(2){--ii:0}body.ffuquick #main > :nth-child(3){--ii:1}body.ffuquick #main > :nth-child(4){--ii:2}
+body.ffuquick #main > .hh3{animation:ffuFade .7s ease both!important}
+body.ffuquick .top{animation:ffuQDn 1.1s cubic-bezier(.22,1,.36,1) .12s both}
+body.ffuquick .dock{animation:ffuQDock 1.1s cubic-bezier(.22,1,.36,1) .3s both}
+body.ffuquick #ccrail{animation:ffuQL 1.2s cubic-bezier(.22,1,.36,1) .15s both}
+body.ffuquick #ccside{animation:ffuQR 1.2s cubic-bezier(.22,1,.36,1) .15s both}
+@keyframes ffuQL{from{transform:translate3d(-48px,0,0);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
+@keyframes ffuQR{from{transform:translate3d(48px,0,0);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
+@keyframes ffuQUp{from{transform:translate3d(0,26px,0);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
+@keyframes ffuQDn{from{transform:translate3d(0,-18px,0);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
+@keyframes ffuQOrb{from{transform:scale(.45);opacity:0}35%{opacity:1}to{transform:none;opacity:1}}
+@keyframes ffuQDock{from{transform:translate3d(-50%,50%,0);opacity:0}60%{opacity:1}to{transform:translateX(-50%);opacity:1}}
+@media (prefers-reduced-motion:reduce){body.ffuquick *{animation:none!important}#ffuhs{display:none}}
 
 /* ---------- hyperdrive (Dec 11) ----------
    While the leagues load the screen is only the jump: the starfield streaks at full speed and the deck stays hidden. */
