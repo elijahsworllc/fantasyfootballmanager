@@ -8,6 +8,14 @@ const fs = require("fs"), path = require("path");
 let chromium; try { ({ chromium } = require("playwright")); } catch (e) { ({ chromium } = require("/opt/npm-tools/node_modules/playwright")); }
 const { route, serveLocal } = require("../../tools/mock.js");
 const R = JSON.parse(process.argv[2]), OUT = process.argv[3];
+// marketing captures swap the mock's plain names for the funny ones in outreach/sample-names.json
+const NM = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "sample-names.json"), "utf8"));
+const SWAP = { ...NM.leagues, ...NM.teams, ...NM.people };
+const swapStr = v => { if (SWAP[v] !== undefined) return SWAP[v];
+  let m = /^(.*) (\d{4})$/.exec(v); if (m && NM.leagues[m[1]]) return `${NM.leagues[m[1]]} ${m[2]}`;   // past seasons: "Dynasty Den 2025"
+  m = /^Mgr (\d+)$/.exec(v); if (m && NM.usernames[+m[1]]) return NM.usernames[+m[1]];
+  return v; };
+const funny = d => typeof d === "string" ? swapStr(d) : Array.isArray(d) ? d.map(funny) : d && typeof d === "object" ? Object.fromEntries(Object.entries(d).map(([k, v]) => [k, funny(v)])) : d;
 fs.mkdirSync(OUT, { recursive: true });
 (async () => {
   const browser = await chromium.launch();
@@ -33,7 +41,7 @@ fs.mkdirSync(OUT, { recursive: true });
       try { const resp = await r.fetch({ url: url.replace(/^http:\/\/localhost:8765/, "https://fantasyfootballuniverse.com"), headers: { ...r.request().headers(), origin: "https://fantasyfootballuniverse.com" } }); return r.fulfill({ response: resp }); }
       catch (e) { out.errors.push("live trade database unreachable: " + e.message.split("\n")[0]); return r.fulfill({ status: 404, body: "" }); }
     }
-    const data = route(url);
+    const data = R.plain ? route(url) : funny(route(url));
     if (data) return r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(data) });
     // the app's Google Fonts come from the vendored copies, so captures look the same here and in GitHub Actions
     if (/fonts\.googleapis\.com\/css/.test(url)) return r.fulfill({ status: 200, contentType: "text/css",
@@ -44,7 +52,7 @@ fs.mkdirSync(OUT, { recursive: true });
   for (const s of R.steps || []) {
     try {
       if (s.goto) await page.goto("http://localhost:8765/" + s.goto.replace(/^\//, ""));
-      else if (s.connect) { await page.waitForSelector("#uname", { timeout: 15000 }); await page.fill("#uname", s.connect); await page.click("#connectBtn"); }
+      else if (s.connect) { await page.waitForSelector("#uname", { timeout: 15000 }); await page.fill("#uname", R.plain ? s.connect : NM.demo_username); await page.click("#connectBtn"); }
       else if (s.waitFor) await page.waitForSelector(s.waitFor, { timeout: s.timeout || 40000 });
       else if (s.wait) await page.waitForTimeout(s.wait);
       else if (s.click) await page.click(s.click, { timeout: 8000 });
@@ -52,7 +60,7 @@ fs.mkdirSync(OUT, { recursive: true });
       else if (s.eval) await page.evaluate(s.eval);
       else if (s.scroll) await page.evaluate(([y, ms]) => new Promise(done => { const el = document.scrollingElement, y0 = el.scrollTop, t = performance.now();
         const f = now => { const k = Math.min(1, (now - t) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; el.scrollTop = y0 + (y - y0) * e; k < 1 ? requestAnimationFrame(f) : done(); }; requestAnimationFrame(f); }), s.scroll);
-      else if (s.type) { await page.click(s.type[0]); await page.type(s.type[0], s.type[1], { delay: s.type[2] || 90 }); }
+      else if (s.type) { await page.click(s.type[0]); await page.type(s.type[0], s.type[0] === "#uname" && !R.plain ? NM.demo_username : s.type[1], { delay: s.type[2] || 90 }); }
       else if (s.mark) mark = Date.now() / 1000;
       else if (s.shot) { const f = path.join(OUT, `${R.id}-${s.shot}.png`); await page.screenshot({ path: f, fullPage: !!s.full }); out.shots.push(f); }
     } catch (e) { out.errors.push(`step ${JSON.stringify(s).slice(0, 60)}: ${e.message.split("\n")[0]}`); }

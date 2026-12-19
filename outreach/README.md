@@ -16,6 +16,7 @@ Drafts, films, brands and publishes FFU's social posts. You review in the **Stud
 - `library.json`: evergreen posts, posted once each in `order` after approval. Add items to grow the queue.
 - `templates.json`: live formats (Value movers on Tuesdays, Most traded on Thursdays, trade-database milestones). Approve a format once and each week's post goes out by itself.
 - `captures.json`: the app scenes the agent films (phone size, mocked sample leagues; the trade database scenes show the real public page).
+- `sample-names.json`: the funny league, team and manager names the sample leagues wear in captures ("Mahomes Alone", "Dads Who Peaked in High School"), and the demo username typed in clips (ffuniversehq, never a real account). Edit freely; keep them clean.
 - `brand.json`: every color, font, logo, handle, hashtag and `ref` tag. Swap in the final brand package here and run `node outreach/generate.mjs --preview` to see everything restyled.
 
 ## Setup (once)
