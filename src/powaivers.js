@@ -14,7 +14,7 @@
    Schedule edge: players with the easiest (and toughest) playoff schedules by opponent rank against their
    position: yours, free agents, and other teams' players when trades are still open.
    ===================================================================== */
-const POW = {res: {}, busy: {}, trend: null, trendP: null, tab: store.get("powTab", "mine")};
+const POW = {res: {}, busy: {}, gen: 0, trend: null, trendP: null, tab: store.get("powTab", "mine")};
 // the weeks that still count for team i, with how much each one counts
 function powWeeks(D, i){
   const st = D.status[i], cur = S.week || 1, rounds = Math.max(1, Math.ceil(Math.log2(Math.max(2, D.M.P)))), po = D.sim[i].po, out = [];
@@ -83,12 +83,14 @@ async function powBuild(D){
     c.bid = Math.max(faab.min, Math.min(faab.left, Math.round(faab.left*share))); }
   return {list: out.slice(0, 6), drop, open, faab, weeks: wMe, kMe, waiverPos: !faab ? (ro.settings || {}).waiver_position : null, at: Date.now()};
 }
-function powRun(D){ const lid = D.lid; if(POW.busy[lid]) return; POW.busy[lid] = true;
-  powBuild(D).catch(e => ({err: String(e && e.message || e)})).then(r => { POW.res[lid] = r; POW.busy[lid] = false; if(S.view === "playoffs") render(); }); }
+function powRun(D){ const lid = D.lid, gen = POW.gen; if(POW.busy[lid]) return; POW.busy[lid] = true;
+  powBuild(D).catch(e => ({err: String(e && e.message || e)})).then(r => { r.gen = gen; POW.res[lid] = r; POW.busy[lid] = false; if(S.view === "playoffs") render(); }); }
 function powSection(D){
   const lid = D.lid, res = POW.res[lid];
   if(D.status[D.me] === "out" || (D.knocked && D.knocked.has(D.me))) return "";
   const head = sub => `<div class="prh"><span class="lab">Waiver targets for the playoffs</span><small>${sub}</small></div>`;
+  // after a refresh the last list stays up while it's checked again on the new data (once this league's own result is fresh)
+  if(res && res.gen !== POW.gen && !POW.busy[lid] && poFresh(lid)) setTimeout(() => { const q = POW.res[lid]; if(q && q.gen !== POW.gen && S.view === "playoffs") powRun(PO.L[lid]); }, 0);
   if(!res){ if(!POW.busy[lid]) setTimeout(() => { if(!POW.res[lid] && S.view === "playoffs") powRun(PO.L[lid] || D); }, 0);
     return `<section class="pwsec glass">${head("")}<p class="pnone"><span class="pospin sm" aria-hidden="true"></span>Checking every free agent against your playoff weeks…</p></section>`; }
   if(res.err) return `<section class="pwsec glass">${head("")}<p class="pnone">Couldn't check waivers: ${esc(res.err)}</p></section>`;
@@ -131,7 +133,7 @@ function powSchedule(D){
     <p class="pnote">Avg is the opponents' rank in points allowed to his position this season (1st = gives up the most), across your playoff weeks${D.status[D.me] === "bye" ? " after your first-round bye" : ""}. ${tab === "fa" ? "Free agents projecting 5+ points a week." : tab === "trade" ? "Other teams' players projecting 9+ a week." : ""}</p></section>`;
 }
 document.addEventListener("click", e => { const el = e.target.closest("[data-powtab]"); if(!el) return; POW.tab = el.dataset.powtab; store.set("powTab", POW.tab); render(); });
-{ const base = loadAll; loadAll = async function(){ const r = await base.apply(this, arguments); if(!FAST && !S.error) POW.res = {}; return r; }; }
+{ const base = loadAll; loadAll = async function(){ const r = await base.apply(this, arguments); if(!FAST && !S.error){ POW.gen++; POW.busy = {}; } return r; }; }
 
 /* ---------- key playoff targets: the top 5 players on other rosters for the playoff schedule, and the top 5 heating up ----------
    Schedule: players projecting 7+ a week whose playoff opponents give up the most to their position (avg rank 13th or

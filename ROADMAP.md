@@ -380,6 +380,12 @@ Checked Playoff Prep on a real 80-league account in the playoffs (32 still alive
 - **Re-seeding brackets:** in 26 of the 80 leagues Sleeper leaves round 2 slots blank (no "winner of game X" link) until round 1 ends, then the best seed waiting meets the lowest seed still alive. The bracket sim treated the blank slot as a walkover, so the bye teams walked to the final: title odds showed 0% for teams still alive in 8 leagues and the top seeds were inflated (e.g. 66% → 49% once fixed). `poBracketSim` now fills blank slots each round the way Sleeper re-seeds. New test `tools/pobracket.js` (linked and re-seeding 6-team brackets: odds sum to 1, every team can win, the strong 6 seed meets seed 2 when linked and seed 1 when re-seeded).
 - **"Need you" in the playoffs** now means something to do: your lineup can be fixed or improved (Questionable starter, empty slot, better lineup by +X), or it's the championship. Close games and underdog spots are still shown but don't count; best ball leagues say "Sleeper sets it" and byes say "Bye this round". Title odds show from 20%. On the real account: 24 of 32 → 15 of 32, and every one of the 15 has a lineup item.
 
+## Speed: every league worked out in ~6 s instead of ~20 s (Dec 18, 2026)
+Timed a returning open straight into Playoff Prep (saved copy, arrival animation on, 80 leagues, ~150 ms per Sleeper request; `perf/real.js`).
+- Leagues were worked out one at a time, and each one is mostly waiting on Sleeper (members, bracket, past weeks). Now six at a time (`poQueue`, shared with the Rebuilder), with the league you're looking at first and on its own. All 80 ready: playoffs 18.4 s → 5.7 s, regular season 21.2 s → 7.4 s (normal CPU); 29 s → 15 s on a 4× slowed CPU.
+- The quiet refresh from Sleeper right after opening used to throw every league's result away, so the board went back to "Working it out…" and started over. Now what's on screen stays until each league's new result is in, and a league whose records, rosters and scores didn't change keeps its result (`poSig`). Same for the waiver lists.
+- Screen switches, league switches and tabs: 10–70 ms (normal CPU), up to ~250 ms on a 4× slowed CPU. No change needed.
+
 ## Next up (proposed order)
 1. **Payout spots per league** — read payouts from the league's early chat/description, or a per-league override, so bubble risk means "one spot out of the money."
 2. **Market data beyond your leagues** — FantasyCalc trade database (needs permission for commercial use) or our own crawl of public Sleeper dynasty leagues for comps.

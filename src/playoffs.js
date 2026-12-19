@@ -158,7 +158,7 @@ function poSim(M, n, seed){
 VIEWS.add("playoffs");
 NI.trophy = `<path d="M7.5 4h9v4.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.6a2.9 2.9 0 0 0 3.3 3.9M16.5 6h2.9a2.9 2.9 0 0 1-3.3 3.9"/><path d="M12 13v3.5M8.5 20.5h7l-.8-4h-5.4z"/>`;
 NI.prev = `<path d="M14.5 6l-6 6 6 6"/>`; NI.next = `<path d="M9.5 6l6 6-6 6"/>`;
-const PO = {bf: store.get("poBf", "all"), boardMin: store.get("poBoardMin", false), mu: {}, muBusy: {}, lid: store.get("poLid", null), tab: store.get("poTab", "roster"), L: {}, busy: {}, queued: false, showOut: false, nfl: null, nflP: null};
+const PO = {bf: store.get("poBf", "all"), boardMin: store.get("poBoardMin", false), mu: {}, muBusy: {}, lid: store.get("poLid", null), tab: store.get("poTab", "roster"), L: {}, busy: {}, gen: 0, queued: false, showOut: false, nfl: null, nflP: null};
 const PO_TIER = {title: {t: "Alive for the title", s: "Alive for the title", c: "title"}, knocked: {t: "Knocked out", s: "Knocked out", c: "out"}, bye: {t: "Clinched a bye", s: "Clinched bye", c: "bye"}, in: {t: "Clinched a playoff spot", s: "Clinched playoffs", c: "in"},
   alive: {t: "In the hunt", s: "In the hunt", c: "alive"}, out: {t: "Eliminated", s: "Eliminated", c: "out"}};
 // leagues with a regular season or playoffs going on, in Sleeper's own order
@@ -263,26 +263,42 @@ async function poBuild(x){
 // redraws for leagues worked out in the background are batched (at most about two a second);
 // the league you're looking at redraws at once
 function poRenderSoon(){ if(PO.rs) return; PO.rs = setTimeout(() => { PO.rs = null; if(S.view === "playoffs") render(); }, 1000); }
+// Dec 18 (speed on a real 80-league account): a refresh from Sleeper no longer throws every league away. The last result stays
+// on screen (PO.L) and is worked out again in the background; poFresh says whether it's from the current data.
+function poFresh(lid){ const D = PO.L[lid]; return !!D && D.gen === PO.gen; }
+// what a league's result depends on from the sign-in load: records, points, rosters, this week's scores
+function poSig(x){ try{ return JSON.stringify([x.lg.status, x.lg.settings && x.lg.settings.last_scored_leg, S.week, (x.rosters || []).map(r => [r.roster_id, r.settings, (r.players || []).length, r.starters]),
+  (x.matchups || []).map(m => [m.roster_id, m.matchup_id, m.points, m.starters])]); }catch(e){ return Math.random() + ""; } }
 function poLoad(x){
-  const lid = x.lg.league_id;
-  if(PO.L[lid]) return Promise.resolve(PO.L[lid]);
+  const lid = x.lg.league_id, gen = PO.gen, old = PO.L[lid];
+  if(poFresh(lid)) return Promise.resolve(old);
+  // a refresh that changed nothing for this league (and a result under 10 minutes old): keep it, on the new data
+  if(old && !old.err && old.sig && old.sig === poSig(x) && Date.now() - old.at < 6e5){ old.gen = gen; old.x = x; return Promise.resolve(old); }
   return PO.busy[lid] ||= poBuild(x).catch(e => ({lid, err: String(e && e.message || e)})).then(D => {
-    PO.L[lid] = D; delete PO.busy[lid];
+    D.gen = gen; D.sig = poSig(x); if(gen === PO.gen){ PO.L[lid] = D; delete PO.busy[lid]; } else if(!PO.L[lid]) PO.L[lid] = D;
     if(S.view === "playoffs"){ if(lid === PO.lid || !PO.L[PO.lid]) render(); else poRenderSoon(); } return D; });
 }
+// every other league in the background, a few at a time: each one is mostly waiting on Sleeper (users, bracket, past weeks),
+// so one at a time took ~25 s on 80 leagues. The math inside each build already yields between slices.
+function poQueue(lgs, after){
+  const left = lgs.filter(y => !poFresh(y.lg.league_id)), gen = PO.gen; let i = 0;
+  const worker = async () => { while(i < left.length && gen === PO.gen){ const y = left[i++]; if(poFresh(y.lg.league_id)) continue;
+    const D = await poLoad(y); if(after) after(D); } };
+  return Promise.all(Array.from({length: Math.min(PO_CONC, left.length)}, worker));
+}
+const PO_CONC = 6;
 // the open league first, then every other league quietly (one at a time) so the switcher can show each one's status
 function poEnsure(x, lgs){
-  poLoad(x);
+  const first = poLoad(x);
   if(!PO.nflP) PO.nflP = getJSON(`${API}/schedule/nfl/regular/${S.season}`).then(all => { const o = {};
     for(const g of all || []){ (o[g.home] ||= {})[g.week] = {opp: g.away, home: true}; (o[g.away] ||= {})[g.week] = {opp: g.home, home: false}; }
     PO.nfl = o; if(S.view === "playoffs") render(); }).catch(() => { PO.nfl = {}; });
   if(typeof loadDef === "function" && !CTX.def && !PO.defAsk){ PO.defAsk = true; loadDef().then(() => { if(S.view === "playoffs") render(); }); }
   if(PO.queued) return; PO.queued = true;
-  (async () => { await new Promise(r => setTimeout(r, 400));
-    for(const y of lgs){ if(PO.L[y.lg.league_id]) continue; await poLoad(y); await new Promise(r => setTimeout(r, 30)); } })();
+  first.finally(() => poQueue(lgs));   // the open league first, on its own, so its numbers come in soonest
 }
-// after a refresh from Sleeper, work everything out again
-{ const base = loadAll; loadAll = async function(){ const r = await base.apply(this, arguments); if(!FAST && !S.error){ PO.L = {}; PO.busy = {}; PO.queued = false; if(S.view === "playoffs") render(); } return r; }; }
+// after a refresh from Sleeper, work everything out again (what's on screen stays until each league's new result is in)
+{ const base = loadAll; loadAll = async function(){ const r = await base.apply(this, arguments); if(!FAST && !S.error){ PO.gen++; PO.busy = {}; PO.queued = false; if(S.view === "playoffs") render(); } return r; }; }
 
 /* ---------- words ---------- */
 function poGameOf(D, x){ const R = D.R; if(!R.exact) return null; const gi = R.gOf[x]; if(gi < 0) return null; const g = R.games[gi]; return {gi, opp: g[0] === x ? g[1] : g[0]}; }
