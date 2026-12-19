@@ -22,7 +22,9 @@ Object.assign(NI, {
 });
 const RAILX = {
   pref(){ return store.get("railMode", null); },
-  mode(){ const p = this.pref(); return p === "wide" || p === "slim" ? p : innerWidth >= 1280 ? "wide" : "slim"; },
+  // Dec 19: a media query instead of innerWidth, which made the browser lay the page out mid-update on every screen change
+  wq: matchMedia("(min-width:1280px)"),
+  mode(){ const p = this.pref(); return p === "wide" || p === "slim" ? p : this.wq.matches ? "wide" : "slim"; },
   open: null, lastAct: null
 };
 // under the wordmark: whose universe this is and where the season stands

@@ -3312,6 +3312,8 @@ body.ffusoft .hh3 .ohorb canvas{animation:ffuFade 1.4s ease both}
 /* Dec 16: on phones the header and dock skip the live backdrop blur. Their backgrounds are already 80-90% opaque, so the blur
    barely showed, but iPhone Safari redid it every frame over the moving sky while you scrolled, which made scrolling stutter. */
 @media (pointer:coarse){.top,.top.scrolled,body.cc .top.scrolled,.dock,#menuBtn{-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* Dec 19: without the blur, text scrolling under the header showed through faintly, so the header and dock are a touch more solid on phones */
+@media (pointer:coarse){body.cc .top.scrolled{background:linear-gradient(180deg,rgba(6,9,22,.97),rgba(6,9,22,.93))}.dock{background:rgba(10,14,30,.94)}}
 </style>
 </head>
 <body>
@@ -5542,7 +5544,7 @@ function viewFix(){
 }
 function viewAsk(){
   if(!cbLeagues().length) return `<div class="askhead">${orbCanvas(300)}</div><div class="empty">The crystal ball needs at least one in-season league to read.</div>`;
-  return `<div class="askhead">${orbCanvas(TOOL.mode === "trade" ? 150 : Math.min(250, window.innerWidth - 60))}<div class="sub" id="orbline">${S.thinking ? "Reading your leagues…" : "Pick a tool, then flick the ball to spin it and ask."}</div></div><div id="askBody"></div>`;
+  return `<div class="askhead">${orbCanvas(TOOL.mode === "trade" ? 150 : Math.min(250, VWID.w - 60))}<div class="sub" id="orbline">${S.thinking ? "Reading your leagues…" : "Pick a tool, then flick the ball to spin it and ask."}</div></div><div id="askBody"></div>`;
 }
 function viewBrief(){
   const B = S.brief[S.week];
@@ -5639,6 +5641,8 @@ addEventListener("touchcancel", () => { UIB.touch = false; }, {passive: true, ca
 addEventListener("scroll", () => { UIB.scrollAt = performance.now(); }, {passive: true, capture: true});
 addEventListener("wheel", () => { UIB.scrollAt = performance.now(); }, {passive: true, capture: true});
 for(const ev of ["click", "input", "change", "keydown", "submit", "popstate"]) addEventListener(ev, () => { UIB.actAt = performance.now(); }, {capture: true});
+// the screen width, read once per resize (reading innerWidth while a screen is being built forces an early layout)
+const VWID = {w: window.innerWidth}; addEventListener("resize", () => { VWID.w = window.innerWidth; }, {passive: true});
 function uiBusy(){ return (UIB.touch && UIB.moved) || performance.now() - UIB.scrollAt < 160; }
 function uiIdle(){ return new Promise(res => { const t = () => uiBusy() ? setTimeout(t, 90) : setTimeout(res, 0); t(); }); }
 function render(){
@@ -8126,6 +8130,8 @@ function ccMovers(){
   const up = out.filter(x=>x.p > .02).sort((a,b)=>b.p - a.p).slice(0, 3), dn = out.filter(x=>x.p < -.02).sort((a,b)=>a.p - b.p).slice(0, 3);
   return up.concat(dn);
 }
+const CCW = matchMedia("(min-width:1100px)");
+try{ CCW.addEventListener("change", () => { try{ ccSync(); }catch(e){} }); }catch(_){}
 function ccSync(){
   if(!CC.on) return;
   let rail = $("ccrail"), side = $("ccside");
@@ -8135,8 +8141,11 @@ function ccSync(){
   document.body.classList.toggle("cc-ready", ready);
   rail.hidden = side.hidden = !ready;
   if(!ready) return;
+  // Dec 19: the rail and side column only show on wide screens (1100px+). Phones skipped them visually but still built
+  // both on every screen update, a big share of each tap's work. They're built when the screen is wide (resizing re-syncs).
+  if(CCW.matches || rail.childElementCount){ if(!CCW.matches){ rail.textContent = ""; side.textContent = ""; } else {
   const rh = ccRailHTML(); if(rail.innerHTML !== rh) rail.innerHTML = rh;
-  const sh = ccSideHTML(); if(side.innerHTML !== sh) side.innerHTML = sh;
+  const sh = ccSideHTML(); if(side.innerHTML !== sh) side.innerHTML = sh; } }
   SKY.setFocus(!["home","connect","loading"].includes(currentView()));
 }
 { const _render = render; render = function(){ _render(); try{ ccSync(); }catch(e){ console.warn(e); } }; }
@@ -11941,7 +11950,7 @@ function lgWork(){
   // how each league-mate trades shapes who to ask: wait for it briefly (it re-renders when it lands)
   if(MGP.p && !MGP.done && Date.now() - MGP.t0 < 4000){ setTimeout(lgWork, 600); return; }
   if(!S.dir){
-    if(!LGP.kicked && S.bp && !S.bpLoading && !S.dirLoading && !S.dirError){ LGP.kicked = true; setTimeout(() => { if(!S.dir && !S.dirLoading) loadDirection(); }, 1200); }
+    if(!LGP.kicked && S.bp && !S.bpLoading && !S.dirLoading && !S.dirError){ LGP.kicked = true; setTimeout(() => { if(!S.dir && !S.dirLoading) loadDirection(); }, 150); }   // Dec 19: was 1.2 s; the sims now pause while you scroll, so no need to hold them back
     return;
   }
   if(LGP.queued) return;
@@ -11996,7 +12005,7 @@ function lgChip(p, kind){
 function lgRowHTML(R, s){
   const {x, L, me, f, lane, tw} = R, id = x.id, open = LGP.open.has(id), ln = LANE[lane];
   const P = lgPieces(x), cat = lgCatalyst(L), dec = lgDecider(lane, me, P, tw.open ? cat : null);
-  const dirLab = me ? DIR[me.dir].short : lane === "pending" ? "" : x.dir === "none" ? "Undecided" : DIR3[x.dir];
+  const sn = !me && lgSnap(id), dirLab = me ? DIR[me.dir].short : sn ? (DIR[sn.dir] ? DIR[sn.dir].short : ({contend:"Contend", rebuild:"Rebuild", middle:"Undecided"})[sn.lane] || "") : lane === "pending" ? "" : x.dir === "none" ? "Undecided" : DIR3[x.dir];
   const pri = s === "now" || s === "fut" ? s : "odds";   // the one stat phones show
   const stat = (k, v, lab) => `<span class="lgst${s === k ? " on" : ""}${pri === k ? " pri" : ""}"><b>${v}</b><small>${lab}</small></span>`;
   const lockTxt = R.lock ? `<span class="lglock k-${R.lock.kind}">${esc(kickLabel(R.lock.k))}</span>` : "";
@@ -12121,6 +12130,28 @@ document.addEventListener("click", e => {
 // other home layouts get it too, in place of the old long team list
 if(typeof teamsSectionHTML === "function"){ const base = teamsSectionHTML; teamsSectionHTML = function(locks){ return S.results.length ? leaguesHTML() : base(locks); }; }
 
+/* ---------- Dec 19: lanes show instantly on open ----------
+   The season sims take a while after every open. The last finished result (lane, direction, playoff odds per league) is
+   saved on this device, and Home shows it while the fresh sims run, then swaps in the new numbers. Only used for the same
+   account and NFL week, and for up to 3 days. */
+function lgSnap(id){
+  if(S.dir) return null;
+  const z = LGSNAP.get(); return z && z.L[id] ? {lane: z.L[id][0], dir: z.L[id][1], po: z.L[id][2]} : null;
+}
+const LGSNAP = {
+  v: undefined,
+  get(){ if(this.v !== undefined) return this.v;
+    const z = store.get("laneSnap", null);
+    this.v = z && z.u === S.username && z.wk === S.week && Date.now() - z.at < 3*864e5 && z.L ? z : null; return this.v; },
+  save(){ if(!S.dir || !S.dir.leagues || !S.bp) return; const L = {};
+    for(const R of lgRows()){ if(R.lane === "pending") continue;
+      L[R.x.id] = [R.lane, R.me && R.me.dir || null, R.f.po != null ? Math.round(R.f.po * 1000) / 1000 : null]; }
+    if(Object.keys(L).length){ store.set("laneSnap", {u: S.username, wk: S.week, at: Date.now(), L}); this.v = undefined; } }
+};
+{ const _lo = laneOf; laneOf = function(x, me){ const r = _lo(x, me); if(r === "pending"){ const s = lgSnap(x.id); if(s) return s.lane; } return r; }; }
+{ const _tf = teamFacts; teamFacts = function(x){ const f = _tf(x); if(f.po == null){ const s = lgSnap(x.id); if(s) f.po = s.po; } return f; }; }
+{ const _ld = loadDirection; loadDirection = async function(){ const r = await _ld.apply(this, arguments); try{ LGSNAP.save(); }catch(e){} return r; }; }
+
 /* =====================================================================
    Navigation rail V5 (Dec 2, 2026)
    The desktop rail is the platform's main way around, so it now always shows where everything is,
@@ -12145,7 +12176,9 @@ Object.assign(NI, {
 });
 const RAILX = {
   pref(){ return store.get("railMode", null); },
-  mode(){ const p = this.pref(); return p === "wide" || p === "slim" ? p : innerWidth >= 1280 ? "wide" : "slim"; },
+  // Dec 19: a media query instead of innerWidth, which made the browser lay the page out mid-update on every screen change
+  wq: matchMedia("(min-width:1280px)"),
+  mode(){ const p = this.pref(); return p === "wide" || p === "slim" ? p : this.wq.matches ? "wide" : "slim"; },
   open: null, lastAct: null
 };
 // under the wordmark: whose universe this is and where the season stands
@@ -12473,6 +12506,7 @@ function goRowSync(){
    On narrow screens each long list shows its first 15 entries, then "Show N more".
    ===================================================================== */
 const CAPS = {n:15, open:{}, view:null};
+const CAPQ = matchMedia("(max-width:699px)");   // Dec 19: not innerWidth, which forced a layout of the whole page on every update
 const CAP_LISTS = {direction:["main", "article.card"], waivers:["main", "article.card"], rankings:[".rklist", ":scope > *"], live:[".lvgrid", ":scope > *"], matchups:[".mplist", ":scope > *"], managers:[".ccgrid", ":scope > *"]};
 function capLists(){
   const v = S.view; if(v !== CAPS.view){ CAPS.view = v; CAPS.open = {}; }
@@ -12480,7 +12514,7 @@ function capLists(){
   const box = spec[0] === "main" ? document.querySelector("main") : document.querySelector("main " + spec[0]); if(!box) return;
   box.querySelectorAll(":scope > .capmore").forEach(b => b.remove());
   const items = [...box.querySelectorAll(":scope > " + (spec[1].startsWith(":scope") ? "*" : spec[1].split(",")[0].trim()))].filter(e => !e.classList.contains("capmore"));
-  const phone = window.innerWidth < 700, open = CAPS.open[v] || !phone;
+  const phone = CAPQ.matches, open = CAPS.open[v] || !phone;
   items.forEach((e, i) => e.classList.toggle("capped", !open && i >= CAPS.n));
   if(!open && items.length > CAPS.n){
     const b = document.createElement("button"); b.className = "ghost capmore"; b.dataset.capmore = v;
