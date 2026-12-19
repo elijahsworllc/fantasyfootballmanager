@@ -555,4 +555,8 @@ they rest on data the app already trusts. Everything checked and cut is listed u
 - Win chance uses analyze()'s curve, so numbers agree with Matchup Preview and Lineups. Playoff consolation games are skipped
   (Playoff Prep's bracket, loaded in the background). Drops: an open spot first, else the lowest-value unlocked bench player.
 - Test: `node tools/datacenter.js <shots dir>` (playoff mock, desktop + phone, a forced Monday-night late swap, the math on a fixed case).
+- Fix after the real-account check (Dec 18 night, 80 leagues): Sleeper gives teams that missed the playoffs or were knocked out
+  consolation games, and 35 of 54 matchups were those. Now only title-run games count (a league waits until Playoff Prep has
+  read its bracket). Dynasty/keeper drops are picked by value and must be depth (under 300); otherwise the edge is held back
+  and says why. Real account after the fix: 19 title matchups, 15 situations checked, 2 edges (+2.5%).
 - Next: win-chance lineups (variance and simple correlation rules), scoring arbitrage for January.
