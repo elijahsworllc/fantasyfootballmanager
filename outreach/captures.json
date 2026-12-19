@@ -1,0 +1,420 @@
+{
+ "_note": "Scenes filmed from the real app running on the test mocks (sample leagues and made-up players, no real accounts). Screens are phone-size. env sets the mock's season point: MOCK_LATE=1 is week 13, adding MOCK_PO=1 makes it the playoffs. live_api: the page reads the real public trade database from fantasyfootballuniverse.com (works in GitHub Actions).",
+ "scenes": [
+  {
+   "id": "home",
+   "env": {},
+   "viewport": [
+    390,
+    844
+   ],
+   "steps": [
+    {
+     "goto": "index.html"
+    },
+    {
+     "wait": 1200
+    },
+    {
+     "connect": "jahswor"
+    },
+    {
+     "waitFor": "#lgbox"
+    },
+    {
+     "wait": 3500
+    },
+    {
+     "shot": "1"
+    }
+   ]
+  },
+  {
+   "id": "playoffs",
+   "env": {
+    "MOCK_LATE": "1",
+    "MOCK_PO": "1"
+   },
+   "viewport": [
+    390,
+    844
+   ],
+   "steps": [
+    {
+     "goto": "index.html?go=playoffs"
+    },
+    {
+     "wait": 1200
+    },
+    {
+     "connect": "jahswor"
+    },
+    {
+     "waitFor": ".pohero"
+    },
+    {
+     "wait": 3000
+    },
+    {
+     "shot": "1"
+    },
+    {
+     "scroll": [
+      700,
+      900
+     ]
+    },
+    {
+     "wait": 800
+    },
+    {
+     "shot": "2"
+    }
+   ]
+  },
+  {
+   "id": "startsit",
+   "env": {},
+   "viewport": [
+    390,
+    844
+   ],
+   "steps": [
+    {
+     "goto": "index.html"
+    },
+    {
+     "wait": 1200
+    },
+    {
+     "connect": "jahswor"
+    },
+    {
+     "waitFor": "#lgbox"
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "go": "fix"
+    },
+    {
+     "wait": 1200
+    },
+    {
+     "click": "[data-fixtab=\"startsit\"]"
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "wait": 6000
+    },
+    {
+     "shot": "1"
+    },
+    {
+     "scroll": [
+      400,
+      300
+     ]
+    },
+    {
+     "wait": 600
+    },
+    {
+     "shot": "2"
+    }
+   ]
+  },
+  {
+   "id": "live",
+   "env": {
+    "MOCK_LATE": "1",
+    "MOCK_PO": "1"
+   },
+   "viewport": [
+    390,
+    844
+   ],
+   "steps": [
+    {
+     "goto": "index.html"
+    },
+    {
+     "wait": 1200
+    },
+    {
+     "connect": "jahswor"
+    },
+    {
+     "waitFor": "#lgbox"
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "go": "live"
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "wait": 6000
+    },
+    {
+     "shot": "1"
+    }
+   ]
+  },
+  {
+   "id": "scout",
+   "env": {},
+   "viewport": [
+    390,
+    844
+   ],
+   "steps": [
+    {
+     "goto": "index.html?go=scout&u=rival"
+    },
+    {
+     "wait": 1200
+    },
+    {
+     "connect": "jahswor"
+    },
+    {
+     "wait": 8000
+    },
+    {
+     "shot": "1"
+    }
+   ]
+  },
+  {
+   "id": "weather",
+   "env": {},
+   "viewport": [
+    390,
+    844
+   ],
+   "steps": [
+    {
+     "goto": "index.html"
+    },
+    {
+     "wait": 1200
+    },
+    {
+     "connect": "jahswor"
+    },
+    {
+     "waitFor": "#lgbox"
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "go": "weather"
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "wait": 6000
+    },
+    {
+     "shot": "1"
+    }
+   ]
+  },
+  {
+   "id": "tradedb",
+   "env": {},
+   "viewport": [
+    390,
+    844
+   ],
+   "steps": [
+    {
+     "goto": "trade-database.html"
+    },
+    {
+     "wait": 4000
+    },
+    {
+     "shot": "1"
+    },
+    {
+     "scroll": [
+      900,
+      900
+     ]
+    },
+    {
+     "wait": 800
+    },
+    {
+     "shot": "2"
+    }
+   ],
+   "live_api": true
+  },
+  {
+   "id": "clip-playoffs",
+   "env": {
+    "MOCK_LATE": "1",
+    "MOCK_PO": "1"
+   },
+   "viewport": [
+    390,
+    844
+   ],
+   "record": true,
+   "steps": [
+    {
+     "goto": "index.html?go=playoffs"
+    },
+    {
+     "wait": 1200
+    },
+    {
+     "connect": "jahswor"
+    },
+    {
+     "waitFor": ".pohero"
+    },
+    {
+     "wait": 1200
+    },
+    {
+     "mark": true
+    },
+    {
+     "wait": 2200
+    },
+    {
+     "scroll": [
+      520,
+      1800
+     ]
+    },
+    {
+     "wait": 1400
+    },
+    {
+     "scroll": [
+      1300,
+      2200
+     ]
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "scroll": [
+      0,
+      1600
+     ]
+    },
+    {
+     "wait": 1500
+    }
+   ]
+  },
+  {
+   "id": "clip-connect",
+   "env": {},
+   "viewport": [
+    390,
+    844
+   ],
+   "record": true,
+   "steps": [
+    {
+     "goto": "index.html"
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "mark": true
+    },
+    {
+     "wait": 600
+    },
+    {
+     "type": [
+      "#uname",
+      "jahswor",
+      110
+     ]
+    },
+    {
+     "wait": 400
+    },
+    {
+     "click": "#connectBtn"
+    },
+    {
+     "waitFor": "#lgbox"
+    },
+    {
+     "wait": 2600
+    },
+    {
+     "scroll": [
+      700,
+      1800
+     ]
+    },
+    {
+     "wait": 1600
+    }
+   ]
+  },
+  {
+   "id": "clip-tradedb",
+   "env": {},
+   "viewport": [
+    390,
+    844
+   ],
+   "record": true,
+   "steps": [
+    {
+     "goto": "trade-database.html"
+    },
+    {
+     "wait": 3500
+    },
+    {
+     "mark": true
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "scroll": [
+      800,
+      2000
+     ]
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "scroll": [
+      1700,
+      2000
+     ]
+    },
+    {
+     "wait": 1500
+    }
+   ],
+   "live_api": true
+  }
+ ]
+}

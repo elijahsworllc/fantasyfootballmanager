@@ -1,0 +1,36 @@
+name: Outreach daily
+# Started daily ~8:05am New York by the job clock. Films the app on the test mocks, renders branded media, fills the
+# live formats from the trade database and schedules approved posts (outreach/generate.mjs). Then, on review
+# Mondays, builds the review pack (outreach/report.mjs).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["outreach/library.json", "outreach/templates.json"]
+permissions:
+  contents: read
+concurrency:
+  group: outreach-daily
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Browser and video tools
+        run: |
+          npm i --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y ffmpeg > /dev/null
+      - name: Draft, render and schedule
+        run: node outreach/generate.mjs
+      - name: Review pack (review Mondays only)
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          if [ "$(TZ=America/New_York date +%u)" = "1" ]; then node outreach/report.mjs; else echo "not a Monday"; fi

@@ -1,0 +1,34 @@
+{
+  "_note": "Names the sample leagues use in marketing captures only (the app's tests keep their own). Exact matches are swapped everywhere in the mocked Sleeper data; managers named 'Mgr N' take usernames[N]. Keep them clean: no vulgar or mean-spirited names, nothing about real people beyond friendly player puns.",
+  "demo_username": "ffuniversehq",
+  "leagues": {
+    "Gridiron Dynasty SF": "Dads Who Peaked in High School",
+    "Devy Dreamers": "The Commish Is Never Wrong",
+    "The Taxi Squad League": "Group Chat Beef Dynasty",
+    "Dynasty Degenerates 12T": "Last Place Wears the Tutu",
+    "Superflex Sickos": "Sunday Scaries Superflex",
+    "Best Ball Mania VII": "Set It and Regret It (Best Ball)",
+    "Dynasty Den": "The Trade Veto Hall of Shame",
+    "Couch GMs Redraft": "Couch Coaches Anonymous",
+    "Best Ball Blitz": "Autodraft and Pray"
+  },
+  "teams": {
+    "My Team": "Mahomes Alone",
+    "Win Now Willie": "Bijan Mustard",
+    "Rebuild Rangers": "Forever Rebuilding",
+    "Tank Commander": "Tanks for Nothing",
+    "Gridiron Gang": "Kicking and Screaming",
+    "QB Hoarder": "Game of Throws",
+    "Taxi Kings": "Taxi Squad Goals",
+    "The Bench Mob": "Benchwarmers Anonymous",
+    "Sunday Funday": "Hurts So Good",
+    "Waiver Wolves": "Waiver Wire Warlocks",
+    "Flex Appeal": "Flex Appeal",
+    "Hail Marys": "Ctrl Alt Defeat"
+  },
+  "people": {
+    "jahswor": "ffuniversehq",
+    "RivalRick": "TradeOfferTodd"
+  },
+  "usernames": ["", "", "autodraft_andy", "faab_burner", "lineup_lock_larry", "vetoed_again", "commish_carl", "bye_week_brad", "kickers_matter", "taco_tuesday_tom", "one_more_trade", "punt_god_pete", "waiver_wire_wally"]
+}

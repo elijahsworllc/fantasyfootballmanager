@@ -26,6 +26,11 @@ export const JOBS = [
     at: d => d.getUTCDay() === 2 && d.getUTCHours() === 13 && d.getUTCMinutes() === 40 },
   { file: "backup.yml", grace: 1440,
     at: d => d.getUTCDay() === 3 && d.getUTCHours() === 10 && d.getUTCMinutes() === 15 },
+  // outreach agent: publish every 15 minutes (posts are held to their own times), plan + render once a day
+  { file: "outreach-publish.yml", grace: 10,
+    at: d => d.getUTCMinutes() % 15 === 4 },
+  { file: "outreach-daily.yml", grace: 600,
+    at: d => d.getUTCHours() === 13 && d.getUTCMinutes() === 5 },
 ];
 
 // The most recent slot at or before `now` within the job's grace window, or null.

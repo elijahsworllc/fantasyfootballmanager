@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>FFU Studio</title>
+<link rel="icon" href="/favicon.ico?v=6" sizes="any">
+<link rel="stylesheet" href="/outreach/fonts/fonts.css">
+<link rel="stylesheet" href="/legal.css">
+<style>
+/* FFU Studio: review and approve the outreach agent's posts. Owner only (api/_lib/app/studio.js). */
+.wrap{max-width:1120px}
+h1{font:900 italic 44px/1 "Barlow Condensed",Inter,sans-serif;text-transform:uppercase;letter-spacing:.3px;margin:0}
+h1 b{background:linear-gradient(95deg,#46E6F5,#9B7BFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.head{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap;margin-bottom:6px}
+.head img{width:48px;height:48px;border-radius:12px}
+.who{font-size:13px;color:var(--ink-3)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 8px;position:sticky;top:0;z-index:5;padding:8px 0;background:linear-gradient(var(--bg) 70%,transparent)}
+.tabs button{font:600 14px Inter,sans-serif;color:var(--ink-2);background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
+.tabs button.on{color:#03050F;background:linear-gradient(95deg,#46E6F5,#9B7BFF);border-color:transparent}
+.tabs i{font-style:normal;opacity:.75;margin-left:4px}
+.kill{margin-left:auto}.kill.on{background:#FF6B81!important;color:#03050F!important}
+.post{display:grid;grid-template-columns:300px 1fr;gap:18px}
+@media(max-width:760px){.post{grid-template-columns:1fr}}
+.media img,.media video{width:100%;border-radius:12px;border:1px solid var(--line);display:block;background:#000}
+.media .nomedia{aspect-ratio:4/5;display:grid;place-items:center;border:1px dashed var(--line);border-radius:12px;color:var(--ink-3);font-size:13px;text-align:center;padding:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.chip{font:600 11.5px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--ink-2)}
+.chip.live{color:#46E6F5;border-color:rgba(70,230,245,.4)}.chip.bad{color:#FF6B81;border-color:rgba(255,107,129,.5)}.chip.ok{color:#4BE3A0;border-color:rgba(75,227,160,.45)}
+input[type=text],input[type=password],input[type=datetime-local],input[type=time],textarea{font:14px/1.45 Inter,system-ui,sans-serif;color:var(--ink);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+textarea{min-height:120px;resize:vertical}
+.title{font:700 19px "Space Grotesk",Inter,sans-serif;background:transparent;border:0;padding:0;color:var(--ink);width:100%}
+.plats label{display:inline-flex;align-items:center;gap:5px;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer;color:var(--ink-2)}
+.plats label:has(input:checked){border-color:var(--cyan);color:var(--ink);background:rgba(70,230,245,.08)}
+.plats input{accent-color:#46E6F5}
+.ptabs{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
+.ptabs button{font:600 12px Inter,sans-serif;background:none;border:1px solid var(--line);color:var(--ink-3);border-radius:8px;padding:4px 8px;cursor:pointer}
+.ptabs button.on{color:var(--ink);border-color:var(--cyan)}.ptabs button.over{color:#FF6B81;border-color:#FF6B81}
+.preview{white-space:pre-wrap;font-size:13.5px;color:var(--ink-2);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:6px}
+.count{font:12px "IBM Plex Mono",monospace;color:var(--ink-3);text-align:right}.count.over{color:#FF6B81}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{font:700 14px Inter,sans-serif;border-radius:10px;padding:9px 16px;cursor:pointer;border:1px solid var(--line);background:var(--glass);color:var(--ink)}
+.btn.go{background:linear-gradient(95deg,#46E6F5,#9B7BFF);color:#03050F;border:0}.btn.no{color:#FF6B81}
+.why{font-size:13px;color:#C9B8FF;margin:6px 0}
+.res{font-size:13px;margin-top:8px}.res a{word-break:break-all}
+.empty{color:var(--ink-3);padding:24px 0}
+.day{font:700 13px "IBM Plex Mono",monospace;color:var(--ink-3);letter-spacing:.08em;text-transform:uppercase;margin:22px 0 4px}
+.line{display:grid;grid-template-columns:70px 64px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.line img{width:64px;height:80px;object-fit:cover;border-radius:8px}
+.line .t{color:var(--ink);font-weight:600}.line .s{font-size:12.5px;color:var(--ink-3)}
+.sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px}.sw input{accent-color:#46E6F5;width:18px;height:18px}
+.form{display:grid;gap:10px;max-width:380px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0E132C;border:1px solid var(--cyan);border-radius:12px;padding:10px 16px;font-size:14px;z-index:9;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><div style="display:flex;align-items:center;gap:14px"><img src="/brand/app-icon-1024.png" alt=""><h1>FFU <b>Studio</b></h1></div><div class="who" id="who"></div></div>
+  <p class="note" id="sub">Review what the outreach agent drafted. Nothing goes out until you approve it (or approve a live format once).</p>
+  <div id="app"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const SB_URL = "https://uxqevvuqibqvypwpccjz.supabase.co", SB_KEY = "sb_publishable_wclXgOusrUUgopfTF_K-NQ_enryoOh8";
+const ALL = ["x","threads","bluesky","instagram","facebook","tiktok","youtube","discord","reddit"];
+const NAME = {x:"X",threads:"Threads",bluesky:"Bluesky",instagram:"Instagram",facebook:"Facebook",tiktok:"TikTok",youtube:"YouTube",discord:"Discord",reddit:"Reddit"};
+const LIMITS = {x:280,threads:500,bluesky:300,instagram:2200,facebook:5000,tiktok:2200,youtube:5000,discord:2000,reddit:40000};
+const LINKED = new Set(["x","threads","bluesky","facebook","youtube","discord","reddit"]);
+const S = {tab: (location.hash || "#review").slice(1), data: null, brand: null, open: {}};
+const $ = id => document.getElementById(id), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const toast = t => { const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = "none", 2600); };
+
+// ---------- sign-in: the same FFU account as the app (reuses the app's saved session when there is one)
+function session(){ for(const s of [localStorage, sessionStorage]){ try{ const v = s.getItem("cc:auth"); if(v) return JSON.parse(v); }catch(_){} } return null; }
+function save(sess){ try{ localStorage.setItem("cc:auth", JSON.stringify(sess)); }catch(_){} }
+async function token(){
+  let s = session(); if(!s) return null;
+  if(s.expires_at && s.expires_at - 60 < Date.now()/1000 && s.refresh_token){
+    const r = await fetch(SB_URL + "/auth/v1/token?grant_type=refresh_token", {method:"POST", headers:{apikey:SB_KEY,"Content-Type":"application/json"}, body:JSON.stringify({refresh_token:s.refresh_token})});
+    if(!r.ok) return null; const j = await r.json(); s = {...s, access_token:j.access_token, refresh_token:j.refresh_token, expires_at: Math.floor(Date.now()/1000) + (j.expires_in||3600), user:j.user||s.user}; save(s);
+  }
+  return s.access_token;
+}
+function signIn(msg){
+  $("app").innerHTML = `<div class="card"><h2>Sign in</h2><p>Use your FFU account (the one in the app's Account screen).</p>${msg ? `<p style="color:#FF6B81">${esc(msg)}</p>` : ""}
+  <div class="form"><input type="text" id="em" placeholder="Email" autocomplete="username"><input type="password" id="pw" placeholder="Password" autocomplete="current-password">
+  <button class="btn go" id="go">Sign in</button></div></div>`;
+  $("go").onclick = async () => {
+    const r = await fetch(SB_URL + "/auth/v1/token?grant_type=password", {method:"POST", headers:{apikey:SB_KEY,"Content-Type":"application/json"}, body:JSON.stringify({email:$("em").value.trim(), password:$("pw").value})});
+    const j = await r.json(); if(!r.ok || !j.access_token) return signIn(j.error_description || j.msg || "That didn't work.");
+    save({access_token:j.access_token, refresh_token:j.refresh_token, expires_at:Math.floor(Date.now()/1000)+(j.expires_in||3600), user:j.user}); load();
+  };
+}
+async function api(body){
+  const t = await token(); if(!t) return signIn();
+  const r = await fetch("/api/app/studio" + (body ? "" : "?op=state"), {method: body ? "POST" : "GET", headers:{Authorization:"Bearer " + t, ...(body ? {"Content-Type":"application/json"} : {})}, body: body ? JSON.stringify(body) : undefined});
+  const j = await r.json().catch(() => ({}));
+  if(r.status === 401) { signIn(); return null; }
+  if(!r.ok){ if(r.status === 403) $("app").innerHTML = `<div class="card"><p>${esc(j.error)}</p></div>`; else toast(j.error || "Something went wrong."); return null; }
+  return j;
+}
+async function load(){
+  if(!S.brand) S.brand = await fetch("/outreach/brand.json").then(r => r.json()).catch(() => ({ref:{}, hashtags:{}, url:"https://fantasyfootballuniverse.com"}));
+  const d = await api(); if(!d) return; S.data = d; $("who").textContent = d.me; render();
+}
+const act = async (body, msg) => { const r = await api(body); if(r){ toast(msg); await load(); } };
+
+// ---------- captions exactly as the publisher builds them (outreach/lib/util.mjs caption())
+function caption(post, p){
+  const c = post.captions || {}, B = S.brand; let t = String(c[p] ?? c.default ?? "").trim();
+  const link = `${B.url}/?ref=${(B.ref||{})[p] || p}${post.key ? `&c=${encodeURIComponent(post.key.split(":")[0])}` : ""}`;
+  if(t.includes("{link}")) t = t.split("{link}").join(LINKED.has(p) ? link : "link in bio");
+  else if(LINKED.has(p) && !/https?:\/\//.test(t)) t += `\n\n${link}`;
+  else if(!LINKED.has(p) && !/link in bio/i.test(t)) t += "\n\nLink in bio.";
+  const tags = ((B.hashtags||{})[p] || []).filter(h => !t.toLowerCase().includes(h.toLowerCase())); if(tags.length) t += `\n\n${tags.join(" ")}`;
+  return t;
+}
+const clen = (t, p) => p === "x" ? [...t.replace(/https?:\/\/\S+/g, "x".repeat(23))].length : [...t].length;
+const when = iso => iso ? new Date(iso).toLocaleString(undefined, {weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit"}) : "next free slot";
+const local = iso => { if(!iso) return ""; const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,16); };
+const mediaHTML = p => { const m = (p.media || [])[0];
+  if(!m) return `<div class="nomedia">${p.meta && p.meta.media_error ? "Media failed: " + esc(p.meta.media_error) : "Media is made on the agent's next run."}</div>`;
+  return m.type === "video" ? `<video src="${esc(m.url)}" poster="${esc(m.cover||"")}" controls playsinline preload="none"></video>` : `<img src="${esc(m.url)}" alt="${esc(m.alt||"")}" loading="lazy">`; };
+
+// ---------- tabs
+function render(){
+  const d = S.data, P = d.posts, killed = d.settings.kill_switch === true;
+  const pend = P.filter(p => p.status === "pending"), up = P.filter(p => p.status === "approved"), past = P.filter(p => !["pending","approved","rejected"].includes(p.status));
+  const tabs = [["review","Review",pend.length],["calendar","Calendar",up.length],["templates","Templates",d.templates.length],["results","Results",past.length],["settings","Settings",""]];
+  $("app").innerHTML = `<div class="tabs">${tabs.map(([k,l,n]) => `<button data-tab="${k}" class="${S.tab===k?"on":""}">${l}${n!==""?`<i>${n}</i>`:""}</button>`).join("")}
+    <button class="kill ${killed?"on":""}" id="kill">${killed ? "Kill switch ON: nothing posts" : "Kill switch"}</button></div><div id="pane"></div>`;
+  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; location.hash = S.tab; render(); });
+  $("kill").onclick = () => { if(killed || confirm("Stop all posting until you turn this off?")) act({op:"setting", key:"kill_switch", value:!killed}, killed ? "Posting resumed." : "Everything is paused."); };
+  const pane = $("pane");
+  if(S.tab === "review") pane.innerHTML = pend.length ? pend.map(postCard).join("") : `<p class="empty">Nothing waiting for review. The agent drafts new posts on its daily run.</p>`;
+  if(S.tab === "calendar") pane.innerHTML = calendar(up);
+  if(S.tab === "templates") pane.innerHTML = d.templates.map(tplCard).join("") || `<p class="empty">The agent adds the live formats on its first run.</p>`;
+  if(S.tab === "results") pane.innerHTML = results(past);
+  if(S.tab === "settings") pane.innerHTML = settings();
+  wire();
+}
+function postCard(p){
+  const plats = p.platforms || [], sel = S.open[p.id] || "default";
+  const counts = plats.map(pl => { const n = clen(caption(p, pl), pl); return {pl, n, over: n > LIMITS[pl]}; });
+  const shown = sel === "default" ? null : sel;
+  const probs = [...counts.filter(c => c.over).map(c => `${NAME[c.pl]} is ${c.n - LIMITS[c.pl]} characters over`),
+    ...(plats.some(x => x === "tiktok" || x === "youtube") && !(p.media||[]).some(m => m.type === "video") ? ["TikTok and YouTube need a video"] : []), ...((p.meta||{}).problems || [])];
+  return `<div class="card post" data-id="${p.id}">
+  <div class="media">${mediaHTML(p)}</div>
+  <div>
+    <input class="title" data-f="title" value="${esc(p.title||"")}">
+    <div class="row"><span class="chip ${p.kind==="live"?"live":""}">${p.kind === "live" ? "Live data" : p.kind}</span>${p.template_id ? `<span class="chip">${esc(p.template_id)}</span>` : ""}
+      ${probs.map(x => `<span class="chip bad">${esc(x)}</span>`).join("")}</div>
+    ${(p.meta||{}).why ? `<div class="why">${esc(p.meta.why)}</div>` : ""}
+    <div class="row plats">${ALL.map(pl => `<label><input type="checkbox" data-plat="${pl}" ${plats.includes(pl)?"checked":""}>${NAME[pl]}</label>`).join("")}</div>
+    <div class="ptabs"><button data-cap="default" class="${sel==="default"?"on":""}">Caption</button>${counts.map(c => `<button data-cap="${c.pl}" class="${sel===c.pl?"on":""} ${c.over?"over":""}">${NAME[c.pl]} ${c.n}/${LIMITS[c.pl]}</button>`).join("")}</div>
+    ${shown ? `<textarea data-f="cap:${shown}" placeholder="Leave empty to use the main caption">${esc((p.captions||{})[shown] || "")}</textarea><div class="preview">${esc(caption(p, shown))}</div>`
+            : `<textarea data-f="cap:default">${esc((p.captions||{}).default || "")}</textarea><p class="note">Use {link} where the tagged link goes; otherwise it's added at the end. Tap a platform above to see its final text or give it its own.</p>`}
+    <div class="row" style="margin-top:10px"><span class="note">Goes out</span><input type="datetime-local" data-f="when" value="${local(p.scheduled_at)}" style="max-width:230px"><span class="note">${p.scheduled_at ? "" : "empty = next free daily slot"}</span></div>
+    <textarea data-f="notes" placeholder="Notes for the agent (what to change next time)" style="min-height:44px">${esc(p.notes||"")}</textarea>
+    <div class="btns"><button class="btn go" data-do="approve">Approve</button><button class="btn" data-do="save">Save edits</button><button class="btn no" data-do="reject">Reject</button></div>
+  </div></div>`;
+}
+function calendar(up){
+  if(!up.length) return `<p class="empty">Nothing approved yet. Approved posts appear here with their times.</p>`;
+  let html = "", last = "";
+  for(const p of up.sort((a,b) => String(a.scheduled_at||"9").localeCompare(String(b.scheduled_at||"9")))){
+    const day = p.scheduled_at ? new Date(p.scheduled_at).toLocaleDateString(undefined, {weekday:"long", month:"short", day:"numeric"}) : "Waiting for a slot";
+    if(day !== last){ html += `<div class="day">${esc(day)}</div>`; last = day; }
+    const m = (p.media||[])[0];
+    html += `<div class="line"><span class="s">${p.scheduled_at ? new Date(p.scheduled_at).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}) : ""}</span>
+      ${m ? `<img src="${esc(m.cover || m.url)}" alt="">` : "<span></span>"}<span><span class="t">${esc(p.title)}</span><br><span class="s">${(p.platforms||[]).map(x => NAME[x]).join(" · ")}</span></span>
+      <button class="btn" data-id="${p.id}" data-do="unapprove">Back to review</button></div>`;
+  }
+  return html;
+}
+function tplCard(t){
+  const s = t.spec || {}, day = s.day == null ? "when a milestone is passed" : ["Sundays","Mondays","Tuesdays","Wednesdays","Thursdays","Fridays","Saturdays"][s.day];
+  return `<div class="card" data-tpl="${esc(t.id)}"><h2>${esc(t.name)}</h2><p>${esc(day)} at ${esc(s.time)} New York time · ${(s.platforms||[]).map(x => NAME[x]).join(", ")}</p>
+  <p class="note">${esc(s.rules||"")}</p><div class="preview">${esc((s.captions||{}).default||"")}</div>
+  <div class="row" style="margin-top:12px;gap:18px"><label class="sw"><input type="checkbox" data-t="approved" ${t.approved?"checked":""}>Format approved</label>
+  <label class="sw"><input type="checkbox" data-t="auto_post" ${t.auto_post?"checked":""}>Post each week without asking</label>
+  <label class="sw"><input type="checkbox" data-t="paused" ${t.paused?"checked":""}>Paused</label></div></div>`;
+}
+function results(past){
+  const r = S.data.settings.review;
+  let html = r ? `<div class="card" id="review"><h2>Review pack · last ${r.weeks} weeks (built ${esc(when(r.built))})</h2>
+    <div class="wide"><table><tr><th>Platform</th><th>Posted</th><th>Handed to Buffer</th><th>Dry run</th><th>Failed</th><th>Visits</th><th>Loaded leagues</th></tr>
+    ${ALL.map(pl => { const e = (r.per||{})[pl] || {}, v = (r.visits||{})[(S.brand.ref||{})[pl] || pl] || {}; return `<tr><td>${NAME[pl]}</td><td>${e.posted||0}</td><td>${e.queued||0}</td><td>${e.dry||0}</td><td>${e.failed||0}</td><td>${v.visit||0}</td><td>${v.connect||0}</td></tr>`; }).join("")}</table></div>
+    ${(r.bsky||[]).length ? `<h2 style="margin-top:18px">Bluesky engagement</h2><table><tr><th>Post</th><th>Likes</th><th>Reposts</th><th>Replies</th></tr>${r.bsky.slice(0,10).map(b => `<tr><td>${esc(b.title)}</td><td>${b.likes}</td><td>${b.reposts}</td><td>${b.replies}</td></tr>`).join("")}</table>` : ""}
+    ${(r.failures||[]).length ? `<h2 style="margin-top:18px">Failures</h2><ul>${r.failures.map(f => `<li>${esc(f.title)} → ${NAME[f.platform]}: ${esc(f.error)}</li>`).join("")}</ul>` : ""}
+    <p class="note" style="margin-top:12px">Bring this to the review session: what to keep, cut or change in the next batch.</p></div>`
+    : `<p class="note">The first review pack is built on the first review Monday.</p>`;
+  html += past.slice().reverse().map(p => `<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(p.title)}</b><span class="chip ${/posted/.test(p.status)?"ok":p.status==="failed"?"bad":""}">${esc(p.status)}</span></div>
+    <div class="note">${esc(when(p.scheduled_at))}</div><div class="res">${Object.entries(p.results||{}).map(([pl, x]) => `<div>${NAME[pl]}: ${esc(x.status)}${x.url ? ` · <a href="${esc(x.url)}" target="_blank" rel="noopener">open</a>` : ""}${x.error ? ` · ${esc(x.error)}` : ""}
+      ${pl === "reddit" && x.status === "manual" ? `<details><summary>Post by hand</summary><div class="preview">${esc(x.text||"")}</div><button class="btn" data-id="${p.id}" data-do="byhand" data-pl="reddit">Mark as posted</button></details>` : ""}</div>`).join("")}</div></div>`).join("");
+  return html;
+}
+function settings(){
+  const st = S.data.settings, c = st.cadence || {library:{days:[0,1,2,3,4,5,6], time:"12:30"}, review_every_weeks:2}, s = st.status || {};
+  return `<div class="card"><h2>Connections</h2><p class="note">From the publisher's last run${s.at ? ` (${esc(when(s.at))})` : ""}. Live = keys are set in GitHub; Dry run = it shows what it would post and sends nothing.</p>
+    <table>${ALL.map(pl => { const v = (s.platforms||{})[pl] || "not run yet"; return `<tr><td>${NAME[pl]}</td><td><span class="chip ${v==="live"?"ok":v==="dry"?"":""}">${v === "manual" ? "post by hand" : v === "dry" ? "dry run" : esc(v)}</span></td></tr>`; }).join("")}</table></div>
+  <div class="card"><h2>Daily library slot</h2><div class="form"><label class="note">Time (New York)<input type="time" id="ct" value="${esc(c.library.time)}"></label>
+    <div class="row">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((d,i) => `<label class="sw"><input type="checkbox" data-day="${i}" ${c.library.days.includes(i)?"checked":""}>${d}</label>`).join("")}</div>
+    <label class="note">Review pack every<select id="cw" style="margin-left:8px"><option value="1" ${c.review_every_weeks==1?"selected":""}>week</option><option value="2" ${c.review_every_weeks!=1?"selected":""}>2 weeks</option></select></label>
+    <button class="btn go" id="savecad">Save</button></div></div>
+  <div class="card"><h2>Links</h2><div class="form"><label class="note">Discord invite (fantasyfootballuniverse.com/discord points here)<input type="text" id="dinv" value="${esc(st.discord_invite||"")}" placeholder="https://discord.gg/…"></label><button class="btn" id="savedinv">Save invite</button>
+    <label class="note">Bluesky DID (makes @fantasyfootballuniverse.com the handle)<input type="text" id="did" value="${esc(st.atproto_did||"")}" placeholder="did:plc:…"></label><button class="btn" id="savedid">Save DID</button></div></div>`;
+}
+function wire(){
+  document.querySelectorAll(".post").forEach(el => {
+    const id = el.dataset.id, p = S.data.posts.find(x => x.id === id);
+    const read = () => { const caps = {...(p.captions||{})};
+      el.querySelectorAll("[data-f^='cap:']").forEach(t => { const k = t.dataset.f.slice(4); if(t.value.trim() || k === "default") caps[k] = t.value; else delete caps[k]; });
+      const w = el.querySelector("[data-f=when]").value;
+      return {title: el.querySelector("[data-f=title]").value, captions: caps, platforms: [...el.querySelectorAll("[data-plat]:checked")].map(i => i.dataset.plat),
+        scheduled_at: w ? new Date(w).toISOString() : null, notes: el.querySelector("[data-f=notes]").value}; };
+    el.querySelectorAll("[data-cap]").forEach(b => b.onclick = () => { Object.assign(p, read()); S.open[id] = b.dataset.cap; render(); });
+    el.querySelectorAll("[data-plat]").forEach(b => b.onchange = () => { Object.assign(p, read()); render(); });
+    el.querySelectorAll("[data-f^='cap:']").forEach(t => t.oninput = () => { const k = t.dataset.f.slice(4); p.captions = {...(p.captions||{}), [k]: t.value};
+      const pv = el.querySelector(".preview"); if(pv && k !== "default") pv.textContent = caption(p, k); });
+    el.querySelector("[data-do=save]").onclick = () => act({op:"save", id, ...read()}, "Saved.");
+    el.querySelector("[data-do=approve]").onclick = async () => { const v = read(); const r = await api({op:"save", id, ...v}); if(r) act({op:"approve", id, scheduled_at: v.scheduled_at}, v.scheduled_at ? "Approved." : "Approved: it gets the next free slot."); };
+    el.querySelector("[data-do=reject]").onclick = () => act({op:"reject", id, notes: el.querySelector("[data-f=notes]").value}, "Rejected.");
+  });
+  document.querySelectorAll("[data-do=unapprove]").forEach(b => b.onclick = () => act({op:"unapprove", id: b.dataset.id}, "Back in review."));
+  document.querySelectorAll("[data-do=byhand]").forEach(b => b.onclick = () => { const url = prompt("Link to the post (optional)") || ""; act({op:"done_by_hand", id: b.dataset.id, platform: b.dataset.pl, url}, "Marked as posted."); });
+  document.querySelectorAll("[data-tpl]").forEach(el => el.querySelectorAll("[data-t]").forEach(i => i.onchange = () => act({op:"template", id: el.dataset.tpl, [i.dataset.t]: i.checked}, "Saved.")));
+  if($("savecad")) $("savecad").onclick = () => act({op:"setting", key:"cadence", value:{...(S.data.settings.cadence||{}), library:{time:$("ct").value, days:[...document.querySelectorAll("[data-day]:checked")].map(i => +i.dataset.day)}, review_every_weeks:+$("cw").value}}, "Saved.");
+  if($("savedinv")) $("savedinv").onclick = () => act({op:"setting", key:"discord_invite", value:$("dinv").value.trim()}, "Invite saved.");
+  if($("savedid")) $("savedid").onclick = () => act({op:"setting", key:"atproto_did", value:$("did").value.trim()}, "DID saved. Now press Verify in Bluesky.");
+}
+load();
+</script>
+</body>
+</html>
