@@ -7,19 +7,21 @@
 const INTRO = {
   on(){ try{ const q = new URLSearchParams(location.search).get("intro"); if(q) store.set("introFx", q); }catch(_){ } return store.get("introFx", "on") !== "off" && !reduceMotion(); },
   pending: false, t: 0, until: 0, hyperUntil: 0, fastFirst: false, refresh: false, LEN: 4800,
-  // Dec 18: coming back (already signed in) gets a quick arrival: a short jump, then the deck slides into place in about a second.
-  // The full docking (≥1.6 s jump + 4.8 s entrance, with heavy work held until it ends) is kept for the sign-in itself.
-  quick: false, QLEN: 1000, len(){ return this.quick ? this.QLEN : this.LEN; },
+  // Dec 18: coming back (already signed in) gets a quick arrival, the full docking (≥1.6 s jump + 4.8 s entrance) is kept for sign-in.
+  // Dec 19 (user: "too short and abrupt"): about 2.5–3 s in all. A 0.9 s jump, the stars ease down over ~2 s as a soft veil lifts,
+  // the ball settles into its seat and the panels ease in on a long tail (no bounce). Transform and opacity only.
+  quick: false, QJUMP: 900, QLEN: 2150, len(){ return this.quick ? this.QLEN : this.LEN; },
   busy(){ return performance.now() < this.until; },
   later(fn){ const w = this.until - performance.now(); if(w <= 0) return false; setTimeout(fn, w + 80); return true; },
   // Dec 11: hyperdrive, then the live ball glides in from the vanishing point and docks in its place; the deck assembles around it
   play(){
     this.pending = false; const b = document.body; clearTimeout(this.t);
     if(this.quick){ this.quick = false; this.until = performance.now() + this.QLEN;
+      if(!$("ffuveil")){ const sp = $("space"); if(sp) sp.insertAdjacentHTML("beforebegin", `<i id="ffuveil" aria-hidden="true"></i>`); }
       b.classList.remove("ffuintro"); void b.offsetWidth; b.classList.add("ffuquick"); b.classList.remove("ffuhyper");
-      SPACE.warpTarget = 0; SPACE.decay = 1.5; setTimeout(() => { SPACE.decay = 0; }, 1800);
-      if(typeof heroCount === "function") setTimeout(heroCount, 250);
-      this.t = setTimeout(() => b.classList.remove("ffuquick", "ffuwarp"), this.QLEN + 200); return; }
+      SPACE.warpTarget = 0; SPACE.decay = 1.1; setTimeout(() => { SPACE.decay = 0; }, 3000);
+      if(typeof heroCount === "function") setTimeout(heroCount, 900);
+      this.t = setTimeout(() => { b.classList.remove("ffuquick", "ffuwarp"); const v = $("ffuveil"); if(v) v.remove(); }, this.QLEN + 250); return; }
     this.until = performance.now() + this.LEN;
     b.classList.remove("ffuintro"); void b.offsetWidth;
     const holo = document.querySelector("#markBtn .holo");
@@ -73,7 +75,7 @@ setInterval(() => { const b = document.body; if(b.classList.contains("ffuhyper")
 INTRO.soft = false;
 { const _st = startup; startup = function(){
     if(S.username && store.get("introFx", "on") !== "off"){
-      if(INTRO.on()){ const now = performance.now(); INTRO.pending = true; INTRO.quick = true; INTRO.hyperUntil = now + 600; INTRO.until = INTRO.hyperUntil + INTRO.len();
+      if(INTRO.on()){ const now = performance.now(); INTRO.pending = true; INTRO.quick = true; INTRO.hyperUntil = now + INTRO.QJUMP; INTRO.until = INTRO.hyperUntil + INTRO.len();
         document.body.classList.add("ffuwarp", "ffuhyper"); SPACE.warpFrom = null; SPACE.warpTarget = 1; }
       else INTRO.soft = true;
     }
