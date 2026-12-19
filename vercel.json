@@ -45,7 +45,7 @@
       "destination": "/waitlist.html"
     },
     {
-      "source": "/trade-database",
+      "source": "/database",
       "destination": "/trade-database.html"
     }
   ],
@@ -67,7 +67,12 @@
     },
     {
       "source": "/trade-database.html",
-      "destination": "/trade-database",
+      "destination": "/database",
+      "permanent": true
+    },
+    {
+      "source": "/trade-database",
+      "destination": "/database",
       "permanent": true
     }
   ]

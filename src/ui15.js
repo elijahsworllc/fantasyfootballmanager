@@ -11,7 +11,7 @@
 const WSTAGES = [
   {id:"in",    name:"Check in",    when:"Mon–Tue", hue:"#A08CFF", blurb:"See where every team stands",   tools:["brief","teams","edges"]},
   {id:"add",   name:"Pick up",     when:"Tue–Wed", hue:"#5FD6E6", blurb:"Fill holes before waivers run", tools:["waivers","rankings","exposure"]},
-  {id:"trade", name:"Trade",       when:"Wed–Fri", hue:"#4BE3A0", blurb:"Find and send fair offers",     tools:["trade","optimizer","trades","compare","managers","offers"]},
+  {id:"trade", name:"Trade",       when:"Wed–Fri", hue:"#4BE3A0", blurb:"Find and send fair offers",     tools:["trade","optimizer","database","trades","compare","managers","offers"]},
   {id:"set",   name:"Set lineups", when:"Thu–Sun", hue:"#FFC15C", blurb:"Start the right players",       tools:["fix","start","matchups"]},
   {id:"game",  name:"Game day",    when:"Sun–Mon", hue:"#FF7A9C", blurb:"Lock in and watch it play out", tools:["run","live","weather"]}
 ];
@@ -24,6 +24,7 @@ const WTOOL = {
   rankings: {d:"Tiers you can reorder",       what:"Every player in tiers, using FFU values from real trades. Move players to make the list your own.", when:"When you want one list to guide pickups and starts.", steps:["Pick a position","Move a player up or down a tier","Your order is used across the site"], min:1},
   exposure: {d:"Shares across leagues",       what:"Lists every player you roster across all your leagues, so you can spot the risk if one of them gets hurt.", when:"When you play many leagues and want to spread your risk.", steps:["Sort by most shares","Tap a player to see which teams roster them","Trade away shares you have too many of"], min:1},
   optimizer:{d:"Top offers to send now",      what:"Searches every league-mate's roster for trades where you both win, matched to each team's direction.", when:"Any time you want trades that are likely to be accepted.", steps:["Pick your goal: win now or build","Review the offers it found","Open one in the trade builder and send it"], min:2},
+  database: {d:"Every real trade, searchable", what:"Search real trades from Sleeper leagues by player or pick, see market values built from those trades, and check any offer against them.", when:"Before you send or answer an offer, to see what a player really costs.", steps:["Search a player or pick","Filter to your league's settings","Open Values or Trade check"], min:2},
   trades:   {d:"Ideas for one team",          what:"Builds trade ideas for one of your teams, based on what it needs and who has it.", when:"When one team has a clear need, like a starting WR.", steps:["Pick a team","See the partners who fit","Open an idea to tweak it"], min:1},
   trade:    {d:"Grade any offer",             what:"Build any trade and see who wins it now and long term, with a fair-or-not verdict.", when:"When you get an offer, or before you send one.", steps:["Add the players on each side","Read the grade and the verdict","Adjust until it's fair, then send"], min:1},
   compare:  {d:"Two players head to head",    what:"Puts two players side by side: value, age, schedule and outlook.", when:"When a trade or pickup comes down to two names.", steps:["Pick two players","See who wins each row","Use the verdict in your trade"], min:1},
@@ -68,6 +69,7 @@ function matchupStats(){
 function wStatus(id){
   const c = fixCounts(), n = (S.results || []).filter(r => r.sev !== "off").length;
   switch(id){
+    case "database": return {t: "Real trades, values, trade check"};
     case "brief": return {t: `Week ${S.week} is ready`};
     case "teams": return {t: `${n} team${n === 1 ? "" : "s"} to plan`};
     case "edges": return {t: "Rescored for each league"};
