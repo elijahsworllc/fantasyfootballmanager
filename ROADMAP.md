@@ -540,3 +540,19 @@ Social posts drafted, filmed, branded and published by the repo itself; reviewed
 - Review pack every 2 weeks (Studio → Results): posts by platform, failures, `?ref=` visits and loaded leagues (`src/ref.js` → `/api/app/ref`), Bluesky engagement.
 - `/discord` and `/.well-known/atproto-did` come from Studio settings (no redeploy, no DNS change).
 - Setup: run `outreach/supabase-outreach.sql`; platform keys as GitHub secrets. Test: `node tools/outreach.mjs`.
+
+## Data Center v1: edges only (Dec 18, 2026)
+New screen (`?go=datacenter`, Game day → Data Center, first tool in Set lineups). Only findings that pass the quality bar show:
+they change a move you can still make, they aren't on another app's default screen, they're worth +0.5% win chance or more, and
+they rest on data the app already trusts. Everything checked and cut is listed under "Checked, no edge".
+- **Late-swap pivot:** a Questionable or Doubtful starter whose inactive news (90 minutes before his kickoff, exact ESPN times)
+  lands after every eligible, healthy bench player has locked. The move is the best free agent who still plays at least 15 minutes
+  after the news. Value = P(he sits, from the app's injury factor) × (win chance with the free agent − win chance with your best
+  later option). Skipped when Lineups already benches him or the news is already out.
+- **Block their fix:** your opponent starts someone who can't play (or has an empty slot) and their bench can't cover it. Adding the
+  best free agent at that slot first leaves them the next best. Value = P(they act: adds in the last three weeks of league
+  transactions; 25% / 60% / 85%) × the win-chance swing.
+- Win chance uses analyze()'s curve, so numbers agree with Matchup Preview and Lineups. Playoff consolation games are skipped
+  (Playoff Prep's bracket, loaded in the background). Drops: an open spot first, else the lowest-value unlocked bench player.
+- Test: `node tools/datacenter.js <shots dir>` (playoff mock, desktop + phone, a forced Monday-night late swap, the math on a fixed case).
+- Next: win-chance lineups (variance and simple correlation rules), scoring arbitrage for January.
