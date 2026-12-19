@@ -174,7 +174,9 @@ function main() {
   const used = {}; for (const k of byAsset.keys()) if (k[0] !== "K" && names[k]) used[k] = names[k];
   const meta = { built: NOW, window: 90, counts: { d30: counts.d30, r30: counts.r30, d7: counts.d7, d24: counts.d24, all: counts.all },
     most: { sf: top(most.sf), oneqb: top(most.oneqb), redraft: top(most.redraft) }, movers, names: used, stats,
-    recent: rows.slice(0, 120).map(x => x.r),   // the page's opening list before anyone searches
+    // the page's opening list before anyone searches: newest dynasty/keeper and newest redraft kept apart, so the
+    // Redraft filter still has trades after redraft deadlines pass (the newest 120 overall were all dynasty by December)
+    recent: rows.filter(x => x.r[1] > 0).slice(0, 300).concat(rows.filter(x => x.r[1] === 0).slice(0, 120)).map(x => x.r).sort((a, b) => b[0] - a[0]),
     method: "Completed two-team trades from the FFU trade database (Sleeper), last 90 days. Excluded and opted-out accounts and trades with a gap over 75% at trade-day FFU Index values are left out. Values: power sums (P 1.45) of FFU Index values on the trade's day and today; none for redraft trades." };
   fs.writeFileSync(path.join(outDir, "meta.json"), JSON.stringify(meta));
 
