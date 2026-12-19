@@ -14836,18 +14836,35 @@ function dcActive(lid, rid){
   const n = T.filter(t => (t.type === "waiver" || t.type === "free_agent") && t.status === "complete" && (t.leg || 0) >= from && Object.values(t.adds || {}).includes(rid)).length;
   return {p: n >= 3 ? .85 : n >= 1 ? .6 : .25, n};
 }
-// who goes if you need a roster spot: an unlocked bench player, lowest dynasty value first (dynasty and keeper), else lowest projection
+// dynasty values for a league (FantasyCalc market + FFU factors, same as the rest of the app); loads in the background
+function dcVals(lg){
+  if(typeof fcKey !== "function" || typeof fcValues !== "function") return null;
+  const P = fcValues(fcKey(lg)); if(!P.done && !P.dcAsk){ P.dcAsk = true; P.then(v => { P.done = v; dcSoon(); }).catch(() => { P.done = {players: {}, failed: true}; dcSoon(); }); }
+  return P.done || null;
+}
+// who goes if you need a roster spot: an open spot first; else an unlocked bench player. Redraft: lowest projection.
+// Dynasty and keeper: lowest value, and only if he's depth (under 300). An edge is never worth cutting a real asset.
+const DC_DROP_MAX = 300;
 function dcDrop(x, r, info, keep){
   const lg = x.lg, res = new Set(x.mine.reserve || []), taxi = new Set(x.mine.taxi || []);
   const active = (x.mine.players || []).filter(p => !res.has(p) && !taxi.has(p));
   if(lg.roster_positions.length - active.length > 0) return {open: true};
   const starters = new Set(r.current || []), dyn = ((lg.settings || {}).type || 0) > 0;
-  const fc = typeof fcKey === "function" && S.fc && S.fc[fcKey(lg)] && S.fc[fcKey(lg)].done;
-  const val = id => fc && fc.players && fc.players[id] ? fc.players[id].v || 0 : null;
-  const pool = active.filter(p => !starters.has(p) && !keep.has(p)).map(p => ({id: p, f: info(p), v: val(p)})).filter(z => z.f && !z.f.locked);
-  if(!pool.length) return null;
-  pool.sort((a, b) => dyn && a.v != null && b.v != null ? a.v - b.v || a.f.raw - b.f.raw : a.f.raw - b.f.raw);
-  return {id: pool[0].id, f: pool[0].f, v: pool[0].v, dyn};
+  const pool = active.filter(p => !starters.has(p) && !keep.has(p)).map(p => ({id: p, f: info(p)})).filter(z => z.f && !z.f.locked);
+  if(!pool.length) return {none: true};
+  if(!dyn){ pool.sort((a, b) => a.f.raw - b.f.raw); return {id: pool[0].id, f: pool[0].f, v: null, dyn}; }
+  const fc = dcVals(lg); if(!fc) return {wait: true};
+  pool.forEach(z => { z.v = fc.players && fc.players[z.id] ? fc.players[z.id].v || 0 : 0; });
+  pool.sort((a, b) => a.v - b.v || a.f.raw - b.f.raw);
+  const d = pool[0];
+  return d.v >= DC_DROP_MAX ? {costly: true, f: d.f, v: d.v, dyn} : {id: d.id, f: d.f, v: d.v, dyn};
+}
+// a move needs a usable drop: say why when it doesn't have one
+function dcDropBlock(d){
+  if(!d || d.none) return "no bench player you could drop";
+  if(d.wait) return "checking dynasty values before naming a drop";
+  if(d.costly) return `needs a roster spot, and your cheapest bench player (${d.f.full}, value ${Math.round(d.v).toLocaleString()}) is too valuable to cut for it`;
+  return null;
 }
 
 /* ---------- the edges in one league ---------- */
@@ -14887,9 +14904,10 @@ function dcLeague(r, x){
     if(gain < DC_MIN){
       out.checked.push({lid, t: late[0] && (!fa || fa.f.eff <= fb + 1) ? `${f.full} (${f.status}): ${late[0].full} plays after the news, so you're covered`
         : !fa ? `${f.full} (${f.status}): no free agent plays after his news` : `${f.full} (${f.status}): a later pivot adds under 0.5% win chance`}); return; }
+    const drop = dcDrop(x, r, info, new Set([pid, fa.id].concat(late.slice(0, 1).map(g => g.pid)))), why = dcDropBlock(drop);
+    if(why){ out.checked.push({lid, t: `${f.full} (${f.status}): ${fa.f.full} would cover him, but ${why}`}); return; }
     used.add(fa.id);
-    out.edges.push({kind: "late", lid, r, x, gain, f, fa, late: late[0] || null, early: early.slice(0, 3), kf, news, p, slot: r.slots[i],
-      drop: dcDrop(x, r, info, new Set([pid, fa.id].concat(late.slice(0, 1).map(g => g.pid)))), lock: news});
+    out.edges.push({kind: "late", lid, r, x, gain, f, fa, late: late[0] || null, early: early.slice(0, 3), kf, news, p, slot: r.slots[i], drop, lock: news});
   });
 
   // 2. block their fix
@@ -14910,9 +14928,10 @@ function dcLeague(r, x){
       const nextV = Math.max(fb, cand[1] ? cand[1].f.eff : 0), cur = f ? f.eff : 0;
       const gain = act.p*(dcWin(M0 - (nextV - cur)) - dcWin(M0 - (top.f.eff - cur)));
       if(top.f.eff - nextV < 2 || gain < DC_MIN){ out.checked.push({lid, t: `Their ${who}: ${ob[0] && fb >= top.f.eff - 2 ? `their bench covers it (${ob[0].full})` : "taking the best free agent moves under 0.5% win chance"}`}); return; }
+      const drop = dcDrop(x, r, info, new Set([top.id])), why = dcDropBlock(drop);
+      if(why){ out.checked.push({lid, t: `Their ${who}: taking ${top.f.full} first ${why.startsWith("needs") ? why : "is on hold: " + why}`}); return; }
       used.add(top.id);
-      out.edges.push({kind: "block", lid, r, x, gain, f, who, top, next: cand[1] || null, ob: ob[0] || null, nextV, act, slot: r.slots[i], oppRid: opp.roster_id,
-        drop: dcDrop(x, r, info, new Set([top.id])), lock: top.k.ts});
+      out.edges.push({kind: "block", lid, r, x, gain, f, who, top, next: cand[1] || null, ob: ob[0] || null, nextV, act, slot: r.slots[i], oppRid: opp.roster_id, drop, lock: top.k.ts});
     });
   }
   return out;
@@ -14921,21 +14940,23 @@ function dcLeague(r, x){
 /* ---------- across every league ---------- */
 function dcAll(){
   const lgs = (S.raw || []).filter(x => x && !x.error && x.mine && x.lg && lgLive(x.lg));
-  const E = [], C = [], skip = [];
+  const E = [], C = [], skip = [], wait = [];
   let n = 0, live = 0;
   for(const x of lgs){
     const r = (S.results || []).find(z => z.league && z.league.league_id === x.lg.league_id);
     if(!r || r.sev === "off" || !r.match) continue;
     live++;
-    // the playoffs: a consolation game isn't worth a move (Playoff Prep knows who's still playing for the title)
-    const m = typeof poMine === "function" && x.lg.status === "post_season" ? poMine(x) : null;
-    if(m && m.s === "knocked"){ skip.push(x.lg.name); continue; }
+    // In Sleeper's playoffs, teams knocked out or that missed the cut still get consolation games: those are skipped,
+    // and a league waits here until Playoff Prep has read its bracket.
+    const po = x.lg.status === "post_season", m = po && typeof poMine === "function" ? poMine(x) : null;
+    if(po && !m){ wait.push(x.lg.name); continue; }
+    if(po && m.s !== "title"){ skip.push(x.lg.name); continue; }
     const o = dcLeague(r, x); n += o.n;
     o.edges.forEach(e => { e.title = m && m.s === "title"; E.push(e); });
     C.push(...o.checked);
   }
   E.sort((a, b) => b.gain - a.gain || a.lock - b.lock);
-  return {E, C, n, live, skip};
+  return {E, C, n, live: live - skip.length - wait.length, skip, wait};
 }
 
 /* ---------- the screen ---------- */
@@ -14945,7 +14966,7 @@ function dcOpp(e){ try{ return typeof mpOpp === "function" ? mpOpp(e.r) || "Your
 function dcDropLine(d){
   if(!d) return " You'll need a roster spot.";
   if(d.open) return " You have an open roster spot.";
-  return ` Drop ${esc(d.f.full)}${d.dyn ? (d.v != null ? ` (value ${Math.round(d.v).toLocaleString()})` : " (check his dynasty value first)") : ""}.`;
+  return ` Drop ${esc(d.f.full)}${d.dyn && d.v != null ? ` (value ${Math.round(d.v).toLocaleString()})` : ""}.`;
 }
 function dcLateCard(e, k){
   const f = e.f, fa = e.fa.f, lid = e.lid, nm = dcName(lid);
@@ -14997,7 +15018,7 @@ function viewDataCenter(){
   const cut = Math.max(0, A.n - E.length);
   h += `<section class="glass dchero">
     <div class="dcbig"><b>${E.length}</b><span>${E.length === 1 ? "edge" : "edges"} right now</span></div>
-    <div class="dcsum">${E.length ? `Worth <b>${dcPct(tot)}</b> win chance in total. ` : "Nothing cleared the bar right now. "}Checked ${A.n} situation${A.n === 1 ? "" : "s"} across ${A.live} matchup${A.live === 1 ? "" : "s"}; ${cut} didn't make it.${A.skip.length ? ` ${A.skip.length} consolation game${A.skip.length === 1 ? "" : "s"} skipped.` : ""}</div>
+    <div class="dcsum">${E.length ? `Worth <b>${dcPct(tot)}</b> win chance in total. ` : "Nothing cleared the bar right now. "}Checked ${A.n} situation${A.n === 1 ? "" : "s"} across ${A.live} matchup${A.live === 1 ? "" : "s"}; ${cut} didn't make it.${A.skip.length ? ` ${A.skip.length} consolation game${A.skip.length === 1 ? "" : "s"} skipped.` : ""}${A.wait.length ? ` Reading ${A.wait.length} more playoff bracket${A.wait.length === 1 ? "" : "s"}…` : ""}</div>
     <div class="dcgates" aria-label="The quality bar"><span>Changes a move</span><span>Not on a default screen</span><span>+0.5% win chance or more</span><span>Backed by data</span></div></section>`;
   if(E.length > 1) h += `<ol class="glass dcledger">${E.map((e, k) => `<li><a href="#dc-e${k}"><span class="n">${k + 1}</span><span class="t"><b>${e.kind === "late" ? `Late-swap pivot: ${esc(e.f.full)}` : `Block their fix: ${esc(e.top.f.full)}`}</b><small>${esc(dcName(e.lid))}</small></span><span class="v">${dcPct(e.gain)}</span></a></li>`).join("")}</ol>`;
   h += E.map((e, k) => e.kind === "late" ? dcLateCard(e, k) : dcBlockCard(e, k)).join("");
