@@ -58,7 +58,7 @@ globalThis.fetch = async (url, init = {}) => {
     if (/channels/.test(b.query)) return J({ data: { channels: [{ id: "c1", service: "twitter", name: "FFUniverseHQ" }] } });
     db.buffer = (db.buffer || []).concat(b.variables.input); return J({ data: { createPost: { post: { id: "bp" + db.buffer.length } } } }); }
   if (url.includes("graph.threads.net")) return J({ error: { message: "Invalid OAuth access token", code: 190 } }, 400);
-  if (url.includes("ntfy.sh")) { db.ntfy = JSON.parse(init.body); return J({}); }
+  if (url.includes("ntfy.sh")) { (db.ntfy ||= []).push(JSON.parse(init.body).message); return J({}); }
   return J({ error: "unexpected " + url }, 500);
 };
 const run = async () => { process.argv = ["node", "publish.mjs"]; const m = "../outreach/publish.mjs?" + Math.random(); await import(m); await new Promise(r => setTimeout(r, 300)); };
@@ -72,7 +72,8 @@ ok(a.results.threads.status === "failed" && a.results.threads.tries === 3, "Thre
 ok(a.status === "posted-with-errors", "post status after a failure: " + a.status);
 ok(b.results.x && b.results.x.status === "queued" && !b.results.bluesky, "tomorrow's post: X queued in Buffer early, Bluesky waits");
 ok(db.buffer.length === 2 && db.buffer[1].dueAt === b.scheduled_at && db.buffer[0].mode === "customScheduled", "Buffer gets the exact time");
-ok(db.ntfy && /token looks expired/.test(db.ntfy.message), "phone alert about the expired token");
+ok(db.ntfy.filter(m => /token looks expired/.test(m)).length === 1, "one phone alert about the expired token");
+ok(db.ntfy.some(m => /Threads|threads failed/.test(m)), "phone alert when a platform gives up");
 ok(db.settings.status.platforms.instagram === "dry" && db.settings.status.platforms.bluesky === "live", "connection status saved for the Studio");
 db.settings.kill_switch = true; b.scheduled_at = new Date(now - 1000).toISOString(); await run();
 ok(!b.results.bluesky, "kill switch: nothing sent");
