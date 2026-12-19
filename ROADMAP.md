@@ -385,6 +385,7 @@ Timed a returning open straight into Playoff Prep (saved copy, arrival animation
 - Leagues were worked out one at a time, and each one is mostly waiting on Sleeper (members, bracket, past weeks). Now six at a time (`poQueue`, shared with the Rebuilder), with the league you're looking at first and on its own. All 80 ready: playoffs 18.4 s → 5.7 s, regular season 21.2 s → 7.4 s (normal CPU); 29 s → 15 s on a 4× slowed CPU.
 - The quiet refresh from Sleeper right after opening used to throw every league's result away, so the board went back to "Working it out…" and started over. Now what's on screen stays until each league's new result is in, and a league whose records, rosters and scores didn't change keeps its result (`poSig`). Same for the waiver lists.
 - Screen switches, league switches and tabs: 10–70 ms (normal CPU), up to ~250 ms on a 4× slowed CPU. No change needed.
+- **Quick arrival when you come back (`intro.js`, `intro.css`):** opening the site while signed in used to play the full docking every time (≥1.6 s jump, then a 4.8 s entrance, with background work held until it ended: ~7 s). Now a 0.6 s jump and the deck slides into place in about a second (`body.ffuquick`); background work starts ~1 s after the deck shows. The full docking still plays on sign-in. ?intro=off still turns it off; Reduce Motion still fades.
 
 ## Next up (proposed order)
 1. **Payout spots per league** — read payouts from the league's early chat/description, or a per-league override, so bubble risk means "one spot out of the money."
