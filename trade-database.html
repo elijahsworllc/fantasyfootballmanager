@@ -729,7 +729,7 @@ function syncURL(){
   if(url !== location.pathname + location.search) try{ history.replaceState(null, "", url); }catch(e){}
 }
 function readURL(){
-  const q = new URLSearchParams(location.search), ok = s => /^(\d{1,9}|[A-Z]{2,3}|K20\d\d-[1-7])$/.test(s);
+  const q = new URLSearchParams(location.search), ok = s => /^(\d{1,9}|[A-Z]{2,3}|K20\d\d-[1-7][EML]?)$/.test(s);
   T.P = (q.get("p") || "").split(",").filter(ok).slice(0, 4); T.F = (q.get("for") || "").split(",").filter(ok).slice(0, 4);
   T.CA = (q.get("give") || "").split(",").filter(ok).slice(0, 8); T.CB = (q.get("get") || "").split(",").filter(ok).slice(0, 8);
   for(const k of Object.keys(VF0)) if(q.has(k) && VOPTS[k].some(o => o[0] === q.get(k))) T.vf[k] = q.get(k);
