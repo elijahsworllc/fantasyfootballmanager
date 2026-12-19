@@ -438,7 +438,7 @@ function viewConnect(){
       <div class="unamebox"><span class="at" aria-hidden="true">@</span><input id="uname" value="${esc(S.username)}" placeholder="your username" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" required><button class="cbtn" id="connectBtn" type="submit"${S.username ? "" : " disabled"}>Connect<span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg></span></button></div>
       <div class="trust"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>No password. Read-only. Your data stays private.</div>
       ${S.error ? `<div class="err">${esc(S.error)}</div>` : ""}
-    </form>${accountsOn() && !ACC.session ? `<button class="acsign" data-acopen="signin">Have an account? <b>Sign in</b></button>` : ""}</section>`;
+    </form><a class="dbcta" href="/database">${svgI("market",18)}<span><b>Trade database</b><small>Search real trades and market values, no sign-in</small></span><i aria-hidden="true">→</i></a>${accountsOn() && !ACC.session ? `<button class="acsign" data-acopen="signin">Have an account? <b>Sign in</b></button>` : ""}</section>`;
 }
 function viewLoading(){
   return `<section class="connect scan">${brandRow(true)}
@@ -691,7 +691,7 @@ function render(){
   else if(v === "loading") body = viewLoading();
   else {
     if(S.error) body += `<div class="err">${esc(S.error)}</div>`;
-    body += {home:viewHome, playoffs:(typeof viewPlayoffs === "function" ? viewPlayoffs : viewHome), rebuild:(typeof viewRebuild === "function" ? viewRebuild : viewHome), injuries:(typeof viewInjuries === "function" ? viewInjuries : viewHome), fix:viewFix, team:viewTeam, ask:viewAsk, brief:viewBrief, waivers:viewWaivers, players:viewPlayers, rankings:viewRankings, direction:viewDirection, trades:viewTrades, offers:viewOffers, edges:viewEdges, managers:viewManagers, scout:(typeof viewScout === "function" ? viewScout : viewHome), live:viewLive, optimizer:viewOptimizer, weather:viewWeather, matchups:viewMatchups, odds:viewMarket}[v]();
+    body += {home:viewHome, playoffs:(typeof viewPlayoffs === "function" ? viewPlayoffs : viewHome), rebuild:(typeof viewRebuild === "function" ? viewRebuild : viewHome), injuries:(typeof viewInjuries === "function" ? viewInjuries : viewHome), fix:viewFix, team:viewTeam, ask:viewAsk, brief:viewBrief, waivers:viewWaivers, players:viewPlayers, rankings:viewRankings, direction:viewDirection, trades:viewTrades, offers:viewOffers, edges:viewEdges, managers:viewManagers, scout:(typeof viewScout === "function" ? viewScout : viewHome), datacenter:(typeof viewDataCenter === "function" ? viewDataCenter : viewHome), live:viewLive, optimizer:viewOptimizer, weather:viewWeather, matchups:viewMatchups, odds:viewMarket}[v]();
   }
   if(changed) S.flowUntil = performance.now() + 1100;
   main.className = (performance.now() < (S.flowUntil || 0) ? "flow " : "") + (ready ? "" : "bare");

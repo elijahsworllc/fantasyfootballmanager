@@ -36,6 +36,7 @@
 .try{margin-top:8px}
 footer{margin-top:32px;font-size:13px;color:var(--ink-3)}footer a{color:var(--ink-2)}
 @media (max-width:560px){.hero h1{font-size:40px}}
+.dbfeat{display:block;text-decoration:none;color:inherit;border-color:rgba(155,123,255,.45)!important}.dbfeat:hover{border-color:#9B7BFF!important}.dbfeat b{color:#C9B8FF}
 </style>
 </head>
 <body>
@@ -50,6 +51,7 @@ footer{margin-top:32px;font-size:13px;color:var(--ink-3)}footer a{color:var(--in
   <article class="card feat"><b>Every lineup problem, caught early</b><p>Inactive starters, bye weeks and better bench options across all your leagues before kickoff, with game-day alerts and the exact moves to make.</p></article>
   <article class="card feat"><b>Projections from the markets</b><p>Thousands of prediction-market lines turned into expected yards, catches and touchdowns, scored in each league's own rules, with a weekly track record against Sleeper's.</p></article>
   <article class="card feat"><b>Trades that make sense for both sides</b><p>Values from hundreds of thousands of real trades, every offer re-simulated for your playoff odds and theirs, plus what each league-mate actually pays.</p></article>
+  <a class="card feat dbfeat" href="/database"><b>Trade database: open now →</b><p>Search every real trade for any player or pick, market values from those trades, and a trade check with a grade. Free, no sign-in.</p></a>
   <article class="card feat"><b>Contend or rebuild, with the numbers</b><p>A thousand simulated seasons per league: playoff and title odds, and a clear direction for every team you run.</p></article>
 </div>
 
@@ -76,11 +78,12 @@ footer{margin-top:32px;font-size:13px;color:var(--ink-3)}footer a{color:var(--in
   </form>
   <div class="done">
     <p class="msg ok"><b>You're on the list.</b> We'll email you when FFU opens.</p>
+    <p class="try">While you wait: <a href="/database">search real trades in the FFU trade database</a>.</p>
     <p class="try">Play on Sleeper? You can try it now: <a href="/">open Fantasy Football Universe</a> and enter your username.</p>
   </div>
 </section>
 
-<footer><a href="/">App</a> · <a href="/developers.html">Data API</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:hello@fantasyfootballuniverse.com">hello@fantasyfootballuniverse.com</a></footer>
+<footer><a href="/">App</a> · <a href="/database">Trade database</a> · <a href="/developers.html">Data API</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:hello@fantasyfootballuniverse.com">hello@fantasyfootballuniverse.com</a></footer>
 </main>
 <script>
 const API = /^(localhost|127\.0\.0\.1|(www\.)?fantasyfootballuniverse\.com|.*\.vercel\.app)$/.test(location.hostname) ? "" : "https://fantasyfootballuniverse.com";

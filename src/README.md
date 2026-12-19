@@ -21,6 +21,7 @@
 - `scout.js` + `scout.css`: Leaguemate Report (scout any Sleeper manager: record, titles, trades, saturation, activity, shark-to-fish rating, data checks); server side `api/_lib/app/scout.js`; screen test `tools/scout.js`
 - `weather.js`: game weather (NWS forecast) and the projection multiplier it applies
 - `ddd.js` + `ddd.css`: FFU DDD deep dive at the top of the team page: the call, league map, the facts ranked against the league, jointly simulated trade paths easiest first, trade block, this week; screen test `tools/ddd.js`
+- `datacenter.js` + `datacenter.css`: Data Center (edges only): late-swap pivots (a Questionable/Doubtful starter whose inactive news lands after every eligible bench player locks → a free agent who plays later) and block-their-fix (take the free agent your opponent needs first), each valued in win chance and shown only at +0.5% or more; everything checked and cut is listed. Screen test `tools/datacenter.js`
 - `leagues.js`: Your leagues panel on Home (lanes, sorts, first move and trade capital for teams in the middle)
 - `nav.js` + `nav.css`: navigation rail V5 (wide / slim, Right now, the five week stages, leagues that need you); `nav.css` is added to the head's styles by `assemble.py`
 

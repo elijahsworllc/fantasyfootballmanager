@@ -1,0 +1,111 @@
+{
+  "_note": "The launch library: evergreen posts the agent renders and puts in the Studio for review. Each is posted once, in `order`, on the next free daily slot after you approve it. Add new items here (or ask Claude to draft a batch); the daily run picks them up. media: {card, scene, shot, headline ('|' starts the gradient line), sub} for a picture, or {video: <clip scene>, headline, sub} for a vertical video. Scenes are in captures.json.",
+  "items": [
+    {
+      "id": "launch-hello", "order": 1, "title": "Launch: every Sleeper league, one screen",
+      "platforms": ["x", "threads", "bluesky", "instagram", "facebook", "tiktok", "youtube", "discord"],
+      "youtube_title": "Every Sleeper league on one screen (free) #fantasyfootball",
+      "media": { "video": "clip-connect", "headline": "Every Sleeper league.|One screen.", "sub": "Type your Sleeper username. That's the setup." },
+      "captions": {
+        "default": "We built the fantasy football tool we wanted: every Sleeper league on one screen, trade values from real trades, and every matchup live on game day.\n\nFree. Just your Sleeper username. {link}",
+        "tiktok": "Every Sleeper league on one screen. Type your username, that's the whole setup. Free. #fantasyfootball #sleeperfantasy",
+        "youtube": "Every Sleeper league on one screen: lineups, playoff odds, live scores and trade values priced from real trades. Free with your Sleeper username. {link}"
+      },
+      "why": "Launch post: pin it on X, Threads and Bluesky."
+    },
+    {
+      "id": "playoffs-title-odds", "order": 2, "title": "Playoff Prep: title odds in every league",
+      "platforms": ["x", "threads", "bluesky", "instagram", "facebook", "discord"],
+      "media": { "card": "feature", "scene": "playoffs", "shot": "2", "headline": "Who wins your|league?", "sub": "Title odds for every league you're still alive in, played forward from your real bracket." },
+      "captions": {
+        "default": "Still alive in 3 leagues? FFU plays every bracket forward and shows your title odds in each one, plus what this week's game decides.\n\n{link}"
+      }
+    },
+    {
+      "id": "tradedb-clip", "order": 3, "title": "Trade database: what managers actually pay",
+      "platforms": ["x", "threads", "bluesky", "instagram", "facebook", "tiktok", "youtube"],
+      "youtube_title": "What dynasty managers ACTUALLY pay in trades #dynastyfootball",
+      "media": { "video": "clip-tradedb", "headline": "What managers|actually pay", "sub": "Hundreds of thousands of real dynasty trades. Free to search." },
+      "captions": {
+        "default": "Trade calculators guess. The FFU trade database shows what dynasty managers actually paid, in real leagues, refreshed every two hours. Free to search: {link}",
+        "tiktok": "Stop guessing trade value. Search what dynasty managers actually paid in real trades. Free. #dynastyfootball #fantasyfootball"
+      }
+    },
+    {
+      "id": "live-game-day", "order": 4, "title": "Live: every matchup on one screen",
+      "platforms": ["x", "threads", "bluesky", "instagram", "facebook"],
+      "media": { "card": "feature", "scene": "live", "shot": "1", "crop": 330, "headline": "Every matchup.|Live.", "sub": "Live scores, projected finals and win chance for all your leagues at once." },
+      "captions": {
+        "default": "Sunday with 6 leagues = 6 apps' worth of tabs. FFU puts every matchup on one screen: live scores, projected finals and your win chance, updated every minute.\n\n{link}"
+      }
+    },
+    {
+      "id": "startsit", "order": 5, "title": "Start/sit across every league",
+      "platforms": ["x", "threads", "bluesky", "instagram", "facebook"],
+      "media": { "card": "feature", "scene": "startsit", "shot": "2", "headline": "Start/sit,|every league.", "sub": "One list of the calls that matter, before the first lock." },
+      "captions": {
+        "default": "Every start/sit call in every league, in one list, before the first game locks. Then Finish in Sleeper and you're done.\n\n{link}"
+      }
+    },
+    {
+      "id": "values-explained", "order": 6, "title": "How FFU values are built",
+      "platforms": ["x", "threads", "bluesky", "instagram", "facebook", "discord"],
+      "media": { "card": "text", "headline": "Values from|real trades", "points": ["Completed trades in real Sleeper leagues are prices someone actually paid.", "We fit one value per player and pick so those trades come out even.", "Superflex, TE premium and league size each get their own adjustment.", "Checked every week on trades the model never saw."] },
+      "captions": {
+        "default": "Most trade values are someone's rankings. FFU values come from real trades: a model fit so the trades managers actually made come out even, and checked every week on trades it never saw.\n\nSee them: {link}"
+      }
+    },
+    {
+      "id": "leaguemate-report", "order": 7, "title": "Leaguemate Report",
+      "platforms": ["x", "threads", "bluesky", "instagram", "facebook"],
+      "media": { "card": "feature", "scene": "scout", "shot": "1", "headline": "Know who|you're trading with", "sub": "Every leaguemate's trade history and habits, before you send the offer." },
+      "captions": {
+        "default": "Before you send that offer: who does your leaguemate trade with, what do they pay for, and do they ever accept? The FFU Leaguemate Report shows it.\n\n{link}"
+      }
+    },
+    {
+      "id": "weather", "order": 8, "title": "Game-day weather in your projections",
+      "platforms": ["x", "threads", "bluesky", "instagram", "facebook"],
+      "media": { "card": "feature", "scene": "weather", "shot": "1", "crop": 330, "headline": "Wind, rain,|snow.", "sub": "Kickoff forecasts for every outdoor game, already in your projections." },
+      "captions": {
+        "default": "December football means weather. FFU pulls the kickoff forecast for every outdoor game and adjusts your projections before you set the lineup.\n\n{link}"
+      }
+    },
+    {
+      "id": "playoffs-clip", "order": 9, "title": "Playoff Prep walkthrough (video)",
+      "platforms": ["x", "threads", "bluesky", "instagram", "facebook", "tiktok", "youtube"],
+      "youtube_title": "Your fantasy title odds in every league #fantasyfootball #shorts",
+      "media": { "video": "clip-playoffs", "headline": "Who's still alive|for the title?", "sub": "Title odds for every league, one screen." },
+      "captions": {
+        "default": "Every league you're still alive in, your title odds in each, and what this week's game decides. Free with your Sleeper username. {link}",
+        "tiktok": "Your title odds in every league, played forward from your real bracket. #fantasyfootball #fantasyplayoffs"
+      }
+    },
+    {
+      "id": "discord-invite", "order": 10, "title": "Join the FFU Discord",
+      "platforms": ["x", "threads", "bluesky", "instagram", "facebook"],
+      "media": { "card": "text", "headline": "Join the|FFU Discord", "points": ["Tuesday Trade Clinic: post a trade, get real comps.", "Start/sit help before every lock.", "Live game-day threads.", "Tell us what to build next. We ship it."] },
+      "captions": {
+        "default": "The FFU Discord is open: Tuesday Trade Clinic with real trade comps, start/sit help before every lock, and live game-day threads. Join: https://fantasyfootballuniverse.com/discord"
+      },
+      "why": "Save your Discord invite in Settings first, so the link works."
+    },
+    {
+      "id": "data-api", "order": 11, "title": "For builders: the FFU data API",
+      "platforms": ["x", "threads", "bluesky"],
+      "media": { "card": "text", "headline": "Build on|FFU data", "points": ["Player and pick values from real trades.", "Recent trades and manager trade profiles.", "Free key for non-commercial projects."] },
+      "captions": {
+        "default": "Building a fantasy football bot, sheet or app? The FFU data API serves values priced from real trades, plus recent trades. Free key for non-commercial projects: https://fantasyfootballuniverse.com/developers.html"
+      }
+    },
+    {
+      "id": "reddit-ffcommish", "order": 12, "title": "Reddit draft: r/FFCommish (post by hand)",
+      "platforms": ["reddit"],
+      "media": { "card": "feature", "scene": "home", "shot": "1", "headline": "Every Sleeper league.|One screen.", "sub": "Free tool for managers in a lot of leagues." },
+      "captions": {
+        "reddit": "Title: I built a free command center for people in a lot of Sleeper leagues (feedback welcome)\n\nI'm in too many leagues, so I built FFU: enter a Sleeper username and every league shows up on one screen. Lineup problems first, playoff and title odds per league, live scores on game day, and trade values priced from real Sleeper trades instead of rankings.\n\nNo login, no payment, nothing to install. I'd love feedback from commissioners on what's missing: {link}"
+      },
+      "why": "Reddit is never posted automatically. Check r/FFCommish's rules and use the Tools and Resources flair."
+    }
+  ]
+}

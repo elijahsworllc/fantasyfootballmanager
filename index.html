@@ -1316,7 +1316,9 @@ b.nmrow .tag{flex:none}
 .gorow button[aria-current]{background:color-mix(in srgb,var(--c) 30%,rgba(14,16,34,.78));border-color:var(--c)}
 .gorow .gl{font:600 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);align-self:center;white-space:nowrap;margin-right:2px}
 .top.tuck .gorow{opacity:0;pointer-events:none;height:0;margin-top:-8px}
-.gotools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:2px 0 4px}
+.dblink{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-size:13px;font-weight:600;color:#C9B8FF;text-decoration:none;padding:6px 0}.dblink:hover{text-decoration:underline}.dblinks{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px}
+.dbcta{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:14px;border:1px solid rgba(155,123,255,.35);background:rgba(155,123,255,.1);color:var(--ink);text-decoration:none}.dbcta span{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.dbcta small{color:var(--ink-3);font-size:12.5px}.dbcta i{font-style:normal;color:#C9B8FF}.dbcta:hover{border-color:#9B7BFF}
+.gotools{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:2px 0 4px}
 .gotools .lab{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
 .gotools .lab small{letter-spacing:0;text-transform:none;font-family:inherit;font-size:11px}
 .gt{position:relative;display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;padding:14px 13px 13px;border-radius:18px;border:1px solid rgba(255,255,255,.10);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),rgba(18,20,40,.72) 60%);color:var(--ink);min-height:118px;box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 18%,transparent) inset;cursor:pointer}
@@ -1325,7 +1327,7 @@ b.nmrow .tag{flex:none}
 .gt small{font-size:12px;line-height:1.3;color:var(--ink-2)}
 .gt em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--c);margin-top:auto}
 .gt .ffu{position:absolute;top:11px;right:11px;font:700 9.5px/1 var(--mono);letter-spacing:.08em;padding:4px 6px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--ink-2)}
-@media (max-width:600px){.gotools{gap:8px}.gt{min-height:132px;padding:12px 10px}.gt b{font-size:14px}.gt small{font-size:11.5px}.gt .ffu{display:none}.gorow .gl{display:none}.gorow button{padding:7px 11px 7px 9px;font-size:12.5px}}
+@media (max-width:600px){.gotools{gap:8px;grid-template-columns:repeat(2,1fr)}.gt{min-height:132px;padding:12px 10px}.gt b{font-size:14px}.gt small{font-size:11.5px}.gt .ffu{display:none}.gorow .gl{display:none}.gorow button{padding:7px 11px 7px 9px;font-size:12.5px}}
 @media (min-width:1100px){body.cc.cc-ready .top .gorow{order:7;flex:1 0 100%}}
 @media (min-width:1100px){
   body.cc.cc-ready .top{flex-wrap:wrap;row-gap:10px}
@@ -2631,6 +2633,56 @@ body.cc .ddd .dddword{font-style:normal;font-weight:700;text-transform:none;font
   .ddd .dddimp{min-width:52px}.ddd .dddimp i{width:52px}
 }
 @media (prefers-reduced-motion:reduce){.ddd.rise{animation:none}}
+/* ---------- Data Center (src/datacenter.js) ---------- */
+.dchero{padding:18px 20px;border-radius:20px;display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:center}
+.dcbig{display:flex;flex-direction:column;line-height:1}
+.dcbig b{font:800 italic 64px/0.9 var(--display);color:var(--cyan);font-variant-numeric:tabular-nums}
+.dcbig span{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2);margin-top:4px}
+.dcsum{font-size:14.5px;color:var(--ink-2);line-height:1.5}.dcsum b{color:var(--ink)}
+.dcgates{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.dcgates span{font-size:11.5px;font-weight:600;color:var(--ink-2);padding:5px 10px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--hair-2)}
+.dcgates span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--cyan);margin-right:6px;vertical-align:1px}
+.dcledger{list-style:none;margin:0;padding:6px;border-radius:18px;display:flex;flex-direction:column;gap:2px}
+.dcledger a{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 10px;border-radius:12px;color:var(--ink);text-decoration:none;min-height:44px}
+.dcledger a:hover{background:rgba(160,175,255,.06)}
+.dcledger .n{font:700 16px var(--display);color:var(--ink-3)}
+.dcledger .t{min-width:0;display:flex;flex-direction:column}.dcledger .t b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dcledger .t small{font-size:12px;color:var(--ink-2)}
+.dcledger .v,.dceye{font-variant-numeric:tabular-nums}
+.dcledger .v{font-size:12.5px;font-weight:700;color:var(--cyan-2);background:var(--up-bg);padding:5px 10px;border-radius:999px}
+.dccard{padding:18px 20px;border-radius:20px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:90px}
+.dceye{font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--cyan)}
+.dctitle{color:var(--gold)}
+.dccard h3{margin:0;font:800 italic 26px/1.05 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.dcp{margin:0;font-size:14px;line-height:1.55;color:var(--ink-2);max-width:760px}
+.dctl{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;padding:12px;border-radius:14px;background:var(--sunk)}
+.dctl>span{display:flex}
+.dct{display:flex;flex-direction:column;gap:1px;padding:8px 11px;border-radius:11px;min-width:118px;box-shadow:inset 0 0 0 1px var(--hair-2)}
+.dct small{font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}.dct b{font-size:13.5px}.dct i{font-style:normal;font-size:11.5px;color:var(--ink-2)}
+.dct.gone b{text-decoration:line-through;text-decoration-color:var(--violet);color:var(--violet-2)}
+.dct.news{box-shadow:inset 0 0 0 1px rgba(233,169,58,.55);background:var(--warn-bg)}.dct.news b,.dct.news small{color:#F4C46A}
+.dct.me{box-shadow:inset 0 0 0 1px rgba(233,169,58,.35)}
+.dct.ok{box-shadow:inset 0 0 0 1px rgba(95,214,230,.35)}
+.dct.go{background:var(--cyan);box-shadow:none}.dct.go b,.dct.go small,.dct.go i{color:#06122A}
+.dcbars{display:flex;flex-direction:column;gap:8px}
+.dcbars div{display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr) 44px;gap:12px;align-items:center;font-size:13px;color:var(--ink-2)}
+.dcbars i{height:10px;border-radius:5px;background:linear-gradient(var(--violet),var(--violet)) 0 0/var(--w) 100% no-repeat,var(--hair)}
+.dcbars i.lo{background:linear-gradient(var(--cyan),var(--cyan)) 0 0/var(--w) 100% no-repeat,var(--hair)}
+.dcbars b{color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.dcmove{font-size:14px;line-height:1.5;padding:12px 14px;border-radius:14px;background:var(--up-bg);box-shadow:inset 0 0 0 1px rgba(95,214,230,.35)}
+.dcmove b{color:var(--cyan-2)}
+.dcfoot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--ink-3);border-top:1px solid var(--hair);padding-top:10px}
+.dcbtns{display:flex;gap:8px;align-items:center}
+.dcchk{padding:4px 16px;border-radius:18px}
+.dcchk summary{cursor:pointer;padding:12px 0;font-weight:600;font-size:14px;color:var(--ink-2);min-height:44px;display:flex;align-items:center}
+.dcchk ul{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column}
+.dcchk li{display:flex;flex-direction:column;gap:1px;padding:8px 0;border-top:1px solid var(--hair);font-size:13px}
+.dcchk li b{font-size:12px;color:var(--ink-3);font-weight:600}.dcchk li span{color:var(--ink-2)}
+@media (max-width:640px){
+  .dchero{grid-template-columns:1fr}.dcbig{flex-direction:row;align-items:baseline;gap:10px}.dcbig b{font-size:52px}
+  .dccard{padding:16px}.dccard h3{font-size:23px}
+  .dct{min-width:0;flex:1 1 40%}
+  .dcbars div{grid-template-columns:1fr 44px}.dcbars div span{grid-column:1/-1}
+}
 
 /* ===== Home polish (Dec 8): leagues first, one logo, depth, press feel ===== */
 /* one logo in the header: the ask bar's crystal ball carries the mark */
@@ -5433,7 +5485,7 @@ function viewConnect(){
       <div class="unamebox"><span class="at" aria-hidden="true">@</span><input id="uname" value="${esc(S.username)}" placeholder="your username" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" required><button class="cbtn" id="connectBtn" type="submit"${S.username ? "" : " disabled"}>Connect<span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg></span></button></div>
       <div class="trust"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>No password. Read-only. Your data stays private.</div>
       ${S.error ? `<div class="err">${esc(S.error)}</div>` : ""}
-    </form>${accountsOn() && !ACC.session ? `<button class="acsign" data-acopen="signin">Have an account? <b>Sign in</b></button>` : ""}</section>`;
+    </form><a class="dbcta" href="/database">${svgI("market",18)}<span><b>Trade database</b><small>Search real trades and market values, no sign-in</small></span><i aria-hidden="true">→</i></a>${accountsOn() && !ACC.session ? `<button class="acsign" data-acopen="signin">Have an account? <b>Sign in</b></button>` : ""}</section>`;
 }
 function viewLoading(){
   return `<section class="connect scan">${brandRow(true)}
@@ -5686,7 +5738,7 @@ function render(){
   else if(v === "loading") body = viewLoading();
   else {
     if(S.error) body += `<div class="err">${esc(S.error)}</div>`;
-    body += {home:viewHome, playoffs:(typeof viewPlayoffs === "function" ? viewPlayoffs : viewHome), rebuild:(typeof viewRebuild === "function" ? viewRebuild : viewHome), injuries:(typeof viewInjuries === "function" ? viewInjuries : viewHome), fix:viewFix, team:viewTeam, ask:viewAsk, brief:viewBrief, waivers:viewWaivers, players:viewPlayers, rankings:viewRankings, direction:viewDirection, trades:viewTrades, offers:viewOffers, edges:viewEdges, managers:viewManagers, scout:(typeof viewScout === "function" ? viewScout : viewHome), live:viewLive, optimizer:viewOptimizer, weather:viewWeather, matchups:viewMatchups, odds:viewMarket}[v]();
+    body += {home:viewHome, playoffs:(typeof viewPlayoffs === "function" ? viewPlayoffs : viewHome), rebuild:(typeof viewRebuild === "function" ? viewRebuild : viewHome), injuries:(typeof viewInjuries === "function" ? viewInjuries : viewHome), fix:viewFix, team:viewTeam, ask:viewAsk, brief:viewBrief, waivers:viewWaivers, players:viewPlayers, rankings:viewRankings, direction:viewDirection, trades:viewTrades, offers:viewOffers, edges:viewEdges, managers:viewManagers, scout:(typeof viewScout === "function" ? viewScout : viewHome), datacenter:(typeof viewDataCenter === "function" ? viewDataCenter : viewHome), live:viewLive, optimizer:viewOptimizer, weather:viewWeather, matchups:viewMatchups, odds:viewMarket}[v]();
   }
   if(changed) S.flowUntil = performance.now() + 1100;
   main.className = (performance.now() < (S.flowUntil || 0) ? "flow " : "") + (ready ? "" : "bare");
@@ -6176,6 +6228,8 @@ function tradeHTML(){
     <div class="cselrow">${chipSelect("Show", "trpos", ["ALL","QB","RB","WR","TE","PICK","STASH"].map(p=>[p, p === "PICK" ? "Picks" : p === "ALL" ? "All positions" : p === "STASH" ? "IR / Taxi" : p]), TR.pos)}</div>
     ${playerSearch("trq", TR.q, "Search this roster")}
     <div class="plist2">${assets.map(a=>`<button class="prow-btn" data-tradd="${esc(a.uid)}">${a.pk ? `<span class="mini pk">PK</span>` : headshot(a.id,"mini")}<span class="t"><b>${esc(a.name)}${trTag(a)}</b><small>${a.pk ? "Draft pick" : `${a.pos}${a.age ? " · " + Math.floor(a.age) : ""}${a.v ? "" : " · no market value"}`}</small></span><span class="v">${Math.round(a.v).toLocaleString()}</span><b class="why" data-trwhy="pool|${esc(a.uid)}" role="button" aria-label="How ${esc(a.name)}'s value is built">i</b></button>`).join("") || `<p class="note">Nothing left to add here.</p>`}</div></section>
+    ${(() => { const ids = k => TR[k].filter(x => !x.pk && /^\d+$/.test(String(x.id))).map(x => x.id).slice(0, 8); const g = ids("give"), t = ids("get");
+      return g.length && t.length ? `<a class="dblink" href="/database?tab=check&give=${g.join(",")}&get=${t.join(",")}" target="_blank" rel="noopener">${svgI("market",15)}Real trades like this, at market value ↗</a>` : ""; })()}
     <button class="askbtn" id="trCheck" ${TR.give.length && TR.get.length && !TR.busy ? "" : "disabled"}>${TR.busy ? "Reading the league…" : "Run the full trade check"}</button>
     ${TR.answer ? answerHTML(TR.answer) : ""}
     ${TR.give.length && TR.get.length && TR.partner != null ? `<button class="primary slpsend" data-slptrade="1">Send in Sleeper</button>` : ""}
@@ -6236,6 +6290,7 @@ function compareHTML(){
   h += `<section class="h2h glass rise"><div class="h2hhead">${P.map((z,i)=>`<div class="pc${vw===i?" win":""}">${headshot(z.o.id,"big")}<b>${esc(z.o.name)}</b><small>${esc(pmeta(z.o.id))}</small></div>`).join(`<span class="vsb">VS</span>`)}</div>
     <div class="verdict"><span class="lab">Long term</span><b>${gap < .05 ? "Dead even" : esc(N[vw])}</b><span class="sub">${gap < .05 ? "Within 5% in dynasty value. Fit and age should decide." : `${Math.round(gap*100)}% more dynasty value.`} This week: ${esc(N[ww])} by ${fmt(Math.abs(a.f.eff - b.f.eff))} projected PPR.</span></div>
     ${chart}<div class="crows">${rows}</div>
+    <div class="dblinks">${[A, B].map(o => /^\d+$/.test(String(o.id)) ? `<a class="dblink" href="/database?p=${o.id}" target="_blank" rel="noopener">${svgI("market",15)}Real trades: ${esc(o.name)} ↗</a>` : "").join("")}</div>
     <p class="src">Dynasty values and 30-day trends: FantasyCalc (Superflex, 12 teams, PPR), built from real trades. Season stats: Sleeper. This week: Sleeper (Rotowire) PPR projection.</p></section>`;
   return h;
 }
@@ -6248,7 +6303,7 @@ function renderCB(){
   const mode = TOOL.mode;
   let h = `<div class="tools" role="tablist">${TOOLS.map(([k,l,s])=>`<button role="tab" class="tool${mode===k?" on":""}" data-tool="${k}" aria-selected="${mode===k}"><b>${l}</b><small>${s}</small></button>`).join("")}</div>`;
   // the other trade tools, one tap from Trade check
-  if(mode === "trade") h += `<nav class="trmore" aria-label="More trade tools"><button class="ghost sm" data-go="optimizer">${svgI("trades",15)}Optimizer</button><button class="ghost sm" data-go="trades">${svgI("trades",15)}Trade finder</button><button class="ghost sm" data-go="offers">${svgI("offers",15)}Offers</button><button class="ghost sm" data-go="managers">${svgI("managers",15)}Managers</button><a class="ghost sm" href="/trade-database" target="_blank" rel="noopener">${svgI("trades",15)}Trade database</a></nav>`;
+  if(mode === "trade") h += `<nav class="trmore" aria-label="More trade tools"><button class="ghost sm" data-go="optimizer">${svgI("trades",15)}Optimizer</button><button class="ghost sm" data-go="trades">${svgI("trades",15)}Trade finder</button><button class="ghost sm" data-go="offers">${svgI("offers",15)}Offers</button><button class="ghost sm" data-go="managers">${svgI("managers",15)}Managers</button><a class="ghost sm" href="/database" target="_blank" rel="noopener">${svgI("trades",15)}Trade database</a></nav>`;
   h += mode === "start" ? startSitHTML() : mode === "trade" ? tradeHTML() : compareHTML();
   body.innerHTML = h;
   const mn = document.querySelector("main"); if(mn) mn.classList.toggle("tradeask", mode === "trade");
@@ -7052,6 +7107,7 @@ function renderMenu(){
       <button class="mtile" data-go="trades">${svgI("trades",18)}Trade finder</button>
       <button class="mtile" data-opentool="compare">${svgI("compare",18)}Compare players</button>
       <button class="mtile" data-go="offers">${svgI("offers",18)}Offer tracker${INBOX.all().filter(x=>x.status === "open").length ? ` <span class="ct warn">${INBOX.all().filter(x=>x.status === "open").length}</span>` : ""}</button>
+      <button class="mtile" data-href="/database">${svgI("market",18)}Trade database</button>
       <button class="mtile" data-nav="trades:market">${svgI("market",18)}Trade market</button>
       <button class="mtile" data-opentool="start">${svgI("start",18)}Start / Sit</button>
       <button class="mtile" data-go="matchups">${svgI("matchup",18)}Matchup preview</button>
@@ -7122,7 +7178,7 @@ function viewTrades(){
   const list = all.filter(x=>tw[x.id].open).sort((a,b)=>slpCmp(a.id, b.id));
   let h = `<section class="pagehead"><h1 class="h1">Trades</h1><div class="sub">Pick a team for recs built around its direction, check any offer, or see what a player actually cost.</div></section>
     <button class="optcta glass" data-go="optimizer">${svgI("trades",24)}<span class="t"><b>Trade optimizer</b><small>The best value-backed offers in every league, matched to each league-mate's direction</small></span><span class="chev" aria-hidden="true">›</span></button>
-    <a class="optcta glass" href="/trade-database" target="_blank" rel="noopener" style="text-decoration:none">${svgI("market",24)}<span class="t"><b>Trade database</b><small>Every real trade for any player or pick, filtered to leagues like yours</small></span><span class="chev" aria-hidden="true">›</span></a>
+    <a class="optcta glass" href="/database" target="_blank" rel="noopener" style="text-decoration:none">${svgI("market",24)}<span class="t"><b>Trade database</b><small>Every real trade for any player or pick, filtered to leagues like yours</small></span><span class="chev" aria-hidden="true">›</span></a>
     ${twBanner()}
     <section class="hub3">
       <button class="ttile glass" data-opentool="trade">${svgI("trades",24)}<b>Trade check</b><small>Build any offer and grade it</small></button>
@@ -8093,7 +8149,7 @@ function skyInit(){
 const CC_TOOLS = [
   ["Overview", [["home","Home","home","#46E6F5",{go:"home"}], ["ask","Crystal Ball","orb","#B9A6FF",{go:"ask"}]]],
   ["Game day", [["live","Live","live","#FF4D6D",{go:"live"}, 1], ["fix","Lineups","lineups","#FF5C7A",{go:"fix"}], ["start","Start / Sit","start","#5CB8FF",{tool:"start"}], ["waivers","Waivers","waivers","#4BE3A0",{go:"waivers"}], ["run","Game-day Run","run","#FFC15C",{run:1}], ["weather","Weather Watch","weather","#FF7A9C",{go:"weather"}], ["brief","Weekly Brief","brief","#7BE38F",{go:"brief"}]]],
-  ["Trades", [["trade","Trade Check","swaps","#5CE1E6",{tool:"trade"}], ["trades","Trade Finder","trades","#46E6F5",{go:"trades"}], ["offers","Offers","offers","#9B7BFF",{go:"offers"}], ["managers","Managers","managers","#FF9A5C",{go:"managers"}, 1], ["compare","Compare","compare","#F25CD4",{tool:"compare"}]]],
+  ["Trades", [["trade","Trade Check","swaps","#5CE1E6",{tool:"trade"}], ["trades","Trade Finder","trades","#46E6F5",{go:"trades"}], ["offers","Offers","offers","#9B7BFF",{go:"offers"}], ["database","Trade Database","market","#9B7BFF",{href:"/database"}], ["managers","Managers","managers","#FF9A5C",{go:"managers"}, 1], ["compare","Compare","compare","#F25CD4",{tool:"compare"}]]],
   ["Teams", [["teams","Team Outlook","diagnose","#8B7BFF",{nav:"teams:value"}], ["edges","Scoring Edges","edges","#FFE066",{go:"edges"}, 1], ["exposure","Exposure","exposure","#FFB25C",{nav:"players:exposure"}], ["rankings","Rankings","rankings","#5CE1E6",{go:"rankings"}]]]
 ];
 function ccActive(){
@@ -8450,6 +8506,7 @@ function toolStatus(id){
     case "waivers": return {t:"Holes to fill, bids that win"};
     case "trades": { const tws = typeof twSoon === "function" ? twSoon() : []; return tws.length ? {t:`${tws.length} league${tws.length > 1 ? "s close" : " closes"} to trades soon`, hot:"warn"} : {t:"Trades built for each team"}; }
     case "trade": return {t:"Grade any offer"};
+    case "database": return {t:"Every real trade, searchable"};
     case "ask": return {t:"Ask anything about your teams"};
     case "start": return {t:"Who to start, side by side"};
     case "teams": return {t:"Contend or rebuild, per team"};
@@ -8469,7 +8526,7 @@ function topTools(n){
     .map((id, i) => ({id, i, u: use[id] || 0, pin: id === "fix" && fixCounts().fix ? 1 : 0}))
     .sort((a, b) => b.pin - a.pin || b.u - a.u || a.i - b.i).slice(0, n).map(x => defs[x.id]);
 }
-function toolAttr(how){ return how.go ? `data-go="${how.go}"` : how.tool ? `data-opentool="${how.tool}"` : how.nav ? `data-nav="${how.nav}"` : `data-ccrun="1"`; }
+function toolAttr(how){ return how.href ? `data-href="${how.href}"` : how.go ? `data-go="${how.go}"` : how.tool ? `data-opentool="${how.tool}"` : how.nav ? `data-nav="${how.nav}"` : `data-ccrun="1"`; }
 function toolTiles(n, big){
   return `<div class="tgrid${big ? " big" : ""}">${topTools(n).map(t => { const st = toolStatus(t.id);
     return `<button class="ttile glass${st.hot ? " " + st.hot : ""}" style="--tc:${t.col}" ${toolAttr(t.how)}><span class="tic">${svgI(t.ic, big ? 22 : 20)}</span><span class="tt"><b>${esc(t.label)}</b><small>${esc(st.t)}</small></span>${ccBadge(t.id)}</button>`; }).join("")}</div>`;
@@ -9793,7 +9850,7 @@ function viewWeather(){
 const WSTAGES = [
   {id:"in",    name:"Check in",    when:"Mon–Tue", hue:"#A08CFF", blurb:"See where every team stands",   tools:["brief","teams","edges"]},
   {id:"add",   name:"Pick up",     when:"Tue–Wed", hue:"#5FD6E6", blurb:"Fill holes before waivers run", tools:["waivers","rankings","exposure"]},
-  {id:"trade", name:"Trade",       when:"Wed–Fri", hue:"#4BE3A0", blurb:"Find and send fair offers",     tools:["trade","optimizer","trades","compare","managers","offers"]},
+  {id:"trade", name:"Trade",       when:"Wed–Fri", hue:"#4BE3A0", blurb:"Find and send fair offers",     tools:["trade","optimizer","database","trades","compare","managers","offers"]},
   {id:"set",   name:"Set lineups", when:"Thu–Sun", hue:"#FFC15C", blurb:"Start the right players",       tools:["fix","start","matchups"]},
   {id:"game",  name:"Game day",    when:"Sun–Mon", hue:"#FF7A9C", blurb:"Lock in and watch it play out", tools:["run","live","weather"]}
 ];
@@ -9806,6 +9863,7 @@ const WTOOL = {
   rankings: {d:"Tiers you can reorder",       what:"Every player in tiers, using FFU values from real trades. Move players to make the list your own.", when:"When you want one list to guide pickups and starts.", steps:["Pick a position","Move a player up or down a tier","Your order is used across the site"], min:1},
   exposure: {d:"Shares across leagues",       what:"Lists every player you roster across all your leagues, so you can spot the risk if one of them gets hurt.", when:"When you play many leagues and want to spread your risk.", steps:["Sort by most shares","Tap a player to see which teams roster them","Trade away shares you have too many of"], min:1},
   optimizer:{d:"Top offers to send now",      what:"Searches every league-mate's roster for trades where you both win, matched to each team's direction.", when:"Any time you want trades that are likely to be accepted.", steps:["Pick your goal: win now or build","Review the offers it found","Open one in the trade builder and send it"], min:2},
+  database: {d:"Every real trade, searchable", what:"Search real trades from Sleeper leagues by player or pick, see market values built from those trades, and check any offer against them.", when:"Before you send or answer an offer, to see what a player really costs.", steps:["Search a player or pick","Filter to your league's settings","Open Values or Trade check"], min:2},
   trades:   {d:"Ideas for one team",          what:"Builds trade ideas for one of your teams, based on what it needs and who has it.", when:"When one team has a clear need, like a starting WR.", steps:["Pick a team","See the partners who fit","Open an idea to tweak it"], min:1},
   trade:    {d:"Grade any offer",             what:"Build any trade and see who wins it now and long term, with a fair-or-not verdict.", when:"When you get an offer, or before you send one.", steps:["Add the players on each side","Read the grade and the verdict","Adjust until it's fair, then send"], min:1},
   compare:  {d:"Two players head to head",    what:"Puts two players side by side: value, age, schedule and outlook.", when:"When a trade or pickup comes down to two names.", steps:["Pick two players","See who wins each row","Use the verdict in your trade"], min:1},
@@ -9850,6 +9908,7 @@ function matchupStats(){
 function wStatus(id){
   const c = fixCounts(), n = (S.results || []).filter(r => r.sev !== "off").length;
   switch(id){
+    case "database": return {t: "Real trades, values, trade check"};
     case "brief": return {t: `Week ${S.week} is ready`};
     case "teams": return {t: `${n} team${n === 1 ? "" : "s"} to plan`};
     case "edges": return {t: "Rescored for each league"};
@@ -12451,7 +12510,7 @@ document.addEventListener("click", e => { const m = e.target.closest("[data-plpc
 /* ---------- launch basics (Dec 2026): legal footer, Report a problem, Privacy and terms in Settings ---------- */
 const FFU_MAIL = "hello@fantasyfootballuniverse.com";
 function legalFootHTML(){
-  return `<footer class="ffoot"><nav><a href="/waitlist">Waitlist</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><button type="button" data-ffreport="1">Report a problem</button><a href="/developers.html">Data API</a></nav>
+  return `<footer class="ffoot"><nav><a href="/database">Trade database</a><a href="/waitlist">Waitlist</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><button type="button" data-ffreport="1">Report a problem</button><a href="/developers.html">Data API</a></nav>
     <p>Fantasy Football Universe is independent and not affiliated with or endorsed by the NFL, NFLPA, Sleeper, ESPN or FantasyCalc.</p>
     <p class="c">© ${new Date().getFullYear()} Fantasy Football Universe</p></footer>`;
 }
@@ -12501,6 +12560,7 @@ document.addEventListener("click", e=>{ const el = e.target.closest("[data-ffrep
 const GOTOOLS = [
   {id:"trade", label:"Trade check", short:"Trade check", ic:"swaps", col:"#5CE1E6", sub:"Grade any offer with FFU values", attr:'data-opentool="trade"'},
   {id:"optimizer", label:"Trade optimizer", short:"Optimizer", ic:"trades", col:"#4BE3A0", sub:"Offers that lean your way", attr:'data-go="optimizer"'},
+  {id:"database", label:"Trade Database", short:"Database", ic:"market", col:"#9B7BFF", sub:"Every real trade, searchable", attr:'data-href="/database"'},
   {id:"start", label:"Start / Sit", short:"Start/Sit", ic:"start", col:"#FFC15C", sub:"The call, scored for each league", attr:'data-opentool="start"'}
 ];
 function goLive(id){
@@ -12528,6 +12588,11 @@ function goRowSync(){
 { const _vh = viewHome; viewHome = function(){ const h = _vh.apply(this, arguments), at = h.indexOf("</h1></section>");
     return at < 0 ? goTilesHTML() + h : h.slice(0, at + 15) + goTilesHTML() + h.slice(at + 15); }; }
 { const _rc = renderChrome; renderChrome = function(){ const r = _rc.apply(this, arguments); try{ goRowSync(); }catch(_){ } return r; }; }
+
+// Dec 19: links to the public pages (the trade database) open in a new tab, so the app keeps its place
+document.addEventListener("click", e => { const el = e.target.closest("[data-href]"); if(!el) return;
+  e.preventDefault(); try{ USE.hit("database"); }catch(_){ }
+  const w = window.open(el.dataset.href, "_blank", "noopener"); if(!w) location.href = el.dataset.href; });
 
 /* =====================================================================
    Long lists on phones (Dec 5, 2026): the busiest pages ran 15 to 40 screens tall.
@@ -14759,6 +14824,238 @@ function dddHTML(x){
 }
 
 /* =====================================================================
+   Data Center (Dec 18, 2026): edges only.
+   A finding shows here only if it passes the quality bar (claude/data-center-spec.md in the project):
+     1. it changes a move you can still make before it locks,
+     2. it isn't on another app's default screen (an inactive starter is "Lineups", not an edge),
+     3. it's worth at least +0.5% win chance this week,
+     4. it's backed by data the app already trusts (projections rescored per league, exact ESPN kickoffs,
+        the app's own injury factors and win-chance curve, league transactions).
+   v1 edges, both built from data the app already loads:
+   - Late-swap pivot: a Questionable or Doubtful starter whose inactive news (90 minutes before his kickoff)
+     lands after every eligible bench player has locked. The move is a free agent who still plays after the news.
+     Value = P(he sits) × (win chance with the free agent − win chance with your best later option).
+   - Block their fix: your opponent starts someone who can't play and their bench can't cover it. Adding the
+     best free agent at that slot first leaves them the next best. Value = P(they'd act) × the win-chance swing.
+   Win chance uses the same curve as analyze() (margin / 24 through a logistic, slope 1.7), so numbers agree
+   with Matchup Preview and Lineups. Everything checked and cut is listed, so the page shows its work.
+   ===================================================================== */
+VIEWS.add("datacenter");
+NI.dc = `<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.6" opacity=".6"/><path d="M12 12l5.2-5.2"/><circle cx="12" cy="12" r="1.3"/>`;
+const DC = {rs: null, txAsk: false, poQ: false, cands: null, candsAt: null};
+const DC_MIN = 0.005;                    // gate 3: +0.5% win chance
+const DC_NEWS = 90 * 60e3;               // NFL inactives are posted 90 minutes before kickoff
+const DC_ACT = 15 * 60e3;                // a pivot must still be open at least 15 minutes after the news
+const dcWin = m => 1/(1 + Math.exp(-1.7*m/24));
+const dcPct = g => `+${(g*100).toFixed(1)}%`;
+const dcHealthy = f => !!f && !f.reason && !f.status;
+function dcSoon(){ if(DC.rs) return; DC.rs = setTimeout(() => { DC.rs = null; if(S.view === "datacenter") render(); }, 600); }
+
+// players worth considering as adds: on an NFL team with a real projection (or a defense)
+function dcCands(){
+  if(DC.cands && DC.candsAt === S.loadedAt) return DC.cands;
+  DC.candsAt = S.loadedAt;
+  return DC.cands = Object.values(S.proj || {}).filter(e => e.player && e.player.team && ((e.stats && e.stats.pts_ppr > 0.5) || e.player.position === "DEF")).map(e => e.player_id);
+}
+// how likely a manager is to make a move this week: adds in the last three weeks of league transactions
+function dcActive(lid, rid){
+  const T = S.tx && S.tx.byLeague && S.tx.byLeague[lid];
+  if(!T) return {p: .6, n: null};
+  const from = Math.max(1, (S.week || 1) - 3);
+  const n = T.filter(t => (t.type === "waiver" || t.type === "free_agent") && t.status === "complete" && (t.leg || 0) >= from && Object.values(t.adds || {}).includes(rid)).length;
+  return {p: n >= 3 ? .85 : n >= 1 ? .6 : .25, n};
+}
+// who goes if you need a roster spot: an unlocked bench player, lowest dynasty value first (dynasty and keeper), else lowest projection
+function dcDrop(x, r, info, keep){
+  const lg = x.lg, res = new Set(x.mine.reserve || []), taxi = new Set(x.mine.taxi || []);
+  const active = (x.mine.players || []).filter(p => !res.has(p) && !taxi.has(p));
+  if(lg.roster_positions.length - active.length > 0) return {open: true};
+  const starters = new Set(r.current || []), dyn = ((lg.settings || {}).type || 0) > 0;
+  const fc = typeof fcKey === "function" && S.fc && S.fc[fcKey(lg)] && S.fc[fcKey(lg)].done;
+  const val = id => fc && fc.players && fc.players[id] ? fc.players[id].v || 0 : null;
+  const pool = active.filter(p => !starters.has(p) && !keep.has(p)).map(p => ({id: p, f: info(p), v: val(p)})).filter(z => z.f && !z.f.locked);
+  if(!pool.length) return null;
+  pool.sort((a, b) => dyn && a.v != null && b.v != null ? a.v - b.v || a.f.raw - b.f.raw : a.f.raw - b.f.raw);
+  return {id: pool[0].id, f: pool[0].f, v: pool[0].v, dyn};
+}
+
+/* ---------- the edges in one league ---------- */
+function dcLeague(r, x){
+  const out = {edges: [], checked: [], n: 0};
+  const lg = r.league, lid = lg.league_id;
+  if(!r.match || !r.slots || !x || !x.mine || !Array.isArray(x.matchups)) return out;
+  const info = pid => pid && pid !== "0" ? (r._c[pid] ||= pinfo(pid, lg)) : null;
+  const now = Date.now(), M0 = r.match.me - r.match.opp, used = new Set();
+  const rostered = new Set(x.rosters.flatMap(q => (q.players || []).concat(q.taxi || [], q.reserve || [])));
+  const allowed = new Set(r.slots.flatMap(s => SLOT_ELIG[s] || []));
+  const fas = dcCands().filter(id => !rostered.has(id) && allowed.has(((S.proj[id] || {}).player || {}).position))
+    .map(id => ({id, f: info(id)})).filter(a => a.f && !a.f.locked && dcHealthy(a.f) && a.f.eff >= 1)
+    .map(a => ({...a, k: kickoff(a.f.team)})).filter(a => a.k).sort((a, b) => b.f.eff - a.f.eff);
+  const eligFor = i => SLOT_ELIG[r.slots[i]] || [];
+  const fits = (g, el) => g.elig.some(p => el.includes(p));
+  const benchOut = new Set(r.moves ? r.moves.outs.filter(Boolean).map(o => o.pid) : []);
+
+  // 1. late-swap pivots
+  const res = new Set(x.mine.reserve || []), taxi = new Set(x.mine.taxi || []), startSet = new Set(r.current);
+  const bench = (x.mine.players || []).filter(p => !startSet.has(p) && !res.has(p) && !taxi.has(p));
+  r.current.forEach((pid, i) => {
+    const f = info(pid); if(!f || f.locked || f.reason || !["Questionable", "Doubtful"].includes(f.status)) return;
+    out.n++;
+    if(benchOut.has(pid)){ out.checked.push({lid, t: `${f.full} (${f.status}): Lineups already has a better start for this slot`}); return; }
+    const kf = kickoff(f.team);
+    if(!kf || kf.approx){ out.checked.push({lid, t: `${f.full} (${f.status}): waiting on exact kickoff times`}); return; }
+    const news = kf.ts - DC_NEWS, cut = news + DC_ACT;
+    if(news <= now){ out.checked.push({lid, t: `${f.full} (${f.status}): inactives are out, so Lineups has the final word`}); return; }
+    const el = eligFor(i), benchI = bench.map(info).filter(g => g && fits(g, el) && !g.locked && dcHealthy(g));
+    const late = benchI.filter(g => { const k = kickoff(g.team); return k && k.ts >= cut; }).sort((a, b) => b.eff - a.eff);
+    const early = benchI.filter(g => !late.includes(g) && g.eff >= 1).sort((a, b) => b.eff - a.eff);
+    const fb = late[0] ? late[0].eff : 0;
+    const fa = fas.find(a => fits(a.f, el) && a.k.ts >= cut && !used.has(a.id));
+    const sf = FACTOR[f.status], p = 1 - sf, base = M0 - f.eff;
+    const gain = fa && fa.f.eff > fb ? p*(dcWin(base + fa.f.eff) - dcWin(base + fb)) : 0;
+    if(gain < DC_MIN){
+      out.checked.push({lid, t: late[0] && (!fa || fa.f.eff <= fb + 1) ? `${f.full} (${f.status}): ${late[0].full} plays after the news, so you're covered`
+        : !fa ? `${f.full} (${f.status}): no free agent plays after his news` : `${f.full} (${f.status}): a later pivot adds under 0.5% win chance`}); return; }
+    used.add(fa.id);
+    out.edges.push({kind: "late", lid, r, x, gain, f, fa, late: late[0] || null, early: early.slice(0, 3), kf, news, p, slot: r.slots[i],
+      drop: dcDrop(x, r, info, new Set([pid, fa.id].concat(late.slice(0, 1).map(g => g.pid)))), lock: news});
+  });
+
+  // 2. block their fix
+  const me = x.matchups.find(m => m.roster_id === x.mine.roster_id), opp = me && me.matchup_id != null && x.matchups.find(m => m.matchup_id === me.matchup_id && m.roster_id !== me.roster_id);
+  const oro = opp && (x.rosters || []).find(q => q.roster_id === opp.roster_id);
+  if(opp && oro){
+    const oSet = new Set(opp.starters || []), ores = new Set((oro.reserve || []).concat(oro.taxi || []));
+    const oBench = (oro.players || []).filter(p => !oSet.has(p) && !ores.has(p));
+    const act = dcActive(lid, opp.roster_id);
+    (opp.starters || []).forEach((pid, i) => {
+      const f = info(pid); if(f && f.locked) return;
+      if(f && !(f.reason || OUT_STATUSES.has(f.status) || f.status === "Doubtful")) return;
+      out.n++;
+      const el = eligFor(i), who = f ? `${f.full} (${f.reason ? f.reason.toLowerCase() : f.status})` : `empty ${SLOT_LABEL[r.slots[i]] || r.slots[i]} slot`;
+      const ob = oBench.map(info).filter(g => g && fits(g, el) && !g.locked && dcHealthy(g)).sort((a, b) => b.eff - a.eff);
+      const fb = ob[0] ? ob[0].eff : 0, cand = fas.filter(a => fits(a.f, el) && !used.has(a.id)), top = cand[0];
+      if(!top){ out.checked.push({lid, t: `Their ${who}: no free agent left to take`}); return; }
+      const nextV = Math.max(fb, cand[1] ? cand[1].f.eff : 0), cur = f ? f.eff : 0;
+      const gain = act.p*(dcWin(M0 - (nextV - cur)) - dcWin(M0 - (top.f.eff - cur)));
+      if(top.f.eff - nextV < 2 || gain < DC_MIN){ out.checked.push({lid, t: `Their ${who}: ${ob[0] && fb >= top.f.eff - 2 ? `their bench covers it (${ob[0].full})` : "taking the best free agent moves under 0.5% win chance"}`}); return; }
+      used.add(top.id);
+      out.edges.push({kind: "block", lid, r, x, gain, f, who, top, next: cand[1] || null, ob: ob[0] || null, nextV, act, slot: r.slots[i], oppRid: opp.roster_id,
+        drop: dcDrop(x, r, info, new Set([top.id])), lock: top.k.ts});
+    });
+  }
+  return out;
+}
+
+/* ---------- across every league ---------- */
+function dcAll(){
+  const lgs = (S.raw || []).filter(x => x && !x.error && x.mine && x.lg && lgLive(x.lg));
+  const E = [], C = [], skip = [];
+  let n = 0, live = 0;
+  for(const x of lgs){
+    const r = (S.results || []).find(z => z.league && z.league.league_id === x.lg.league_id);
+    if(!r || r.sev === "off" || !r.match) continue;
+    live++;
+    // the playoffs: a consolation game isn't worth a move (Playoff Prep knows who's still playing for the title)
+    const m = typeof poMine === "function" && x.lg.status === "post_season" ? poMine(x) : null;
+    if(m && m.s === "knocked"){ skip.push(x.lg.name); continue; }
+    const o = dcLeague(r, x); n += o.n;
+    o.edges.forEach(e => { e.title = m && m.s === "title"; E.push(e); });
+    C.push(...o.checked);
+  }
+  E.sort((a, b) => b.gain - a.gain || a.lock - b.lock);
+  return {E, C, n, live, skip};
+}
+
+/* ---------- the screen ---------- */
+const dcName = id => { const x = (S.raw || []).find(z => z && z.lg && z.lg.league_id === id); return x ? x.lg.name : "League"; };
+const dcTime = ts => kickLabel({ts});
+function dcOpp(e){ try{ return typeof mpOpp === "function" ? mpOpp(e.r) || "Your opponent" : "Your opponent"; }catch(_){ return "Your opponent"; } }
+function dcDropLine(d){
+  if(!d) return " You'll need a roster spot.";
+  if(d.open) return " You have an open roster spot.";
+  return ` Drop ${esc(d.f.full)}${d.dyn ? (d.v != null ? ` (value ${Math.round(d.v).toLocaleString()})` : " (check his dynasty value first)") : ""}.`;
+}
+function dcLateCard(e, k){
+  const f = e.f, fa = e.fa.f, lid = e.lid, nm = dcName(lid);
+  const items = [];
+  e.early.slice(0, 2).forEach(g => { const kk = kickoff(g.team); if(kk) items.push({ts: kk.ts, h: `<span class="dct gone"><small>${esc(kickLabel(kk))}</small><b>${esc(g.full)}</b><i>locks first</i></span>`}); });
+  items.push({ts: e.news, h: `<span class="dct news"><small>${esc(dcTime(e.news))}</small><b>Inactives</b><i>${esc(f.full)}: ${Math.round(e.p*100)}% to sit</i></span>`});
+  items.push({ts: e.kf.ts + 1, h: `<span class="dct me"><small>${esc(kickLabel(e.kf))}</small><b>${esc(f.full)}</b><i>${esc(f.status)}</i></span>`});
+  if(e.late) items.push({ts: kickoff(e.late.team).ts + 2, h: `<span class="dct ok"><small>${esc(kickLabel(kickoff(e.late.team)))}</small><b>${esc(e.late.full)}</b><i>${fmt(e.late.eff)} pts</i></span>`});
+  items.push({ts: e.fa.k.ts + 3, h: `<span class="dct go"><small>${esc(kickLabel(e.fa.k))}</small><b>${esc(fa.full)}</b><i>free agent · ${fmt(fa.eff)} pts</i></span>`});
+  items.sort((a, b) => a.ts - b.ts);
+  const why = e.early.length ? `${esc(e.early.slice(0, 2).map(g => g.full).join(" and "))} lock${e.early.length > 1 ? "" : "s"} before the news.` : "Nobody on your bench who fits the slot plays after the news.";
+  return `<article class="glass dccard" id="dc-e${k}">
+    <div class="dceye">Edge ${k + 1} · ${dcPct(e.gain)} win chance · ${esc(nm)}${e.title ? ` · <span class="dctitle">title run</span>` : ""}</div>
+    <h3>${esc(f.full)}'s pivot locks before the news</h3>
+    <p class="dcp">${esc(f.team)} kicks off ${esc(kickLabel(e.kf))}, so his inactive news lands about ${esc(dcTime(e.news))}. ${why}${e.late ? ` Your only later option is ${esc(e.late.full)} (${fmt(e.late.eff)} pts).` : ""}</p>
+    <div class="dctl" role="list" aria-label="Lock times, earliest first">${items.map(i => `<span role="listitem">${i.h}</span>`).join("")}</div>
+    <div class="dcmove"><b>The move:</b> add ${esc(fa.full)} (${esc(fa.pos)} · ${esc(fa.team)}, ${esc(kickLabel(e.fa.k))}).${dcDropLine(e.drop)} Keep ${esc(f.full)} in. If he's inactive, swap in ${esc(fa.full)}.</div>
+    <div class="dcfoot"><span>${esc(f.status)}: FFU's injury factor has him sitting ${Math.round(e.p*100)}% of the time${(e.r.league.settings || {}).max_subs ? ` · this league allows auto-subs` : ""}</span>
+      <span class="dcbtns">${slpClaimBtn(lid, e.fa.id, e.drop && !e.drop.open ? e.drop.id : "", null, null)}<a class="ghost sm" href="${leagueLink(lid)}" target="_blank" rel="noopener">Open ${ICON.ext}</a></span></div></article>`;
+}
+function dcBlockCard(e, k){
+  const lid = e.lid, nm = dcName(lid), opp = dcOpp(e), t = e.top.f, slot = SLOT_LABEL[e.slot] || e.slot;
+  const act = e.act.n == null ? "League activity is still loading, so this assumes a typical manager." : e.act.n === 0 ? `${esc(opp)} hasn't added anyone in three weeks.` : `${esc(opp)} made ${e.act.n} add${e.act.n === 1 ? "" : "s"} in the last three weeks.`;
+  return `<article class="glass dccard" id="dc-e${k}">
+    <div class="dceye">Edge ${k + 1} · ${dcPct(e.gain)} win chance · ${esc(nm)}${e.title ? ` · <span class="dctitle">title run</span>` : ""}</div>
+    <h3>Take ${esc(opp)}'s answer at ${esc(slot)}</h3>
+    <p class="dcp">${e.f ? `They start ${esc(e.who)}.` : `Their ${esc(slot)} slot is empty.`} ${e.ob ? `Their best bench option is ${esc(e.ob.full)} (${fmt(e.ob.eff)} pts).` : `Nobody on their bench fits the slot.`} ${esc(t.full)} is the best free agent left at ${fmt(t.eff)} pts; ${e.nextV > 0 ? `after him it's ${fmt(e.nextV)}.` : "after him there's nobody who fits."}</p>
+    <div class="dcbars">
+      <div><span>If they add ${esc(t.full)}</span><i style="--w:${Math.min(100, t.eff/Math.max(t.eff, 1)*100).toFixed(0)}%"></i><b>${fmt(t.eff)}</b></div>
+      <div><span>If you take him first</span><i class="lo" style="--w:${Math.min(100, e.nextV/Math.max(t.eff, 1)*100).toFixed(0)}%"></i><b>${fmt(e.nextV)}</b></div>
+    </div>
+    <div class="dcmove"><b>The move:</b> add ${esc(t.full)} (${esc(t.pos)} · ${esc(t.team)}) before they do.${dcDropLine(e.drop)}</div>
+    <div class="dcfoot"><span>${act} Win chance is weighted by how likely they are to act.</span>
+      <span class="dcbtns">${slpClaimBtn(lid, e.top.id, e.drop && !e.drop.open ? e.drop.id : "", null, null)}<a class="ghost sm" href="${leagueLink(lid)}" target="_blank" rel="noopener">Open ${ICON.ext}</a></span></div></article>`;
+}
+function dcWarm(lgs){
+  if(!S.kick[S.week] && typeof loadKick === "function") loadKick();
+  if(!S.tx && !DC.txAsk && typeof loadTx === "function"){ DC.txAsk = true; loadTx().then(dcSoon).catch(() => {}); }
+  // which playoff games are for the title: Playoff Prep works each league out, one at a time, in the background
+  if(!DC.poQ && typeof poLoad === "function"){ const ps = lgs.filter(x => x.lg.status === "post_season" && !PO.L[x.lg.league_id]);
+    if(ps.length){ DC.poQ = true; (async () => { for(const y of ps){ if(!PO.L[y.lg.league_id]) await poLoad(y); dcSoon(); await new Promise(r => setTimeout(r, 30)); } })(); } }
+}
+function viewDataCenter(){
+  let h = `<section class="pagehead">${backBtn("home", "Home")}<h1 class="h1">Data Center</h1><div class="sub">Only what changes a move you can still make. Worked out from your rosters, exact lock times and your matchups, and nothing you'd find on a default screen.</div></section>`;
+  const lgs = (S.raw || []).filter(x => x && !x.error && x.mine && x.lg && lgLive(x.lg));
+  if(!lgs.length) return h + `<div class="glass ccempty">None of your leagues has games this week. Edges come back when the season does.</div>`;
+  dcWarm(lgs);
+  const A = dcAll(), E = A.E, tot = E.reduce((s, e) => s + e.gain, 0);
+  const cut = Math.max(0, A.n - E.length);
+  h += `<section class="glass dchero">
+    <div class="dcbig"><b>${E.length}</b><span>${E.length === 1 ? "edge" : "edges"} right now</span></div>
+    <div class="dcsum">${E.length ? `Worth <b>${dcPct(tot)}</b> win chance in total. ` : "Nothing cleared the bar right now. "}Checked ${A.n} situation${A.n === 1 ? "" : "s"} across ${A.live} matchup${A.live === 1 ? "" : "s"}; ${cut} didn't make it.${A.skip.length ? ` ${A.skip.length} consolation game${A.skip.length === 1 ? "" : "s"} skipped.` : ""}</div>
+    <div class="dcgates" aria-label="The quality bar"><span>Changes a move</span><span>Not on a default screen</span><span>+0.5% win chance or more</span><span>Backed by data</span></div></section>`;
+  if(E.length > 1) h += `<ol class="glass dcledger">${E.map((e, k) => `<li><a href="#dc-e${k}"><span class="n">${k + 1}</span><span class="t"><b>${e.kind === "late" ? `Late-swap pivot: ${esc(e.f.full)}` : `Block their fix: ${esc(e.top.f.full)}`}</b><small>${esc(dcName(e.lid))}</small></span><span class="v">${dcPct(e.gain)}</span></a></li>`).join("")}</ol>`;
+  h += E.map((e, k) => e.kind === "late" ? dcLateCard(e, k) : dcBlockCard(e, k)).join("");
+  if(A.C.length) h += `<details class="glass dcchk"${E.length ? "" : " open"}><summary>Checked, no edge (${A.C.length})</summary><ul>${A.C.slice(0, 40).map(c => `<li><b>${esc(dcName(c.lid))}</b><span>${esc(c.t)}</span></li>`).join("")}</ul></details>`;
+  else if(!E.length) h += `<div class="glass ccempty">No questionable starters on either side of your matchups. When one shows up, this page checks whether you can still pivot or take your opponent's fix.</div>`;
+  return h;
+}
+document.addEventListener("click", e => { const a = e.target.closest(".dcledger a[href^='#dc-e']"); if(!a) return; const t = document.querySelector(a.getAttribute("href")); if(!t) return;
+  e.preventDefault(); t.scrollIntoView({block: "start", behavior: reduceMotion() ? "auto" : "smooth"}); });
+
+/* ---------- where it lives ---------- */
+{ const g = CC_TOOLS.find(c => c[0] === "Game day"); if(g && !g[1].some(t => t[0] === "datacenter")) g[1].splice(1, 0, ["datacenter", "Data Center", "dc", "#46E6F5", {go: "datacenter"}, 1]); }
+{ const st = WSTAGES.find(s => s.id === "set"); if(st && !st.tools.includes("datacenter")) st.tools.unshift("datacenter"); }
+WTOOL.datacenter = {d: "Edges you can still act on", what: "Checks every matchup for moves other apps don't show: a questionable starter whose pivot locks before his news, or an opponent hole you can close first. Only edges worth +0.5% win chance or more make the page.",
+  when: "Thursday through Sunday, before lineups lock.", steps: ["Read the top edge", "Make the move in Sleeper", "Check back after Friday's injury reports"], min: 2};
+JUMPS.unshift({k: "datacenter", icon: "dc", label: "Data Center", detail: "Edges you can still act on", words: "data center datacenter late swap pivot inactive inactives questionable doubtful block opponent free agent advanced analytics", run: () => go("datacenter")});
+if(typeof RELATED !== "undefined"){ RELATED.datacenter = ["fix", "matchups", "waivers"]; if(RELATED.fix && !RELATED.fix.includes("datacenter")) RELATED.fix.push("datacenter"); }
+if(typeof TOOL_ORDER !== "undefined" && !TOOL_ORDER.includes("datacenter")){ const k = TOOL_ORDER.indexOf("live"); TOOL_ORDER.splice(k < 0 ? 1 : k + 1, 0, "datacenter"); }
+{ const base = toolStatus; toolStatus = function(id){ if(id !== "datacenter") return base(id);
+    try{ if(!(S.raw || []).length) return {t: "Edges you can still act on"}; const A = dcAll(); return {t: A.E.length ? `${A.E.length} edge${A.E.length === 1 ? "" : "s"} · ${dcPct(A.E.reduce((s, e) => s + e.gain, 0))}` : `Checked ${A.n}, nothing cleared the bar`}; }catch(_){ return {t: "Edges you can still act on"}; } }; }
+{ const base = interpret;
+  interpret = function(raw){ const I = base(raw), low = raw.toLowerCase();
+    if(/\b(data center|edges? (this week|right now|to act on)|late[- ]swap|pivot|inactives?|block (a |the )?(claim|pickup)|opponent'?s? (hole|fix))\b/.test(low) && !/scoring edge/.test(low)){
+      const j = JUMPS.find(z => z.k === "datacenter"); I.list = I.list.filter(z => z.label !== j.label); I.list.unshift({icon: j.icon, label: j.label, detail: j.detail, run: j.run, score: 999}); }
+    return I; }; }
+// ?go=datacenter (this file loads after ui20.js reads the link, so it picks its own view up)
+{ const qs = new URLSearchParams(typeof FFU_QS === "string" ? FFU_QS : location.search); if(qs.get("go") === "datacenter" && typeof ffuGoTo === "function") ffuGoTo("datacenter"); }
+
+/* =====================================================================
    Home polish (Dec 8, 2026), from Elijah's phone review of the live Home:
    - Your leagues moves to the top of the stack, right under the headline.
    - Go-to tiles: no status lines under them, titles on one line, Start/Sit says "Decide with confidence".
@@ -14854,7 +15151,7 @@ const HERO = { get(){ try{ const q = new URLSearchParams(location.search).get("h
 
 
 /* ---------- go-to tools (Dec 10): FFU originals stand apart from the classics FFU rebuilt ---------- */
-{ const ORIG = new Set(["optimizer"]);
+{ const ORIG = new Set(["optimizer", "database"]);
   const _gt = goTilesHTML; goTilesHTML = function(){
     if(S.view !== "home") return _gt.apply(this, arguments);
     return `<section class="gotools" aria-label="Your go-to tools"><div class="lab">Your go-to tools<small><i class="gk o"></i>FFU original<i class="gk c"></i>Rebuilt classic</small></div>${GOTOOLS.map(t => { const o = ORIG.has(t.id);
@@ -15147,6 +15444,21 @@ addEventListener("click", e => {
 // deferred, not skipped: the promise resolves when the real load is done (callers await it)
 { const _lb = loadBlueprints; loadBlueprints = function(){ if(S.refreshWait){ const a = arguments; return new Promise(res => setTimeout(() => res(loadBlueprints.apply(this, a)), 250)); } return _lb.apply(this, arguments); }; }
 { const _ld = loadDirection; loadDirection = function(){ if(S.refreshWait){ const a = arguments; return new Promise(res => setTimeout(() => res(loadDirection.apply(this, a)), 250)); } return _ld.apply(this, arguments); }; }
+
+/* ---------- ref links (outreach): ?ref=x, ?ref=ig ... from the social bios and posts.
+   Counts the visit once per browser session, and whether that visitor then enters a Sleeper username, so the
+   outreach review can show which platforms send people who actually use FFU. Only the platform tag is sent. */
+(() => {
+  const okRef = s => /^[a-z0-9_-]{1,24}$/.test(s || "");
+  let ref = null;
+  try { const q = new URLSearchParams(location.search).get("ref"); if(okRef(q)) { ref = q.toLowerCase(); sessionStorage.setItem("ffu_ref", ref); } else ref = sessionStorage.getItem("ffu_ref"); } catch(_) {}
+  if(!ref) return;
+  const hit = kind => { try{ const k = "ffu_ref_" + kind; if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1");
+    fetch("/api/app/ref", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ref, kind }), keepalive: true }).catch(() => {}); }catch(_){} };
+  hit("visit");
+  document.addEventListener("click", e => { if(e.target.closest && e.target.closest("#connectBtn")) hit("connect"); }, true);
+  document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target && e.target.id === "uname") hit("connect"); }, true);
+})();
 
 SPACE.init();
 ORB.init();

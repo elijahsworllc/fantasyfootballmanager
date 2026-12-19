@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /studio
+Disallow: /outreach/
 
 Sitemap: https://fantasyfootballuniverse.com/sitemap.xml

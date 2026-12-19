@@ -29,6 +29,19 @@
           "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://api.sleeper.app https://sleeper.com https://*.sleeper.com https://sleepercdn.com https://*.sleepercdn.com https://*.espn.com https://api.fantasycalc.com https://api.weather.gov https://api.open-meteo.com https://uxqevvuqibqvypwpccjz.supabase.co; worker-src 'self'; manifest-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
         }
       ]
+    },
+    {
+      "source": "/studio",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
     }
   ],
   "rewrites": [
@@ -45,8 +58,20 @@
       "destination": "/waitlist.html"
     },
     {
-      "source": "/trade-database",
+      "source": "/database",
       "destination": "/trade-database.html"
+    },
+    {
+      "source": "/studio",
+      "destination": "/studio.html"
+    },
+    {
+      "source": "/discord",
+      "destination": "/api/app/go?to=discord"
+    },
+    {
+      "source": "/.well-known/atproto-did",
+      "destination": "/api/app/go?to=atproto"
     }
   ],
   "redirects": [
@@ -67,7 +92,17 @@
     },
     {
       "source": "/trade-database.html",
-      "destination": "/trade-database",
+      "destination": "/database",
+      "permanent": true
+    },
+    {
+      "source": "/trade-database",
+      "destination": "/database",
+      "permanent": true
+    },
+    {
+      "source": "/studio.html",
+      "destination": "/studio",
       "permanent": true
     }
   ]

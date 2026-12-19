@@ -1,0 +1,57 @@
+{
+  "_note": "Brand tokens for every rendered card and video. When the refined brand package is ready, change the values here (and the files they point to); nothing else needs editing. Run `node outreach/generate.mjs --preview` to see every format with the new look.",
+  "name": "Fantasy Football Universe",
+  "short": "FFU",
+  "display": "FFU · Fantasy Football Universe",
+  "site": "fantasyfootballuniverse.com",
+  "url": "https://fantasyfootballuniverse.com",
+  "colors": {
+    "bg": "#070A1A",
+    "ink": "#FFFFFF",
+    "muted": "#B4BCD6",
+    "dim": "#8A93B2",
+    "cyan": "#46E6F5",
+    "violet": "#9B7BFF",
+    "up": "#3BE39A",
+    "down": "#FF6B81",
+    "panel": "rgba(14,19,44,.78)",
+    "line": "rgba(120,140,220,.22)"
+  },
+  "gradient": "linear-gradient(95deg,#46E6F5 0%,#9B7BFF 100%)",
+  "fonts": {
+    "headline": "Barlow Condensed",
+    "body": "IBM Plex Sans",
+    "mono": "IBM Plex Mono"
+  },
+  "logo": "brand/app-icon-1024.png",
+  "background": "sky-4k.jpg",
+  "handles": {
+    "x": "@FFUniverseHQ",
+    "instagram": "@ffuniversehq",
+    "threads": "@ffuniversehq",
+    "tiktok": "@ffuniversehq",
+    "youtube": "@FFUniverseHQ",
+    "bluesky": "@fantasyfootballuniverse.com",
+    "facebook": "FFUniverseHQ"
+  },
+  "ref": {
+    "x": "x", "threads": "threads", "bluesky": "bsky", "instagram": "ig", "facebook": "fb",
+    "tiktok": "tt", "youtube": "yt", "discord": "discord", "reddit": "reddit"
+  },
+  "cta": "Free. Just your Sleeper username.",
+  "hashtags": {
+    "x": [],
+    "threads": [],
+    "bluesky": [],
+    "instagram": ["#fantasyfootball", "#dynastyfootball", "#sleeperfantasy", "#fantasyfootballadvice"],
+    "facebook": [],
+    "tiktok": ["#fantasyfootball", "#dynastyfootball", "#nfl", "#fantasyfootballtips"],
+    "youtube": ["#fantasyfootball", "#shorts"]
+  },
+  "voice": [
+    "Plain, confident, specific. Numbers over adjectives.",
+    "Say FFU with the full name or the app, never FFUniverse alone (the podcast of the same name).",
+    "No promises of wins. No betting language.",
+    "Only real league data from sample leagues or the FFU database; never another person's league or username."
+  ]
+}

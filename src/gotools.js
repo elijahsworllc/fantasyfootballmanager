@@ -6,6 +6,7 @@
 const GOTOOLS = [
   {id:"trade", label:"Trade check", short:"Trade check", ic:"swaps", col:"#5CE1E6", sub:"Grade any offer with FFU values", attr:'data-opentool="trade"'},
   {id:"optimizer", label:"Trade optimizer", short:"Optimizer", ic:"trades", col:"#4BE3A0", sub:"Offers that lean your way", attr:'data-go="optimizer"'},
+  {id:"database", label:"Trade Database", short:"Database", ic:"market", col:"#9B7BFF", sub:"Every real trade, searchable", attr:'data-href="/database"'},
   {id:"start", label:"Start / Sit", short:"Start/Sit", ic:"start", col:"#FFC15C", sub:"The call, scored for each league", attr:'data-opentool="start"'}
 ];
 function goLive(id){
@@ -33,3 +34,8 @@ function goRowSync(){
 { const _vh = viewHome; viewHome = function(){ const h = _vh.apply(this, arguments), at = h.indexOf("</h1></section>");
     return at < 0 ? goTilesHTML() + h : h.slice(0, at + 15) + goTilesHTML() + h.slice(at + 15); }; }
 { const _rc = renderChrome; renderChrome = function(){ const r = _rc.apply(this, arguments); try{ goRowSync(); }catch(_){ } return r; }; }
+
+// Dec 19: links to the public pages (the trade database) open in a new tab, so the app keeps its place
+document.addEventListener("click", e => { const el = e.target.closest("[data-href]"); if(!el) return;
+  e.preventDefault(); try{ USE.hit("database"); }catch(_){ }
+  const w = window.open(el.dataset.href, "_blank", "noopener"); if(!w) location.href = el.dataset.href; });

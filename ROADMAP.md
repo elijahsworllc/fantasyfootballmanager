@@ -491,7 +491,7 @@ GitHub ran this repo's scheduled workflows hours late or skipped them (Nov 30–
 It skips a job that already ran since its slot (a push or manual run), starts a missed one late within a grace window, and before GitHub's 6-hour job limit queues its own next run. A clock schedule every 2 hours only restarts it if a hand-over is ever lost. Free on a public repo: one runner, always busy.
 
 ## Trade Database (Dec 7, 2026)
-A public page at `/trade-database` (`trade-database.html`, no sign-in) for searching real trades by player or pick, modeled on FantasyCalc's database and built to beat it. Spec and FantasyCalc teardown: project doc `claude/trade-database-spec.md`.
+A public page at `/database` (was `/trade-database`, which now redirects) (`trade-database.html`, no sign-in) for searching real trades by player or pick, modeled on FantasyCalc's database and built to beat it. Spec and FantasyCalc teardown: project doc `claude/trade-database-spec.md`.
 - **Feed** (`backend/tradedb.mjs`, after every crawl and in the nightly job with fresh names): completed two-team trades from the last 90 days (crawl + users' own leagues), excluded/opted-out accounts and >75%-gap trades left out. Each trade is stored with its league's type, QBs, teams, PPR, TE premium and starters, and each side's FFU Index value on the trade's day (`index-history`) and today. Picks in the next rookie draft get a projected slot (Early/Mid/Late) from the original team's standing, now saved by the crawl from the rosters call it already makes. Output: `tradedb/meta.json` (counts, most traded 7 days vs the week before, Index movers, names, newest 120 trades) and 64 shards `tradedb/s/NN.json.gz` (each asset's newest 400 trades and, for players, value, 30-day trend, 90-day sparkline, trades in 30 days, the price trades clear at and the trade closest to it).
 - **Endpoint** `/api/app/tradedb` (inside `api/app/[name].js`, no new function): front matter, or one asset's trades (`?a=<player id | K2027-1>`), one shard read per cache miss, edge-cached 30 minutes. No league ids, trade ids or user ids are in the files.
 - **Page**: "Trades for" and "Traded for" boxes with typeahead (players and picks), filters (dynasty/redraft, QBs, teams, PPR, TEP, assets 1-for-1/2-for-1/3+, 7/30/90 days) that update instantly, **Match my league** (reads the user's Sleeper leagues in the browser and fills every filter), a market card (value, trend, sparkline, trades, most-traded rank, clears-at %, typical deal), each trade's value bar on the day and "since" when today's values disagree, sort by newest / fairest / biggest swing, most traded and movers panels, shareable URLs (`?p=4046,K2027-1&for=…`). **Build offer** opens the app with `/?ask=trade A for B` (new deep link in `ui20.js`); the Trades screen links to the page.
@@ -533,9 +533,33 @@ A third tab on Playoff Prep (phone: Your team | Playoff trades | Race; desktop: 
 The volume rule (4 robust SDs above the typical manager, ~244 trades) excluded 309 accounts, mostly very active real managers: FFU's core users. Exclusion is now only for patterns that distort the market (`backend/clean.mjs`, limits as Actions env overrides): 1,000+ trades in the season (`CLEAN_MAX_TRADES`), 20+ trades per league traded in with 150+ trades (`CLEAN_PER_LEAGUE`), or 30+ trades with the same manager in one league (`CLEAN_SAME_PARTNER`). Everyone else stays, capped at the 99th-percentile manager (unchanged, ~94 trades), so no single account moves values. Exclusions are re-checked every run (old ones on their recorded numbers); accounts that come back in have their leagues re-read so their trades return. The crawl log prints how many accounts each limit would catch, for tuning; the review page shows each account's reason.
 
 ## Trade database: Values and Trade check (Dec 17, 2026)
-The trade database page (`/trade-database`) is now three tabs:
+The trade database page (`/database`) is now three tabs:
 - **Trades**: the search from Dec 7–9, unchanged.
 - **Values**: every player's and pick's consensus value from the FFU Index (fitted nightly only on the database's trades; the app's values have come from it since Dec 15). Format controls apply the Index's own offsets: 1QB/Superflex, TE premium (0.5/1/1.5), league size (10–16), 6-pt passing TDs. Position filter, name filter, position ranks, 30-day trend, trades in 30 days, 90-day sparkline. Tap a row for his trades; + adds him to Trade check.
 - **Trade check**: build both sides with typeahead; each side's market value is the power mean the Index is fitted with (P 1.45), so one star beats several smaller pieces of the same total. Verdict (fair within 5%, or who gets more), what evens it (the value to add and the six closest players/picks, one tap to add), market confidence per asset (trades in 30 days, thin-market warning, trend), "Real trades like this" (same QB format, closest on both sides' values, from the main pieces' trades), shareable link (`?tab=check&give=…&get=…&qb=…`), and "Build this in my league" (`/?ask=`). Match my league also sets the value format.
 - Feed: `tradedb/values.json` (both formats, offsets, 30-day trades, trend, sparkline) from `backend/tradedb.mjs`; served by `/api/app/tradedb?f=values` (edge 30 min), cached on the device.
 - Test: `node tools/tradedb.js` now drives both new tabs on desktop and phone.
+
+## Outreach agent (Dec 18, 2026)
+Social posts drafted, filmed, branded and published by the repo itself; reviewed in the Studio (`/studio`, owner only). See `outreach/README.md`.
+- Daily (`outreach-daily.yml`, job clock 13:05 UTC): films app scenes on the test mocks (sample leagues) and the real public trade database, renders 4:5 cards and 9:16 videos from `outreach/brand.json`, fills live formats (Value movers Tue, Most traded Thu, milestones), schedules approved posts, ntfy alert when posts wait for review.
+- Every 15 minutes (`outreach-publish.yml`): Bluesky, Discord, Instagram, Facebook, Threads direct (free); X, TikTok, YouTube via Buffer's free plan (handed over up to 48 h early). Reddit drafts only. No keys = dry run. Kill switch in the Studio.
+- Review pack every 2 weeks (Studio → Results): posts by platform, failures, `?ref=` visits and loaded leagues (`src/ref.js` → `/api/app/ref`), Bluesky engagement.
+- `/discord` and `/.well-known/atproto-did` come from Studio settings (no redeploy, no DNS change).
+- Setup: run `outreach/supabase-outreach.sql`; platform keys as GitHub secrets. Test: `node tools/outreach.mjs`.
+
+## Data Center v1: edges only (Dec 18, 2026)
+New screen (`?go=datacenter`, Game day → Data Center, first tool in Set lineups). Only findings that pass the quality bar show:
+they change a move you can still make, they aren't on another app's default screen, they're worth +0.5% win chance or more, and
+they rest on data the app already trusts. Everything checked and cut is listed under "Checked, no edge".
+- **Late-swap pivot:** a Questionable or Doubtful starter whose inactive news (90 minutes before his kickoff, exact ESPN times)
+  lands after every eligible, healthy bench player has locked. The move is the best free agent who still plays at least 15 minutes
+  after the news. Value = P(he sits, from the app's injury factor) × (win chance with the free agent − win chance with your best
+  later option). Skipped when Lineups already benches him or the news is already out.
+- **Block their fix:** your opponent starts someone who can't play (or has an empty slot) and their bench can't cover it. Adding the
+  best free agent at that slot first leaves them the next best. Value = P(they act: adds in the last three weeks of league
+  transactions; 25% / 60% / 85%) × the win-chance swing.
+- Win chance uses analyze()'s curve, so numbers agree with Matchup Preview and Lineups. Playoff consolation games are skipped
+  (Playoff Prep's bracket, loaded in the background). Drops: an open spot first, else the lowest-value unlocked bench player.
+- Test: `node tools/datacenter.js <shots dir>` (playoff mock, desktop + phone, a forced Monday-night late swap, the math on a fixed case).
+- Next: win-chance lineups (variance and simple correlation rules), scoring arbitrage for January.
