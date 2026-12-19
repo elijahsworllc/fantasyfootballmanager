@@ -118,7 +118,7 @@ function lgWork(){
   // how each league-mate trades shapes who to ask: wait for it briefly (it re-renders when it lands)
   if(MGP.p && !MGP.done && Date.now() - MGP.t0 < 4000){ setTimeout(lgWork, 600); return; }
   if(!S.dir){
-    if(!LGP.kicked && S.bp && !S.bpLoading && !S.dirLoading && !S.dirError){ LGP.kicked = true; setTimeout(() => { if(!S.dir && !S.dirLoading) loadDirection(); }, 1200); }
+    if(!LGP.kicked && S.bp && !S.bpLoading && !S.dirLoading && !S.dirError){ LGP.kicked = true; setTimeout(() => { if(!S.dir && !S.dirLoading) loadDirection(); }, 150); }   // Dec 19: was 1.2 s; the sims now pause while you scroll, so no need to hold them back
     return;
   }
   if(LGP.queued) return;
@@ -173,7 +173,7 @@ function lgChip(p, kind){
 function lgRowHTML(R, s){
   const {x, L, me, f, lane, tw} = R, id = x.id, open = LGP.open.has(id), ln = LANE[lane];
   const P = lgPieces(x), cat = lgCatalyst(L), dec = lgDecider(lane, me, P, tw.open ? cat : null);
-  const dirLab = me ? DIR[me.dir].short : lane === "pending" ? "" : x.dir === "none" ? "Undecided" : DIR3[x.dir];
+  const sn = !me && lgSnap(id), dirLab = me ? DIR[me.dir].short : sn ? (DIR[sn.dir] ? DIR[sn.dir].short : ({contend:"Contend", rebuild:"Rebuild", middle:"Undecided"})[sn.lane] || "") : lane === "pending" ? "" : x.dir === "none" ? "Undecided" : DIR3[x.dir];
   const pri = s === "now" || s === "fut" ? s : "odds";   // the one stat phones show
   const stat = (k, v, lab) => `<span class="lgst${s === k ? " on" : ""}${pri === k ? " pri" : ""}"><b>${v}</b><small>${lab}</small></span>`;
   const lockTxt = R.lock ? `<span class="lglock k-${R.lock.kind}">${esc(kickLabel(R.lock.k))}</span>` : "";
@@ -297,3 +297,25 @@ document.addEventListener("click", e => {
     if(!L) return h; const j = h.indexOf('<section class="wlearn"'), at = j >= 0 && j < i ? j : i; return at >= 0 ? h.slice(0, at) + L + h.slice(at) : h + L; }; }
 // other home layouts get it too, in place of the old long team list
 if(typeof teamsSectionHTML === "function"){ const base = teamsSectionHTML; teamsSectionHTML = function(locks){ return S.results.length ? leaguesHTML() : base(locks); }; }
+
+/* ---------- Dec 19: lanes show instantly on open ----------
+   The season sims take a while after every open. The last finished result (lane, direction, playoff odds per league) is
+   saved on this device, and Home shows it while the fresh sims run, then swaps in the new numbers. Only used for the same
+   account and NFL week, and for up to 3 days. */
+function lgSnap(id){
+  if(S.dir) return null;
+  const z = LGSNAP.get(); return z && z.L[id] ? {lane: z.L[id][0], dir: z.L[id][1], po: z.L[id][2]} : null;
+}
+const LGSNAP = {
+  v: undefined,
+  get(){ if(this.v !== undefined) return this.v;
+    const z = store.get("laneSnap", null);
+    this.v = z && z.u === S.username && z.wk === S.week && Date.now() - z.at < 3*864e5 && z.L ? z : null; return this.v; },
+  save(){ if(!S.dir || !S.dir.leagues || !S.bp) return; const L = {};
+    for(const R of lgRows()){ if(R.lane === "pending") continue;
+      L[R.x.id] = [R.lane, R.me && R.me.dir || null, R.f.po != null ? Math.round(R.f.po * 1000) / 1000 : null]; }
+    if(Object.keys(L).length){ store.set("laneSnap", {u: S.username, wk: S.week, at: Date.now(), L}); this.v = undefined; } }
+};
+{ const _lo = laneOf; laneOf = function(x, me){ const r = _lo(x, me); if(r === "pending"){ const s = lgSnap(x.id); if(s) return s.lane; } return r; }; }
+{ const _tf = teamFacts; teamFacts = function(x){ const f = _tf(x); if(f.po == null){ const s = lgSnap(x.id); if(s) f.po = s.po; } return f; }; }
+{ const _ld = loadDirection; loadDirection = async function(){ const r = await _ld.apply(this, arguments); try{ LGSNAP.save(); }catch(e){} return r; }; }

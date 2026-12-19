@@ -45,3 +45,5 @@
 /* Dec 16: on phones the header and dock skip the live backdrop blur. Their backgrounds are already 80-90% opaque, so the blur
    barely showed, but iPhone Safari redid it every frame over the moving sky while you scrolled, which made scrolling stutter. */
 @media (pointer:coarse){.top,.top.scrolled,body.cc .top.scrolled,.dock,#menuBtn{-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* Dec 19: without the blur, text scrolling under the header showed through faintly, so the header and dock are a touch more solid on phones */
+@media (pointer:coarse){body.cc .top.scrolled{background:linear-gradient(180deg,rgba(6,9,22,.97),rgba(6,9,22,.93))}.dock{background:rgba(10,14,30,.94)}}

@@ -561,7 +561,7 @@ function viewFix(){
 }
 function viewAsk(){
   if(!cbLeagues().length) return `<div class="askhead">${orbCanvas(300)}</div><div class="empty">The crystal ball needs at least one in-season league to read.</div>`;
-  return `<div class="askhead">${orbCanvas(TOOL.mode === "trade" ? 150 : Math.min(250, window.innerWidth - 60))}<div class="sub" id="orbline">${S.thinking ? "Reading your leagues…" : "Pick a tool, then flick the ball to spin it and ask."}</div></div><div id="askBody"></div>`;
+  return `<div class="askhead">${orbCanvas(TOOL.mode === "trade" ? 150 : Math.min(250, VWID.w - 60))}<div class="sub" id="orbline">${S.thinking ? "Reading your leagues…" : "Pick a tool, then flick the ball to spin it and ask."}</div></div><div id="askBody"></div>`;
 }
 function viewBrief(){
   const B = S.brief[S.week];
@@ -658,6 +658,8 @@ addEventListener("touchcancel", () => { UIB.touch = false; }, {passive: true, ca
 addEventListener("scroll", () => { UIB.scrollAt = performance.now(); }, {passive: true, capture: true});
 addEventListener("wheel", () => { UIB.scrollAt = performance.now(); }, {passive: true, capture: true});
 for(const ev of ["click", "input", "change", "keydown", "submit", "popstate"]) addEventListener(ev, () => { UIB.actAt = performance.now(); }, {capture: true});
+// the screen width, read once per resize (reading innerWidth while a screen is being built forces an early layout)
+const VWID = {w: window.innerWidth}; addEventListener("resize", () => { VWID.w = window.innerWidth; }, {passive: true});
 function uiBusy(){ return (UIB.touch && UIB.moved) || performance.now() - UIB.scrollAt < 160; }
 function uiIdle(){ return new Promise(res => { const t = () => uiBusy() ? setTimeout(t, 90) : setTimeout(res, 0); t(); }); }
 function render(){

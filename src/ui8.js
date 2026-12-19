@@ -137,6 +137,8 @@ function ccMovers(){
   const up = out.filter(x=>x.p > .02).sort((a,b)=>b.p - a.p).slice(0, 3), dn = out.filter(x=>x.p < -.02).sort((a,b)=>a.p - b.p).slice(0, 3);
   return up.concat(dn);
 }
+const CCW = matchMedia("(min-width:1100px)");
+try{ CCW.addEventListener("change", () => { try{ ccSync(); }catch(e){} }); }catch(_){}
 function ccSync(){
   if(!CC.on) return;
   let rail = $("ccrail"), side = $("ccside");
@@ -146,8 +148,11 @@ function ccSync(){
   document.body.classList.toggle("cc-ready", ready);
   rail.hidden = side.hidden = !ready;
   if(!ready) return;
+  // Dec 19: the rail and side column only show on wide screens (1100px+). Phones skipped them visually but still built
+  // both on every screen update, a big share of each tap's work. They're built when the screen is wide (resizing re-syncs).
+  if(CCW.matches || rail.childElementCount){ if(!CCW.matches){ rail.textContent = ""; side.textContent = ""; } else {
   const rh = ccRailHTML(); if(rail.innerHTML !== rh) rail.innerHTML = rh;
-  const sh = ccSideHTML(); if(side.innerHTML !== sh) side.innerHTML = sh;
+  const sh = ccSideHTML(); if(side.innerHTML !== sh) side.innerHTML = sh; } }
   SKY.setFocus(!["home","connect","loading"].includes(currentView()));
 }
 { const _render = render; render = function(){ _render(); try{ ccSync(); }catch(e){ console.warn(e); } }; }
