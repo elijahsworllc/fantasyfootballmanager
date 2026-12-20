@@ -180,25 +180,32 @@ function poBracketSim(D, n){
   const rounds = [...new Set(main.map(m => m.r))].sort((a, b) => a - b), last = rounds[rounds.length - 1];
   const fin = main.filter(m => m.r === last).sort((a, b) => (b.p === 1) - (a.p === 1))[0];
   const title = new Float64Array(N), reach = rounds.map(() => new Float64Array(N)), r = rng(31);
-  const seedOf = rid => rid != null && idx[rid] != null ? D.M.stand.indexOf(idx[rid]) : 99;
-  for(let s = 0; s < n; s++){ const res = {};
-    rounds.forEach((rd, k) => {
-      const ms = main.filter(m => m.r === rd), side = (t, f) => t != null ? t : f && f.w != null ? (res[f.w] || {}).w : f && f.l != null ? (res[f.l] || {}).l : null;
-      const sides = ms.map(m => [side(m.t1, m.t1_from), side(m.t2, m.t2_from)]);
+  const seedM = new Map(), seedOf = rid => { let v = seedM.get(rid); if(v === undefined){ v = rid != null && idx[rid] != null ? D.M.stand.indexOf(idx[rid]) : 99; seedM.set(rid, v); } return v; };
+  // Dec 20 speed pass: everything that doesn't change from one run to the next is worked out once (each round's games, and the
+  // re-seed slots, which only exist where a game has no team and no "winner of game X" link). Same draws in the same order, same odds.
+  const plan = rounds.map((rd, k) => { const ms = main.filter(m => m.r === rd);
+    return {ms, prev: k > 0 ? main.filter(m => m.r === rounds[k - 1]) : null,
+      reseed: k > 0 && ms.some(m => (m.t1 == null && !m.t1_from) || (m.t2 == null && !m.t2_from))}; });
+  // each game's winner and loser, by game number, for this run
+  const side = (W, L, t, f) => t != null ? t : f && f.w != null ? W[f.w] : f && f.l != null ? L[f.l] : null;
+  for(let s = 0; s < n; s++){ const W = {}, L = {};
+    for(let k = 0; k < plan.length; k++){ const {ms, prev, reseed} = plan[k], rk = reach[k];
+      const sides = ms.map(m => [side(W, L, m.t1, m.t1_from), side(W, L, m.t2, m.t2_from)]);
       // re-seeding leagues: a slot with no team and no "winner of game X" link is filled after the round before ends,
       // the best seed waiting against the lowest seed still alive (Sleeper's re-seed). Without this the top seed walked through.
-      if(k > 0){ const placed = new Set(sides.flat().filter(v => v != null));
-        const pool = main.filter(m => m.r === rounds[k - 1]).map(m => (res[m.m] || {}).w).filter(v => v != null && !placed.has(v)).sort((a, b) => seedOf(b) - seedOf(a));
+      if(reseed){ const placed = new Set(sides.flat().filter(v => v != null));
+        const pool = prev.map(m => W[m.m]).filter(v => v != null && !placed.has(v)).sort((a, b) => seedOf(b) - seedOf(a));
         const open = ms.map((m, i) => i).filter(i => (sides[i][0] == null && !ms[i].t1_from) || (sides[i][1] == null && !ms[i].t2_from))
           .sort((i, j) => seedOf(sides[i][0] != null ? sides[i][0] : sides[i][1]) - seedOf(sides[j][0] != null ? sides[j][0] : sides[j][1]));
         for(const i of open) for(const q of [0, 1]) if(sides[i][q] == null && !ms[i][q ? "t2_from" : "t1_from"] && pool.length) sides[i][q] = pool.shift(); }
-      ms.forEach((m, i) => { const [a, b] = sides[i];
-      if(a != null && idx[a] != null) reach[k][idx[a]]++; if(b != null && idx[b] != null) reach[k][idx[b]]++;
-      if(m.w != null){ res[m.m] = {w: m.w, l: m.l}; return; }
-      if(a == null || b == null){ res[m.m] = {w: a != null ? a : b, l: null}; return; }
-      const ia = idx[a], ib = idx[b]; if(ia == null || ib == null){ res[m.m] = {w: a, l: b}; return; }
-      res[m.m] = str[ia] + sd[ia]*gauss(r) >= str[ib] + sd[ib]*gauss(r) ? {w: a, l: b} : {w: b, l: a}; }); });
-    const c = res[fin.m] && res[fin.m].w; if(c != null && idx[c] != null) title[idx[c]]++;
+      for(let i = 0; i < ms.length; i++){ const m = ms[i], a = sides[i][0], b = sides[i][1];
+        const ia = a != null ? idx[a] : null, ib = b != null ? idx[b] : null;
+        if(ia != null) rk[ia]++; if(ib != null) rk[ib]++;
+        if(m.w != null){ W[m.m] = m.w; L[m.m] = m.l; continue; }
+        if(a == null || b == null){ W[m.m] = a != null ? a : b; L[m.m] = null; continue; }
+        if(ia == null || ib == null){ W[m.m] = a; L[m.m] = b; continue; }
+        if(str[ia] + sd[ia]*gauss(r) >= str[ib] + sd[ib]*gauss(r)){ W[m.m] = a; L[m.m] = b; } else { W[m.m] = b; L[m.m] = a; } } }
+    const c = W[fin.m]; if(c != null && idx[c] != null) title[idx[c]]++;
   }
   return {title: Array.from(title, v => v/n), reach: reach.map(a => Array.from(a, v => v/n)), rounds, last, fin, wk: rounds.map(x => D.ps + x - 1), str, sd};
 }

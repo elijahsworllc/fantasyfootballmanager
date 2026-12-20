@@ -375,6 +375,15 @@ const S = {
 const DATA_CACHE = "cc-data-v1";
 let FAST = false;               // true while rendering the first screen from cached data
 async function cacheGet(url){ try{ const c = await caches.open(DATA_CACHE); const m = await c.match(url); return m ? m.json() : null; }catch(e){ return null; } }
+/* Dec 20 speed pass: saving a copy of each Sleeper file to the cache waits for a quiet moment (a few at a time), so the copies
+   never land in the middle of a scroll or a screen change. Reading still works as before: the copy is only a fallback for the next open. */
+const CQ = {q: new Map(), run: false};
+function cacheLater(url, txt){ CQ.q.set(url, txt); if(CQ.run) return; CQ.run = true;
+  setTimeout(async function drain(){ if(typeof uiIdle === "function") await uiIdle();
+    let n = 0; for(const [u, t] of CQ.q){ CQ.q.delete(u); cachePut(u, t); if(++n >= 8) break; }
+    if(CQ.q.size) setTimeout(drain, 60); else CQ.run = false; }, 120); }
+// leaving the app (or switching away) saves whatever is still waiting, so the next open finds it
+addEventListener("visibilitychange", () => { if(document.hidden){ for(const [u, t] of CQ.q) cachePut(u, t); CQ.q.clear(); } });
 async function cachePut(url, txt){ try{ const c = await caches.open(DATA_CACHE); await c.put(url, new Response(txt, {headers:{"content-type":"application/json","x-saved":String(Date.now())}})); }catch(e){} }
 /* Dec 13 smoothness pass: screens that ask for the same Sleeper file at the same time share one request
    (sign-in used to fetch each league's users and matchups 2-3 times), league members are reused for 5 minutes and this week's scores for 30 seconds.
@@ -392,7 +401,7 @@ async function getJSON(path, opts={}){
   const e = {at: Date.now(), busy: true};
   e.p = fetch(url).then(r => { if(!r.ok) throw new Error("Sleeper returned " + r.status + " for " + url.replace(API,"").split("?")[0]); return r.text(); });
   JMEM.set(url, e);
-  e.p.then(txt => { e.busy = false; e.at = Date.now(); if(!keep) JMEM.delete(url); cachePut(url, txt); }, () => { if(JMEM.get(url) === e) JMEM.delete(url); });
+  e.p.then(txt => { e.busy = false; e.at = Date.now(); if(!keep) JMEM.delete(url); cacheLater(url, txt); }, () => { if(JMEM.get(url) === e) JMEM.delete(url); });
   return JSON.parse(await e.p);
 }
 async function pool(items, n, fn){
@@ -1169,7 +1178,9 @@ async function buildWaivers(){
     // candidate pool: players on an NFL team with a projection or a dynasty value
     const cands = Object.values(S.proj).filter(e=>e.player && e.player.team && ((e.stats && e.stats.pts_ppr > 0.5) || e.player.position==="DEF")).map(e=>e.player_id);
     const out = [], hot = {};
+    let nW = 0;
     for(const x of leagues){
+      if(++nW % 6 === 0) await uiIdle();   // Dec 20: a few leagues per slice, so a first open of Waivers never freezes the page
       const lg = x.lg, lid = lg.league_id, res = S.results.find(r=>r.league.league_id===lid);
       if(!res || !res.slots) continue;
       const fc = await fcValues(fcKey(lg)), bp = (S.bp||[]).find(b=>b.lg.league_id===lid);
