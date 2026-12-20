@@ -146,7 +146,7 @@ function orb2Frame(now){
   // Dec 12 speed pass: a ball scrolled out of view costs nothing (its clock keeps running, so it picks up where it would be),
   // and a device that can't hold the frame rate draws the ball at a lower resolution instead of stuttering
   if(cv !== ORB2_VIS.cv) ORB2_VIS.watch(cv);
-  if(!ORB2_VIS.on || scrollingNow()){ if(!this.reduce) this.t += dt*(cv._hero ? ORB2_HCALM : ORB2_CALM); return; }
+  if(!ORB2_VIS.on || scrollingNow() || (cv._hero && document.body.classList.contains("ffuhyper"))){ if(!this.reduce) this.t += dt*(cv._hero ? ORB2_HCALM : ORB2_CALM); return; }
   const dpr = Math.min(cv.clientWidth >= 360 ? (ORB2_Q.q < .85 ? 1.5 : 2) : 1.75, window.devicePixelRatio || 1), size = cv.clientWidth, W = Math.round(size*dpr), H = Math.round(cv.clientHeight*dpr);
   if(!W || !H) return;
   if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }

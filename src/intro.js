@@ -10,30 +10,34 @@ const INTRO = {
   // Dec 18: coming back (already signed in) gets a quick arrival, the full docking (≥1.6 s jump + 4.8 s entrance) is kept for sign-in.
   // Dec 19 pm, v3 (user's phone recording: the jump froze twice for ~0.12 s and then cut to the page): the jump was drawn by
   // the starfield code on the main thread while the app was still starting up. Now it's a picture of streaks drawn once
-  // (QHS) that the GPU scales and fades, so nothing the app does can stall it, and it only starts once the page is built behind
+  // (replaced Dec 20 by HYPER) that the GPU scales and fades, so nothing the app does can stall it, and it only starts once the page is built behind
   // it. The story reads in three beats: the jump (0.95 s, speeding up), the drop out (the streaks fly past and a soft flash
   // fades behind the ball), then the ball arrives and the page settles around it (~1.5 s). About 2.5 s from the page being ready.
-  quick: false, QJUMP: 950, QLEN: 1500, len(){ return this.quick ? this.QLEN : this.LEN; },
+  // Dec 20: the live streaks are back (HYPER below) and the ball comes out of the vanishing point at the screen's center into its seat,
+  // the way the sign-in docking does, so the whole jump reads around one fixed point. Jump 0.9 s once the page is built, arrival ~1.7 s.
+  quick: false, QJUMP: 900, QLEN: 1700, len(){ return this.quick ? this.QLEN : this.LEN; },
   busy(){ return performance.now() < this.until; },
   later(fn){ const w = this.until - performance.now(); if(w <= 0) return false; setTimeout(fn, w + 80); return true; },
   // Dec 11: hyperdrive, then the live ball glides in from the vanishing point and docks in its place; the deck assembles around it
   play(){
     this.pending = false; const b = document.body; clearTimeout(this.t);
+    const hero = document.querySelector(".hh3"), seat = hero && hero.querySelector(".ohorb");
+    // the ball starts on the vanishing point (HYPER's fixed center), so it never has to jump or re-aim when it appears
+    if(seat){ const r = seat.getBoundingClientRect(), vx = HYPER.el ? HYPER.cx : innerWidth/2, vy = HYPER.el ? HYPER.cy : innerHeight/2;
+      hero.style.setProperty("--dkx", Math.round(vx - (r.left + r.width/2)) + "px");
+      hero.style.setProperty("--dky", Math.round(vy - (r.top + r.height*.47)) + "px"); }
     if(this.quick){ this.quick = false; this.until = performance.now() + this.QLEN;
       b.classList.remove("ffuintro", "ffuqwait"); void b.offsetWidth; b.classList.add("ffuquick"); b.classList.remove("ffuhyper");
-      QHS.out(); SPACE.warpTarget = 0;
-      if(typeof heroCount === "function") setTimeout(heroCount, 450);
-      this.t = setTimeout(() => { b.classList.remove("ffuquick", "ffuwarp"); QHS.drop(); }, this.QLEN + 200); return; }
+      HYPER.set(0, 1.05);
+      if(typeof heroCount === "function") setTimeout(heroCount, 900);
+      this.t = setTimeout(() => { b.classList.remove("ffuquick", "ffuwarp"); if(hero){ hero.style.removeProperty("--dkx"); hero.style.removeProperty("--dky"); } }, this.QLEN + 200); return; }
     this.until = performance.now() + this.LEN;
     b.classList.remove("ffuintro"); void b.offsetWidth;
     const holo = document.querySelector("#markBtn .holo");
     if(holo && !holo.querySelector(".ffujets")) holo.insertAdjacentHTML("beforeend", `<i class="ffujets" aria-hidden="true"><i></i><i></i><i class="ffushock"></i></i>`);
     // Dec 11 (docking): the stars slow as you drop out of hyperspace, the ball makes a slow, steady approach from the exact center of
     // the screen and seats with a soft capture pulse, the space behind it fades up, and the panels dock around it. The offsets put the ball's own center (47% down its canvas) on the screen's center.
-    const hero = document.querySelector(".hh3"), seat = hero && hero.querySelector(".ohorb");
-    if(seat){ const r = seat.getBoundingClientRect();
-      hero.style.setProperty("--dkx", Math.round(innerWidth/2 - (r.left + r.width/2)) + "px");
-      hero.style.setProperty("--dky", Math.round(innerHeight/2 - (r.top + r.height*.47)) + "px");
+    if(seat){
       if(!seat.querySelector(".ffulock")) seat.insertAdjacentHTML("beforeend", `<i class="ffulock" aria-hidden="true"></i><i class="ffubloom" aria-hidden="true"></i>`);
       // the HUD's draw-in (body.ffuintro rules in intro.css) is timed to lock on after the ball seats; the readouts count up then
       if(typeof heroCount === "function") setTimeout(heroCount, 2800); }
@@ -41,8 +45,7 @@ const INTRO = {
     if(!$("ffuveil")){ const sp = $("space"); if(sp) sp.insertAdjacentHTML("beforebegin", `<i id="ffuveil" aria-hidden="true"></i>`); }
     b.classList.add("ffuintro"); b.classList.remove("ffuhyper");
     // drop out of hyperspace with the ball: the streaks keep running and slow down over the same second and a half the ball flies in
-    SPACE.warpTarget = 0; SPACE.decay = 1.5;
-    setTimeout(() => { SPACE.decay = 0; }, 3200);
+    HYPER.set(0, 1.5);
     this.t = setTimeout(() => { b.classList.remove("ffuintro", "ffuwarp"); document.querySelectorAll(".ffujets,.ffulock,.ffubloom,#ffuveil").forEach(j => j.remove()); if(hero){ hero.style.removeProperty("--dkx"); hero.style.removeProperty("--dky"); } }, this.LEN + 200);
   }
 };
@@ -58,45 +61,110 @@ const INTRO = {
     return _la.apply(this, arguments);
   }; }
 { const _w = warpIn; warpIn = function(){ INTRO.pending = INTRO.on(); INTRO.fastFirst = true; INTRO.quick = false;
-    if(INTRO.pending){ const now = performance.now(); INTRO.hyperUntil = now + 2700; INTRO.until = INTRO.hyperUntil + INTRO.LEN; document.body.classList.add("ffuwarp", "ffuhyper"); }
+    if(INTRO.pending){ const now = performance.now(); INTRO.hyperUntil = now + 2700; INTRO.until = INTRO.hyperUntil + INTRO.LEN; document.body.classList.add("ffuwarp", "ffuhyper"); HYPER.start(1); }
     return _w.apply(this, arguments); }; }
 { const _r = render; render = function(){ const r = _r.apply(this, arguments);
     // full hyperdrive the whole time the leagues load (the base render eases it to a cruise)
-    if(!INTRO.quick && ((INTRO.pending && document.querySelector("#main .cine")) || document.body.classList.contains("ffuhyper"))) SPACE.warpTarget = 1;
+    if(!INTRO.quick && ((INTRO.pending && document.querySelector("#main .cine")) || document.body.classList.contains("ffuhyper"))) HYPER.start(1);
     // any screen, not only Home: an open straight into another screen (a ?go= link, or the screen you left) used to sit
     // behind the stars until the safety below cleared it (Dec 18). Off Home there's no ball to dock; the deck just lands.
     if(INTRO.pending && !S.warping && S.results.length){ INTRO.pending = false;
       // the jump always lasts long enough to feel; a fast account waits behind the stars (hidden by ffuhyper) until then
       if(INTRO.quick){ INTRO.hyperUntil = performance.now() + INTRO.QJUMP; INTRO.until = INTRO.hyperUntil + INTRO.QLEN;
         // two frames so the page built behind the stars is painted before the jump starts (its first frame is then free)
-        requestAnimationFrame(() => requestAnimationFrame(() => { QHS.go(); setTimeout(() => INTRO.play(), INTRO.QJUMP); })); return r; }
+        requestAnimationFrame(() => requestAnimationFrame(() => { HYPER.set(1); setTimeout(() => INTRO.play(), INTRO.QJUMP); })); return r; }
       const w = Math.max(0, INTRO.hyperUntil - performance.now()); INTRO.until = performance.now() + w + INTRO.len();
       setTimeout(() => requestAnimationFrame(() => INTRO.play()), w); }
     return r; }; }
-// the jump's streaks: drawn once into a canvas, then only scaled and faded by CSS (the GPU), so a busy main thread can't stall them
-const QHS = {el: null,
-  make(){ if(this.el || !document.body) return; const W = innerWidth, H = innerHeight, D = Math.ceil(Math.hypot(W, H)), k = Math.min(1.25, window.devicePixelRatio || 1);
-    const box = document.createElement("div"); box.id = "ffuhs"; box.className = "wait"; box.setAttribute("aria-hidden", "true"); box.style.setProperty("--hs", D + "px");
-    const cv = document.createElement("canvas"); cv.width = cv.height = Math.round(D*k); box.appendChild(cv); box.insertAdjacentHTML("beforeend", `<i class="g"></i>`);
-    try{ const c = cv.getContext("2d"), S = cv.width, m = S/2, cols = ["255,255,255", "201,184,255", "143,234,245", "185,166,255", "255,255,255"];
-      c.globalCompositeOperation = "lighter"; c.lineCap = "round";
-      for(let i = 0; i < 240; i++){ const a = Math.random()*6.2832, r0 = S*(.03 + Math.pow(Math.random(), 1.6)*.36), len = S*(.04 + Math.random()*.16)*(.4 + r0/S*2.2),
-          ca = Math.cos(a), sa = Math.sin(a), x0 = m + ca*r0, y0 = m + sa*r0, x1 = m + ca*(r0 + len), y1 = m + sa*(r0 + len), col = cols[i % cols.length];
-        const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(1, `rgba(${col},${(.45 + Math.random()*.5).toFixed(2)})`);
-        c.strokeStyle = g; c.lineWidth = (.6 + Math.random()*1.4)*k*(.6 + r0/S*1.6); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); } }catch(e){}
-    document.body.insertBefore(box, document.body.firstChild); this.el = box; },
-  go(){ const e = this.el; if(!e) return; e.className = ""; void e.offsetWidth; e.className = "go"; },
-  out(){ const e = this.el; if(!e) return; e.className = "out"; },
-  drop(){ if(this.el){ this.el.remove(); this.el = null; } }};
+// Dec 20 (user: bring back the hyperspeed as it was, smooth and cheap, and centered so it never readjusts mid-flight):
+// the live streaks are back (v3 had swapped them for a still picture that only scaled). They are drawn by HYPER on their own
+// canvas, in a worker thread where the browser allows it (OffscreenCanvas), so the app starting up can't stall them. The vanishing
+// point is the screen's center, fixed for the whole run: the canvas is sized once (tall enough for the address bar to come and go)
+// and never resized, and nothing moves the center (the old starfield slid it from the login ball to the center and back).
+// The streaks are drawn in about 40 batched strokes a frame instead of one per streak.
+function HYPER_CORE(post, mk){
+  let c = null, W = 0, H = 0, cx = 0, cy = 0, maxR = 0, ws = [], warp = 0, target = 0, decay = 1.1, last = 0, run = false, glow = null;
+  const tick = typeof requestAnimationFrame === "function" ? f => requestAnimationFrame(f) : f => setTimeout(() => f(performance.now()), 16);
+  const COLS = ["#FFFFFF", "#C9B8FF", "#8FEAF5", "#FFFFFF"], NB = 5;
+  const paths = []; for(let i = 0; i < COLS.length*NB*2; i++) paths.push([]);
+  function init(m){
+    const cv = m.cv; W = m.W; H = m.H; cx = m.cx; cy = m.cy; cv.width = Math.round(W*m.dpr); cv.height = Math.round(H*m.dpr);
+    c = cv.getContext("2d"); c.setTransform(m.dpr, 0, 0, m.dpr, 0, 0); c.lineCap = "round";
+    maxR = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy))*1.05;
+    const n = W < 700 ? 220 : 380; ws = [];
+    for(let i = 0; i < n; i++) ws.push({a: Math.random()*6.283, r: Math.random()*maxR, s: Math.random() < .5 ? 0 : 1, c: i % COLS.length});
+    // the soft glow at the center, drawn once
+    glow = mk(256, 256); const g = glow.getContext("2d"), rg = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    rg.addColorStop(0, "rgba(160,140,255,.32)"); rg.addColorStop(.4, "rgba(60,196,214,.1)"); rg.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+  }
+  function draw(dt){
+    const Wp = warp; c.clearRect(0, 0, W, H); c.globalCompositeOperation = "lighter";
+    const gr = maxR*.7; c.globalAlpha = Wp; c.drawImage(glow, cx - gr, cy - gr, gr*2, gr*2);
+    for(const p of paths) p.length = 0;
+    const sp = (.35 + Wp*2.2)*dt, gr2 = .6 + Wp*4.2, lk = 1.5 + Wp*9;
+    for(const st of ws){
+      const r0 = st.r; st.r += (24 + st.r*gr2)*sp;
+      if(st.r > maxR){ st.r = 2 + Math.random()*40; st.a = Math.random()*6.283; continue; }
+      const len = Math.min(st.r*.85, (st.r - r0)*lk), ca = Math.cos(st.a), sa = Math.sin(st.a), b = Math.min(NB - 1, (st.r/maxR*NB)|0);
+      paths[(st.c*NB + b)*2 + st.s].push(cx + ca*(st.r - len), cy + sa*(st.r - len), cx + ca*st.r, cy + sa*st.r);
+    }
+    for(let col = 0; col < COLS.length; col++) for(let b = 0; b < NB; b++) for(let s = 0; s < 2; s++){
+      const p = paths[(col*NB + b)*2 + s]; if(!p.length) continue; const f = (b + .5)/NB;
+      c.globalAlpha = Math.min(1, f*2.4)*Wp; c.strokeStyle = COLS[col]; c.lineWidth = (s ? 1.45 : .8)*(.5 + f*1.8);
+      c.beginPath(); for(let i = 0; i < p.length; i += 4){ c.moveTo(p[i], p[i+1]); c.lineTo(p[i+2], p[i+3]); } c.stroke();
+    }
+    c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
+  }
+  function frame(now){
+    if(!run) return; const dt = Math.min(.05, (now - (last || now))/1000); last = now;
+    warp += (target - warp)*Math.min(1, dt*(target > warp ? 1.7 : decay));
+    if(target === 0 && warp < .03){ run = false; c.clearRect(0, 0, W, H); post({done: 1}); return; }
+    draw(dt); tick(frame);
+  }
+  return m => {
+    if(m.cv) init(m);
+    if(m.target != null){ target = m.target; if(m.decay) decay = m.decay; if(!run && c){ run = true; last = 0; tick(frame); } }
+    if(m.stop){ run = false; }
+  };
+}
+const HYPER = {el: null, w: null, fn: null, on: false, cx: 0, cy: 0,
+  start(target){
+    if(this.el){ this.set(target); return; }
+    if(!document.body) return;
+    const W = innerWidth, H0 = innerHeight, H = Math.max(H0, screen && screen.height ? Math.min(screen.height, H0 + 160) : H0), dpr = Math.min(window.devicePixelRatio || 1, W < 700 ? 1.25 : 1.5);
+    this.cx = W/2; this.cy = H0/2;
+    const cv = document.createElement("canvas"); cv.id = "ffuhs"; cv.setAttribute("aria-hidden", "true");
+    cv.style.cssText = `width:${W}px;height:${H}px`;
+    document.body.insertBefore(cv, document.body.firstChild); this.el = cv; this.on = true;
+    const done = () => this.drop(), msg = {W, H, cx: this.cx, cy: this.cy, dpr, target};
+    try{
+      if(!cv.transferControlToOffscreen || typeof Worker !== "function" || typeof OffscreenCanvas !== "function") throw 0;
+      const src = `const h=(${HYPER_CORE.toString()})(m=>postMessage(m),(w,h)=>new OffscreenCanvas(w,h));onmessage=e=>h(e.data);`;
+      const url = URL.createObjectURL(new Blob([src], {type: "text/javascript"}));
+      const w = new Worker(url); URL.revokeObjectURL(url);
+      const off = cv.transferControlToOffscreen(); msg.cv = off;
+      w.onmessage = e => { if(e.data && e.data.done) done(); };
+      w.onerror = () => { try{ w.terminate(); }catch(_){ } };
+      w.postMessage(msg, [off]); this.w = w; return;
+    }catch(_){ }
+    // no worker canvas here: the same drawing on the page's own thread
+    if(this.w){ try{ this.w.terminate(); }catch(_){ } this.w = null; }
+    msg.cv = cv; this.fn = HYPER_CORE(m => { if(m.done) setTimeout(done, 0); }, (w, h) => Object.assign(document.createElement("canvas"), {width: w, height: h}));
+    this.fn(msg);
+  },
+  set(target, decay){ const m = {target, decay}; if(this.w) this.w.postMessage(m); else if(this.fn) this.fn(m); },
+  drop(){ this.on = false; if(this.w){ try{ this.w.terminate(); }catch(_){ } this.w = null; } if(this.fn){ this.fn({stop: 1}); this.fn = null; } if(this.el){ this.el.remove(); this.el = null; } }};
+// while HYPER runs, the old starfield streaks stay off (they slid their center around); the starfield's meteors carry on
+{ const _d = SPACE.draw; SPACE.draw = function(){ if(HYPER.on){ this.warpTarget = 0; this.warp = 0; } return _d.apply(this, arguments); }; }
 // safety: never leave the deck hidden if something goes sideways
-setInterval(() => { const b = document.body; if(b.classList.contains("ffuhyper") && performance.now() > INTRO.hyperUntil + 9000 + (INTRO.pending ? 0 : -5000)){ INTRO.pending = false; b.classList.remove("ffuhyper", "ffuqwait"); QHS.drop(); } }, 1000);
+setInterval(() => { const b = document.body; if(b.classList.contains("ffuhyper") && performance.now() > INTRO.hyperUntil + 9000 + (INTRO.pending ? 0 : -5000)){ INTRO.pending = false; b.classList.remove("ffuhyper", "ffuqwait"); HYPER.set(0, 2); } }, 1000);
 // coming back (Dec 11): an account that is already signed in skips the login screen, so it never played the arrival. Every fresh open
 // now makes a short jump and docks too. With Reduce Motion on, the deck and the ball simply fade in instead.
 INTRO.soft = false;
 { const _st = startup; startup = function(){
     if(S.username && store.get("introFx", "on") !== "off"){
       if(INTRO.on()){ const now = performance.now(); INTRO.pending = true; INTRO.quick = true; INTRO.hyperUntil = now + INTRO.QJUMP; INTRO.until = INTRO.hyperUntil + INTRO.len();
-        document.body.classList.add("ffuhyper", "ffuqwait"); QHS.make(); }
+        document.body.classList.add("ffuhyper", "ffuqwait"); HYPER.start(.35); }
       else INTRO.soft = true;
     }
     return _st.apply(this, arguments); }; }
