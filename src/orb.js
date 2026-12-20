@@ -163,7 +163,11 @@ function orb2Frame(now){
   const ph = mode === "out" ? this.raw : orb2Ease(this.raw); this.phase = ph;
   this.think += ((mode === "think" ? 1 : 0) - this.think)*Math.min(1, dt*3);
   this.pulse *= Math.pow(.03, dt);
-  if(!this.drag){ this.vel += (.0045*SPIN*(1 + this.think*2 + bo*7 + (1 - ph)*3) - this.vel)*Math.min(1, dt*1.5); if(!red) this.rot += this.vel*dt*60; this.tilt += (-.28-this.tilt)*Math.min(1, dt*1.2); }
+  if(!this.drag){ this.vel += (.0045*SPIN*(1 + this.think*2 + bo*7 + (1 - ph)*3) - this.vel)*Math.min(1, dt*1.5); if(!red) this.rot += this.vel*dt*60;
+    // hero (Dec 20): let go and the ball rolls back to its seat on a soft spring, one gentle sway past and home, like a moon settling into orbit
+    if(hero && !red){ const tv0 = this.tv || 0; this.tv = tv0 + (-(this.tilt + .28)*4.2 - tv0*2.5)*dt; this.tilt += this.tv*dt; }
+    else this.tilt += (-.28-this.tilt)*Math.min(1, dt*1.2); }
+  else this.tv = 0;
   const th = this.think, cx = W/2, cy = H*.47, R = Math.min(W,H)*.235, sk = size < 200 ? .85 : 1;
   ctx.setTransform(1,0,0,1,0,0); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.clearRect(0,0,W,H);
   if(ph <= .001) return;
@@ -188,7 +192,9 @@ function orb2Frame(now){
   if(!hero){ g = ctx.createRadialGradient(cx - R*.3, cy - R*.35, R*.1, cx, cy, Rg); g.addColorStop(0,`rgba(46,58,130,${(.3*ga).toFixed(3)})`); g.addColorStop(1,`rgba(6,8,26,${(.6*ga).toFixed(3)})`);
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, Rg, 0, TAU); ctx.fill(); }
   const cr = Math.cos(this.rot), sr = Math.sin(this.rot), ct = Math.cos(this.tilt), st = Math.sin(this.tilt);
-  const ptr = this.ptr ? {x:this.ptr.x*W, y:this.ptr.y*H} : null, rad = R*.62;
+  // a resting mouse lets go too (Dec 20): half a second after the pointer stops moving its push fades, and the stars circle home
+  const pw = this.drag || !this.ptr ? 1 : Math.max(0, Math.min(1, 1 - (now - (this.ptrAt || now) - 500)/600));
+  const ptr = this.ptr && pw > 0 ? {x:this.ptr.x*W, y:this.ptr.y*H} : null, rad = R*.62;
   if(ptr){ if(this.pp){ const k = Math.min(1, dt*18); this.pvx += ((ptr.x-this.pp.x)/Math.max(dt,.001) - this.pvx)*k; this.pvy += ((ptr.y-this.pp.y)/Math.max(dt,.001) - this.pvy)*k; } this.pp = {x:ptr.x, y:ptr.y}; }
   else { this.pp = null; this.pvx *= .8; this.pvy *= .8; }
   const shock = this.shock ? {x:this.shock.x*W, y:this.shock.y*H} : null, srad = R*1.9; this.shock = null;
@@ -238,12 +244,15 @@ function orb2Frame(now){
       const px = sx + p.ox, py = sy + p.oy;
       if(ptr){ const dx = px-ptr.x, dy = py-ptr.y, d2 = dx*dx + dy*dy;
         if(d2 < rad*rad){ const d = Math.sqrt(d2) || 1, fall = 1 - d/rad, f2 = fall*fall;
-          p.vx += dx/d*(hero ? 2600 : 5600)*dpr*f2*dt + pvx*fall*.09; p.vy += dy/d*(hero ? 2600 : 5600)*dpr*f2*dt + pvy*fall*.09; } }
+          const hp = (hero ? 4000 : 5600)*dpr*f2*dt*pw, hv = (hero ? .12 : .09)*fall*pw; p.vx += dx/d*hp + pvx*hv; p.vy += dy/d*hp + pvy*hv; } }
       if(shock){ const dx = px-shock.x, dy = py-shock.y, d = Math.sqrt(dx*dx + dy*dy) || 1;
         if(d < srad){ const fall = 1 - d/srad; const sf = hero ? 260 : 620; p.vx += dx/d*sf*dpr*fall; p.vy += dy/d*sf*dpr*fall; } }
-      // hero: overdamped, so pushed stars glide back into place instead of springing past it
-      const kk = hero ? 9 : 30 + Math.min(120, Math.sqrt(p.ox*p.ox + p.oy*p.oy)/dpr*.6), dmp = hero ? 6.4 : 4.6;
-      p.vx += (-kk*p.ox - dmp*p.vx)*dt; p.vy += (-kk*p.oy - dmp*p.vy)*dt; p.ox += p.vx*dt; p.oy += p.vy*dt;
+      // hero (Dec 20): an orbital return. A push sets a star moving (friction soon calms it), while its pull home runs on a shrinking
+      // spiral: the offset turns around the star's seat as it closes in, like a moon settling into orbit. Every star is home in ~2 s, nothing can stall
+      if(hero){ const fr = Math.exp(-7*dt), lam = 2.3*dt, om = 2.6*dt, ox = p.ox, oy = p.oy; p.vx *= fr; p.vy *= fr;
+        p.ox += p.vx*dt - lam*ox + om*oy; p.oy += p.vy*dt - lam*oy - om*ox; }
+      else { const kk = 30 + Math.min(120, Math.sqrt(p.ox*p.ox + p.oy*p.oy)/dpr*.6), dmp = 4.6;
+        p.vx += (-kk*p.ox - dmp*p.vx)*dt; p.vy += (-kk*p.oy - dmp*p.vy)*dt; p.ox += p.vx*dt; p.oy += p.vy*dt; }
       if(Math.abs(p.ox) + Math.abs(p.oy) < .05 && Math.abs(p.vx) + Math.abs(p.vy) < .5){ p.ox = p.oy = p.vx = p.vy = 0; }
       sx += p.ox; sy += p.oy;
     }
