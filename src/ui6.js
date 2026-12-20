@@ -571,7 +571,7 @@ document.addEventListener("keydown", e=>{
     const n = Math.min(5, S.dropIntents.length); S.dropSel = ((S.dropSel||0) + (e.key === "ArrowDown" ? 1 : -1) + n) % n; updateDrop(); }
 });
 { const d = $("askdrop"); if(d){ d.addEventListener("mousedown", e=>e.preventDefault()); d.addEventListener("pointerdown", e=>{ if(e.pointerType === "mouse") e.preventDefault(); }); } }
-// tuck the header on a deliberate scroll down, bring it back on a deliberate scroll up (28px of travel in one direction),
+// tuck the header on a deliberate scroll down, bring it back on a deliberate scroll up (18px of travel in one direction; 28 until Dec 19),
 // read once per frame, so small wobbles and momentum flicks don't make it flap.
 // Dec 13: only the finger moves it. When the page or the screen changes size (the phone's address bar sliding away, a list
 // finishing loading) or the page bounces past its top or bottom edge, the scroll position moves on its own: those frames
@@ -583,7 +583,7 @@ window.addEventListener("scroll", ()=>{ if(tkRaf) return; tkRaf = requestAnimati
   if(H !== tkH || VH !== tkVH || y < 0 || y > max - 2){ tkH = H; tkVH = VH; tkAnchor = lastY = Math.max(0, Math.min(y, max)); if(y < 140 && top.classList.contains("tuck")) top.classList.remove("tuck"); return; }
   const dir = Math.sign(y - lastY); if(dir && dir !== tkDir){ tkDir = dir; tkAnchor = lastY; }
   if(document.activeElement !== $("askq")){
-    const was = top.classList.contains("tuck"), want = y < 140 ? false : tkDir > 0 && y - tkAnchor > 28 ? true : tkDir < 0 && tkAnchor - y > 28 ? false : was;
+    const was = top.classList.contains("tuck"), want = y < 140 ? false : tkDir > 0 && y - tkAnchor > 18 ? true : tkDir < 0 && tkAnchor - y > 18 ? false : was;
     if(want !== was) top.classList.toggle("tuck", want); }   // only on a change: re-adding the class restyled the header every frame
   lastY = y; }); }, {passive:true});
 

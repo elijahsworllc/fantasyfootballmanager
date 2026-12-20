@@ -68,6 +68,7 @@ function skyInit(){
     return mul([cy,0,-sy, 0,1,0, sy,0,cy], mul([1,0,0, 0,cp,sp, 0,-sp,cp], [cr,sr,0, -sr,cr,0, 0,0,1])); };
   const reduce = reduceMotion(), t0 = performance.now(); let last = t0;
   const frame = now => { requestAnimationFrame(frame); if(document.hidden) return;
+    if(scrollingNow() && drawn){ last = now; return; }   // the page is gliding under a finger: the sky waits (see scrollingNow)
     const dt = Math.min(.05, (now - last)/1000); last = now; const t = reduce ? 0 : (now - t0)/1000;
     if(!reduce){ look.x += (look.tx - look.x)*Math.min(1, dt*1.5); look.y += (look.ty - look.y)*Math.min(1, dt*1.5); scroll += (Math.min(4000, scrollY) - scroll)*Math.min(1, dt*2); }
     for(let i = 0; i < 3; i++) tint[i] += (SKY.tintT[i] - tint[i])*Math.min(1, dt*(reduce ? 60 : .8));

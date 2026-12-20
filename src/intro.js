@@ -8,20 +8,22 @@ const INTRO = {
   on(){ try{ const q = new URLSearchParams(location.search).get("intro"); if(q) store.set("introFx", q); }catch(_){ } return store.get("introFx", "on") !== "off" && !reduceMotion(); },
   pending: false, t: 0, until: 0, hyperUntil: 0, fastFirst: false, refresh: false, LEN: 4800,
   // Dec 18: coming back (already signed in) gets a quick arrival, the full docking (≥1.6 s jump + 4.8 s entrance) is kept for sign-in.
-  // Dec 19 (user: "too short and abrupt"): about 2.5–3 s in all. A 0.9 s jump, the stars ease down over ~2 s as a soft veil lifts,
-  // the ball settles into its seat and the panels ease in on a long tail (no bounce). Transform and opacity only.
-  quick: false, QJUMP: 900, QLEN: 2150, len(){ return this.quick ? this.QLEN : this.LEN; },
+  // Dec 19 pm, v3 (user's phone recording: the jump froze twice for ~0.12 s and then cut to the page): the jump was drawn by
+  // the starfield code on the main thread while the app was still starting up. Now it's a picture of streaks drawn once
+  // (QHS) that the GPU scales and fades, so nothing the app does can stall it, and it only starts once the page is built behind
+  // it. The story reads in three beats: the jump (0.95 s, speeding up), the drop out (the streaks fly past and a soft flash
+  // fades behind the ball), then the ball arrives and the page settles around it (~1.5 s). About 2.5 s from the page being ready.
+  quick: false, QJUMP: 950, QLEN: 1500, len(){ return this.quick ? this.QLEN : this.LEN; },
   busy(){ return performance.now() < this.until; },
   later(fn){ const w = this.until - performance.now(); if(w <= 0) return false; setTimeout(fn, w + 80); return true; },
   // Dec 11: hyperdrive, then the live ball glides in from the vanishing point and docks in its place; the deck assembles around it
   play(){
     this.pending = false; const b = document.body; clearTimeout(this.t);
     if(this.quick){ this.quick = false; this.until = performance.now() + this.QLEN;
-      if(!$("ffuveil")){ const sp = $("space"); if(sp) sp.insertAdjacentHTML("beforebegin", `<i id="ffuveil" aria-hidden="true"></i>`); }
-      b.classList.remove("ffuintro"); void b.offsetWidth; b.classList.add("ffuquick"); b.classList.remove("ffuhyper");
-      SPACE.warpTarget = 0; SPACE.decay = 1.1; setTimeout(() => { SPACE.decay = 0; }, 3000);
-      if(typeof heroCount === "function") setTimeout(heroCount, 900);
-      this.t = setTimeout(() => { b.classList.remove("ffuquick", "ffuwarp"); const v = $("ffuveil"); if(v) v.remove(); }, this.QLEN + 250); return; }
+      b.classList.remove("ffuintro", "ffuqwait"); void b.offsetWidth; b.classList.add("ffuquick"); b.classList.remove("ffuhyper");
+      QHS.out(); SPACE.warpTarget = 0;
+      if(typeof heroCount === "function") setTimeout(heroCount, 450);
+      this.t = setTimeout(() => { b.classList.remove("ffuquick", "ffuwarp"); QHS.drop(); }, this.QLEN + 200); return; }
     this.until = performance.now() + this.LEN;
     b.classList.remove("ffuintro"); void b.offsetWidth;
     const holo = document.querySelector("#markBtn .holo");
@@ -60,23 +62,41 @@ const INTRO = {
     return _w.apply(this, arguments); }; }
 { const _r = render; render = function(){ const r = _r.apply(this, arguments);
     // full hyperdrive the whole time the leagues load (the base render eases it to a cruise)
-    if((INTRO.pending && document.querySelector("#main .cine")) || document.body.classList.contains("ffuhyper")) SPACE.warpTarget = 1;
+    if(!INTRO.quick && ((INTRO.pending && document.querySelector("#main .cine")) || document.body.classList.contains("ffuhyper"))) SPACE.warpTarget = 1;
     // any screen, not only Home: an open straight into another screen (a ?go= link, or the screen you left) used to sit
     // behind the stars until the safety below cleared it (Dec 18). Off Home there's no ball to dock; the deck just lands.
     if(INTRO.pending && !S.warping && S.results.length){ INTRO.pending = false;
       // the jump always lasts long enough to feel; a fast account waits behind the stars (hidden by ffuhyper) until then
+      if(INTRO.quick){ INTRO.hyperUntil = performance.now() + INTRO.QJUMP; INTRO.until = INTRO.hyperUntil + INTRO.QLEN;
+        // two frames so the page built behind the stars is painted before the jump starts (its first frame is then free)
+        requestAnimationFrame(() => requestAnimationFrame(() => { QHS.go(); setTimeout(() => INTRO.play(), INTRO.QJUMP); })); return r; }
       const w = Math.max(0, INTRO.hyperUntil - performance.now()); INTRO.until = performance.now() + w + INTRO.len();
       setTimeout(() => requestAnimationFrame(() => INTRO.play()), w); }
     return r; }; }
+// the jump's streaks: drawn once into a canvas, then only scaled and faded by CSS (the GPU), so a busy main thread can't stall them
+const QHS = {el: null,
+  make(){ if(this.el || !document.body) return; const W = innerWidth, H = innerHeight, D = Math.ceil(Math.hypot(W, H)), k = Math.min(1.25, window.devicePixelRatio || 1);
+    const box = document.createElement("div"); box.id = "ffuhs"; box.className = "wait"; box.setAttribute("aria-hidden", "true"); box.style.setProperty("--hs", D + "px");
+    const cv = document.createElement("canvas"); cv.width = cv.height = Math.round(D*k); box.appendChild(cv); box.insertAdjacentHTML("beforeend", `<i class="g"></i>`);
+    try{ const c = cv.getContext("2d"), S = cv.width, m = S/2, cols = ["255,255,255", "201,184,255", "143,234,245", "185,166,255", "255,255,255"];
+      c.globalCompositeOperation = "lighter"; c.lineCap = "round";
+      for(let i = 0; i < 240; i++){ const a = Math.random()*6.2832, r0 = S*(.03 + Math.pow(Math.random(), 1.6)*.36), len = S*(.04 + Math.random()*.16)*(.4 + r0/S*2.2),
+          ca = Math.cos(a), sa = Math.sin(a), x0 = m + ca*r0, y0 = m + sa*r0, x1 = m + ca*(r0 + len), y1 = m + sa*(r0 + len), col = cols[i % cols.length];
+        const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(1, `rgba(${col},${(.45 + Math.random()*.5).toFixed(2)})`);
+        c.strokeStyle = g; c.lineWidth = (.6 + Math.random()*1.4)*k*(.6 + r0/S*1.6); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); } }catch(e){}
+    document.body.insertBefore(box, document.body.firstChild); this.el = box; },
+  go(){ const e = this.el; if(!e) return; e.className = ""; void e.offsetWidth; e.className = "go"; },
+  out(){ const e = this.el; if(!e) return; e.className = "out"; },
+  drop(){ if(this.el){ this.el.remove(); this.el = null; } }};
 // safety: never leave the deck hidden if something goes sideways
-setInterval(() => { const b = document.body; if(b.classList.contains("ffuhyper") && performance.now() > INTRO.hyperUntil + 9000 + (INTRO.pending ? 0 : -5000)){ INTRO.pending = false; b.classList.remove("ffuhyper"); } }, 1000);
+setInterval(() => { const b = document.body; if(b.classList.contains("ffuhyper") && performance.now() > INTRO.hyperUntil + 9000 + (INTRO.pending ? 0 : -5000)){ INTRO.pending = false; b.classList.remove("ffuhyper", "ffuqwait"); QHS.drop(); } }, 1000);
 // coming back (Dec 11): an account that is already signed in skips the login screen, so it never played the arrival. Every fresh open
 // now makes a short jump and docks too. With Reduce Motion on, the deck and the ball simply fade in instead.
 INTRO.soft = false;
 { const _st = startup; startup = function(){
     if(S.username && store.get("introFx", "on") !== "off"){
       if(INTRO.on()){ const now = performance.now(); INTRO.pending = true; INTRO.quick = true; INTRO.hyperUntil = now + INTRO.QJUMP; INTRO.until = INTRO.hyperUntil + INTRO.len();
-        document.body.classList.add("ffuwarp", "ffuhyper"); SPACE.warpFrom = null; SPACE.warpTarget = 1; }
+        document.body.classList.add("ffuhyper", "ffuqwait"); QHS.make(); }
       else INTRO.soft = true;
     }
     return _st.apply(this, arguments); }; }

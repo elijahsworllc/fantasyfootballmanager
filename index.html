@@ -3186,28 +3186,44 @@ body.ffuintro #markBtn .holo{animation:ffuLand 1.1s cubic-bezier(.2,.9,.25,1) 3.
 @keyframes ffuShock{0%{opacity:0;transform:scaleX(.15)}25%{opacity:1}100%{opacity:0;transform:scaleX(1.25)}}
 @media (prefers-reduced-motion:reduce){body.ffuintro *,.ffujets *{animation:none!important}}
 
-/* the quick arrival (Dec 18; Dec 19 eased to ~2.6 s, easeOutCubic so the motion reads across the whole time): coming back when already signed in. The stars slow and a veil lifts, the ball
-   settles into its seat, the panels ease in from a short distance on a long, soft tail. Transform and opacity only. */
-body.ffuquick #ccrail,body.ffuquick #ccside,body.ffuquick .top .askwrap,body.ffuquick .top .hfeed,body.ffuquick #main > *,body.ffuquick .dock,body.ffuquick #markBtn .holo{will-change:transform,opacity}
-body.ffuquick #ffuveil{animation:ffuQVeil 2s cubic-bezier(.4,0,.2,1) both}
-body.ffuquick #ccrail{animation:ffuQL 1.5s cubic-bezier(.33,1,.68,1) .25s both}
-body.ffuquick #ccside{animation:ffuQR 1.5s cubic-bezier(.33,1,.68,1) .25s both}
-body.ffuquick .top .askwrap,body.ffuquick .top .hfeed{animation:ffuQDn 1.3s cubic-bezier(.33,1,.68,1) .4s both}
-body.ffuquick .top .toprow > :not(.mark){animation:ffuFade 1.1s ease .3s both}
-body.ffuquick #markBtn .holo{animation:ffuQDn 1.4s cubic-bezier(.33,1,.68,1) .5s both}
-body.ffuquick #main > *{--ii:5;animation:ffuQUp 1.4s cubic-bezier(.33,1,.68,1) both!important;animation-delay:calc(.35s + var(--ii) * .1s)!important}
-body.ffuquick #main > :nth-child(1){--ii:0}body.ffuquick #main > :nth-child(2){--ii:1}body.ffuquick #main > :nth-child(3){--ii:2}body.ffuquick #main > :nth-child(4){--ii:3}body.ffuquick #main > :nth-child(5){--ii:4}
-body.ffuquick #main > .hh3{animation:ffuFade 1.2s ease .15s both!important}
-body.ffuquick .hh3 .ohorb canvas{transform-origin:50% 47%;will-change:transform,opacity;animation:ffuQOrb 1.9s cubic-bezier(.33,1,.68,1) .1s both}
-body.ffuquick .dock{animation:ffuQDock 1.3s cubic-bezier(.33,1,.68,1) .55s both}
-@keyframes ffuQVeil{0%{opacity:1}20%{opacity:1}100%{opacity:0}}
-@keyframes ffuQL{from{transform:translate3d(-64px,0,0);opacity:0}55%{opacity:1}to{transform:none;opacity:1}}
-@keyframes ffuQR{from{transform:translate3d(64px,0,0);opacity:0}55%{opacity:1}to{transform:none;opacity:1}}
-@keyframes ffuQUp{from{transform:translate3d(0,32px,0);opacity:0}55%{opacity:1}to{transform:none;opacity:1}}
-@keyframes ffuQDn{from{transform:translate3d(0,-16px,0);opacity:0}55%{opacity:1}to{transform:none;opacity:1}}
-@keyframes ffuQOrb{from{transform:scale(.8);opacity:0}40%{opacity:1}to{transform:none;opacity:1}}
-@keyframes ffuQDock{from{transform:translate3d(-50%,60%,0);opacity:0}to{transform:translateX(-50%);opacity:1}}
-@media (prefers-reduced-motion:reduce){body.ffuquick *{animation:none!important}}
+/* the return arrival, v3 (Dec 19 pm). Three beats, all transform/opacity so the GPU runs them even while the app is busy:
+   1) the jump: a picture of streaks (drawn once, #ffuhs) scales up from the center, speeding up (0.95 s)
+   2) the drop out: the streaks fly past and fade, a soft flash blooms behind where the ball will be
+   3) the arrival: the ball comes in from the distance and the page settles around it (~1.5 s) */
+#ffuhs{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
+#ffuhs canvas{position:absolute;left:50%;top:50%;width:var(--hs);height:var(--hs);margin:calc(var(--hs) / -2) 0 0 calc(var(--hs) / -2);opacity:0;transform:scale(.3);will-change:transform,opacity}
+#ffuhs .g{position:absolute;left:50%;top:50%;width:120vmax;height:120vmax;margin:-60vmax 0 0 -60vmax;border-radius:50%;opacity:0;will-change:transform,opacity;
+  background:radial-gradient(circle,rgba(232,236,255,.95) 0,rgba(170,150,255,.5) 5%,rgba(92,120,255,.16) 16%,rgba(60,196,214,.05) 30%,transparent 46%)}
+/* waiting on the page to be built (usually a few tenths of a second): a slow breath at the center, nothing else */
+#ffuhs.wait .g{animation:hsWait 1.6s ease-in-out infinite alternate}
+@keyframes hsWait{from{opacity:.12;transform:scale(.55)}to{opacity:.3;transform:scale(.7)}}
+#ffuhs.go canvas{animation:hsGo .95s cubic-bezier(.6,0,.8,.4) both}
+#ffuhs.go .g{animation:hsGlow .95s cubic-bezier(.5,0,.75,0) both}
+@keyframes hsGo{0%{opacity:0;transform:scale(.28)}30%{opacity:1}100%{opacity:1;transform:scale(1.3)}}
+@keyframes hsGlow{from{opacity:.25;transform:scale(.6)}to{opacity:.8;transform:scale(1)}}
+#ffuhs.out canvas{animation:hsOut .85s cubic-bezier(.12,.75,.3,1) both}
+#ffuhs.out .g{animation:hsFlash 1.1s cubic-bezier(.2,.7,.3,1) both}
+@keyframes hsOut{from{opacity:1;transform:scale(1.3)}to{opacity:0;transform:scale(2.8)}}
+@keyframes hsFlash{0%{opacity:.8;transform:scale(1)}18%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:scale(1.9)}}
+/* while waiting, the loading line ("Hyperdrive engaged") stays out of a return: it only belongs to the sign-in */
+body.ffuqwait .cinefoot{opacity:0}
+/* 3) the arrival: the ball from the distance, then the header, the page and the dock settle in. Only what's on screen moves. */
+body.ffuquick .hh3 .ohorb canvas{transform-origin:50% 47%;animation:ffuQOrb 1.3s cubic-bezier(.16,1,.3,1) both}
+body.ffuquick #main > *{animation:none!important}
+body.ffuquick #main > :nth-child(-n+4):not(.hh3){animation:ffuQUp 1.15s cubic-bezier(.22,1,.36,1) both!important;animation-delay:calc(.22s + var(--ii,0) * .08s)!important}
+body.ffuquick #main > :nth-child(2){--ii:0}body.ffuquick #main > :nth-child(3){--ii:1}body.ffuquick #main > :nth-child(4){--ii:2}
+body.ffuquick #main > .hh3{animation:ffuFade .7s ease both!important}
+body.ffuquick .top{animation:ffuQDn 1.1s cubic-bezier(.22,1,.36,1) .12s both}
+body.ffuquick .dock{animation:ffuQDock 1.1s cubic-bezier(.22,1,.36,1) .3s both}
+body.ffuquick #ccrail{animation:ffuQL 1.2s cubic-bezier(.22,1,.36,1) .15s both}
+body.ffuquick #ccside{animation:ffuQR 1.2s cubic-bezier(.22,1,.36,1) .15s both}
+@keyframes ffuQL{from{transform:translate3d(-48px,0,0);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
+@keyframes ffuQR{from{transform:translate3d(48px,0,0);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
+@keyframes ffuQUp{from{transform:translate3d(0,26px,0);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
+@keyframes ffuQDn{from{transform:translate3d(0,-18px,0);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
+@keyframes ffuQOrb{from{transform:scale(.45);opacity:0}35%{opacity:1}to{transform:none;opacity:1}}
+@keyframes ffuQDock{from{transform:translate3d(-50%,50%,0);opacity:0}60%{opacity:1}to{transform:translateX(-50%);opacity:1}}
+@media (prefers-reduced-motion:reduce){body.ffuquick *{animation:none!important}#ffuhs{display:none}}
 
 /* ---------- hyperdrive (Dec 11) ----------
    While the leagues load the screen is only the jump: the starfield streaks at full speed and the deck stays hidden. */
@@ -3389,6 +3405,28 @@ body.ffusoft .hh3 .ohorb canvas{animation:ffuFade 1.4s ease both}
 @media (pointer:coarse){.top,.top.scrolled,body.cc .top.scrolled,.dock,#menuBtn{-webkit-backdrop-filter:none;backdrop-filter:none}}
 /* Dec 19: without the blur, text scrolling under the header showed through faintly, so the header and dock are a touch more solid on phones */
 @media (pointer:coarse){body.cc .top.scrolled{background:linear-gradient(180deg,rgba(6,9,22,.97),rgba(6,9,22,.93))}.dock{background:rgba(10,14,30,.94)}}
+/* ---------- Dec 19 pm fluid pass (loads last): the scroll glide and the header on phones ----------
+   From the user's iPhone recording: the glide stepped unevenly and the header's title row snapped away.
+   - The sky and the ball hold still while a finger scrolls (scrollingNow in ui.js), so the phone only moves the page.
+   - The last two live blurs on phones (segmented tabs, settings) go: each one re-blurred the moving sky behind it every frame.
+   - The header's dark backing fades as its own layer instead of repainting the header for the 0.3 s background change.
+   - The header glides: it slides up on a soft ease while the title row lifts, shrinks a touch and fades ahead of it; coming
+     back it eases down and the title settles in just behind. Transform and opacity only. */
+@media (pointer:coarse){
+  .seg,details.settings,.settings{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .seg{background:rgba(12,16,36,.82)}
+  body.cc .top.scrolled,.top.scrolled{background:transparent}
+  .top::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(6,9,22,.97),rgba(6,9,22,.93));opacity:0;transition:opacity .16s ease-out}
+  .top.scrolled::before{opacity:1}
+}
+@media (max-width:1099px){
+  .top{transition:transform .5s cubic-bezier(.22,1,.36,1)}
+  .top.tuck{transition:transform .42s cubic-bezier(.32,.72,.2,1)}
+  .top .toprow{transform-origin:50% 100%;will-change:transform,opacity;transition:opacity .3s ease .1s,transform .5s cubic-bezier(.22,1,.36,1)}
+  .top.tuck .toprow{opacity:0;transform:translate3d(0,-8px,0) scale(.95);transition:opacity .18s ease,transform .42s cubic-bezier(.32,.72,.2,1)}
+  .top::after{transition:opacity .4s ease}
+}
+@media (prefers-reduced-motion:reduce){.top,.top.tuck,.top .toprow,.top.tuck .toprow{transition:none}}
 </style>
 </head>
 <body>
@@ -5719,6 +5757,11 @@ for(const ev of ["click", "input", "change", "keydown", "submit", "popstate"]) a
 // the screen width, read once per resize (reading innerWidth while a screen is being built forces an early layout)
 const VWID = {w: window.innerWidth}; addEventListener("resize", () => { VWID.w = window.innerWidth; }, {passive: true});
 function uiBusy(){ return (UIB.touch && UIB.moved) || performance.now() - UIB.scrollAt < 160; }
+// Dec 19 pm (user's phone recording: the scroll glide stepped unevenly): on a touch screen, while the page moves under a finger or
+// glides from a flick, the canvases that redraw every frame (the sky, the ball) hold still, so the phone only has to move the page.
+// They pick up where they would be the moment the page stops (the sky eases into its scrolled position).
+const COARSE = !!(window.matchMedia && matchMedia("(pointer:coarse)").matches);
+function scrollingNow(){ return COARSE && uiBusy(); }
 function uiIdle(){ return new Promise(res => { const t = () => uiBusy() ? setTimeout(t, 90) : setTimeout(res, 0); t(); }); }
 function render(){
   if(S.warping || S.dragging){ renderStatus(); return; }
@@ -5859,7 +5902,7 @@ setInterval(()=>{ const q = $("askq"); if(!q || q.value || document.activeElemen
   q.style.setProperty("--x", 0); q.placeholder = ideas[S.pi]; }, 3200);
 function reanalyze(){ runAnalysis(); render(); }
 // Dec 16: touch the header's class only when it actually changes (rewriting it on every scroll event restyled the whole header each frame)
-{ let sc = null; window.addEventListener("scroll", ()=>{ const on = window.scrollY > 8; if(on === sc) return; sc = on; $("top").classList.toggle("scrolled", on); }, {passive:true}); }
+{ let sc = null; window.addEventListener("scroll", ()=>{ const on = window.scrollY > 2; if(on === sc) return; sc = on; $("top").classList.toggle("scrolled", on); }, {passive:true}); }
 $("refresh").onclick = ()=>{ S.sim = {}; loadAll(S.week, {quiet: S.results.length > 0}); };
 $("wkprev").onclick = ()=>{ if(S.week > 1){ S.sim = {}; loadAll(S.week-1); } };
 $("wknext").onclick = ()=>{ if(S.week < 18){ S.sim = {}; loadAll(S.week+1); } };
@@ -7566,7 +7609,7 @@ document.addEventListener("keydown", e=>{
     const n = Math.min(5, S.dropIntents.length); S.dropSel = ((S.dropSel||0) + (e.key === "ArrowDown" ? 1 : -1) + n) % n; updateDrop(); }
 });
 { const d = $("askdrop"); if(d){ d.addEventListener("mousedown", e=>e.preventDefault()); d.addEventListener("pointerdown", e=>{ if(e.pointerType === "mouse") e.preventDefault(); }); } }
-// tuck the header on a deliberate scroll down, bring it back on a deliberate scroll up (28px of travel in one direction),
+// tuck the header on a deliberate scroll down, bring it back on a deliberate scroll up (18px of travel in one direction; 28 until Dec 19),
 // read once per frame, so small wobbles and momentum flicks don't make it flap.
 // Dec 13: only the finger moves it. When the page or the screen changes size (the phone's address bar sliding away, a list
 // finishing loading) or the page bounces past its top or bottom edge, the scroll position moves on its own: those frames
@@ -7578,7 +7621,7 @@ window.addEventListener("scroll", ()=>{ if(tkRaf) return; tkRaf = requestAnimati
   if(H !== tkH || VH !== tkVH || y < 0 || y > max - 2){ tkH = H; tkVH = VH; tkAnchor = lastY = Math.max(0, Math.min(y, max)); if(y < 140 && top.classList.contains("tuck")) top.classList.remove("tuck"); return; }
   const dir = Math.sign(y - lastY); if(dir && dir !== tkDir){ tkDir = dir; tkAnchor = lastY; }
   if(document.activeElement !== $("askq")){
-    const was = top.classList.contains("tuck"), want = y < 140 ? false : tkDir > 0 && y - tkAnchor > 28 ? true : tkDir < 0 && tkAnchor - y > 28 ? false : was;
+    const was = top.classList.contains("tuck"), want = y < 140 ? false : tkDir > 0 && y - tkAnchor > 18 ? true : tkDir < 0 && tkAnchor - y > 18 ? false : was;
     if(want !== was) top.classList.toggle("tuck", want); }   // only on a change: re-adding the class restyled the header every frame
   lastY = y; }); }, {passive:true});
 
@@ -8140,6 +8183,7 @@ function skyInit(){
     return mul([cy,0,-sy, 0,1,0, sy,0,cy], mul([1,0,0, 0,cp,sp, 0,-sp,cp], [cr,sr,0, -sr,cr,0, 0,0,1])); };
   const reduce = reduceMotion(), t0 = performance.now(); let last = t0;
   const frame = now => { requestAnimationFrame(frame); if(document.hidden) return;
+    if(scrollingNow() && drawn){ last = now; return; }   // the page is gliding under a finger: the sky waits (see scrollingNow)
     const dt = Math.min(.05, (now - last)/1000); last = now; const t = reduce ? 0 : (now - t0)/1000;
     if(!reduce){ look.x += (look.tx - look.x)*Math.min(1, dt*1.5); look.y += (look.ty - look.y)*Math.min(1, dt*1.5); scroll += (Math.min(4000, scrollY) - scroll)*Math.min(1, dt*2); }
     for(let i = 0; i < 3; i++) tint[i] += (SKY.tintT[i] - tint[i])*Math.min(1, dt*(reduce ? 60 : .8));
@@ -12945,7 +12989,7 @@ function orb2Frame(now){
   // Dec 12 speed pass: a ball scrolled out of view costs nothing (its clock keeps running, so it picks up where it would be),
   // and a device that can't hold the frame rate draws the ball at a lower resolution instead of stuttering
   if(cv !== ORB2_VIS.cv) ORB2_VIS.watch(cv);
-  if(!ORB2_VIS.on){ if(!this.reduce) this.t += dt*(cv._hero ? ORB2_HCALM : ORB2_CALM); return; }
+  if(!ORB2_VIS.on || scrollingNow()){ if(!this.reduce) this.t += dt*(cv._hero ? ORB2_HCALM : ORB2_CALM); return; }
   const dpr = Math.min(cv.clientWidth >= 360 ? (ORB2_Q.q < .85 ? 1.5 : 2) : 1.75, window.devicePixelRatio || 1), size = cv.clientWidth, W = Math.round(size*dpr), H = Math.round(cv.clientHeight*dpr);
   if(!W || !H) return;
   if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
@@ -15234,20 +15278,22 @@ const INTRO = {
   on(){ try{ const q = new URLSearchParams(location.search).get("intro"); if(q) store.set("introFx", q); }catch(_){ } return store.get("introFx", "on") !== "off" && !reduceMotion(); },
   pending: false, t: 0, until: 0, hyperUntil: 0, fastFirst: false, refresh: false, LEN: 4800,
   // Dec 18: coming back (already signed in) gets a quick arrival, the full docking (≥1.6 s jump + 4.8 s entrance) is kept for sign-in.
-  // Dec 19 (user: "too short and abrupt"): about 2.5–3 s in all. A 0.9 s jump, the stars ease down over ~2 s as a soft veil lifts,
-  // the ball settles into its seat and the panels ease in on a long tail (no bounce). Transform and opacity only.
-  quick: false, QJUMP: 900, QLEN: 2150, len(){ return this.quick ? this.QLEN : this.LEN; },
+  // Dec 19 pm, v3 (user's phone recording: the jump froze twice for ~0.12 s and then cut to the page): the jump was drawn by
+  // the starfield code on the main thread while the app was still starting up. Now it's a picture of streaks drawn once
+  // (QHS) that the GPU scales and fades, so nothing the app does can stall it, and it only starts once the page is built behind
+  // it. The story reads in three beats: the jump (0.95 s, speeding up), the drop out (the streaks fly past and a soft flash
+  // fades behind the ball), then the ball arrives and the page settles around it (~1.5 s). About 2.5 s from the page being ready.
+  quick: false, QJUMP: 950, QLEN: 1500, len(){ return this.quick ? this.QLEN : this.LEN; },
   busy(){ return performance.now() < this.until; },
   later(fn){ const w = this.until - performance.now(); if(w <= 0) return false; setTimeout(fn, w + 80); return true; },
   // Dec 11: hyperdrive, then the live ball glides in from the vanishing point and docks in its place; the deck assembles around it
   play(){
     this.pending = false; const b = document.body; clearTimeout(this.t);
     if(this.quick){ this.quick = false; this.until = performance.now() + this.QLEN;
-      if(!$("ffuveil")){ const sp = $("space"); if(sp) sp.insertAdjacentHTML("beforebegin", `<i id="ffuveil" aria-hidden="true"></i>`); }
-      b.classList.remove("ffuintro"); void b.offsetWidth; b.classList.add("ffuquick"); b.classList.remove("ffuhyper");
-      SPACE.warpTarget = 0; SPACE.decay = 1.1; setTimeout(() => { SPACE.decay = 0; }, 3000);
-      if(typeof heroCount === "function") setTimeout(heroCount, 900);
-      this.t = setTimeout(() => { b.classList.remove("ffuquick", "ffuwarp"); const v = $("ffuveil"); if(v) v.remove(); }, this.QLEN + 250); return; }
+      b.classList.remove("ffuintro", "ffuqwait"); void b.offsetWidth; b.classList.add("ffuquick"); b.classList.remove("ffuhyper");
+      QHS.out(); SPACE.warpTarget = 0;
+      if(typeof heroCount === "function") setTimeout(heroCount, 450);
+      this.t = setTimeout(() => { b.classList.remove("ffuquick", "ffuwarp"); QHS.drop(); }, this.QLEN + 200); return; }
     this.until = performance.now() + this.LEN;
     b.classList.remove("ffuintro"); void b.offsetWidth;
     const holo = document.querySelector("#markBtn .holo");
@@ -15286,23 +15332,41 @@ const INTRO = {
     return _w.apply(this, arguments); }; }
 { const _r = render; render = function(){ const r = _r.apply(this, arguments);
     // full hyperdrive the whole time the leagues load (the base render eases it to a cruise)
-    if((INTRO.pending && document.querySelector("#main .cine")) || document.body.classList.contains("ffuhyper")) SPACE.warpTarget = 1;
+    if(!INTRO.quick && ((INTRO.pending && document.querySelector("#main .cine")) || document.body.classList.contains("ffuhyper"))) SPACE.warpTarget = 1;
     // any screen, not only Home: an open straight into another screen (a ?go= link, or the screen you left) used to sit
     // behind the stars until the safety below cleared it (Dec 18). Off Home there's no ball to dock; the deck just lands.
     if(INTRO.pending && !S.warping && S.results.length){ INTRO.pending = false;
       // the jump always lasts long enough to feel; a fast account waits behind the stars (hidden by ffuhyper) until then
+      if(INTRO.quick){ INTRO.hyperUntil = performance.now() + INTRO.QJUMP; INTRO.until = INTRO.hyperUntil + INTRO.QLEN;
+        // two frames so the page built behind the stars is painted before the jump starts (its first frame is then free)
+        requestAnimationFrame(() => requestAnimationFrame(() => { QHS.go(); setTimeout(() => INTRO.play(), INTRO.QJUMP); })); return r; }
       const w = Math.max(0, INTRO.hyperUntil - performance.now()); INTRO.until = performance.now() + w + INTRO.len();
       setTimeout(() => requestAnimationFrame(() => INTRO.play()), w); }
     return r; }; }
+// the jump's streaks: drawn once into a canvas, then only scaled and faded by CSS (the GPU), so a busy main thread can't stall them
+const QHS = {el: null,
+  make(){ if(this.el || !document.body) return; const W = innerWidth, H = innerHeight, D = Math.ceil(Math.hypot(W, H)), k = Math.min(1.25, window.devicePixelRatio || 1);
+    const box = document.createElement("div"); box.id = "ffuhs"; box.className = "wait"; box.setAttribute("aria-hidden", "true"); box.style.setProperty("--hs", D + "px");
+    const cv = document.createElement("canvas"); cv.width = cv.height = Math.round(D*k); box.appendChild(cv); box.insertAdjacentHTML("beforeend", `<i class="g"></i>`);
+    try{ const c = cv.getContext("2d"), S = cv.width, m = S/2, cols = ["255,255,255", "201,184,255", "143,234,245", "185,166,255", "255,255,255"];
+      c.globalCompositeOperation = "lighter"; c.lineCap = "round";
+      for(let i = 0; i < 240; i++){ const a = Math.random()*6.2832, r0 = S*(.03 + Math.pow(Math.random(), 1.6)*.36), len = S*(.04 + Math.random()*.16)*(.4 + r0/S*2.2),
+          ca = Math.cos(a), sa = Math.sin(a), x0 = m + ca*r0, y0 = m + sa*r0, x1 = m + ca*(r0 + len), y1 = m + sa*(r0 + len), col = cols[i % cols.length];
+        const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(1, `rgba(${col},${(.45 + Math.random()*.5).toFixed(2)})`);
+        c.strokeStyle = g; c.lineWidth = (.6 + Math.random()*1.4)*k*(.6 + r0/S*1.6); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); } }catch(e){}
+    document.body.insertBefore(box, document.body.firstChild); this.el = box; },
+  go(){ const e = this.el; if(!e) return; e.className = ""; void e.offsetWidth; e.className = "go"; },
+  out(){ const e = this.el; if(!e) return; e.className = "out"; },
+  drop(){ if(this.el){ this.el.remove(); this.el = null; } }};
 // safety: never leave the deck hidden if something goes sideways
-setInterval(() => { const b = document.body; if(b.classList.contains("ffuhyper") && performance.now() > INTRO.hyperUntil + 9000 + (INTRO.pending ? 0 : -5000)){ INTRO.pending = false; b.classList.remove("ffuhyper"); } }, 1000);
+setInterval(() => { const b = document.body; if(b.classList.contains("ffuhyper") && performance.now() > INTRO.hyperUntil + 9000 + (INTRO.pending ? 0 : -5000)){ INTRO.pending = false; b.classList.remove("ffuhyper", "ffuqwait"); QHS.drop(); } }, 1000);
 // coming back (Dec 11): an account that is already signed in skips the login screen, so it never played the arrival. Every fresh open
 // now makes a short jump and docks too. With Reduce Motion on, the deck and the ball simply fade in instead.
 INTRO.soft = false;
 { const _st = startup; startup = function(){
     if(S.username && store.get("introFx", "on") !== "off"){
       if(INTRO.on()){ const now = performance.now(); INTRO.pending = true; INTRO.quick = true; INTRO.hyperUntil = now + INTRO.QJUMP; INTRO.until = INTRO.hyperUntil + INTRO.len();
-        document.body.classList.add("ffuwarp", "ffuhyper"); SPACE.warpFrom = null; SPACE.warpTarget = 1; }
+        document.body.classList.add("ffuhyper", "ffuqwait"); QHS.make(); }
       else INTRO.soft = true;
     }
     return _st.apply(this, arguments); }; }

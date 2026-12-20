@@ -1,0 +1,22 @@
+/* ---------- Dec 19 pm fluid pass (loads last): the scroll glide and the header on phones ----------
+   From the user's iPhone recording: the glide stepped unevenly and the header's title row snapped away.
+   - The sky and the ball hold still while a finger scrolls (scrollingNow in ui.js), so the phone only moves the page.
+   - The last two live blurs on phones (segmented tabs, settings) go: each one re-blurred the moving sky behind it every frame.
+   - The header's dark backing fades as its own layer instead of repainting the header for the 0.3 s background change.
+   - The header glides: it slides up on a soft ease while the title row lifts, shrinks a touch and fades ahead of it; coming
+     back it eases down and the title settles in just behind. Transform and opacity only. */
+@media (pointer:coarse){
+  .seg,details.settings,.settings{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .seg{background:rgba(12,16,36,.82)}
+  body.cc .top.scrolled,.top.scrolled{background:transparent}
+  .top::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(6,9,22,.97),rgba(6,9,22,.93));opacity:0;transition:opacity .16s ease-out}
+  .top.scrolled::before{opacity:1}
+}
+@media (max-width:1099px){
+  .top{transition:transform .5s cubic-bezier(.22,1,.36,1)}
+  .top.tuck{transition:transform .42s cubic-bezier(.32,.72,.2,1)}
+  .top .toprow{transform-origin:50% 100%;will-change:transform,opacity;transition:opacity .3s ease .1s,transform .5s cubic-bezier(.22,1,.36,1)}
+  .top.tuck .toprow{opacity:0;transform:translate3d(0,-8px,0) scale(.95);transition:opacity .18s ease,transform .42s cubic-bezier(.32,.72,.2,1)}
+  .top::after{transition:opacity .4s ease}
+}
+@media (prefers-reduced-motion:reduce){.top,.top.tuck,.top .toprow,.top.tuck .toprow{transition:none}}

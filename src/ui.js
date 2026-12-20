@@ -661,6 +661,11 @@ for(const ev of ["click", "input", "change", "keydown", "submit", "popstate"]) a
 // the screen width, read once per resize (reading innerWidth while a screen is being built forces an early layout)
 const VWID = {w: window.innerWidth}; addEventListener("resize", () => { VWID.w = window.innerWidth; }, {passive: true});
 function uiBusy(){ return (UIB.touch && UIB.moved) || performance.now() - UIB.scrollAt < 160; }
+// Dec 19 pm (user's phone recording: the scroll glide stepped unevenly): on a touch screen, while the page moves under a finger or
+// glides from a flick, the canvases that redraw every frame (the sky, the ball) hold still, so the phone only has to move the page.
+// They pick up where they would be the moment the page stops (the sky eases into its scrolled position).
+const COARSE = !!(window.matchMedia && matchMedia("(pointer:coarse)").matches);
+function scrollingNow(){ return COARSE && uiBusy(); }
 function uiIdle(){ return new Promise(res => { const t = () => uiBusy() ? setTimeout(t, 90) : setTimeout(res, 0); t(); }); }
 function render(){
   if(S.warping || S.dragging){ renderStatus(); return; }
@@ -801,7 +806,7 @@ setInterval(()=>{ const q = $("askq"); if(!q || q.value || document.activeElemen
   q.style.setProperty("--x", 0); q.placeholder = ideas[S.pi]; }, 3200);
 function reanalyze(){ runAnalysis(); render(); }
 // Dec 16: touch the header's class only when it actually changes (rewriting it on every scroll event restyled the whole header each frame)
-{ let sc = null; window.addEventListener("scroll", ()=>{ const on = window.scrollY > 8; if(on === sc) return; sc = on; $("top").classList.toggle("scrolled", on); }, {passive:true}); }
+{ let sc = null; window.addEventListener("scroll", ()=>{ const on = window.scrollY > 2; if(on === sc) return; sc = on; $("top").classList.toggle("scrolled", on); }, {passive:true}); }
 $("refresh").onclick = ()=>{ S.sim = {}; loadAll(S.week, {quiet: S.results.length > 0}); };
 $("wkprev").onclick = ()=>{ if(S.week > 1){ S.sim = {}; loadAll(S.week-1); } };
 $("wknext").onclick = ()=>{ if(S.week < 18){ S.sim = {}; loadAll(S.week+1); } };
