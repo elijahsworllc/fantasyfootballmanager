@@ -21,7 +21,8 @@ async function loadKick(){
   }catch(e){ S.kick[wk] = {ok:false}; }
   render();
 }
-const ET = ts => new Date(new Date(ts).toLocaleString("en-US", {timeZone:"America/New_York"}));
+const ETF = new Intl.DateTimeFormat("en-US", {timeZone:"America/New_York", year:"numeric", month:"numeric", day:"numeric", hour:"numeric", minute:"numeric", second:"numeric"});
+const ET = ts => new Date(ETF.format(new Date(ts)));
 // when a team's game locks this week; null on bye
 function kickoff(team){
   if(!team) return null;
@@ -31,10 +32,12 @@ function kickoff(team){
   const d = new Date(g.date + "T12:00:00").getDay();   // dates only: Thursday night games kick at 8:15 PM ET, everything else assumed 1 PM ET
   return {ts: Date.parse(g.date + (d === 4 ? "T20:15:00-04:00" : "T13:00:00-04:00")), approx:true, intl:false};
 }
+// Dec 20: date formats are built once (toLocale* with options builds a new formatter on every call, on every row of Home)
+const KFMT = {day: new Intl.DateTimeFormat([], {weekday:"short"}), hm: new Intl.DateTimeFormat([], {hour:"numeric", minute:"2-digit"})};
 function kickLabel(k){
   if(!k) return "Bye";
-  const d = new Date(k.ts), day = d.toLocaleDateString([], {weekday:"short"});
-  return k.approx ? day : `${day} ${d.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}`;
+  const d = new Date(k.ts), day = KFMT.day.format(d);
+  return k.approx ? day : `${day} ${KFMT.hm.format(d)}`;
 }
 const intlTag = k => k && k.intl ? ` <span class="intl">${esc(k.city || "Intl")}</span>` : "";
 function untilText(ts){

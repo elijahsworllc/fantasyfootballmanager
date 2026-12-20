@@ -16,3 +16,8 @@
 // deferred, not skipped: the promise resolves when the real load is done (callers await it)
 { const _lb = loadBlueprints; loadBlueprints = function(){ if(S.refreshWait){ const a = arguments; return new Promise(res => setTimeout(() => res(loadBlueprints.apply(this, a)), 250)); } return _lb.apply(this, arguments); }; }
 { const _ld = loadDirection; loadDirection = function(){ if(S.refreshWait){ const a = arguments; return new Promise(res => setTimeout(() => res(loadDirection.apply(this, a)), 250)); } return _ld.apply(this, arguments); }; }
+
+/* Dec 20 speed pass: the small live marks (the ask-bar ball and the dock button) hold still while a finger moves the page or it
+   glides, like the sky and the hero ball (scrollingNow), and pick up where they were the moment it stops */
+if(typeof MARKS !== "undefined" && MARKS.loop){ const _ml = MARKS.loop;
+  MARKS.loop = function(now){ if(scrollingNow()){ this.last = now; requestAnimationFrame(t => this.loop(t)); return; } return _ml.call(this, now); }; }
