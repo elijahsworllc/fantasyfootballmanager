@@ -2282,6 +2282,14 @@ main:has(> .poshell){max-width:1180px}
 .pbs b small{display:block;font-size:11px;font-weight:500;color:var(--ink-3);margin-top:1px}
 /* sections below the fold skip layout and paint until they come near the screen (big boards, long rosters) */
 .poboard .pbsec,.poshell .poroster,.poshell .pwsec,.poshell .pomom,.poshell .porace{content-visibility:auto;contain-intrinsic-size:auto 520px}
+/* playoff game-day run (src/porun.js): the entry at the top of Playoff Prep and the bracket line in each step */
+.porunbtn{margin:0 0 14px}
+.porunok{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:10px 14px;border-radius:14px;font-size:13px;color:var(--ink-2);background:var(--glass-flat);box-shadow:inset 0 0 0 1px var(--hair-2)}
+.porunok svg{color:var(--t-title);flex:none}
+.porctx{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-2);line-height:1.35}
+.porctx svg{flex:none;color:var(--t-title);opacity:.85}
+.porctx b{color:var(--t-title);font-weight:700}
+.porctx.fin b{text-shadow:0 0 12px rgba(255,211,110,.45)}
 /* ---------- Leaguemate Report (src/scout.js) ---------- */
 main:has(> .schero){max-width:1120px}
 @media (min-width:1100px){body.cc.cc-ready main:has(> .schero){--nvW:min(1120px,calc(100vw - var(--nvL) - var(--nvR)))}}
@@ -3405,6 +3413,9 @@ body.ffusoft .hh3 .ohorb canvas{animation:ffuFade 1.4s ease both}
 @media (pointer:coarse){.top,.top.scrolled,body.cc .top.scrolled,.dock,#menuBtn{-webkit-backdrop-filter:none;backdrop-filter:none}}
 /* Dec 19: without the blur, text scrolling under the header showed through faintly, so the header and dock are a touch more solid on phones */
 @media (pointer:coarse){body.cc .top.scrolled{background:linear-gradient(180deg,rgba(6,9,22,.97),rgba(6,9,22,.93))}.dock{background:rgba(10,14,30,.94)}}
+/* Dec 20: the Home hero ball. A sideways drag spins it and an up/down swipe still scrolls the page. Before, any drag on a phone became
+   a page scroll, which cut the drag short and paused the ball mid-push, so its stars looked stuck out of place. */
+.hh3 .ohorb canvas{touch-action:pan-y}
 /* ---------- Dec 19 pm fluid pass (loads last): the scroll glide and the header on phones ----------
    From the user's iPhone recording: the glide stepped unevenly and the header's title row snapped away.
    - The sky and the ball hold still while a finger scrolls (scrollingNow in ui.js), so the phone only moves the page.
@@ -5243,11 +5254,14 @@ const ORB = {
     // pointer: one set of listeners on the document, applied to whichever orb canvas is on screen
     const local = e => { const cv = this.cv; if(!cv) return null; const b = cv.getBoundingClientRect(); if(!b.width) return null; return {x:(e.clientX-b.left)/b.width, y:(e.clientY-b.top)/b.height, inside: e.clientX>=b.left && e.clientX<=b.right && e.clientY>=b.top && e.clientY<=b.bottom}; };
     document.addEventListener("pointerdown", e=>{ if(e.target.id !== "orb") return; this.drag = {x:e.clientX, y:e.clientY, r:this.rot, t:this.tilt, lx:e.clientX, moved:0}; try{ e.target.setPointerCapture(e.pointerId); }catch(_){} });
-    document.addEventListener("pointermove", e=>{ const p = local(e); this.ptr = p && (p.inside || this.drag) ? p : null; const d = this.drag; if(!d) return;
+    document.addEventListener("pointermove", e=>{ const p = local(e); this.ptr = p && (p.inside || this.drag) ? p : null; if(this.ptr) this.ptrAt = performance.now(); const d = this.drag; if(!d) return;
       const dx = e.clientX-d.x, dy = e.clientY-d.y; d.moved = Math.max(d.moved, Math.abs(dx)+Math.abs(dy));
       this.rot = d.r + dx*.012; this.tilt = Math.max(-.95, Math.min(.5, d.t + dy*.006)); this.vel = (e.clientX-d.lx)*.012; d.lx = e.clientX; }, {passive:true});
-    document.addEventListener("pointerup", ()=>{ const d = this.drag; if(d && d.moved < 6){ this.pulse = .5; this.shock = this.ptr ? {x:this.ptr.x, y:this.ptr.y} : {x:.5, y:.47}; } else if(d && d.moved > 40 && Math.abs(this.vel) > .14){ this.boost = 1; setTimeout(()=>{ this.boost = 0; }, 900); window.dispatchEvent(new CustomEvent("orbspin")); } this.drag = null; });
+    document.addEventListener("pointerup", e=>{ const d = this.drag; if(d && d.moved < 6){ this.pulse = .5; this.shock = this.ptr ? {x:this.ptr.x, y:this.ptr.y} : {x:.5, y:.47}; } else if(d && d.moved > 40 && Math.abs(this.vel) > .14){ this.boost = 1; setTimeout(()=>{ this.boost = 0; }, 900); window.dispatchEvent(new CustomEvent("orbspin")); } this.drag = null;
+      if(e.pointerType !== "mouse") this.ptr = null; });   // Dec 20: a lifted finger lets go of the ball (it used to keep pushing stars from where it left)
     document.addEventListener("pointercancel", ()=>{ this.drag = null; this.ptr = null; });
+    document.addEventListener("pointerout", e=>{ if(!e.relatedTarget && !this.drag) this.ptr = null; });   // the mouse left the window
+    addEventListener("blur", ()=>{ this.drag = null; this.ptr = null; });
   },
   frame(now){
     const cv = $("orb"); this.cv = cv;
@@ -5758,7 +5772,8 @@ function vtQuiet(vt){ if(vt) for(const k of ["ready", "finished", "updateCallbac
    league details, data refreshes) waits for uiIdle(), and a re-render no longer snaps the page back to where it was when
    the render started (on a phone the page keeps gliding while the code runs, so that old position yanked it backwards). */
 const UIB = {touch: false, moved: false, y0: 0, scrollAt: 0, actAt: 0};
-addEventListener("touchstart", e => { UIB.touch = true; UIB.moved = false; UIB.y0 = e.touches[0] ? e.touches[0].clientY : 0; }, {passive: true, capture: true});
+// Dec 20: a finger on the ball spins the ball, it never scrolls the page (touch-action:none), so it must not freeze the ball as a scroll would
+addEventListener("touchstart", e => { const tg = e.target; UIB.touch = !(tg && tg.closest && tg.closest("#orb,.orbwrap canvas,.askhead canvas,button.miniorb")); UIB.moved = false; UIB.y0 = e.touches[0] ? e.touches[0].clientY : 0; }, {passive: true, capture: true});
 addEventListener("touchmove", e => { if(e.touches[0] && Math.abs(e.touches[0].clientY - UIB.y0) > 8) UIB.moved = true; }, {passive: true, capture: true});
 addEventListener("touchend", () => { UIB.touch = false; }, {passive: true, capture: true});
 addEventListener("touchcancel", () => { UIB.touch = false; }, {passive: true, capture: true});
@@ -7768,7 +7783,7 @@ function runEntryHTML(){
   const nl = lockMap()[q[0]];
   return `<button class="runbtn" data-runstart="1"><span class="t"><b>Game-day run · ${q.length} league${q.length>1?"s":""}</b><small>Exact moves for each, one at a time. First lock ${esc(kickLabel(nl.k))}</small></span><span class="go">Start →</span></button>`;
 }
-function startRun(){ RUN.ids = runQueue(); RUN.i = 0; RUN.done = 0; RUN.skipped = 0; RUN.back = false; RUN.on = true; renderRun(); document.body.style.overflow = "hidden"; }
+function startRun(ids, mode){ RUN.ids = ids || runQueue(); RUN.mode = mode || ""; RUN.i = 0; RUN.done = 0; RUN.skipped = 0; RUN.back = false; RUN.on = true; renderRun(); document.body.style.overflow = "hidden"; }
 function endRun(){ RUN.on = false; const el = $("runner"); if(el) el.hidden = true; document.body.style.overflow = ""; render(); }
 function renderRun(){
   let el = $("runner"); if(!el){ el = document.createElement("div"); el.id = "runner"; el.className = "runner"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Game-day run"); document.body.appendChild(el); }
@@ -7776,17 +7791,18 @@ function renderRun(){
   const n = RUN.ids.length;
   if(RUN.i >= n){
     el.innerHTML = `<div class="rwrap"><div class="rtop"><span class="lab">Game-day run</span><button class="iconbtn" data-runx="1" aria-label="Close">✕</button></div>
-      <div class="rdone"><h2 class="h1">All set</h2><p class="sub">${RUN.done} league${RUN.done===1?"":"s"} marked done${RUN.skipped ? `, ${RUN.skipped} skipped. Skipped leagues stay on your Lineups list` : ""}.</p><button class="primary" data-runx="1">Back to the app</button></div></div>`;
+      <div class="rdone"><h2 class="h1">All set</h2><p class="sub">${RUN.done} ${RUN.mode === "po" ? "playoff lineup" : "league"}${RUN.done===1?"":"s"} marked done${RUN.skipped ? `, ${RUN.skipped} skipped. Skipped leagues stay on your Lineups list` : ""}.${RUN.mode === "po" && RUN.poSet ? ` ${RUN.poSet} more still alive for the title were already set.` : ""}</p><button class="primary" data-runx="1">${RUN.mode === "po" ? "Back to Playoff Prep" : "Back to the app"}</button></div></div>`;
     return;
   }
   const id = RUN.ids[RUN.i], r = S.results.find(x=>x.league && x.league.league_id === id), lk = lockMap()[id];
   if(!r){ RUN.i++; renderRun(); return; }
   const mv = movesFor(r), checks = r.issues.filter(x=>x.sev === "warn"), m = r.match;
   el.innerHTML = `<div class="rwrap">
-    <div class="rtop"><span class="lab">League ${RUN.i+1} of ${n}</span><button class="iconbtn" data-runx="1" aria-label="End the run">✕</button></div>
+    <div class="rtop"><span class="lab">${RUN.mode === "po" ? "Playoff lineup" : "League"} ${RUN.i+1} of ${n}</span><button class="iconbtn" data-runx="1" aria-label="End the run">✕</button></div>
     <div class="bar"><i style="width:${RUN.i/n*100}%"></i></div>
     <div class="rhead"><span class="lock${lk && hoursTo(lk.k.ts) < 3 ? " hot" : ""}">${lk ? `Locks ${esc(kickLabel(lk.k))} · ${esc(untilText(lk.k.ts))}` : "No lock time"}</span>
       <h2 class="h1">${esc(r.league.name)}</h2>
+      ${RUN.mode === "po" && typeof poRunCtx === "function" ? poRunCtx(id) : ""}
       ${m ? `<div class="sub">Projected ${fmt(m.me)}${r.moves ? ` → <b style="color:var(--ok)">${fmt(m.meOpt)}</b>` : ""} vs ${fmt(m.opp)}</div>` : ""}</div>
     ${mv.length ? `<section class="mvlist glass"><div class="lab">Make these moves</div>${mv.map(moveLine).join("")}</section>` : ""}
     ${checks.length ? `<section class="mvlist glass"><div class="lab">Check before kickoff</div>${checks.map(x=>`<div class="mvr"><span class="mslot w">!</span><span class="t">${esc(x.text)}</span></div>`).join("")}</section>` : ""}
@@ -7925,7 +7941,7 @@ document.addEventListener("click", e=>{
 
   if(d.backdone){ store.set(doneKey(d.backdone), true); hideBackBar(); showToast("Marked done"); render(); return; }
   if(d.backx){ hideBackBar(); return; }
-  if(d.runstart){ startRun(); return; }
+  if(d.runstart){ if(d.runstart === "po" && typeof poRunStart === "function") poRunStart(); else startRun(); return; }
   if(d.runx){ endRun(); return; }
   if(d.rundone){ const id = RUN.ids[RUN.i]; if(id) store.set(doneKey(id), true); RUN.done++; RUN.i++; RUN.back = false; BACK.lid = null; haptic(); renderRun(); const w = $("runner"); if(w) w.scrollTop = 0; return; }
   if(d.runskip){ RUN.skipped++; RUN.i++; RUN.back = false; BACK.lid = null; renderRun(); const w = $("runner"); if(w) w.scrollTop = 0; return; }
@@ -11410,7 +11426,7 @@ function viewPlayoffs(){
   if(!lgs.length) return h + `<div class="glass ccempty">None of your leagues has a season in progress.</div>`;
   const x = poCur(lgs); poEnsure(x, lgs);
   if(typeof liveRefresh === "function" && !LIVE.busy && Date.now() - (PO.liveAsk || 0) > 5*60e3 && (!LIVE.data || Date.now() - LIVE.at > 5*60e3)){ PO.liveAsk = Date.now(); setTimeout(() => liveRefresh(), 0); }
-  h += poBoard(lgs, x);
+  h += (typeof poRunEntry === "function" ? poRunEntry() : "") + poBoard(lgs, x);
   const D = PO.L[x.lg.league_id];
   if(!D) return h + `<div class="glass poload"><span class="pospin" aria-hidden="true"></span>Playing out every remaining game in ${esc(x.lg.name)}…</div>`;
   if(D.err) return h + `<div class="glass ccempty">Couldn't work out ${esc(x.lg.name)} (${esc(D.err)}). <button class="ghost sm" data-poretry="1">Try again</button></div>`;
@@ -13027,7 +13043,11 @@ function orb2Frame(now){
   const ph = mode === "out" ? this.raw : orb2Ease(this.raw); this.phase = ph;
   this.think += ((mode === "think" ? 1 : 0) - this.think)*Math.min(1, dt*3);
   this.pulse *= Math.pow(.03, dt);
-  if(!this.drag){ this.vel += (.0045*SPIN*(1 + this.think*2 + bo*7 + (1 - ph)*3) - this.vel)*Math.min(1, dt*1.5); if(!red) this.rot += this.vel*dt*60; this.tilt += (-.28-this.tilt)*Math.min(1, dt*1.2); }
+  if(!this.drag){ this.vel += (.0045*SPIN*(1 + this.think*2 + bo*7 + (1 - ph)*3) - this.vel)*Math.min(1, dt*1.5); if(!red) this.rot += this.vel*dt*60;
+    // hero (Dec 20): let go and the ball rolls back to its seat on a soft spring, one gentle sway past and home, like a moon settling into orbit
+    if(hero && !red){ const tv0 = this.tv || 0; this.tv = tv0 + (-(this.tilt + .28)*4.2 - tv0*2.5)*dt; this.tilt += this.tv*dt; }
+    else this.tilt += (-.28-this.tilt)*Math.min(1, dt*1.2); }
+  else this.tv = 0;
   const th = this.think, cx = W/2, cy = H*.47, R = Math.min(W,H)*.235, sk = size < 200 ? .85 : 1;
   ctx.setTransform(1,0,0,1,0,0); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.clearRect(0,0,W,H);
   if(ph <= .001) return;
@@ -13052,7 +13072,9 @@ function orb2Frame(now){
   if(!hero){ g = ctx.createRadialGradient(cx - R*.3, cy - R*.35, R*.1, cx, cy, Rg); g.addColorStop(0,`rgba(46,58,130,${(.3*ga).toFixed(3)})`); g.addColorStop(1,`rgba(6,8,26,${(.6*ga).toFixed(3)})`);
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, Rg, 0, TAU); ctx.fill(); }
   const cr = Math.cos(this.rot), sr = Math.sin(this.rot), ct = Math.cos(this.tilt), st = Math.sin(this.tilt);
-  const ptr = this.ptr ? {x:this.ptr.x*W, y:this.ptr.y*H} : null, rad = R*.62;
+  // a resting mouse lets go too (Dec 20): half a second after the pointer stops moving its push fades, and the stars circle home
+  const pw = this.drag || !this.ptr ? 1 : Math.max(0, Math.min(1, 1 - (now - (this.ptrAt || now) - 500)/600));
+  const ptr = this.ptr && pw > 0 ? {x:this.ptr.x*W, y:this.ptr.y*H} : null, rad = R*.62;
   if(ptr){ if(this.pp){ const k = Math.min(1, dt*18); this.pvx += ((ptr.x-this.pp.x)/Math.max(dt,.001) - this.pvx)*k; this.pvy += ((ptr.y-this.pp.y)/Math.max(dt,.001) - this.pvy)*k; } this.pp = {x:ptr.x, y:ptr.y}; }
   else { this.pp = null; this.pvx *= .8; this.pvy *= .8; }
   const shock = this.shock ? {x:this.shock.x*W, y:this.shock.y*H} : null, srad = R*1.9; this.shock = null;
@@ -13102,12 +13124,15 @@ function orb2Frame(now){
       const px = sx + p.ox, py = sy + p.oy;
       if(ptr){ const dx = px-ptr.x, dy = py-ptr.y, d2 = dx*dx + dy*dy;
         if(d2 < rad*rad){ const d = Math.sqrt(d2) || 1, fall = 1 - d/rad, f2 = fall*fall;
-          p.vx += dx/d*(hero ? 2600 : 5600)*dpr*f2*dt + pvx*fall*.09; p.vy += dy/d*(hero ? 2600 : 5600)*dpr*f2*dt + pvy*fall*.09; } }
+          const hp = (hero ? 4000 : 5600)*dpr*f2*dt*pw, hv = (hero ? .12 : .09)*fall*pw; p.vx += dx/d*hp + pvx*hv; p.vy += dy/d*hp + pvy*hv; } }
       if(shock){ const dx = px-shock.x, dy = py-shock.y, d = Math.sqrt(dx*dx + dy*dy) || 1;
         if(d < srad){ const fall = 1 - d/srad; const sf = hero ? 260 : 620; p.vx += dx/d*sf*dpr*fall; p.vy += dy/d*sf*dpr*fall; } }
-      // hero: overdamped, so pushed stars glide back into place instead of springing past it
-      const kk = hero ? 9 : 30 + Math.min(120, Math.sqrt(p.ox*p.ox + p.oy*p.oy)/dpr*.6), dmp = hero ? 6.4 : 4.6;
-      p.vx += (-kk*p.ox - dmp*p.vx)*dt; p.vy += (-kk*p.oy - dmp*p.vy)*dt; p.ox += p.vx*dt; p.oy += p.vy*dt;
+      // hero (Dec 20): an orbital return. A push sets a star moving (friction soon calms it), while its pull home runs on a shrinking
+      // spiral: the offset turns around the star's seat as it closes in, like a moon settling into orbit. Every star is home in ~2 s, nothing can stall
+      if(hero){ const fr = Math.exp(-7*dt), lam = 2.3*dt, om = 2.6*dt, ox = p.ox, oy = p.oy; p.vx *= fr; p.vy *= fr;
+        p.ox += p.vx*dt - lam*ox + om*oy; p.oy += p.vy*dt - lam*oy - om*ox; }
+      else { const kk = 30 + Math.min(120, Math.sqrt(p.ox*p.ox + p.oy*p.oy)/dpr*.6), dmp = 4.6;
+        p.vx += (-kk*p.ox - dmp*p.vx)*dt; p.vy += (-kk*p.oy - dmp*p.vy)*dt; p.ox += p.vx*dt; p.oy += p.vy*dt; }
       if(Math.abs(p.ox) + Math.abs(p.oy) < .05 && Math.abs(p.vx) + Math.abs(p.vy) < .5){ p.ox = p.oy = p.vx = p.vy = 0; }
       sx += p.ox; sy += p.oy;
     }
@@ -14109,6 +14134,49 @@ function powTargets(D){
     <div class="pwsh"><span class="lab">Best playoff schedules</span>${hd}</div>${sched.length ? sched.map(z => row(z, "sch")).join("") : `<p class="pnone">No useful player on another roster has a soft playoff schedule.</p>`}
     <div class="pwsh"><span class="lab">Heating up late</span>${hd}</div>${moms == null ? `<p class="pnone"><span class="pospin sm" aria-hidden="true"></span>Reading every game so far…</p>` : moms.length ? moms.map(z => row(z, "mom")).join("") : `<p class="pnone">Nobody on another roster is trending up hard.</p>`}
     <p class="pnote">Schedules: players projecting 7+ a week whose playoff opponents give up the most to their position, ranked by projected points per playoff week (form and matchups included), at most two per position. Heating up: last three games against the rest of the season (points, targets + carries, snaps), favoring players who already score. "For you" is what he'd add to your best lineup per playoff week. Build offer opens the trade builder with him in it; the Playoff trades tab finds full, fair offers.</p></section>`;
+}
+
+/* ---------- Playoff Prep → playoff game-day run ----------
+   The Lineups game-day run, narrowed to the leagues where you can still win the title.
+   Leagues you're out of (missed, eliminated, knocked out, consolation games) and best ball leagues are left out.
+   Order: first lock, then championship games, then lineups that are broken before ones that can be better,
+   then the closest games (where a move is worth the most). Each step shows the bracket game it decides. */
+function poRunAlive(){
+  const out = [];
+  for(const y of poLeagues()){ const m = poMine(y); if(!m || !["title", "bye", "in", "alive"].includes(m.s)) continue;
+    const lid = y.lg.league_id, r = (S.results || []).find(z => z.league && z.league.league_id === lid);
+    if(!r || r.bestBall || r.sev === "off") continue;   // best ball sets itself; "off" = no game this week (a bye round)
+    const g = m.D.playoffsOn ? poMyGame(m.D) : null;
+    if(g && g.opp == null) continue;
+    out.push({lid, m, r, g}); }
+  return out;
+}
+function poRunQueue(){
+  const locks = lockMap(), kind = {fix: 0, startsit: 1, monitor: 2};
+  const close = z => z.g && z.g.win != null ? Math.abs(z.g.win - .5) : 1;
+  return poRunAlive().filter(z => locks[z.lid]).map(z => ({...z, lk: locks[z.lid]}))
+    .sort((a, b) => a.lk.k.ts - b.lk.k.ts || (b.g && b.g.final ? 1 : 0) - (a.g && a.g.final ? 1 : 0) || kind[a.lk.kind] - kind[b.lk.kind] || close(a) - close(b));
+}
+// the button at the top of Playoff Prep
+function poRunEntry(){
+  const alive = poRunAlive(); if(!alive.length) return "";
+  const q = poRunQueue(), set = alive.length - q.length, fin = q.filter(z => z.g && z.g.final).length;
+  if(!q.length) return `<div class="porunok">${svgI("trophy", 15)}<span>All ${alive.length} lineup${alive.length > 1 ? "s" : ""} still alive for a title ${alive.length > 1 ? "are" : "is"} set.</span></div>`;
+  const first = q[0].lk;
+  return `<button class="runbtn porunbtn" data-runstart="po"><span class="t"><b>Playoff game-day run · ${q.length} league${q.length > 1 ? "s" : ""}</b><small>${fin ? `${fin} championship${fin > 1 ? "s" : ""} first. ` : ""}Only leagues still alive for the title. First lock ${esc(kickLabel(first.k))}${set ? ` · ${set} already set` : ""}</small></span><span class="go">Start →</span></button>`;
+}
+function poRunStart(){
+  const q = poRunQueue(); RUN.poSet = poRunAlive().length - q.length;
+  startRun(q.map(z => z.lid), "po");
+}
+// the line under the league name in each step: the game this lineup decides
+function poRunCtx(lid){
+  const y = poLeagues().find(z => z.lg.league_id === lid), m = y && poMine(y); if(!m) return "";
+  const D = m.D, sim = D.sim[D.me];
+  if(D.playoffsOn){ const g = poMyGame(D); if(!g || g.opp == null) return "";
+    const nm = poRoundName(D, g.round), w = g.win != null && g.g.w == null ? g.win : null;
+    return `<div class="porctx${g.final ? " fin" : ""}">${svgI("trophy", 14)}<span><b>${esc(nm)}</b> vs ${esc(D.teams[g.opp].name)}${w != null ? ` · ${w < .45 ? "underdog" : w > .6 ? "favored" : "close game"} ${poPct(w)}` : ""} · title odds ${poPct(sim.title)}</span></div>`; }
+  return `<div class="porctx">${svgI("trophy", 14)}<span><b>${esc(PO_TIER[m.s].s)}</b> · playoff odds ${m.po === 1 ? "100%" : poPct(m.po)} · title odds ${poPct(sim.title)}</span></div>`;
 }
 
 /* =====================================================================

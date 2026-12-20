@@ -742,7 +742,7 @@ function viewPlayoffs(){
   if(!lgs.length) return h + `<div class="glass ccempty">None of your leagues has a season in progress.</div>`;
   const x = poCur(lgs); poEnsure(x, lgs);
   if(typeof liveRefresh === "function" && !LIVE.busy && Date.now() - (PO.liveAsk || 0) > 5*60e3 && (!LIVE.data || Date.now() - LIVE.at > 5*60e3)){ PO.liveAsk = Date.now(); setTimeout(() => liveRefresh(), 0); }
-  h += poBoard(lgs, x);
+  h += (typeof poRunEntry === "function" ? poRunEntry() : "") + poBoard(lgs, x);
   const D = PO.L[x.lg.league_id];
   if(!D) return h + `<div class="glass poload"><span class="pospin" aria-hidden="true"></span>Playing out every remaining game in ${esc(x.lg.name)}…</div>`;
   if(D.err) return h + `<div class="glass ccempty">Couldn't work out ${esc(x.lg.name)} (${esc(D.err)}). <button class="ghost sm" data-poretry="1">Try again</button></div>`;

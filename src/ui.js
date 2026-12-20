@@ -136,11 +136,14 @@ const ORB = {
     // pointer: one set of listeners on the document, applied to whichever orb canvas is on screen
     const local = e => { const cv = this.cv; if(!cv) return null; const b = cv.getBoundingClientRect(); if(!b.width) return null; return {x:(e.clientX-b.left)/b.width, y:(e.clientY-b.top)/b.height, inside: e.clientX>=b.left && e.clientX<=b.right && e.clientY>=b.top && e.clientY<=b.bottom}; };
     document.addEventListener("pointerdown", e=>{ if(e.target.id !== "orb") return; this.drag = {x:e.clientX, y:e.clientY, r:this.rot, t:this.tilt, lx:e.clientX, moved:0}; try{ e.target.setPointerCapture(e.pointerId); }catch(_){} });
-    document.addEventListener("pointermove", e=>{ const p = local(e); this.ptr = p && (p.inside || this.drag) ? p : null; const d = this.drag; if(!d) return;
+    document.addEventListener("pointermove", e=>{ const p = local(e); this.ptr = p && (p.inside || this.drag) ? p : null; if(this.ptr) this.ptrAt = performance.now(); const d = this.drag; if(!d) return;
       const dx = e.clientX-d.x, dy = e.clientY-d.y; d.moved = Math.max(d.moved, Math.abs(dx)+Math.abs(dy));
       this.rot = d.r + dx*.012; this.tilt = Math.max(-.95, Math.min(.5, d.t + dy*.006)); this.vel = (e.clientX-d.lx)*.012; d.lx = e.clientX; }, {passive:true});
-    document.addEventListener("pointerup", ()=>{ const d = this.drag; if(d && d.moved < 6){ this.pulse = .5; this.shock = this.ptr ? {x:this.ptr.x, y:this.ptr.y} : {x:.5, y:.47}; } else if(d && d.moved > 40 && Math.abs(this.vel) > .14){ this.boost = 1; setTimeout(()=>{ this.boost = 0; }, 900); window.dispatchEvent(new CustomEvent("orbspin")); } this.drag = null; });
+    document.addEventListener("pointerup", e=>{ const d = this.drag; if(d && d.moved < 6){ this.pulse = .5; this.shock = this.ptr ? {x:this.ptr.x, y:this.ptr.y} : {x:.5, y:.47}; } else if(d && d.moved > 40 && Math.abs(this.vel) > .14){ this.boost = 1; setTimeout(()=>{ this.boost = 0; }, 900); window.dispatchEvent(new CustomEvent("orbspin")); } this.drag = null;
+      if(e.pointerType !== "mouse") this.ptr = null; });   // Dec 20: a lifted finger lets go of the ball (it used to keep pushing stars from where it left)
     document.addEventListener("pointercancel", ()=>{ this.drag = null; this.ptr = null; });
+    document.addEventListener("pointerout", e=>{ if(!e.relatedTarget && !this.drag) this.ptr = null; });   // the mouse left the window
+    addEventListener("blur", ()=>{ this.drag = null; this.ptr = null; });
   },
   frame(now){
     const cv = $("orb"); this.cv = cv;
@@ -651,7 +654,8 @@ function vtQuiet(vt){ if(vt) for(const k of ["ready", "finished", "updateCallbac
    league details, data refreshes) waits for uiIdle(), and a re-render no longer snaps the page back to where it was when
    the render started (on a phone the page keeps gliding while the code runs, so that old position yanked it backwards). */
 const UIB = {touch: false, moved: false, y0: 0, scrollAt: 0, actAt: 0};
-addEventListener("touchstart", e => { UIB.touch = true; UIB.moved = false; UIB.y0 = e.touches[0] ? e.touches[0].clientY : 0; }, {passive: true, capture: true});
+// Dec 20: a finger on the ball spins the ball, it never scrolls the page (touch-action:none), so it must not freeze the ball as a scroll would
+addEventListener("touchstart", e => { const tg = e.target; UIB.touch = !(tg && tg.closest && tg.closest("#orb,.orbwrap canvas,.askhead canvas,button.miniorb")); UIB.moved = false; UIB.y0 = e.touches[0] ? e.touches[0].clientY : 0; }, {passive: true, capture: true});
 addEventListener("touchmove", e => { if(e.touches[0] && Math.abs(e.touches[0].clientY - UIB.y0) > 8) UIB.moved = true; }, {passive: true, capture: true});
 addEventListener("touchend", () => { UIB.touch = false; }, {passive: true, capture: true});
 addEventListener("touchcancel", () => { UIB.touch = false; }, {passive: true, capture: true});

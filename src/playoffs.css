@@ -231,3 +231,11 @@ main:has(> .poshell){max-width:1180px}
 .pbs b small{display:block;font-size:11px;font-weight:500;color:var(--ink-3);margin-top:1px}
 /* sections below the fold skip layout and paint until they come near the screen (big boards, long rosters) */
 .poboard .pbsec,.poshell .poroster,.poshell .pwsec,.poshell .pomom,.poshell .porace{content-visibility:auto;contain-intrinsic-size:auto 520px}
+/* playoff game-day run (src/porun.js): the entry at the top of Playoff Prep and the bracket line in each step */
+.porunbtn{margin:0 0 14px}
+.porunok{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:10px 14px;border-radius:14px;font-size:13px;color:var(--ink-2);background:var(--glass-flat);box-shadow:inset 0 0 0 1px var(--hair-2)}
+.porunok svg{color:var(--t-title);flex:none}
+.porctx{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-2);line-height:1.35}
+.porctx svg{flex:none;color:var(--t-title);opacity:.85}
+.porctx b{color:var(--t-title);font-weight:700}
+.porctx.fin b{text-shadow:0 0 12px rgba(255,211,110,.45)}

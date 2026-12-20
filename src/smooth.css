@@ -47,3 +47,6 @@
 @media (pointer:coarse){.top,.top.scrolled,body.cc .top.scrolled,.dock,#menuBtn{-webkit-backdrop-filter:none;backdrop-filter:none}}
 /* Dec 19: without the blur, text scrolling under the header showed through faintly, so the header and dock are a touch more solid on phones */
 @media (pointer:coarse){body.cc .top.scrolled{background:linear-gradient(180deg,rgba(6,9,22,.97),rgba(6,9,22,.93))}.dock{background:rgba(10,14,30,.94)}}
+/* Dec 20: the Home hero ball. A sideways drag spins it and an up/down swipe still scrolls the page. Before, any drag on a phone became
+   a page scroll, which cut the drag short and paused the ball mid-push, so its stars looked stuck out of place. */
+.hh3 .ohorb canvas{touch-action:pan-y}
