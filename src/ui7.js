@@ -117,7 +117,7 @@ function runEntryHTML(){
   const nl = lockMap()[q[0]];
   return `<button class="runbtn" data-runstart="1"><span class="t"><b>Game-day run · ${q.length} league${q.length>1?"s":""}</b><small>Exact moves for each, one at a time. First lock ${esc(kickLabel(nl.k))}</small></span><span class="go">Start →</span></button>`;
 }
-function startRun(){ RUN.ids = runQueue(); RUN.i = 0; RUN.done = 0; RUN.skipped = 0; RUN.back = false; RUN.on = true; renderRun(); document.body.style.overflow = "hidden"; }
+function startRun(ids, mode){ RUN.ids = ids || runQueue(); RUN.mode = mode || ""; RUN.i = 0; RUN.done = 0; RUN.skipped = 0; RUN.back = false; RUN.on = true; renderRun(); document.body.style.overflow = "hidden"; }
 function endRun(){ RUN.on = false; const el = $("runner"); if(el) el.hidden = true; document.body.style.overflow = ""; render(); }
 function renderRun(){
   let el = $("runner"); if(!el){ el = document.createElement("div"); el.id = "runner"; el.className = "runner"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Game-day run"); document.body.appendChild(el); }
@@ -125,17 +125,18 @@ function renderRun(){
   const n = RUN.ids.length;
   if(RUN.i >= n){
     el.innerHTML = `<div class="rwrap"><div class="rtop"><span class="lab">Game-day run</span><button class="iconbtn" data-runx="1" aria-label="Close">✕</button></div>
-      <div class="rdone"><h2 class="h1">All set</h2><p class="sub">${RUN.done} league${RUN.done===1?"":"s"} marked done${RUN.skipped ? `, ${RUN.skipped} skipped. Skipped leagues stay on your Lineups list` : ""}.</p><button class="primary" data-runx="1">Back to the app</button></div></div>`;
+      <div class="rdone"><h2 class="h1">All set</h2><p class="sub">${RUN.done} ${RUN.mode === "po" ? "playoff lineup" : "league"}${RUN.done===1?"":"s"} marked done${RUN.skipped ? `, ${RUN.skipped} skipped. Skipped leagues stay on your Lineups list` : ""}.${RUN.mode === "po" && RUN.poSet ? ` ${RUN.poSet} more still alive for the title were already set.` : ""}</p><button class="primary" data-runx="1">${RUN.mode === "po" ? "Back to Playoff Prep" : "Back to the app"}</button></div></div>`;
     return;
   }
   const id = RUN.ids[RUN.i], r = S.results.find(x=>x.league && x.league.league_id === id), lk = lockMap()[id];
   if(!r){ RUN.i++; renderRun(); return; }
   const mv = movesFor(r), checks = r.issues.filter(x=>x.sev === "warn"), m = r.match;
   el.innerHTML = `<div class="rwrap">
-    <div class="rtop"><span class="lab">League ${RUN.i+1} of ${n}</span><button class="iconbtn" data-runx="1" aria-label="End the run">✕</button></div>
+    <div class="rtop"><span class="lab">${RUN.mode === "po" ? "Playoff lineup" : "League"} ${RUN.i+1} of ${n}</span><button class="iconbtn" data-runx="1" aria-label="End the run">✕</button></div>
     <div class="bar"><i style="width:${RUN.i/n*100}%"></i></div>
     <div class="rhead"><span class="lock${lk && hoursTo(lk.k.ts) < 3 ? " hot" : ""}">${lk ? `Locks ${esc(kickLabel(lk.k))} · ${esc(untilText(lk.k.ts))}` : "No lock time"}</span>
       <h2 class="h1">${esc(r.league.name)}</h2>
+      ${RUN.mode === "po" && typeof poRunCtx === "function" ? poRunCtx(id) : ""}
       ${m ? `<div class="sub">Projected ${fmt(m.me)}${r.moves ? ` → <b style="color:var(--ok)">${fmt(m.meOpt)}</b>` : ""} vs ${fmt(m.opp)}</div>` : ""}</div>
     ${mv.length ? `<section class="mvlist glass"><div class="lab">Make these moves</div>${mv.map(moveLine).join("")}</section>` : ""}
     ${checks.length ? `<section class="mvlist glass"><div class="lab">Check before kickoff</div>${checks.map(x=>`<div class="mvr"><span class="mslot w">!</span><span class="t">${esc(x.text)}</span></div>`).join("")}</section>` : ""}
@@ -274,7 +275,7 @@ document.addEventListener("click", e=>{
 
   if(d.backdone){ store.set(doneKey(d.backdone), true); hideBackBar(); showToast("Marked done"); render(); return; }
   if(d.backx){ hideBackBar(); return; }
-  if(d.runstart){ startRun(); return; }
+  if(d.runstart){ if(d.runstart === "po" && typeof poRunStart === "function") poRunStart(); else startRun(); return; }
   if(d.runx){ endRun(); return; }
   if(d.rundone){ const id = RUN.ids[RUN.i]; if(id) store.set(doneKey(id), true); RUN.done++; RUN.i++; RUN.back = false; BACK.lid = null; haptic(); renderRun(); const w = $("runner"); if(w) w.scrollTop = 0; return; }
   if(d.runskip){ RUN.skipped++; RUN.i++; RUN.back = false; BACK.lid = null; renderRun(); const w = $("runner"); if(w) w.scrollTop = 0; return; }
