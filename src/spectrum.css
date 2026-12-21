@@ -3,13 +3,24 @@
 .spends{display:flex;justify-content:space-between;font:600 8.5px/1 var(--mono,inherit);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin-bottom:7px}
 .spends span:first-child::before{content:"← ";color:#4BE3A0}
 .spends span:last-child::after{content:" →";color:#A08CFF}
-.spbar{position:relative;display:flex;align-items:flex-end;gap:1px;height:46px;padding:0 0 3px;cursor:crosshair;touch-action:pan-y;outline:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.spbar{position:relative;display:flex;align-items:stretch;gap:1px;height:46px;padding:0 0 3px;cursor:crosshair;touch-action:pan-y;outline:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.spbar.dense{gap:0}
 .spbar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:linear-gradient(90deg,#4BE3A0,#FFC15C 50%,#A08CFF);opacity:.85;box-shadow:0 0 10px -2px rgba(160,140,255,.6)}
 .spbar:focus-visible{box-shadow:0 0 0 1px #B9C4FF}
-.spt{flex:1;min-width:0;height:var(--h);border-radius:1.5px 1.5px 0 0;background:linear-gradient(180deg,var(--lc),color-mix(in srgb,var(--lc) 30%,transparent));opacity:.62;transform-origin:bottom;transition:opacity .15s,transform .15s,background .15s}
-.spt.fix{box-shadow:inset 0 2px 0 #FF7A92}
-.spt.on{opacity:1;background:#fff;transform:scaleY(1.1);box-shadow:0 0 12px var(--lc),0 0 3px #fff;z-index:1}
-.spbar:hover .spt:not(.on){opacity:.5}
+/* each team is a slot; its bar is centered in it and never wider than 10px, so 10 teams read as a calm row and 200 as a fine comb */
+.spt{flex:1;min-width:0;display:flex;justify-content:center;align-items:flex-end;position:relative}
+.spt::before{content:"";width:min(100%,10px);height:var(--h);border-radius:2px 2px 0 0;background:linear-gradient(180deg,var(--lc),color-mix(in srgb,var(--lc) 30%,transparent));opacity:.62;transform-origin:bottom;transition:opacity .18s,transform .22s cubic-bezier(.2,.9,.3,1.3),background .18s,box-shadow .18s}
+.spbar.dense .spt::before{width:100%;border-radius:0}
+.spt.fix::before{box-shadow:inset 0 2px 0 #FF7A92}
+/* the picked team: its bar lights up and grows, its neighbors lean in, a marker sits over it and a soft light falls on that stretch of the scale */
+.spt.n1::before{opacity:.85;transform:scaleY(1.07)}
+.spt.n2::before{opacity:.74;transform:scaleY(1.03)}
+.spt.on::before{opacity:1;transform:scaleY(1.16);background:linear-gradient(180deg,#fff,var(--lc) 38%,color-mix(in srgb,var(--lc) 55%,transparent));box-shadow:0 0 14px var(--lc),0 0 4px rgba(255,255,255,.8)}
+.spt.on{z-index:1}
+.spbar.sel::before{content:"";position:absolute;left:var(--x);bottom:0;width:120px;height:110%;transform:translateX(-50%);background:radial-gradient(closest-side at 50% 100%,color-mix(in srgb,var(--sc) 30%,transparent),transparent);pointer-events:none;transition:left .12s ease-out}
+.spmk{position:absolute;left:var(--x);top:-9px;width:0;height:0;transform:translateX(-50%);border:5px solid transparent;border-top:6px solid var(--sc);filter:drop-shadow(0 0 4px var(--sc));opacity:0;transition:left .12s ease-out,opacity .15s;pointer-events:none}
+.spbar.sel .spmk{opacity:1}
+.spbar:hover .spt:not(.on):not(.n1):not(.n2)::before{opacity:.5}
 .splanes{display:flex;gap:0;margin-top:7px}
 .spl{position:relative;min-width:0;border:0;background:none;padding:2px 0 4px;display:flex;align-items:baseline;gap:6px;color:#fff;cursor:pointer;overflow:visible;white-space:nowrap}
 .spl.k-middle{justify-content:center}
@@ -21,22 +32,30 @@
 .splanes:has(.on) .spl:not(.on){opacity:.4}
 .spread{min-height:46px;margin-top:6px;display:flex;align-items:center}
 .sphint{font:600 9.5px/1.4 var(--mono,inherit);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-.spgo{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;border:0;background:none;padding:4px 0 4px 10px;text-align:left;color:#fff;cursor:pointer;box-shadow:inset 2px 0 0 var(--lc)}
+.spgo{animation:spin .2s ease-out;transition:box-shadow .2s;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;border:0;background:none;padding:4px 0 4px 10px;text-align:left;color:#fff;cursor:pointer;box-shadow:inset 2px 0 0 var(--lc)}
 .sprk{display:flex;flex-direction:column;align-items:center;line-height:1}
 .sprk b{font:700 20px/1 var(--display,inherit);color:var(--lc)}
 .sprk small{font:600 8px/1 var(--mono,inherit);letter-spacing:.1em;color:var(--ink-3);margin-top:3px;text-transform:uppercase}
 .spt2{min-width:0;display:flex;flex-direction:column;gap:4px}
 .spt2 b{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.spt2 small{font-size:12px;line-height:1.35;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.spt2 small{font-size:12px;line-height:1.3;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spt2 em{font-style:normal;font-weight:700;color:var(--lc)}
 .spmg{font:600 10px/1 var(--mono,inherit);letter-spacing:.14em;text-transform:uppercase;color:#B9C4FF}
-.spmg::after{content:" ›";font-size:13px}
+.spmg::after{content:"›";font-size:22px;line-height:1}
 .spgo:hover .spmg{color:#fff}
 .lgmeter.po{box-shadow:0 0 6px -1px var(--lc)}
-@media (max-width:480px){.spl{flex-direction:column;align-items:flex-start;gap:4px}.spl.k-middle{align-items:center}.spl.k-rebuild{align-items:flex-end}.spl span{font-size:8px;letter-spacing:.1em}.spbar{height:42px}}
-@media (prefers-reduced-motion:reduce){.spt{transition:none}}
+@media (max-width:480px){.spl{flex-direction:column;align-items:flex-start;gap:4px}.spl.k-middle{align-items:center}.spl.k-rebuild{align-items:flex-end}.spl span{font-size:8px;letter-spacing:.1em}.spbar{height:42px}.spmk{top:-8px}}
+@media (prefers-reduced-motion:reduce){.spt::before,.spmk,.spbar.sel::before,.spgo{transition:none;animation:none}}
 /* Sleeper pictures (Dec 21): the team's avatar on its page, the league's on the toolbar and menu rows; initials show until it loads or if it fails */
 .tav{position:relative;overflow:hidden}
 .tav img,.jdmono img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .jdmono{position:relative;overflow:hidden}
 .jdmono.av{color:transparent}
+/* Dec 21: the lane dots stay on the track; the league's Sleeper picture sits beside the name, the team's own picture on its corner when it has a custom one */
+.lgt.ic{display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:2px;align-items:center}
+.lgt.ic .lgic{grid-row:1 / span 2;position:relative;width:30px;height:30px}
+.lgli{width:30px;height:30px;border-radius:8px;object-fit:cover;display:block;background:rgba(10,14,30,.8);box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.lgti{position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px rgba(6,8,20,.95)}
+.lgt.ic .lgnm,.lgt.ic .lgmt{min-width:0}
+@keyframes spin{from{opacity:.25;transform:translateY(3px)}to{opacity:1;transform:none}}
+.spgo{background:linear-gradient(90deg,color-mix(in srgb,var(--lc) 12%,transparent),transparent 70%)!important;border-radius:0 10px 10px 0}

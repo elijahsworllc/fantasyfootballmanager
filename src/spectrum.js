@@ -58,15 +58,15 @@ function spxScore(x, me){
       const pick = spxCl(-(f1 - seasons)*.35 - ((b.me.pickVal || 0)/pvMed - 1)*.8);
       const age = spxCl(((b.me.age || ageMed) - ageMed)/2);
       s = .30*rec + .20*now + .22*pick + .18*tilt + .10*age;
-      if(f1 > seasons) why.push(`${f1 - seasons} extra 1st${f1 - seasons > 1 ? "s" : ""}`);
-      else if(f1 < seasons) why.push(`${seasons - f1} 1st${seasons - f1 > 1 ? "s" : ""} traded away`);
+      if(f1 > seasons) why.push(`+${f1 - seasons} 1st${f1 - seasons > 1 ? "s" : ""}`);
+      else if(f1 < seasons) why.push(`−${seasons - f1} 1st${seasons - f1 > 1 ? "s" : ""}`);
       if(Math.abs(tilt) >= .3) why.push(tilt > 0 ? `win-now ${ord(nr)}, future ${ord(fr)}` : `future ${ord(fr)}, win-now ${ord(nr)}`);
       else why.push(`win-now ${ord(nr)}`);
       if(age <= -.5) why.push("young roster"); else if(age >= .5) why.push("older roster");
     } else { s = .55*rec + .45*now; why.push(`win-now ${ord(nr)}`); }
   }
   if(sd && sd.inPO && po) s = Math.max(s, SPX_CUT + .05);   // made the playoffs: on the contend side, whatever else is true
-  const v = {s: spxCl(s), sd, why, po};
+  const v = {s: spxCl(s), sd, why, po, short: why[0] && /^[+−]\d/.test(why[0]) ? why[0] : ""};
   SPX.cache.set(x.id, {key, v});
   return v;
 }
@@ -100,24 +100,28 @@ function spxHTML(all, n){
   if(!rows.length) return "";
   SPX.rows = rows;
   if(SPX.sel && !rows.some(R => R.x.id === SPX.sel)) SPX.sel = null;
+  const si = rows.findIndex(R => R.x.id === SPX.sel);
   const ticks = rows.map((R, i) => { const s = R.sp.s, h = 18 + 82*Math.abs(s);
-    return `<i class="spt l-${R.lane}${SPX.sel === R.x.id ? " on" : ""}${R.x.alert === "crit" ? " fix" : ""}" style="--h:${h.toFixed(0)}%;--lc:${LANE[R.lane].col}" data-i="${i}"></i>`; }).join("");
+    return `<i class="spt l-${R.lane}${spxNear(i, si)}${R.x.alert === "crit" ? " fix" : ""}" style="--h:${h.toFixed(0)}%;--lc:${LANE[R.lane].col}" data-i="${i}"></i>`; }).join("");
   const lab = {contend: "Contending", middle: "Undecided", rebuild: "Rebuilding"};
   const segs = ["contend", "middle", "rebuild"].filter(k => n[k]).map(k => `<button class="spl k-${k}${LGP.filt === k ? " on" : ""}" data-lgf="${LGP.filt === k ? "all" : k}" style="--lc:${LANE[k].col};flex:${n[k]}" aria-pressed="${LGP.filt === k}" title="${LGP.filt === k ? "Show all leagues" : `Show only ${lab[k].toLowerCase()}`}"><b>${n[k]}</b><span>${lab[k]}</span></button>`).join("");
   return `<div class="spx" role="group" aria-label="Your teams from contending to rebuilding">
     <div class="spends" aria-hidden="true"><span>Win now</span><span>Build for later</span></div>
-    <div class="spbar" id="spbar" data-spx tabindex="0" aria-label="Scale of ${rows.length} teams. Use the arrow keys to move, Enter to open a team.">${ticks}</div>
+    <div class="spbar${rows.length > 120 ? " dense" : ""}${si >= 0 ? " sel" : ""}" id="spbar" data-spx tabindex="0" style="${si >= 0 ? spxPos(si, rows) : ""}" aria-label="Scale of ${rows.length} teams. Use the arrow keys to move, Enter to open a team.">${ticks}<i class="spmk"></i></div>
     <div class="splanes">${segs}</div>
     <div class="spread" id="spread" aria-live="polite">${spxRead()}</div>
   </div>`;
 }
+const spxNear = (i, si) => si < 0 ? "" : i === si ? " on" : Math.abs(i - si) === 1 ? " n1" : Math.abs(i - si) === 2 ? " n2" : "";
+const spxPos = (i, rows) => `--x:${((i + .5)/rows.length*100).toFixed(2)}%;--sc:${LANE[rows[i].lane].col}`;
 function spxRead(){
   const rows = SPX.rows || [], i = rows.findIndex(R => R.x.id === SPX.sel);
   if(i < 0) return `<span class="sphint">${matchMedia("(hover:hover)").matches ? "Point at the scale to find a team · click to manage" : "Slide along the scale · tap a team to manage"}</span>`;
   const R = rows[i], v = R.sp, d = v.sd, lean = R.lane === "contend" ? "Contending" : R.lane === "rebuild" ? "Rebuilding" : "Undecided";
-  const finish = d ? `${ord(d.k)} of ${d.N}${d.inPO && v.po ? " · made playoffs" : ""}` : "";
-  const line = [R.x.r.bestBall ? "Best ball" : R.x.rec, finish].concat(v.why.slice(0, 2)).filter(Boolean).join(" · ");
-  return `<button class="spgo" data-team="${R.x.id}" style="--lc:${LANE[R.lane].col}"><span class="sprk"><b>${i + 1}</b><small>of ${rows.length}</small></span><span class="spt2"><b>${esc(R.x.name)}</b><small><em>${lean}</em> · ${esc(line)}</small></span><span class="spmg">Manage</span></button>`;
+  // Dec 21: one line, no filler: record, finish, then the one thing that moved it most
+  const finish = d ? `${ord(d.k)}/${d.N}${d.inPO && v.po ? " · playoffs" : ""}` : "";
+  const line = [R.x.r.bestBall ? "" : R.x.rec, finish, v.short].filter(Boolean).join(" · ");
+  return `<button class="spgo" data-team="${R.x.id}" style="--lc:${LANE[R.lane].col}"><span class="sprk"><b>${i + 1}</b><small>of ${rows.length}</small></span><span class="spt2"><b>${esc(R.x.name)}</b><small><em>${lean}</em> · ${esc(line)}</small></span><span class="spmg" aria-label="Manage"></span></button>`;
 }
 function spxPick(i, open){
   const rows = SPX.rows || []; if(!rows.length) return;
@@ -125,10 +129,13 @@ function spxPick(i, open){
   if(open){ SPX.sel = id; const b = document.createElement("button"); b.dataset.team = id; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); return; }
   if(SPX.sel === id) return;
   SPX.sel = id;
-  const bar = $("spbar"); if(bar){ const o = bar.querySelector(".spt.on"); if(o) o.classList.remove("on"); const t = bar.children[i]; if(t) t.classList.add("on"); }
+  const bar = $("spbar");
+  if(bar){ for(const t of bar.querySelectorAll(".spt.on,.spt.n1,.spt.n2")) t.classList.remove("on", "n1", "n2");
+    for(let k = i - 2; k <= i + 2; k++){ const t = bar.children[k]; if(t && t.classList.contains("spt")){ const c = spxNear(k, i).trim(); if(c) t.classList.add(c); } }
+    bar.classList.add("sel"); bar.setAttribute("style", spxPos(i, rows)); }
   const rd = $("spread"); if(rd) rd.innerHTML = spxRead();
 }
-const spxIdx = (bar, cx) => { const r = bar.getBoundingClientRect(), n = bar.children.length; return Math.floor((cx - r.left)/r.width*n); };
+const spxIdx = (bar, cx) => { const r = bar.getBoundingClientRect(), n = bar.children.length - 1; return Math.floor((cx - r.left)/r.width*n); };
 { let drag = null;
   document.addEventListener("pointerdown", e => { const bar = e.target.closest("[data-spx]"); if(!bar) return;
     drag = {bar, x0: e.clientX, id: e.pointerId, was: SPX.sel, moved: false}; spxPick(spxIdx(bar, e.clientX)); });
