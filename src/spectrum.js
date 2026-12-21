@@ -66,7 +66,7 @@ function spxScore(x, me){
     } else { s = .55*rec + .45*now; why.push(`win-now ${ord(nr)}`); }
   }
   if(sd && sd.inPO && po) s = Math.max(s, SPX_CUT + .05);   // made the playoffs: on the contend side, whatever else is true
-  const v = {s: spxCl(s), sd, why, po, short: why[0] && /1st/.test(why[0]) ? why[0] : ""};
+  const v = {s: spxCl(s), sd, why, po, short: why[0] && /^[+−]\d/.test(why[0]) ? why[0] : ""};
   SPX.cache.set(x.id, {key, v});
   return v;
 }
@@ -100,17 +100,20 @@ function spxHTML(all, n){
   if(!rows.length) return "";
   SPX.rows = rows;
   if(SPX.sel && !rows.some(R => R.x.id === SPX.sel)) SPX.sel = null;
+  const si = rows.findIndex(R => R.x.id === SPX.sel);
   const ticks = rows.map((R, i) => { const s = R.sp.s, h = 18 + 82*Math.abs(s);
-    return `<i class="spt l-${R.lane}${SPX.sel === R.x.id ? " on" : ""}${R.x.alert === "crit" ? " fix" : ""}" style="--h:${h.toFixed(0)}%;--lc:${LANE[R.lane].col}" data-i="${i}"></i>`; }).join("");
+    return `<i class="spt l-${R.lane}${spxNear(i, si)}${R.x.alert === "crit" ? " fix" : ""}" style="--h:${h.toFixed(0)}%;--lc:${LANE[R.lane].col}" data-i="${i}"></i>`; }).join("");
   const lab = {contend: "Contending", middle: "Undecided", rebuild: "Rebuilding"};
   const segs = ["contend", "middle", "rebuild"].filter(k => n[k]).map(k => `<button class="spl k-${k}${LGP.filt === k ? " on" : ""}" data-lgf="${LGP.filt === k ? "all" : k}" style="--lc:${LANE[k].col};flex:${n[k]}" aria-pressed="${LGP.filt === k}" title="${LGP.filt === k ? "Show all leagues" : `Show only ${lab[k].toLowerCase()}`}"><b>${n[k]}</b><span>${lab[k]}</span></button>`).join("");
   return `<div class="spx" role="group" aria-label="Your teams from contending to rebuilding">
     <div class="spends" aria-hidden="true"><span>Win now</span><span>Build for later</span></div>
-    <div class="spbar" id="spbar" data-spx tabindex="0" aria-label="Scale of ${rows.length} teams. Use the arrow keys to move, Enter to open a team.">${ticks}</div>
+    <div class="spbar${rows.length > 120 ? " dense" : ""}${si >= 0 ? " sel" : ""}" id="spbar" data-spx tabindex="0" style="${si >= 0 ? spxPos(si, rows) : ""}" aria-label="Scale of ${rows.length} teams. Use the arrow keys to move, Enter to open a team.">${ticks}<i class="spmk"></i></div>
     <div class="splanes">${segs}</div>
     <div class="spread" id="spread" aria-live="polite">${spxRead()}</div>
   </div>`;
 }
+const spxNear = (i, si) => si < 0 ? "" : i === si ? " on" : Math.abs(i - si) === 1 ? " n1" : Math.abs(i - si) === 2 ? " n2" : "";
+const spxPos = (i, rows) => `--x:${((i + .5)/rows.length*100).toFixed(2)}%;--sc:${LANE[rows[i].lane].col}`;
 function spxRead(){
   const rows = SPX.rows || [], i = rows.findIndex(R => R.x.id === SPX.sel);
   if(i < 0) return `<span class="sphint">${matchMedia("(hover:hover)").matches ? "Point at the scale to find a team · click to manage" : "Slide along the scale · tap a team to manage"}</span>`;
@@ -126,10 +129,13 @@ function spxPick(i, open){
   if(open){ SPX.sel = id; const b = document.createElement("button"); b.dataset.team = id; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); return; }
   if(SPX.sel === id) return;
   SPX.sel = id;
-  const bar = $("spbar"); if(bar){ const o = bar.querySelector(".spt.on"); if(o) o.classList.remove("on"); const t = bar.children[i]; if(t) t.classList.add("on"); }
+  const bar = $("spbar");
+  if(bar){ for(const t of bar.querySelectorAll(".spt.on,.spt.n1,.spt.n2")) t.classList.remove("on", "n1", "n2");
+    for(let k = i - 2; k <= i + 2; k++){ const t = bar.children[k]; if(t && t.classList.contains("spt")){ const c = spxNear(k, i).trim(); if(c) t.classList.add(c); } }
+    bar.classList.add("sel"); bar.setAttribute("style", spxPos(i, rows)); }
   const rd = $("spread"); if(rd) rd.innerHTML = spxRead();
 }
-const spxIdx = (bar, cx) => { const r = bar.getBoundingClientRect(), n = bar.children.length; return Math.floor((cx - r.left)/r.width*n); };
+const spxIdx = (bar, cx) => { const r = bar.getBoundingClientRect(), n = bar.children.length - 1; return Math.floor((cx - r.left)/r.width*n); };
 { let drag = null;
   document.addEventListener("pointerdown", e => { const bar = e.target.closest("[data-spx]"); if(!bar) return;
     drag = {bar, x0: e.clientX, id: e.pointerId, was: SPX.sel, moved: false}; spxPick(spxIdx(bar, e.clientX)); });
