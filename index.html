@@ -6838,7 +6838,7 @@ function viewTeam(){
   const ov = teamOverlay(x, ready ? st : null);
   const pf = r.roster.settings ? (r.roster.settings.fpts||0) + (r.roster.settings.fpts_decimal||0)/100 : 0;
   // header, Sleeper-style
-  h += `<section class="tmhead glass"><span class="tav">${me.av ? `<img src="${esc(me.av)}" alt="" onerror="this.remove()">` : ""}${esc(me.name.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase())}</span><span class="t"><b>${esc(me.name)}</b><small>${esc(x.name)}</small><small>${esc(x.rec)}${pf ? ` · ${Math.round(pf)} PF` : ""}${t ? ` · ${ord(t.stand)} of ${N}` : ""} · ${esc(x.meta.split(" · ").slice(1).join(" · "))}</small></span><a class="openbtn" href="${leagueLink(id)}" target="_blank" rel="noopener">Sleeper ${ICON.ext}</a></section>`;
+  h += `<section class="tmhead glass"><span class="tav"><img src="${esc(me.av || SLP_DEF_AV)}" alt="" onerror="this.onerror=null;this.src=SLP_DEF_AV">${esc(me.name.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase())}</span><span class="t"><b>${esc(me.name)}</b><small>${esc(x.name)}</small><small>${esc(x.rec)}${pf ? ` · ${Math.round(pf)} PF` : ""}${t ? ` · ${ord(t.stand)} of ${N}` : ""} · ${esc(x.meta.split(" · ").slice(1).join(" · "))}</small></span><a class="openbtn" href="${leagueLink(id)}" target="_blank" rel="noopener">Sleeper ${ICON.ext}</a></section>`;
   // FFU DDD (Dec 13): the call and the next moves, scored in one currency, before anything else
   const dd = typeof dddHTML === "function" ? dddHTML(x) : "";
   h += dd;
@@ -12279,7 +12279,7 @@ function lgRowHTML(R, s){
   // Dec 21: the next lineup lock reads like a random date on Home, so it shows only when sorting by it, and says what it is
   const lockTxt = R.lock && s === "next" ? `<span class="lglock k-${R.lock.kind}">Locks ${esc(kickLabel(R.lock.k))}</span>` : "";
   // the league's Sleeper picture, and the team's own picture when it has a custom one (not just your profile picture)
-  const lav = typeof jdAv === "function" ? jdAv(id) : null, tav = lav && x.b && x.b.me.tav || null;
+  const lav = typeof jdAvOr === "function" ? jdAvOr(id) : null, tav = lav && x.b && x.b.me.tav || null;
   const meta = [x.r.bestBall ? "Best ball" : x.rec, ({0:"Redraft", 1:"Keeper", 2:"Dynasty"})[(x.r.league.settings || {}).type] || "", (x.r.league.roster_positions || []).includes("SUPER_FLEX") ? "SF" : "1QB"].filter(Boolean).join(" · ");
   // the insight line: what to do next
   let ins = "";
@@ -12303,7 +12303,7 @@ function lgRowHTML(R, s){
   let h = `<div class="lgrow l-${lane}${open ? " open" : ""}${x.alert ? " al-" + x.alert : ""}" style="--lc:${ln.col}">
     <button class="lghead" data-lgx="${id}" aria-expanded="${open}" aria-controls="lgx-${id}">
       <span class="lgdot" aria-hidden="true"></span>
-      <span class="lgt${lav ? " ic" : ""}">${lav ? `<span class="lgic" aria-hidden="true"><img class="lgli" src="${esc(lav)}" alt="" loading="lazy" onerror="this.closest('.lgt').classList.remove('ic');this.parentNode.remove()">${tav ? `<img class="lgti" src="${esc(tav)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>` : ""}<span class="lgnm">${esc(x.name)}${x.alert === "crit" ? `<span class="lgfix" title="A starter can't play this week" aria-label="Needs a lineup fix"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M5 3h2v18H5zM8 4h10l-2.5 4L18 12H8z"/></svg></span>` : ""}</span><span class="lgmt">${dirLab ? `<em class="lgdir">${esc(dirLab)}</em>` : ""}${esc(meta)}${lockTxt ? " · " : ""}${lockTxt}</span></span>
+      <span class="lgt${lav ? " ic" : ""}">${lav ? `<span class="lgic" aria-hidden="true"><img class="lgli" src="${esc(lav)}" alt="" loading="lazy" onerror="this.onerror=null;this.src=SLP_DEF_AV">${tav ? `<img class="lgti" src="${esc(tav)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>` : ""}<span class="lgnm">${esc(x.name)}${x.alert === "crit" ? `<span class="lgfix" title="A starter can't play this week" aria-label="Needs a lineup fix"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M5 3h2v18H5zM8 4h10l-2.5 4L18 12H8z"/></svg></span>` : ""}</span><span class="lgmt">${dirLab ? `<em class="lgdir">${esc(dirLab)}</em>` : ""}${esc(meta)}${lockTxt ? " · " : ""}${lockTxt}</span></span>
       <span class="lgstats">${f.po == null && R.sp && R.sp.po && R.sp.sd ? stat("odds", ord(R.sp.sd.k), `of ${R.sp.sd.N}`).replace(' class="lgst', ` title="Regular-season finish${R.sp.sd.inPO ? ", made the playoffs" : ""}" class="lgst${s === "rec" && s !== "odds" ? " on" : ""}`).replace("</small></span>", `</small><i class="lgmeter${R.sp.sd.inPO ? " po" : ""}" style="--p:${Math.round(100*(R.sp.sd.N - R.sp.sd.k + 1)/R.sp.sd.N)}%"></i></span>`) : stat("odds", f.po != null ? pct(f.po) : lane === "pending" || S.dirLoading ? "" : "–", "playoffs").replace("</small></span>", `</small><i class="lgmeter${f.po == null && (lane === "pending" || S.dirLoading) ? " wait" : ""}" style="--p:${f.po != null ? Math.round(f.po * 100) : 0}%"></i></span>`)}${stat("now", f.now ? ord(f.now) : "…", "now")}${stat("fut", f.fut ? ord(f.fut) : "…", "future")}</span>
       <span class="lgpill" title="${esc(me ? DIR[me.dir].line : "")}">${esc(dirLab)}</span>
       <span class="lgchev" aria-hidden="true"></span>
@@ -13330,8 +13330,11 @@ function jdTeams(){
 }
 const jdInit = n => { const w = n.replace(/^the\s+/i, "").split(/[\s\-_]+/).filter(x => /^[A-Za-z0-9]/.test(x)); return ((w[0] || "?")[0] + ((w[1] || w[0] || "")[w[1] ? 0 : 1] || "")).toUpperCase(); };
 // the league's own Sleeper picture when it has one (Dec 21), else its initials
+// Dec 21: the default person picture (Sleeper's look) for leagues without one, or when theirs fails to load
+const SLP_DEF_AV = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#3A4157"/><circle cx="32" cy="25" r="11" fill="#A7B0C4"/><path d="M12 56c2-11 10-17 20-17s18 6 20 17z" fill="#A7B0C4"/></svg>');
+const jdAvOr = id => jdAv(id) || SLP_DEF_AV;
 const jdAv = id => { const r = (S.results || []).find(z => z.league && z.league.league_id === id), a = r && r.league.avatar; return a ? (/^https:/.test(a) ? a : `https://sleepercdn.com/avatars/thumbs/${a}`) : null; };
-const jdMono = t => { const av = jdAv(t.id); return `<span class="jdmono${av ? " av" : ""}" style="--lc:${(LANE[t.lane] || LANE.middle).col}" aria-hidden="true">${av ? `<img src="${esc(av)}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('av');this.remove()">` : ""}${esc(jdInit(t.name))}</span>`; };
+const jdMono = t => { const av = jdAvOr(t.id); return `<span class="jdmono${av ? " av" : ""}" style="--lc:${(LANE[t.lane] || LANE.middle).col}" aria-hidden="true">${av ? `<img src="${esc(av)}" alt="" loading="lazy" onerror="this.onerror=null;this.src=SLP_DEF_AV">` : ""}${esc(jdInit(t.name))}</span>`; };
 const jdFlag = (n, lvl, tip) => n ? `<span class="jdflag${lvl ? " l-" + lvl : ""}"${tip ? ` title="${esc(tip)}"` : ""}>${n}</span>` : "";
 function jdRow(t){
   const ln = LANE[t.lane] || LANE.middle, cur = currentView() === "team" && S.teamLid === t.id;
