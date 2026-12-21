@@ -1,5 +1,5 @@
 /* =====================================================================
-   Leaguemate Report (Dec 7, 2026)
+   Manager Scout (was Leaguemate Report, Dec 7, 2026; merged with the Managers list Dec 21)
    A scouting report on any Sleeper manager: how they've done, how they trade, what they like and how active they
    are, rolled into a shark-to-fish tier and three plain "trade angle" lines.
 
@@ -92,7 +92,7 @@ async function scRun(input){
   }catch(e){ SC.err = e.message || String(e); }
   SC.busy = false; render(); scReveal();
 }
-function scReveal(){ setTimeout(() => { const el = document.querySelector(".schero, .scsearch + .err"); if(!el) return; const y = el.getBoundingClientRect().top + window.scrollY - 12;
+function scReveal(){ setTimeout(() => { const el = document.querySelector(".scback, .schero, .scsearch + .err"); if(!el) return; const hd = document.querySelector(".top"), y = el.getBoundingClientRect().top + window.scrollY - 12 - (hd ? Math.max(0, hd.getBoundingClientRect().bottom) : 0);
   if(Math.abs(window.scrollY - y) > 40) window.scrollTo({top: y, behavior: reduceMotion() ? "auto" : "smooth"}); }, 60); }
 function scPaintProgress(){ const el = document.querySelector(".scprog i"); if(el) el.style.setProperty("--p", SC.p.toFixed(3)); const c = document.querySelector(".scprog .calls"); if(c) c.textContent = `${SC.calls} Sleeper calls`; }
 const scUser = u => ({id: String(u.user_id), name: u.display_name || u.username, handle: u.username || "", avatar: u.avatar || null});
@@ -287,14 +287,11 @@ function scTierIcon(k, s = 22){
   return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k] || P.proto}</svg>`;
 }
 function scSearch(){
-  const mates = scMates();
-  let h = `<form class="glass scsearch" data-scform="1" autocomplete="off"><label for="scq">Sleeper username</label><div class="scrow"><input id="scq" name="scq" type="search" inputmode="search" spellcheck="false" autocapitalize="none" placeholder="e.g. jahswor" value="${esc(SC.busy ? SC.q : "")}" ${SC.busy ? "disabled" : ""}><button class="pri" type="submit" ${SC.busy ? "disabled" : ""}>Scout</button></div>`;
+  scMates();   // loads the league blueprints the list's "Full report" links need
+  let h = `<form class="glass scsearch" data-scform="1" autocomplete="off"><label for="scq">Scout any Sleeper username</label><div class="scrow"><input id="scq" name="scq" type="search" inputmode="search" spellcheck="false" autocapitalize="none" placeholder="e.g. jahswor" value="${esc(SC.busy ? SC.q : "")}" ${SC.busy ? "disabled" : ""}><button class="pri" type="submit" ${SC.busy ? "disabled" : ""}>Scout</button></div>`;
   const fold = !!(SC.R || SC.busy), extra = [];
-  if(mates.lgs.length){ const lid = SC.lid && mates.by[SC.lid] ? SC.lid : mates.lgs[0].id;
-    extra.push(`<div class="scmates"><select data-sclg="1" aria-label="League">${mates.lgs.map(l => `<option value="${esc(l.id)}"${l.id === lid ? " selected" : ""}>${esc(l.name)}</option>`).join("")}</select><div class="scchips">${mates.by[lid].map(m => `<button type="button" class="scchip" data-scq="${esc(m.id)}">${esc(m.name)}</button>`).join("")}</div></div>`); }
-  else if(!S.bp && S.results && S.results.length) extra.push(`<div class="scmates sub">Loading your leaguemates…</div>`);
   if(SC.recent.length) extra.push(`<div class="screc"><small>Recent</small>${SC.recent.map(r => `<button type="button" class="scchip ghosty" data-scq="${esc(r.q)}">${esc(r.name)}</button>`).join("")}</div>`);
-  if(extra.length) h += fold ? `<details class="scmore"><summary>Pick a leaguemate or a recent report</summary>${extra.join("")}</details>` : extra.join("");
+  if(extra.length) h += fold ? `<details class="scmore"><summary>Recent reports</summary>${extra.join("")}</details>` : extra.join("");
   return h + `</form>`;
 }
 function scMates(){
@@ -305,15 +302,19 @@ function scMates(){
   return {lgs, by};
 }
 function viewScout(){
-  let h = `<section class="pagehead">${backBtn("trades", "Trades")}<h1 class="h1">Leaguemate Report</h1><div class="sub">Scout any Sleeper manager: results across every league, how they trade, who they love and how active they are, rolled into a shark-to-fish rating.</div></section>`;
+  let h = `<section class="pagehead">${backBtn("trades", "Trades")}<h1 class="h1">Manager Scout</h1><div class="sub">Your league-mates ranked by how likely they are to trade with you. Open anyone's full report, or search any Sleeper username.</div></section>`;
   h += scSearch();
   if(SC.busy) return h + `<div class="glass scload"><div class="scprog" style="--p:${SC.p}"><span class="pospin" aria-hidden="true"></span><span class="t"><b>${esc(SC.step)}</b><small class="calls">${SC.calls} Sleeper calls</small></span><i style="--p:${SC.p.toFixed(3)}"></i></div><div class="skel" aria-hidden="true"><i style="height:150px"></i><i style="height:90px"></i><i style="height:260px"></i></div></div>`;
-  if(SC.err) return h + `<div class="err">${esc(SC.err)}</div>`;
+  if(SC.err) return h + `<div class="err">${esc(SC.err)}</div>` + scList();
   const R = SC.R;
-  if(!R) return h + scEmpty();
+  if(!R) return h + scList();
+  h += `<button class="ghost sm scback" data-scback="1">${svgI("managers", 15)}All league-mates</button>`;
   if(R.optout) return h + `<div class="glass ccempty"><b>${esc(R.user.name)}</b> asked to be left out of FFU, so there's no report for this account.</div>`;
   return h + scReport(R);
 }
+// Dec 21: Manager Scout and Leaguemate Report are one page. With no report open it lists your league-mates by trade fit
+// (the old Managers page, each card with "Full report"); a report has a way back to that list.
+function scList(){ return viewManagers().replace(/^<section class="pagehead">[\s\S]*?<\/section>/, ""); }
 function scEmpty(){
   return `<div class="glass scempty"><div class="sclad">${SC_TIERS.slice().reverse().map(t => `<span style="--tc:${t.c}">${scTierIcon(t.k, 20)}<b>${t.name}</b><small>${t.fish}</small></span>`).join("")}</div><p>Type a username, or pick a leaguemate above. The first report reads Sleeper directly and takes a few seconds; finished seasons are saved on this device, so the next look is instant.</p></div>`;
 }
@@ -402,9 +403,10 @@ function scChecks(R){
 document.addEventListener("submit", e => { const f = e.target.closest("[data-scform]"); if(!f) return; e.preventDefault(); const q = (f.querySelector("#scq") || {}).value; scRun(q); });
 document.addEventListener("change", e => { if(e.target.dataset && e.target.dataset.sclg){ SC.lid = e.target.value; render(); } });
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-scq],[data-scout],[data-scbuild],[data-screfresh]"); if(!t) return;
+  const t = e.target.closest("[data-scq],[data-scout],[data-scbuild],[data-screfresh],[data-scback]"); if(!t) return;
+  if(t.dataset.scback){ SC.R = null; SC.err = null; SC.q = ""; render(); try{ scrollTo({top: 0}); }catch(_){} return; }
   if(t.dataset.scq){ scRun(t.dataset.scq); return; }
-  if(t.dataset.scout){ if(S.view !== "scout") go("scout"); scRun(t.dataset.scout); return; }
+  if(t.dataset.scout){ if(S.view !== "scout") go("scout"); scRun(t.dataset.scout); try{ scrollTo({top: 0}); }catch(_){} return; }
   if(t.dataset.screfresh && SC.R){ try{ localStorage.removeItem("cc:scout:" + SC.R.user.id); }catch(_){} scRun(SC.R.user.handle || SC.R.user.id); return; }
   if(t.dataset.scbuild){ try{ const d = JSON.parse(t.dataset.scbuild), b = (S.bp || []).find(x => x.lg.league_id === d.lid), tm = b && b.teams.find(x => String(x.owner) === String(d.uid));
     if(tm && typeof loadIntoBuilder === "function") loadIntoBuilder({lid: d.lid, rid: tm.rid, give: [], get: []}, false); else go("trades"); }catch(err){ console.warn(err); } }
@@ -414,12 +416,12 @@ document.addEventListener("click", e => {
 { const base = render; render = function(){ const r = base.apply(this, arguments); if(S.view === "scout" && SC.q && !SC.R && !SC.busy && !SC.err && !SC.auto){ SC.auto = 1; setTimeout(() => scRun(SC.q), 0); } return r; }; }
 
 /* ---------- where it lives ---------- */
-{ const g = CC_TOOLS.find(x => x[0] === "Trades"); if(g && !g[1].some(x => x[0] === "scout")) g[1].splice(3, 0, ["scout", "Leaguemate Report", "managers", "#FF9A5C", {go: "scout"}, 1]); }
+{ const g = CC_TOOLS.find(x => x[0] === "Trades"); if(g && !g[1].some(x => x[0] === "scout")) g[1].splice(3, 0, ["scout", "Manager Scout", "managers", "#FF9A5C", {go: "scout"}, 1]); }
 { const st = WSTAGES.find(s => s.id === "trade"); if(st && !st.tools.includes("scout")) st.tools.push("scout"); }
-WTOOL.scout = {d: "Scout any manager", what: "Type a Sleeper username or pick a leaguemate: their record across every league, titles, recent trades, the players they keep rostering, how active they are, and a shark-to-fish rating with three trade angles.",
-  when: "Before you send an offer, or when a new manager joins a league.", steps: ["Type a username or pick a leaguemate", "Read the rating and the trade angle", "Build an offer from the report"], min: 1};
-if(typeof WRENAME !== "undefined") WRENAME.scout = "Leaguemate Report";
-JUMPS.push({k: "scout", icon: "managers", label: "Leaguemate Report", detail: "Scout any Sleeper manager", words: "scout scouting report leaguemate league mate manager rival opponent shark fish username lookup search profile record history championships titles who is", run: () => go("scout")});
+WTOOL.scout = {d: "Who to trade with", what: "Your league-mates ranked by trade fit. Open anyone, or type a Sleeper username, for their record across every league, titles, recent trades, the players they keep rostering, how active they are, and a shark-to-fish rating with three trade angles.",
+  when: "Before you send an offer, or when a new manager joins a league.", steps: ["Pick a league-mate near the top, or search a username", "Read the rating and the trade angle", "Build an offer from the report"], min: 1};
+if(typeof WRENAME !== "undefined") WRENAME.scout = "Manager Scout";
+JUMPS.push({k: "scout", icon: "managers", label: "Manager Scout", detail: "League-mates by trade fit, or scout any Sleeper user", words: "scout scouting report leaguemate league mate manager rival opponent shark fish username lookup search profile record history championships titles who is", run: () => go("scout")});
 if(typeof RELATED !== "undefined"){ RELATED.scout = ["managers", "trade", "offers"]; if(RELATED.managers && !RELATED.managers.includes("scout")) RELATED.managers.unshift("scout"); }
 if(typeof TOOL_ORDER !== "undefined" && !TOOL_ORDER.includes("scout")) TOOL_ORDER.splice(TOOL_ORDER.indexOf("managers") + 1, 0, "scout");
 { const base = toolStatus; toolStatus = function(id){ if(id !== "scout") return base(id); return {t: SC.R && SC.R.user ? `Last: ${SC.R.user.name}` : "Scout any Sleeper manager"}; }; }
@@ -434,4 +436,4 @@ if(typeof TOOL_ORDER !== "undefined" && !TOOL_ORDER.includes("scout")) TOOL_ORDE
     const own = {}; for(const b of S.bp || []) for(const t of b.teams) if(t.owner) own[b.lg.league_id + ":" + t.rid] = t.owner;
     let i = 0; const rows = MG.data.slice();
     return h.replace(/<article class="glass ccmgr"([^>]*)><div class="ccmgr-h"><div><b>([^<]*)<\/b>/g, (m0, a, nm) => { const r = rows.find(x => esc(x.name) === nm), o = r && own[r.lid + ":" + r.rid]; i++;
-      return o ? `<article class="glass ccmgr"${a}><div class="ccmgr-h"><div><b>${nm}</b><button class="scmini" data-scout="${esc(o)}" title="Open the Leaguemate Report">Full report →</button>` : m0; }); }; }
+      return o ? `<article class="glass ccmgr"${a}><div class="ccmgr-h"><div><b>${nm}</b><button class="scmini" data-scout="${esc(o)}" title="Open the full report">Full report →</button>` : m0; }); }; }
