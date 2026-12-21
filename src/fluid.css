@@ -20,3 +20,9 @@
   .top::after{transition:opacity .4s ease}
 }
 @media (prefers-reduced-motion:reduce){.top,.top.tuck,.top .toprow,.top.tuck .toprow{transition:none}}
+
+/* Home hero float (Dec 20 pm): the ball hangs in space, rising and settling a few pixels on a long, slow breath.
+   The individual `translate` property layers on top of the seat's own transform; the GPU runs it. */
+.hh3 .ohorb{animation:ohFloat 12s ease-in-out infinite}
+@keyframes ohFloat{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@media (prefers-reduced-motion:reduce){.hh3 .ohorb{animation:none}}

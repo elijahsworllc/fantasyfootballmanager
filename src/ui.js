@@ -693,6 +693,9 @@ function render(){
   SPACE.warpTarget = v === "loading" ? .22 : 0;
   if(v === "connect" || v === "loading") ORB.mode = v === "loading" ? "think" : (ORB.mode === "out" ? "in" : ORB.mode === "think" ? "in" : ORB.mode);
   else if(v === "ask" && !S.thinking && ORB.mode !== "out") ORB.mode = "in";
+  // Dec 20 pm: the "thinking" pace from the loading screen (or the sign-in field) carried over to Home, so the hero ball ran at full
+  // speed (think = 1) instead of its slow drift. Any other screen settles it back unless an answer is actually being worked out.
+  else if(ORB.mode === "think" && !S.thinking && !(typeof TR !== "undefined" && TR.busy)) ORB.mode = "in";
   // keep typing focus across renders
   const ae = document.activeElement, fid = ae && ae.id && main.contains(ae) ? ae.id : null, caret = fid && ae.selectionStart != null ? ae.selectionStart : null, sy = window.scrollY;
   let body = "";
