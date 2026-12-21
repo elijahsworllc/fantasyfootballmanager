@@ -133,7 +133,7 @@ body.cc .hh2 .h1{grid-area:t;margin:0;font-size:clamp(21px,5.4vw,28px);line-heig
 .hh3{display:flex;flex-direction:column;align-items:center;margin:-6px 0 6px;position:relative}
 .hh3 .ohstage{position:relative;width:min(100%,640px);height:var(--os);display:grid;place-items:center}
 .hh3 .ohorb{position:relative;z-index:1;width:var(--os);height:var(--os)}
-.hh3 .ohorb::before{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,rgba(123,92,255,.28),rgba(60,196,214,.08) 55%,transparent 70%);filter:blur(10px);z-index:-1;animation:ohglide 46s linear infinite}
+.hh3 .ohorb::before{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,rgba(123,92,255,.28),rgba(60,196,214,.08) 55%,transparent 70%);filter:blur(10px);z-index:-1;animation:ohglide 77s linear infinite}
 @keyframes ohglide{from{transform:rotate(0deg) translateX(2.5%) rotate(0deg)}to{transform:rotate(360deg) translateX(2.5%) rotate(-360deg)}}
 .hh3 .ohring{position:absolute;width:calc(var(--os) * .80);height:calc(var(--os) * .80);transform:rotate(-90deg);pointer-events:none;z-index:2;opacity:.9}
 .hh3 .ohring circle{fill:none;stroke-width:.9;stroke-linecap:round}

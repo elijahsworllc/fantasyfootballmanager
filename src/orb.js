@@ -71,7 +71,10 @@ const ORB2_FBPmk = (N, D) => { const P = [], B = .56, prof = u => B*Math.pow(Mat
 // small screens get a few big dots; icons and other big renders get many fine ones
 const ORB2_FBP = ORB2_FBPmk(190, 1), ORB2_FBPD = ORB2_FBPmk(1300, 3);
 // pace: ORB2_CALM scales time for the big ball, ORB2_SPIN its turn; orb2Kep gives an orbit an eccentric pace (quick near one end, slow at the other)
-const ORB2_CALM = .42, ORB2_SPIN = .45, ORB2_HCALM = .24, ORB2_HSPIN = .22, orb2Kep = (m, e) => m + e*Math.sin(m);
+// Home hero (Dec 20 pm, user: "slowed by like 40%… replicate that space floating orbit feel"). What the user had been seeing was
+// the ball stuck in its "thinking" pace (fixed in ui.js render): time at 1.0× and spin at 3× .22. The hero now runs at 60% of
+// that: time .6×, spin .4 (≈ .11 rad/s), no thinking glow. A tap or spin still quickens it the same way.
+const ORB2_CALM = .42, ORB2_SPIN = .45, ORB2_HCALM = .6, ORB2_HSPIN = .4, orb2Kep = (m, e) => m + e*Math.sin(m);
 function ffuMarkDraw(c, S, t, o){
   const cx = S/2, cy = S*(o.icon ? .5 : .5), r = S*(o.icon ? .25 : .31), tiny = S < 24, small = S < 40;
   c.clearRect(0, 0, S, S);
