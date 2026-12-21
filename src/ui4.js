@@ -301,7 +301,7 @@ function viewTeam(){
   const ov = teamOverlay(x, ready ? st : null);
   const pf = r.roster.settings ? (r.roster.settings.fpts||0) + (r.roster.settings.fpts_decimal||0)/100 : 0;
   // header, Sleeper-style
-  h += `<section class="tmhead glass"><span class="tav">${me.av ? `<img src="${esc(me.av)}" alt="" onerror="this.remove()">` : ""}${esc(me.name.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase())}</span><span class="t"><b>${esc(me.name)}</b><small>${esc(x.name)}</small><small>${esc(x.rec)}${pf ? ` · ${Math.round(pf)} PF` : ""}${t ? ` · ${ord(t.stand)} of ${N}` : ""} · ${esc(x.meta.split(" · ").slice(1).join(" · "))}</small></span><a class="openbtn" href="${leagueLink(id)}" target="_blank" rel="noopener">Sleeper ${ICON.ext}</a></section>`;
+  h += `<section class="tmhead glass"><span class="tav"><img src="${esc(me.av || SLP_DEF_AV)}" alt="" onerror="this.onerror=null;this.src=SLP_DEF_AV">${esc(me.name.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase())}</span><span class="t"><b>${esc(me.name)}</b><small>${esc(x.name)}</small><small>${esc(x.rec)}${pf ? ` · ${Math.round(pf)} PF` : ""}${t ? ` · ${ord(t.stand)} of ${N}` : ""} · ${esc(x.meta.split(" · ").slice(1).join(" · "))}</small></span><a class="openbtn" href="${leagueLink(id)}" target="_blank" rel="noopener">Sleeper ${ICON.ext}</a></section>`;
   // FFU DDD (Dec 13): the call and the next moves, scored in one currency, before anything else
   const dd = typeof dddHTML === "function" ? dddHTML(x) : "";
   h += dd;

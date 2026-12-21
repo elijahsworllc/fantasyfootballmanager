@@ -33,8 +33,11 @@ function jdTeams(){
 }
 const jdInit = n => { const w = n.replace(/^the\s+/i, "").split(/[\s\-_]+/).filter(x => /^[A-Za-z0-9]/.test(x)); return ((w[0] || "?")[0] + ((w[1] || w[0] || "")[w[1] ? 0 : 1] || "")).toUpperCase(); };
 // the league's own Sleeper picture when it has one (Dec 21), else its initials
+// Dec 21: the default person picture (Sleeper's look) for leagues without one, or when theirs fails to load
+const SLP_DEF_AV = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#3A4157"/><circle cx="32" cy="25" r="11" fill="#A7B0C4"/><path d="M12 56c2-11 10-17 20-17s18 6 20 17z" fill="#A7B0C4"/></svg>');
+const jdAvOr = id => jdAv(id) || SLP_DEF_AV;
 const jdAv = id => { const r = (S.results || []).find(z => z.league && z.league.league_id === id), a = r && r.league.avatar; return a ? (/^https:/.test(a) ? a : `https://sleepercdn.com/avatars/thumbs/${a}`) : null; };
-const jdMono = t => { const av = jdAv(t.id); return `<span class="jdmono${av ? " av" : ""}" style="--lc:${(LANE[t.lane] || LANE.middle).col}" aria-hidden="true">${av ? `<img src="${esc(av)}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('av');this.remove()">` : ""}${esc(jdInit(t.name))}</span>`; };
+const jdMono = t => { const av = jdAvOr(t.id); return `<span class="jdmono${av ? " av" : ""}" style="--lc:${(LANE[t.lane] || LANE.middle).col}" aria-hidden="true">${av ? `<img src="${esc(av)}" alt="" loading="lazy" onerror="this.onerror=null;this.src=SLP_DEF_AV">` : ""}${esc(jdInit(t.name))}</span>`; };
 const jdFlag = (n, lvl, tip) => n ? `<span class="jdflag${lvl ? " l-" + lvl : ""}"${tip ? ` title="${esc(tip)}"` : ""}>${n}</span>` : "";
 function jdRow(t){
   const ln = LANE[t.lane] || LANE.middle, cur = currentView() === "team" && S.teamLid === t.id;
