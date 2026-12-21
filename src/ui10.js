@@ -71,7 +71,7 @@ function homeHead(){
     <h1 class="h1">${c.fix ? `${c.fix} lineup${c.fix > 1 ? "s" : ""} need${c.fix > 1 ? "" : "s"} you` : "Every lineup is set"}</h1></section>`;
 }
 function homeFoot(){
-  return `${accountCardHTML()}${renderSettings()}<p class="src">Sources: Sleeper (leagues, rosters, injuries, projections rescored with each league's settings) · ESPN (kickoffs) · FFU values from real trades.</p>`;
+  return `${accountCardHTML()}${renderSettings()}<p class="src">Sources: Sleeper (leagues, rosters, injuries, projections rescored with each league's settings) · NFL schedule (kickoffs) · FFU values from real trades.</p>`;
 }
 function alsoLine(){
   const items = weekItems().filter(x => !x.calm && !/lineup/i.test(x.title || ""));

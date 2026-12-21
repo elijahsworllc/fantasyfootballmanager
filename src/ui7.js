@@ -362,7 +362,7 @@ function recentTradesHTML(){
           ${z ? `<div class="rtimp"><span>Playoffs ${dl(z.po0, z.po1, pct, (b,a)=>b>a)}</span><span>Rest of season ${dl(z.r0, z.r1, ord, (b,a)=>b<a)}</span><span>Future ${dl(z.f0, z.f1, ord, (b,a)=>b<a)}</span><span>Lineup <b class="${z.dPts >= 0.05 ? "up" : z.dPts <= -0.05 ? "down" : ""}">${sgn(z.dPts)}</b> pts/wk</span></div>` : ""}</div>`; }).join("")}
     </article>`; }).join("");
   if(list.length > show.length) h += `<button class="ghost" data-rtmore="1" style="align-self:flex-start">Show ${Math.min(40, list.length) - show.length} more</button>`;
-  return h + `<p class="src">Ranks are among the ${"teams"} in that league: rest of season by projected weekly lineup in that league's scoring, future by young players and picks (FantasyCalc). "Before" undoes the trade on today's rosters, so later moves by either team are counted on both sides. Playoff odds from 1,000 simulated seasons.</p></section>`;
+  return h + `<p class="src">Ranks are among the ${"teams"} in that league: rest of season by projected weekly lineup in that league's scoring, future by young players and picks (FFU values). "Before" undoes the trade on today's rosters, so later moves by either team are counted on both sides. Playoff odds from 1,000 simulated seasons.</p></section>`;
 }
 document.addEventListener("click", e=>{
   const el = e.target.closest("[data-rtf],[data-rtsim],[data-rtmore]"); if(!el) return;
@@ -403,17 +403,17 @@ function whyPlayer(a, b){
   const dpx = f.dp, dpDate = meta.dp && meta.dp.scraped ? ` (rankings of ${meta.dp.scraped})` : "";
   const ecrTxt = x => x.ecr ? ` Expert consensus #${Math.round(x.ecr)} overall${x.pecr ? `, ${f.pos} #${Math.round(x.pecr)}` : ""}.` : "";
   if(f.src === "dp"){
-    const rows = [{k:"Market value", v:"None yet", n:"FantasyCalc doesn't price him yet: not enough trades. Without a stand-in he'd count as 0."},
-      {k:"Expert value", v:n0(dpx.v), n:`DynastyProcess value ${n0(dpx.raw)}, built from FantasyPros expert consensus rankings${dpDate}, converted to this league's market scale by rank: an expert value maps to the market value of the player at the same spot in the overlap.${ecrTxt(dpx)}`}];
+    const rows = [{k:"Market value", v:"None yet", n:"No market price yet: not enough trades. Without a stand-in he'd count as 0."},
+      {k:"Expert value", v:n0(dpx.v), n:`Expert consensus value ${n0(dpx.raw)}${dpDate}, converted to this league's market scale by rank: an expert value maps to the market value of the player at the same spot in the overlap.${ecrTxt(dpx)}`}];
     const wk0 = ppw(a.id, lg, {}); rows.push({k:"In this league", v: wk0 ? `${fmt(wk0)} pts/wk` : "–", n:"Rest-of-season points per week with this league's scoring, counting expected weeks out for injuries. Not part of the trade value."});
     if(a.slot) rows.push({k:"Roster spot", v:a.slot, n: a.slot === "Taxi" ? "On a taxi squad: full value in the trade." : "On injured reserve: full value in the trade."});
     rows.push({k:"Used in the calculator", v:n0(a.v), total:true, n:"The expert value, until the market prices him. No in-house adjustment: that needs a market price to adjust."});
     return rows;
   }
-  const rows = [{k:"Market value", v:n0(f.v), n:`FantasyCalc ${meta.dyn ? "dynasty" : "redraft"} value for ${fmtName}. FantasyCalc builds it from real trades made in fantasy leagues, then fits every player to one scale.${f.rank ? ` Overall #${f.rank}${f.prank ? `, ${f.pos} #${f.prank}` : ""}.` : ""}`}];
+  const rows = [{k:"Market value", v:n0(f.v), n:`Market ${meta.dyn ? "dynasty" : "redraft"} value for ${fmtName}, built from real trades made in fantasy leagues and fit to one scale.${f.rank ? ` Overall #${f.rank}${f.prank ? `, ${f.pos} #${f.prank}` : ""}.` : ""}`}];
   if(f.sd) rows.push({k:"How settled it is", v:`±${Math.round(f.sd)}%`, n:`How much this value has moved lately. A fair range today is ${n0(f.v*(1-f.sd/100))} to ${n0(f.v*(1+f.sd/100))}.${f.tf ? ` Traded often enough to trust (${typeof f.tf === "number" ? f.tf.toFixed(2) : f.tf} trade frequency).` : ""}`});
   if(f.trend) rows.push({k:"Last 30 days", v:`${f.trend > 0 ? "+" : ""}${n0(f.trend)}`, n: f.trend > 0 ? "Rising: the market is paying more for him than a month ago." : "Falling: the market is paying less than a month ago."});
-  rows.push({k:"Redraft value", v:n0(f.r), n:"FantasyCalc's this-season value. The full trade check uses it to rebuild your best lineup (win-now rank)."});
+  rows.push({k:"Redraft value", v:n0(f.r), n:"This-season market value. The full trade check uses it to rebuild your best lineup (win-now rank)."});
   const wk = ppw(a.id, lg, {});
   rows.push({k:"In this league", v: wk ? `${fmt(wk)} pts/wk` : "–", n: wk ? "Projected weekly points with this league's own scoring (Sleeper projections, this week and next, adjusted for injury status). Used for lineups and playoff odds, not for the trade value." : "No projection this week (bye, injury or no team)."});
   if(f.age) rows.push({k:"Age", v:Math.floor(f.age), n: isYoung({pos:f.pos, age:f.age}) ? `Counts toward future value (a ${f.pos} ${f.pos === "RB" ? "24" : f.pos === "QB" ? "27" : "25"} or younger).` : isOld({pos:f.pos, age:f.age}) ? "Past this position's usual peak: counts as a win-now piece only." : "Prime years: counts toward win-now, not future value."});
@@ -426,7 +426,7 @@ function whyPlayer(a, b){
       + (ad.priced ? ` You've chosen to price trades by league scoring (Settings), so it's applied to his trade value.`
       : ` Not added to his trade value: across ${CAL.n} trades in your leagues, managers paid market prices regardless of scoring rules (pricing it in made the fit worse). ${e >= 5 ? "So he's worth more to your lineup than he costs: a buy signal." : e <= -5 ? "So he's worth less to your lineup than the market pays: a sell signal." : ""} It does count toward your win-now lineup strength.`)}); }
   if(dpx){ const d = Math.round((f.v / dpx.v - 1)*100);
-    rows.push({k:"Experts' value", v:n0(dpx.v), n:`Second opinion: DynastyProcess value ${n0(dpx.raw)}, from FantasyPros expert consensus rankings${dpDate}, converted to this scale by rank.${ecrTxt(dpx)} ${Math.abs(d) < 10 ? "The market and the experts roughly agree." : `The market prices him ${Math.abs(d)}% ${d > 0 ? "above" : "below"} the experts.`} Not used in the price: on ${DPCAL.n.toLocaleString()} dynasty trades in the FFU database (${DPCAL.built}), mixing in even 25% expert value made real trades look less fair (median gap ${(DPCAL.market*100).toFixed(1)}% → ${(DPCAL.blend25*100).toFixed(1)}%), and gaps like this one didn't predict where his market price went next.`}); }
+    rows.push({k:"Experts' value", v:n0(dpx.v), n:`Second opinion: expert consensus value ${n0(dpx.raw)}${dpDate}, converted to this scale by rank.${ecrTxt(dpx)} ${Math.abs(d) < 10 ? "The market and the experts roughly agree." : `The market prices him ${Math.abs(d)}% ${d > 0 ? "above" : "below"} the experts.`} Not used in the price: on ${DPCAL.n.toLocaleString()} dynasty trades in the FFU database (${DPCAL.built}), mixing in even 25% expert value made real trades look less fair (median gap ${(DPCAL.market*100).toFixed(1)}% → ${(DPCAL.blend25*100).toFixed(1)}%), and gaps like this one didn't predict where his market price went next.`}); }
   const ih = a.ffu, H = S.inhouse;
   if(ih) rows.push({k:"FFU in-house", v:`×${ih.f.toFixed(2)}`, n:`Seen in ${ih.n} trade${ih.n === 1 ? "" : "s"} in the FFU database (${H.fit.trades.toLocaleString()} trades from ${H.fit.leagues.toLocaleString()} leagues). Those trades priced him ${ih.f >= 1 ? "+" : ""}${Math.round((ih.f - 1)*100)}% against the market value on the day. The fewer trades, the more the estimate is held near the market price.`});
   else if(ffuOn()) rows.push({k:"FFU in-house", v:"×1.00", n:`Not enough trades in the FFU database (${H.fit.trades.toLocaleString()} so far) to move him off the market price.`});
@@ -439,7 +439,7 @@ function whyPick(a, b){
   const rows = [];
   if(p.tier) rows.push({k:"Where it may land", v:p.tier, n:`${p.season} picks are slotted by how strong ${esc(nm)} is today: ${ord(p.origNowRank)} of ${p.N} in win-now lineup value. Bottom third = Early, middle = Mid, top third = Late.`});
   else rows.push({k:"Where it may land", v:"Unknown", n:`Too far out to slot. Priced as an average ${["1st","2nd","3rd","4th","5th","6th"][p.round-1] || "R"+p.round}.`});
-  const how = {tier:`FantasyCalc price for "${src.key}"`, plain:`FantasyCalc price for "${src.key}" (no tiered price available)`, prev:src.note, deep:src.note, none:src.note}[src.how] || "FantasyCalc pick price";
+  const how = {tier:`Market price for "${src.key}"`, plain:`Market price for "${src.key}" (no tiered price available)`, prev:src.note, deep:src.note, none:src.note}[src.how] || "Market pick price";
   if(src.ffu){ const base = p.val / src.ffu.f; rows.push({k:"Market value", v:n0(base), n:how}); rows.push({k:"FFU in-house", v:`×${src.ffu.f.toFixed(2)}`, n:`${p.season} ${["1st","2nd","3rd","4th"][p.round-1]}s were traded ${src.ffu.n} times in the FFU database, at ${src.ffu.f >= 1 ? "+" : ""}${Math.round((src.ffu.f - 1)*100)}% against the market price.`}); }
   else rows.push({k:"Market value", v:n0(p.val), n:how});
   rows.push({k:"Used in the calculator", v:n0(a.v), total:true, n:"The same number in the bar and in the full trade check."});

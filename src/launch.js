@@ -2,7 +2,7 @@
 const FFU_MAIL = "hello@fantasyfootballuniverse.com";
 function legalFootHTML(){
   return `<footer class="ffoot"><nav><a href="/database">Trade database</a><a href="/waitlist">Waitlist</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><button type="button" data-ffreport="1">Report a problem</button><a href="/developers.html">Data API</a></nav>
-    <p>Fantasy Football Universe is independent and not affiliated with or endorsed by the NFL, NFLPA, Sleeper, ESPN or FantasyCalc.</p>
+    <p>Fantasy Football Universe is independent and not affiliated with or endorsed by the NFL, NFLPA or Sleeper.</p>
     <p class="c">© ${new Date().getFullYear()} Fantasy Football Universe</p></footer>`;
 }
 // the footer closes the Home layouts built on homeFoot (Week Path, Focus, Launcher, League hub; not the old Classic one)

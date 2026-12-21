@@ -32,7 +32,9 @@ function jdTeams(){
     .sort((a, b) => (a.star < 0 ? 1e3 : a.star) - (b.star < 0 ? 1e3 : b.star) || b.use - a.use || a.ord - b.ord);
 }
 const jdInit = n => { const w = n.replace(/^the\s+/i, "").split(/[\s\-_]+/).filter(x => /^[A-Za-z0-9]/.test(x)); return ((w[0] || "?")[0] + ((w[1] || w[0] || "")[w[1] ? 0 : 1] || "")).toUpperCase(); };
-const jdMono = t => `<span class="jdmono" style="--lc:${(LANE[t.lane] || LANE.middle).col}" aria-hidden="true">${esc(jdInit(t.name))}</span>`;
+// the league's own Sleeper picture when it has one (Dec 21), else its initials
+const jdAv = id => { const r = (S.results || []).find(z => z.league && z.league.league_id === id), a = r && r.league.avatar; return a ? (/^https:/.test(a) ? a : `https://sleepercdn.com/avatars/thumbs/${a}`) : null; };
+const jdMono = t => { const av = jdAv(t.id); return `<span class="jdmono${av ? " av" : ""}" style="--lc:${(LANE[t.lane] || LANE.middle).col}" aria-hidden="true">${av ? `<img src="${esc(av)}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('av');this.remove()">` : ""}${esc(jdInit(t.name))}</span>`; };
 const jdFlag = (n, lvl, tip) => n ? `<span class="jdflag${lvl ? " l-" + lvl : ""}"${tip ? ` title="${esc(tip)}"` : ""}>${n}</span>` : "";
 function jdRow(t){
   const ln = LANE[t.lane] || LANE.middle, cur = currentView() === "team" && S.teamLid === t.id;

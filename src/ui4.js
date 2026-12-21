@@ -119,7 +119,7 @@ function whyRank(r, ctx){
   } else {
     const spread = mates.length > 1 ? (mates[0].val - lastMate.val)/mates[0].val : 0, cliff = next ? (lastMate.val - next.val)/lastMate.val : null;
     out.push(["Tier", `<b>${esc(tierName(ctx.tiers[r.id]))}</b> · ${mates.length} player${mates.length>1?"s":""} within ${Math.round(spread*100)}% of each other${cliff != null ? ` · <b>${Math.round(cliff*100)}%</b> value drop to the next tier` : ""}`, ""]);
-    out.push(["Value", `<b>${r.val.toLocaleString()}</b> FantasyCalc ${RK.mode === "ros" ? "redraft" : "dynasty"} value · market rank #${r.srcRank}${r.pos !== "PICK" ? ` (${r.pos}${r.posSrcRank})` : ""}`, ""]);
+    out.push(["Value", `<b>${r.val.toLocaleString()}</b> FFU ${RK.mode === "ros" ? "redraft" : "dynasty"} value · market rank #${r.srcRank}${r.pos !== "PICK" ? ` (${r.pos}${r.posSrcRank})` : ""}`, ""]);
   }
   const d = (RK.pos === "ALL" ? r.srcRank - r.rank : r.posSrcRank - r.posRank);
   if(d) out.push(["Your call", `You have him <b>${Math.abs(d)} spot${Math.abs(d)>1?"s":""} ${d > 0 ? "higher" : "lower"}</b> than the source`, d > 0 ? "g" : "r"]);
@@ -161,7 +161,7 @@ function viewRankings(){
       ${RK.mode !== "week" ? `<button class="chip" data-rkqb="${RK.qb===2?1:2}" aria-pressed="false">${RK.qb===2?"Superflex":"1QB"} ⇄</button>` : ""}
       <button class="chip" data-rkmine="1" aria-pressed="${RK.mine}">My players</button></div>`;
   const data = rkCompute(), src = data && rkSourceAll();
-  if(!data || !src) return h + `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>Loading FantasyCalc values…</div><div class="skel" aria-hidden="true"><i style="height:90px"></i><i style="height:300px"></i></div>`;
+  if(!data || !src) return h + `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>Loading FFU values…</div><div class="skel" aria-hidden="true"><i style="height:90px"></i><i style="height:300px"></i></div>`;
   const by = {}; src.forEach(s=>{ by[s.id] = s; });
   data.rows.forEach(r=>{ const s = by[r.id]; if(s){ r.age = s.age; r.trend = s.trend; r.dv = s.dv; } });
   // tiers from the source order of what's on screen
@@ -196,7 +196,7 @@ function viewRankings(){
       ${open ? `<div class="rkdet">${s && s.g ? `<div class="spark">${spark(r.id)}<span class="sub"><b style="color:var(--ink)">${fmt(s.ppg)}</b> avg · best ${fmt(Math.max(...Object.values(s.w)))}</span></div>` : ""}
         <ul class="rwhy">${whyRank(r, ctx).map(([k,v,t])=>`<li class="${t}"><span>${esc(k)}</span><div>${v}</div></li>`).join("")}</ul>
         <div class="cfoot" style="padding:0"><button class="ghost tint" data-rkcmp="${esc(r.id)}">Compare</button>${owned[r.id] ? `<button class="ghost" data-rkexp="${esc(r.name)}">Your ${owned[r.id]} leagues</button>` : ""}<button class="ghost" data-rkmkt="${esc(r.name)}">Market</button></div></div>` : ""}</div>`; }).join("") || `<div class="empty" style="margin:0">No players match.</div>`}</section>
-    <p class="src">${RK.mode === "week" ? `Source order: Sleeper (Rotowire) week ${S.week} PPR projections. Matchup ranks: PPR points each defense has allowed by position.` : `Source order and 30-day moves: FantasyCalc ${RK.mode === "ros" ? "redraft" : "dynasty"} values, ${RK.qb === 2 ? "Superflex" : "1QB"}, 12 teams, PPR, built from real trades.`} Tiers break where value drops off sharply. Production and usage: Sleeper weekly stats. ↑↓ shows how far you've moved a player. Saved on this device.</p>`;
+    <p class="src">${RK.mode === "week" ? `Source order: Sleeper week ${S.week} PPR projections. Matchup ranks: PPR points each defense has allowed by position.` : `Source order and 30-day moves: FFU ${RK.mode === "ros" ? "redraft" : "dynasty"} values, ${RK.qb === 2 ? "Superflex" : "1QB"}, 12 teams, PPR, built from real trades.`} Tiers break where value drops off sharply. Production and usage: Sleeper weekly stats. ↑↓ shows how far you've moved a player. Saved on this device.</p>`;
   return h;
 }
 document.addEventListener("click", e=>{
@@ -301,7 +301,7 @@ function viewTeam(){
   const ov = teamOverlay(x, ready ? st : null);
   const pf = r.roster.settings ? (r.roster.settings.fpts||0) + (r.roster.settings.fpts_decimal||0)/100 : 0;
   // header, Sleeper-style
-  h += `<section class="tmhead glass"><span class="tav">${esc(me.name.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase())}</span><span class="t"><b>${esc(me.name)}</b><small>${esc(x.name)}</small><small>${esc(x.rec)}${pf ? ` · ${Math.round(pf)} PF` : ""}${t ? ` · ${ord(t.stand)} of ${N}` : ""} · ${esc(x.meta.split(" · ").slice(1).join(" · "))}</small></span><a class="openbtn" href="${leagueLink(id)}" target="_blank" rel="noopener">Sleeper ${ICON.ext}</a></section>`;
+  h += `<section class="tmhead glass"><span class="tav">${me.av ? `<img src="${esc(me.av)}" alt="" onerror="this.remove()">` : ""}${esc(me.name.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase())}</span><span class="t"><b>${esc(me.name)}</b><small>${esc(x.name)}</small><small>${esc(x.rec)}${pf ? ` · ${Math.round(pf)} PF` : ""}${t ? ` · ${ord(t.stand)} of ${N}` : ""} · ${esc(x.meta.split(" · ").slice(1).join(" · "))}</small></span><a class="openbtn" href="${leagueLink(id)}" target="_blank" rel="noopener">Sleeper ${ICON.ext}</a></section>`;
   // FFU DDD (Dec 13): the call and the next moves, scored in one currency, before anything else
   const dd = typeof dddHTML === "function" ? dddHTML(x) : "";
   h += dd;
@@ -315,7 +315,7 @@ function viewTeam(){
   h += `<section class="decide glass rise"><div class="lab">Your direction</div><div class="dline"><b class="dn-${x.dir}">${DIR3[x.dir]}</b><span class="cert ${agree===false?"bad":certainty==="Clear call"?"good":""}">${esc(certainty)}</span></div>
     <div class="dirsel" role="radiogroup" aria-label="Team direction">${["contend","none","rebuild"].map(k=>`<button class="${k}" role="radio" data-setdir="${k}" aria-checked="${x.dir===k}">${DIR3[k]}${sug===k?"<small>Data says</small>":""}</button>`).join("")}</div>
     <ul class="evid">${t ? `<li><b>${pct(t.odds.po)}</b> playoff odds, <b>${pct(t.odds.title)}</b> title odds <span class="src">simulated</span></li>` : ""}
-      <li>Win-now lineup value <b>${ord(me.nowRank)}</b> of ${N} · future value <b>${ord(me.futRank)}</b> of ${N} <span class="src">FantasyCalc</span></li>
+      <li>Win-now lineup value <b>${ord(me.nowRank)}</b> of ${N} · future value <b>${ord(me.futRank)}</b> of ${N}</li>
       <li>${me.pl.filter(p=>me.nowStarters.has(p.id) && isOld(p)).length} of your starters are past their position's age peak · value-weighted age <b>${me.age.toFixed(1)}</b></li>
       <li><b>${me.picks.filter(p=>p.round===1).length}</b> first-round picks over the next 3 drafts <span class="src">Sleeper</span></li></ul>
     ${agree === false ? `<p class="callout" style="margin:0">The season simulation and your roster values point to <b>${DIR3[simDir]}</b>. ${esc(headline(st.L, t))}</p>` : t ? `<p class="sub" style="margin:0">${esc(headline(st.L, t))}</p>` : ""}</section>`;
@@ -327,7 +327,7 @@ function viewTeam(){
     <div class="rsec">Bench</div>${bench.map(p=>rosterRow(r, p, "BN", ov, [])).join("")}
     ${taxi.size ? `<div class="rsec">Taxi</div>${[...taxi].map(p=>rosterRow(r, p, "TX", ov, [])).join("")}` : ""}
     ${reserve.size ? `<div class="rsec">IR</div>${[...reserve].map(p=>rosterRow(r, p, "IR", ov, [])).join("")}` : ""}
-    <p class="src" style="padding:0 14px 12px;margin:0">Points: this week's Sleeper projection in this league's scoring. Small number: FantasyCalc dynasty value. Tags come from the trade finder, 30-day value trends, age and your direction.</p></section>`;
+    <p class="src" style="padding:0 14px 12px;margin:0">Points: this week's Sleeper projection in this league's scoring. Small number: FFU dynasty value. Tags come from the trade finder, 30-day value trends, age and your direction.</p></section>`;
   // trades
   h += `<section id="trades" style="display:flex;flex-direction:column;gap:10px"><div class="sec"><h2 class="h2">Trades that fit</h2><span class="sub">${DIR3[x.dir]}</span></div>`;
   if(!st || st.busy) h += `<div class="skel" aria-hidden="true"><i style="height:150px"></i><i style="height:150px"></i></div>`;

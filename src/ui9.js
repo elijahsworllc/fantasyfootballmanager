@@ -88,7 +88,7 @@ function liveCard(r, i){
 function viewLive(){
   if(!LIVE.data && !LIVE.busy && !LIVE.err) setTimeout(()=>liveRefresh(), 0);
   else if(!LIVE.timer && !LIVE.busy) liveSchedule();
-  let h = `<section class="pagehead">${backBtn("home","Home")}<h1 class="h1">Live</h1><div class="sub">Every matchup you're in, as it happens. Scores from Sleeper, game clocks from ESPN; projected finals add each starter's projection for the part of his game still to play.</div></section>`;
+  let h = `<section class="pagehead">${backBtn("home","Home")}<h1 class="h1">Live</h1><div class="sub">Every matchup you're in, as it happens. Scores from Sleeper, game clocks from the live NFL feed; projected finals add each starter's projection for the part of his game still to play.</div></section>`;
   const d = LIVE.data;
   if(!d) return h + (LIVE.err ? `<div class="glass ccempty">Couldn't load live scores: ${esc(LIVE.err)} <button class="ghost tint" data-liverefresh="1">Try again</button></div>` : `<div class="statusline"><span class="livedot"></span>Loading your matchups…</div><div class="skel" aria-hidden="true"><i style="height:90px"></i><i style="height:240px"></i></div>`);
   const ws = d.rows.filter(r => r.win != null), going = ws.filter(r => r.left), winning = ws.filter(r => r.win >= .5).length, close = going.filter(r => r.win > .3 && r.win < .7).length;

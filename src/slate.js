@@ -30,10 +30,9 @@ function newsHTML(){
   const rank = n => (n.who.some(w => mine.has(w)) ? 2 : 0) + (n.fantasy ? 1 : 0);
   const list = NEWS.items.slice().sort((a, b) => rank(b) - rank(a) || b.t - a.t).slice(0, 5);
   if(!list.length) return "";
-  return `<section class="glass ccs plcard ffnews"><div class="plh"><h2>Fantasy news</h2><span class="plcd"><i class="nwlive"></i>ESPN</span></div>
+  return `<section class="glass ccs plcard ffnews"><div class="plh"><h2>Fantasy news</h2><span class="plcd"><i class="nwlive"></i>Live</span></div>
     ${list.map(n => { const yours = n.who.find(w => mine.has(w));
-      return `<a class="nwi" href="${esc(n.url)}" target="_blank" rel="noopener"><b>${esc(n.h)}</b><small>${yours ? `<em>Your player · ${esc(yours)}</em>` : n.who[0] ? esc(n.who[0]) : esc(n.team || "NFL")} · ${agoShort(n.t)}</small></a>`; }).join("")}
-    <a class="pllink" href="https://www.espn.com/fantasy/football/" target="_blank" rel="noopener">More fantasy news →</a></section>`;
+      return `<a class="nwi" href="${esc(n.url)}" target="_blank" rel="noopener"><b>${esc(n.h)}</b><small>${yours ? `<em>Your player · ${esc(yours)}</em>` : n.who[0] ? esc(n.who[0]) : esc(n.team || "NFL")} · ${agoShort(n.t)}</small></a>`; }).join("")}</section>`;
 }
 if(typeof plExposureHTML === "function") plExposureHTML = () => "";
 { const _cs = ccSideHTML; ccSideHTML = function(){ let n = ""; try{ n = newsHTML(); }catch(_){ } return n + _cs.apply(this, arguments); }; }
