@@ -788,7 +788,7 @@ function buildBlueprint(x, users, traded, fc){
   const rounds = Math.min((lg.settings||{}).draft_rounds || 4, 6);
   const names = {}; for(const u of users||[]) names[u.user_id] = (u.metadata && u.metadata.team_name) || u.display_name || "Team";
   // the picture Sleeper shows for each team: its custom team avatar, else the manager's own (Dec 21)
-  const avs = {}; for(const u of users||[]){ const md = u.metadata || {}; avs[u.user_id] = md.avatar && /^https:/.test(md.avatar) ? md.avatar : u.avatar ? `https://sleepercdn.com/avatars/thumbs/${u.avatar}` : null; }
+  const avs = {}, tavs = {}; for(const u of users||[]){ const md = u.metadata || {}; tavs[u.user_id] = md.avatar && /^https:/.test(md.avatar) ? md.avatar : null; avs[u.user_id] = tavs[u.user_id] || (u.avatar ? `https://sleepercdn.com/avatars/thumbs/${u.avatar}` : null); }
   // pick ownership for the next three drafts
   const own = {}; x.rosters.forEach(r=>own[r.roster_id]=[]);
   const seasons = [season+1, season+2, season+3];
@@ -799,7 +799,7 @@ function buildBlueprint(x, users, traded, fc){
   const teams = x.rosters.map(r=>{
     const pl = (r.players||[]).map(id=>{ const v = adjPlayer(lg, fc, id); return v ? {id, ...v} : null; }).filter(Boolean);
     const wn = winNowValue(lg, pl);
-    return {rid:r.roster_id, owner:r.owner_id, name: names[r.owner_id] || `Team ${r.roster_id}`, av: avs[r.owner_id] || null, roster:r, pl, now:wn.value, nowStarters:wn.starters,
+    return {rid:r.roster_id, owner:r.owner_id, name: names[r.owner_id] || `Team ${r.roster_id}`, av: avs[r.owner_id] || null, tav: tavs[r.owner_id] || null, roster:r, pl, now:wn.value, nowStarters:wn.starters,
             rec: r.settings ? `${r.settings.wins}-${r.settings.losses}${r.settings.ties?"-"+r.settings.ties:""}` : ""};
   });
   const nowSorted = teams.slice().sort((a,b)=>b.now-a.now);

@@ -177,7 +177,10 @@ function lgRowHTML(R, s){
   const sn = !me && lgSnap(id), dirLab = me ? DIR[me.dir].short : sn ? (DIR[sn.dir] ? DIR[sn.dir].short : ({contend:"Contend", rebuild:"Rebuild", middle:"Undecided"})[sn.lane] || "") : lane === "pending" ? "" : ({contend:"Contend", rebuild:"Rebuild", middle:"Undecided"})[lane] || "";
   const pri = s === "now" || s === "fut" ? s : "odds";   // the one stat phones show
   const stat = (k, v, lab) => `<span class="lgst${s === k ? " on" : ""}${pri === k ? " pri" : ""}"><b>${v}</b><small>${lab}</small></span>`;
-  const lockTxt = R.lock ? `<span class="lglock k-${R.lock.kind}">${esc(kickLabel(R.lock.k))}</span>` : "";
+  // Dec 21: the next lineup lock reads like a random date on Home, so it shows only when sorting by it, and says what it is
+  const lockTxt = R.lock && s === "next" ? `<span class="lglock k-${R.lock.kind}">Locks ${esc(kickLabel(R.lock.k))}</span>` : "";
+  // the league's Sleeper picture, and the team's own picture when it has a custom one (not just your profile picture)
+  const lav = typeof jdAv === "function" ? jdAv(id) : null, tav = lav && x.b && x.b.me.tav || null;
   const meta = [x.r.bestBall ? "Best ball" : x.rec, ({0:"Redraft", 1:"Keeper", 2:"Dynasty"})[(x.r.league.settings || {}).type] || "", (x.r.league.roster_positions || []).includes("SUPER_FLEX") ? "SF" : "1QB"].filter(Boolean).join(" · ");
   // the insight line: what to do next
   let ins = "";
@@ -200,7 +203,7 @@ function lgRowHTML(R, s){
   } else if(lane === "rebuild" && dec) ins = `<span class="lgins mute">Top sell chip: ${esc(dec.name)}${dec.need ? ` · ${dec.need} contender${dec.need > 1 ? "s" : ""} need him` : ""}</span>`;
   let h = `<div class="lgrow l-${lane}${open ? " open" : ""}${x.alert ? " al-" + x.alert : ""}" style="--lc:${ln.col}">
     <button class="lghead" data-lgx="${id}" aria-expanded="${open}" aria-controls="lgx-${id}">
-      <span class="lgdot" aria-hidden="true"></span>
+      <span class="lgdot${lav ? " ic" : ""}" aria-hidden="true">${lav ? `<img class="lgli" src="${esc(lav)}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('ic');this.remove()">${tav ? `<img class="lgti" src="${esc(tav)}" alt="" loading="lazy" onerror="this.remove()">` : ""}` : ""}</span>
       <span class="lgt"><span class="lgnm">${esc(x.name)}${x.alert === "crit" ? `<span class="lgfix" title="A starter can't play this week"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M5 3h2v18H5zM8 4h10l-2.5 4L18 12H8z"/></svg>Fix</span>` : ""}</span><span class="lgmt">${dirLab ? `<em class="lgdir">${esc(dirLab)}</em>` : ""}${esc(meta)}${lockTxt ? " · " : ""}${lockTxt}</span></span>
       <span class="lgstats">${f.po == null && R.sp && R.sp.po && R.sp.sd ? stat("odds", ord(R.sp.sd.k), `of ${R.sp.sd.N}`).replace(' class="lgst', ` title="Regular-season finish${R.sp.sd.inPO ? ", made the playoffs" : ""}" class="lgst${s === "rec" && s !== "odds" ? " on" : ""}`).replace("</small></span>", `</small><i class="lgmeter${R.sp.sd.inPO ? " po" : ""}" style="--p:${Math.round(100*(R.sp.sd.N - R.sp.sd.k + 1)/R.sp.sd.N)}%"></i></span>`) : stat("odds", f.po != null ? pct(f.po) : lane === "pending" || S.dirLoading ? "" : "–", "playoffs").replace("</small></span>", `</small><i class="lgmeter${f.po == null && (lane === "pending" || S.dirLoading) ? " wait" : ""}" style="--p:${f.po != null ? Math.round(f.po * 100) : 0}%"></i></span>`)}${stat("now", f.now ? ord(f.now) : "…", "now")}${stat("fut", f.fut ? ord(f.fut) : "…", "future")}</span>
       <span class="lgpill" title="${esc(me ? DIR[me.dir].line : "")}">${esc(dirLab)}</span>

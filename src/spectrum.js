@@ -58,15 +58,15 @@ function spxScore(x, me){
       const pick = spxCl(-(f1 - seasons)*.35 - ((b.me.pickVal || 0)/pvMed - 1)*.8);
       const age = spxCl(((b.me.age || ageMed) - ageMed)/2);
       s = .30*rec + .20*now + .22*pick + .18*tilt + .10*age;
-      if(f1 > seasons) why.push(`${f1 - seasons} extra 1st${f1 - seasons > 1 ? "s" : ""}`);
-      else if(f1 < seasons) why.push(`${seasons - f1} 1st${seasons - f1 > 1 ? "s" : ""} traded away`);
+      if(f1 > seasons) why.push(`+${f1 - seasons} 1st${f1 - seasons > 1 ? "s" : ""}`);
+      else if(f1 < seasons) why.push(`−${seasons - f1} 1st${seasons - f1 > 1 ? "s" : ""}`);
       if(Math.abs(tilt) >= .3) why.push(tilt > 0 ? `win-now ${ord(nr)}, future ${ord(fr)}` : `future ${ord(fr)}, win-now ${ord(nr)}`);
       else why.push(`win-now ${ord(nr)}`);
       if(age <= -.5) why.push("young roster"); else if(age >= .5) why.push("older roster");
     } else { s = .55*rec + .45*now; why.push(`win-now ${ord(nr)}`); }
   }
   if(sd && sd.inPO && po) s = Math.max(s, SPX_CUT + .05);   // made the playoffs: on the contend side, whatever else is true
-  const v = {s: spxCl(s), sd, why, po};
+  const v = {s: spxCl(s), sd, why, po, short: why[0] && /1st/.test(why[0]) ? why[0] : ""};
   SPX.cache.set(x.id, {key, v});
   return v;
 }
@@ -115,9 +115,10 @@ function spxRead(){
   const rows = SPX.rows || [], i = rows.findIndex(R => R.x.id === SPX.sel);
   if(i < 0) return `<span class="sphint">${matchMedia("(hover:hover)").matches ? "Point at the scale to find a team · click to manage" : "Slide along the scale · tap a team to manage"}</span>`;
   const R = rows[i], v = R.sp, d = v.sd, lean = R.lane === "contend" ? "Contending" : R.lane === "rebuild" ? "Rebuilding" : "Undecided";
-  const finish = d ? `${ord(d.k)} of ${d.N}${d.inPO && v.po ? " · made playoffs" : ""}` : "";
-  const line = [R.x.r.bestBall ? "Best ball" : R.x.rec, finish].concat(v.why.slice(0, 2)).filter(Boolean).join(" · ");
-  return `<button class="spgo" data-team="${R.x.id}" style="--lc:${LANE[R.lane].col}"><span class="sprk"><b>${i + 1}</b><small>of ${rows.length}</small></span><span class="spt2"><b>${esc(R.x.name)}</b><small><em>${lean}</em> · ${esc(line)}</small></span><span class="spmg">Manage</span></button>`;
+  // Dec 21: one line, no filler: record, finish, then the one thing that moved it most
+  const finish = d ? `${ord(d.k)}/${d.N}${d.inPO && v.po ? " · playoffs" : ""}` : "";
+  const line = [R.x.r.bestBall ? "" : R.x.rec, finish, v.short].filter(Boolean).join(" · ");
+  return `<button class="spgo" data-team="${R.x.id}" style="--lc:${LANE[R.lane].col}"><span class="sprk"><b>${i + 1}</b><small>of ${rows.length}</small></span><span class="spt2"><b>${esc(R.x.name)}</b><small><em>${lean}</em> · ${esc(line)}</small></span><span class="spmg" aria-label="Manage"></span></button>`;
 }
 function spxPick(i, open){
   const rows = SPX.rows || []; if(!rows.length) return;
