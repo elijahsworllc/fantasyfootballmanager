@@ -59,3 +59,33 @@
 .lgt.ic .lgnm,.lgt.ic .lgmt{min-width:0}
 @keyframes spin{from{opacity:.25;transform:translateY(3px)}to{opacity:1;transform:none}}
 .spgo{background:linear-gradient(90deg,color-mix(in srgb,var(--lc) 12%,transparent),transparent 70%)!important;border-radius:0 10px 10px 0}
+/* Dec 21 round 4 */
+.lgfix{padding:0;background:none!important;color:#FF5C7A;filter:drop-shadow(0 0 4px rgba(255,92,122,.6))}
+.lgtools{justify-content:space-between}
+.lgsortw{position:relative;flex:none;margin-left:auto}
+.lgsortb{display:inline-flex;align-items:center;gap:10px;height:36px;padding:0 14px 0 10px;border-radius:12px;border:0;cursor:pointer;color:#E6EBFF;font:600 13px/1 var(--body,inherit);
+  background:linear-gradient(180deg,rgba(40,44,80,.75),rgba(16,18,40,.85));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(160,175,255,.18),0 6px 16px -8px rgba(0,0,10,.9);transition:box-shadow .2s,transform .12s}
+.lgsortb:active{transform:scale(.97)}
+.lgsortb.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(123,92,255,.6),0 0 18px -4px rgba(123,92,255,.6)}
+.lglines{display:inline-flex;flex-direction:column;gap:3px;width:16px}
+.lglines b{display:block;height:2px;border-radius:2px;background:#C9D2FF}
+.lglines b:nth-child(2){width:72%}.lglines b:nth-child(3){width:45%}
+.lgmenu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;min-width:210px;padding:6px;border-radius:16px;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,rgba(30,32,66,.97),rgba(12,14,32,.98));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(160,175,255,.18),0 24px 48px -12px rgba(0,0,8,.9),0 0 40px -10px rgba(123,92,255,.35);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:lgmin .16s ease-out;transform-origin:top right}
+@keyframes lgmin{from{opacity:0;transform:translateY(-4px) scale(.97)}to{opacity:1;transform:none}}
+.lgmenu button{display:flex;align-items:center;justify-content:space-between;gap:12px;height:40px;padding:0 12px;border:0;border-radius:10px;background:none;color:#D5DCF5;font:500 14px/1 var(--body,inherit);text-align:left;cursor:pointer}
+.lgmenu button:hover{background:rgba(160,175,255,.08)}
+.lgmenu button.on{color:#fff;font-weight:700;background:rgba(123,92,255,.16)}
+.lgmenu button.on::after{content:"";width:6px;height:11px;border:solid #9F8BFF;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-1px)}
+/* the panel: depth instead of a flat sheet. A faint violet glow at the top, fine dust, and each row washed in its lane's color from the left */
+body.cc .lgpanel{background:
+  radial-gradient(120% 60% at 15% 0%,rgba(123,92,255,.16),transparent 60%),
+  radial-gradient(90% 50% at 100% 100%,rgba(75,227,160,.06),transparent 70%),
+  radial-gradient(1px 1px at 20% 30%,rgba(255,255,255,.35),transparent),radial-gradient(1px 1px at 70% 60%,rgba(255,255,255,.25),transparent),radial-gradient(1px 1px at 45% 85%,rgba(255,255,255,.2),transparent),
+  linear-gradient(180deg,rgba(18,20,46,.92),rgba(8,10,26,.94))}
+body.cc .lgpanel{background-size:auto,auto,140px 140px,180px 180px,120px 120px,auto}
+.lgrow{background:linear-gradient(90deg,color-mix(in srgb,var(--lc) 9%,transparent),transparent 55%)}
+.lgrow + .lgrow{box-shadow:inset 0 1px 0 rgba(160,175,255,.07)}
+.lgrow.open{background:linear-gradient(90deg,color-mix(in srgb,var(--lc) 14%,transparent),rgba(10,12,30,.4) 70%)}
+.lgbox{background:none!important}

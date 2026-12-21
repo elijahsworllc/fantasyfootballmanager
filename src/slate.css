@@ -69,3 +69,6 @@
 @media (prefers-reduced-motion:reduce){.slsig.on i,.top #refresh.spin::before,.slbox{animation:none}}
 @media (max-width:699px){.slbox{left:12px;right:12px;width:auto;transform:none;animation-name:slInM}}
 @keyframes slInM{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+
+/* Dec 21: a small team logo beside each abbreviation */
+.sllogo{width:15px;height:15px;object-fit:contain;flex:none;margin-right:1px;filter:drop-shadow(0 0 2px rgba(0,0,0,.5))}

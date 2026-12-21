@@ -3221,6 +3221,36 @@ body.cc .gt-o i::before{animation-duration:24s}
 .lgt.ic .lgnm,.lgt.ic .lgmt{min-width:0}
 @keyframes spin{from{opacity:.25;transform:translateY(3px)}to{opacity:1;transform:none}}
 .spgo{background:linear-gradient(90deg,color-mix(in srgb,var(--lc) 12%,transparent),transparent 70%)!important;border-radius:0 10px 10px 0}
+/* Dec 21 round 4 */
+.lgfix{padding:0;background:none!important;color:#FF5C7A;filter:drop-shadow(0 0 4px rgba(255,92,122,.6))}
+.lgtools{justify-content:space-between}
+.lgsortw{position:relative;flex:none;margin-left:auto}
+.lgsortb{display:inline-flex;align-items:center;gap:10px;height:36px;padding:0 14px 0 10px;border-radius:12px;border:0;cursor:pointer;color:#E6EBFF;font:600 13px/1 var(--body,inherit);
+  background:linear-gradient(180deg,rgba(40,44,80,.75),rgba(16,18,40,.85));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(160,175,255,.18),0 6px 16px -8px rgba(0,0,10,.9);transition:box-shadow .2s,transform .12s}
+.lgsortb:active{transform:scale(.97)}
+.lgsortb.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(123,92,255,.6),0 0 18px -4px rgba(123,92,255,.6)}
+.lglines{display:inline-flex;flex-direction:column;gap:3px;width:16px}
+.lglines b{display:block;height:2px;border-radius:2px;background:#C9D2FF}
+.lglines b:nth-child(2){width:72%}.lglines b:nth-child(3){width:45%}
+.lgmenu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;min-width:210px;padding:6px;border-radius:16px;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,rgba(30,32,66,.97),rgba(12,14,32,.98));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(160,175,255,.18),0 24px 48px -12px rgba(0,0,8,.9),0 0 40px -10px rgba(123,92,255,.35);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:lgmin .16s ease-out;transform-origin:top right}
+@keyframes lgmin{from{opacity:0;transform:translateY(-4px) scale(.97)}to{opacity:1;transform:none}}
+.lgmenu button{display:flex;align-items:center;justify-content:space-between;gap:12px;height:40px;padding:0 12px;border:0;border-radius:10px;background:none;color:#D5DCF5;font:500 14px/1 var(--body,inherit);text-align:left;cursor:pointer}
+.lgmenu button:hover{background:rgba(160,175,255,.08)}
+.lgmenu button.on{color:#fff;font-weight:700;background:rgba(123,92,255,.16)}
+.lgmenu button.on::after{content:"";width:6px;height:11px;border:solid #9F8BFF;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-1px)}
+/* the panel: depth instead of a flat sheet. A faint violet glow at the top, fine dust, and each row washed in its lane's color from the left */
+body.cc .lgpanel{background:
+  radial-gradient(120% 60% at 15% 0%,rgba(123,92,255,.16),transparent 60%),
+  radial-gradient(90% 50% at 100% 100%,rgba(75,227,160,.06),transparent 70%),
+  radial-gradient(1px 1px at 20% 30%,rgba(255,255,255,.35),transparent),radial-gradient(1px 1px at 70% 60%,rgba(255,255,255,.25),transparent),radial-gradient(1px 1px at 45% 85%,rgba(255,255,255,.2),transparent),
+  linear-gradient(180deg,rgba(18,20,46,.92),rgba(8,10,26,.94))}
+body.cc .lgpanel{background-size:auto,auto,140px 140px,180px 180px,120px 120px,auto}
+.lgrow{background:linear-gradient(90deg,color-mix(in srgb,var(--lc) 9%,transparent),transparent 55%)}
+.lgrow + .lgrow{box-shadow:inset 0 1px 0 rgba(160,175,255,.07)}
+.lgrow.open{background:linear-gradient(90deg,color-mix(in srgb,var(--lc) 14%,transparent),rgba(10,12,30,.4) 70%)}
+.lgbox{background:none!important}
 /* ---------- Arrival (Dec 10) ----------
    Compositor-only motion (transform and opacity), so it stays smooth on phones: no clip-path, no blur, no masks. */
 body.ffuwarp #flash{background:radial-gradient(circle at 50% 50%,rgba(210,230,255,.85),rgba(120,90,255,.55) 22%,rgba(60,196,214,.22) 48%,transparent 74%)}
@@ -3385,6 +3415,9 @@ body.ffusoft .hh3 .ohorb canvas{animation:ffuFade 1.4s ease both}
 @media (prefers-reduced-motion:reduce){.slsig.on i,.top #refresh.spin::before,.slbox{animation:none}}
 @media (max-width:699px){.slbox{left:12px;right:12px;width:auto;transform:none;animation-name:slInM}}
 @keyframes slInM{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+
+/* Dec 21: a small team logo beside each abbreviation */
+.sllogo{width:15px;height:15px;object-fit:contain;flex:none;margin-right:1px;filter:drop-shadow(0 0 2px rgba(0,0,0,.5))}
 /* ---------- Week Path, one step at a time (Dec 18) ---------- */
 .wsec.wf:not(.wshow){display:none}
 .wsec.wshow{animation:wfIn .35s cubic-bezier(.16,1,.3,1) both}
@@ -12270,7 +12303,7 @@ function lgRowHTML(R, s){
   let h = `<div class="lgrow l-${lane}${open ? " open" : ""}${x.alert ? " al-" + x.alert : ""}" style="--lc:${ln.col}">
     <button class="lghead" data-lgx="${id}" aria-expanded="${open}" aria-controls="lgx-${id}">
       <span class="lgdot" aria-hidden="true"></span>
-      <span class="lgt${lav ? " ic" : ""}">${lav ? `<span class="lgic" aria-hidden="true"><img class="lgli" src="${esc(lav)}" alt="" loading="lazy" onerror="this.closest('.lgt').classList.remove('ic');this.parentNode.remove()">${tav ? `<img class="lgti" src="${esc(tav)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>` : ""}<span class="lgnm">${esc(x.name)}${x.alert === "crit" ? `<span class="lgfix" title="A starter can't play this week"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M5 3h2v18H5zM8 4h10l-2.5 4L18 12H8z"/></svg>Fix</span>` : ""}</span><span class="lgmt">${dirLab ? `<em class="lgdir">${esc(dirLab)}</em>` : ""}${esc(meta)}${lockTxt ? " · " : ""}${lockTxt}</span></span>
+      <span class="lgt${lav ? " ic" : ""}">${lav ? `<span class="lgic" aria-hidden="true"><img class="lgli" src="${esc(lav)}" alt="" loading="lazy" onerror="this.closest('.lgt').classList.remove('ic');this.parentNode.remove()">${tav ? `<img class="lgti" src="${esc(tav)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>` : ""}<span class="lgnm">${esc(x.name)}${x.alert === "crit" ? `<span class="lgfix" title="A starter can't play this week" aria-label="Needs a lineup fix"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M5 3h2v18H5zM8 4h10l-2.5 4L18 12H8z"/></svg></span>` : ""}</span><span class="lgmt">${dirLab ? `<em class="lgdir">${esc(dirLab)}</em>` : ""}${esc(meta)}${lockTxt ? " · " : ""}${lockTxt}</span></span>
       <span class="lgstats">${f.po == null && R.sp && R.sp.po && R.sp.sd ? stat("odds", ord(R.sp.sd.k), `of ${R.sp.sd.N}`).replace(' class="lgst', ` title="Regular-season finish${R.sp.sd.inPO ? ", made the playoffs" : ""}" class="lgst${s === "rec" && s !== "odds" ? " on" : ""}`).replace("</small></span>", `</small><i class="lgmeter${R.sp.sd.inPO ? " po" : ""}" style="--p:${Math.round(100*(R.sp.sd.N - R.sp.sd.k + 1)/R.sp.sd.N)}%"></i></span>`) : stat("odds", f.po != null ? pct(f.po) : lane === "pending" || S.dirLoading ? "" : "–", "playoffs").replace("</small></span>", `</small><i class="lgmeter${f.po == null && (lane === "pending" || S.dirLoading) ? " wait" : ""}" style="--p:${f.po != null ? Math.round(f.po * 100) : 0}%"></i></span>`)}${stat("now", f.now ? ord(f.now) : "…", "now")}${stat("fut", f.fut ? ord(f.fut) : "…", "future")}</span>
       <span class="lgpill" title="${esc(me ? DIR[me.dir].line : "")}">${esc(dirLab)}</span>
       <span class="lgchev" aria-hidden="true"></span>
@@ -12341,7 +12374,7 @@ function leaguesHTML(){
   return `<section class="lgpanel glass" id="myleagues" aria-label="Your leagues">
     <div class="lghd"><div class="lgtt"><h2 class="h2 lgtitle">Your leagues</h2><span class="lgcount" title="${all.length} leagues with a team${lgPreDraft() ? `, plus ${lgPreDraft()} not drafted yet` : ""}"><b>${all.length}</b><small>league${all.length === 1 ? "" : "s"}</small></span>${wait ? "" : status}</div></div>
     ${wait ? `<div class="lgwaitrow">${status}</div>` : typeof spxHTML === "function" && (SPXH = spxHTML(all, n)) ? SPXH : `<div class="lglanes" role="group" aria-label="Filter by lane">${["contend", "middle", "rebuild"].filter(k => n[k]).map(k => `<button class="lglane${LGP.filt === k ? " on" : ""}" data-lgf="${LGP.filt === k ? "all" : k}" style="--lc:${LANE[k].col};flex:${Math.max(n[k], all.length * .28)}" aria-pressed="${LGP.filt === k}" title="${LGP.filt === k ? "Show all leagues" : `Show only ${LANE[k].label.toLowerCase()}`}"><b>${n[k]}</b><span>${k === "contend" ? "Contending" : k === "middle" ? "Undecided" : "Rebuilding"}</span></button>`).join("")}</div>`}
-    <div class="lgtools">${LGP.filt !== "all" ? `<button class="lgclear" data-lgf="all"><u>✕ Show all ${all.length}</u></button>` : `<span class="lghint">${wait ? "" : SPXH ? "Tap to filter" : "Tap a lane to filter"}</span>`}${n.issues ? `<button class="lgflag${LGP.filt === "issues" ? " on" : ""}" data-lgf="${LGP.filt === "issues" ? "all" : "issues"}" aria-pressed="${LGP.filt === "issues"}" title="Leagues with a lineup issue"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M5 3h2v18H5zM8 4h10l-2.5 4L18 12H8z"/></svg>${n.issues}<span class="lgfl"> to fix</span></button>` : ""}<span class="lgsort">${chipSelect("Sort", "lgsort", LG_SORTS, s)}</span></div>
+    <div class="lgtools">${LGP.filt !== "all" ? `<button class="lgclear" data-lgf="all"><u>✕ Show all ${all.length}</u></button>` : `<span class="lghint">${wait ? "" : SPXH ? "Tap to filter" : "Tap a lane to filter"}</span>`}${typeof lgSortBtn === "function" ? lgSortBtn(s) : `<span class="lgsort">${chipSelect("Sort", "lgsort", LG_SORTS, s)}</span>`}</div>
     <div class="lgbox${more ? " more" : ""}${more && LGP.all ? " all" : ""}" id="lgbox" style="--rows:${LG_ROWS}" tabindex="0" aria-label="League list${more ? `, ${rows.length} leagues, scroll for more` : ""}">
       ${rows.map(R => lgRowHTML(R, s)).join("") || `<div class="empty" style="margin:0">No leagues in this group.</div>`}
     </div>
@@ -15576,6 +15609,17 @@ const spxIdx = (bar, cx) => { const r = bar.getBoundingClientRect(), n = bar.chi
     else if(e.key === "Enter" && i >= 0){ e.preventDefault(); spxPick(i, true); } });
 }
 
+/* Dec 21: sort is one button in the style of the menu button (lines icon + the current order) that opens a short list */
+function lgSortBtn(s){
+  const cur = (LG_SORTS.find(z => z[0] === s) || LG_SORTS[0])[1], open = !!LGP.menu;
+  return `<span class="lgsortw"><button class="lgsortb${open ? " on" : ""}" data-lgmenu aria-haspopup="listbox" aria-expanded="${open}"><i class="lglines" aria-hidden="true"><b></b><b></b><b></b></i><span>${esc(cur)}</span></button>${open ? `<div class="lgmenu" role="listbox" aria-label="Sort leagues">${LG_SORTS.map(([k, l]) => `<button role="option" aria-selected="${k === s}" class="${k === s ? "on" : ""}" data-lgsort="${k}">${esc(l)}</button>`).join("")}</div>` : ""}</span>`;
+}
+document.addEventListener("click", e => {
+  if(e.target.closest("[data-lgmenu]")){ LGP.menu = !LGP.menu; render(); return; }
+  if(LGP.menu && (e.target.closest("[data-lgsort]") || !e.target.closest(".lgmenu"))){ LGP.menu = false; if(!e.target.closest("[data-lgsort]")) render(); }
+}, true);
+document.addEventListener("keydown", e => { if(e.key === "Escape" && LGP.menu){ LGP.menu = false; render(); } });
+
 /* ---------- Arrival (Dec 10): login → warp jump → drift → the command center assembles → the title lands ----------
    Runs once after Launch. The warp and the drift come from the launch (warpIn) and the loading starfield; this adds
    the entrance: side panels glide in from opposite sides, the middle rises into place, then the title touches down
@@ -15834,7 +15878,7 @@ const slDay = ts => { const d = ET(ts), now = ET(Date.now()); const t = d.toLoca
 function slateCell(g){
   const live = g.state === "in", fin = g.state === "post", sc = live || fin;
   const win = s => fin && +g.away.s !== +g.home.s && ((s === "a" && +g.away.s > +g.home.s) || (s === "h" && +g.home.s > +g.away.s));
-  const row = (t, k) => `<span class="slt${win(k) ? " w" : ""}"><b>${esc(t.a)}${live && g.poss && g.teamIds[g.poss] === t.a ? '<i class="slpos" aria-label="has the ball"></i>' : ""}</b>${sc ? `<em>${esc(t.s)}</em>` : ""}</span>`;
+  const row = (t, k) => `<span class="slt${win(k) ? " w" : ""}"><b>${t.a ? `<img class="sllogo" src="https://sleepercdn.com/images/team_logos/nfl/${esc(t.a.toLowerCase())}.png" alt="" loading="lazy" onerror="this.remove()">` : ""}${esc(t.a)}${live && g.poss && g.teamIds[g.poss] === t.a ? '<i class="slpos" aria-label="has the ball"></i>' : ""}</b>${sc ? `<em>${esc(t.s)}</em>` : ""}</span>`;
   const st = live ? g.detail : fin ? "Final" : slDay(g.ts);
   return `<button class="slg ${g.state}${SLATE.open === g.id ? " on" : ""}" data-slg="${esc(g.id)}" aria-label="${esc(g.away.a)} at ${esc(g.home.a)}, ${esc(st)}. Box score">${row(g.away, "a")}${row(g.home, "h")}<small>${live ? '<i class="sldot"></i>' : ""}${esc(st)}</small></button>`;
 }

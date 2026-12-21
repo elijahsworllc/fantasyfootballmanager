@@ -66,7 +66,7 @@ const slDay = ts => { const d = ET(ts), now = ET(Date.now()); const t = d.toLoca
 function slateCell(g){
   const live = g.state === "in", fin = g.state === "post", sc = live || fin;
   const win = s => fin && +g.away.s !== +g.home.s && ((s === "a" && +g.away.s > +g.home.s) || (s === "h" && +g.home.s > +g.away.s));
-  const row = (t, k) => `<span class="slt${win(k) ? " w" : ""}"><b>${esc(t.a)}${live && g.poss && g.teamIds[g.poss] === t.a ? '<i class="slpos" aria-label="has the ball"></i>' : ""}</b>${sc ? `<em>${esc(t.s)}</em>` : ""}</span>`;
+  const row = (t, k) => `<span class="slt${win(k) ? " w" : ""}"><b>${t.a ? `<img class="sllogo" src="https://sleepercdn.com/images/team_logos/nfl/${esc(t.a.toLowerCase())}.png" alt="" loading="lazy" onerror="this.remove()">` : ""}${esc(t.a)}${live && g.poss && g.teamIds[g.poss] === t.a ? '<i class="slpos" aria-label="has the ball"></i>' : ""}</b>${sc ? `<em>${esc(t.s)}</em>` : ""}</span>`;
   const st = live ? g.detail : fin ? "Final" : slDay(g.ts);
   return `<button class="slg ${g.state}${SLATE.open === g.id ? " on" : ""}" data-slg="${esc(g.id)}" aria-label="${esc(g.away.a)} at ${esc(g.home.a)}, ${esc(st)}. Box score">${row(g.away, "a")}${row(g.home, "h")}<small>${live ? '<i class="sldot"></i>' : ""}${esc(st)}</small></button>`;
 }
