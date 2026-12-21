@@ -375,6 +375,28 @@ body[data-tab=check]{--acc:#F472D0;--acc2:#FFA8E8;--acc-ink:#24071C;--acc-soft:r
   .bd{padding:12px 10px}
   .bdtk b{font-size:14.5px}
 }
+
+/* ===== Dec 21: Search button, smoother phone scrolling ===== */
+.sbtns{display:flex;gap:8px;flex:0 0 auto}
+.go{min-height:50px;padding:0 22px;border-radius:12px;border:0;background:var(--acc);color:var(--acc-ink);font:700 14px Inter,system-ui,sans-serif;box-shadow:0 8px 24px color-mix(in srgb,var(--acc) 30%,transparent);transition:transform .12s,filter .15s}
+.go:hover{filter:brightness(1.08)}.go:active{transform:scale(.97)}
+button,a,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+/* the sky is painted once on its own layer instead of a fixed background the browser repaints on every scroll */
+body{background:var(--bg)}
+body::before{background:linear-gradient(rgba(7,10,26,.72),rgba(7,10,26,.72)),url(sky-4k.jpg) 50% 20%/cover no-repeat;transform:translateZ(0);will-change:transform}
+/* long lists: rows off screen skip layout and paint until they come near */
+.trade,.vt tr.vr{content-visibility:auto;contain-intrinsic-size:auto 200px}
+.vt tr.vr{contain-intrinsic-size:auto 52px}
+@media (max-width:860px),(pointer:coarse){
+  .card,.drop{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .card{background-color:rgba(12,16,42,.96)}
+  .hero{box-shadow:0 10px 30px rgba(0,0,0,.3)}
+  .tabs button:hover{transform:none}
+}
+@media (max-width:860px){
+  .sbtns{flex:1 1 100%}
+  .sbtns .go{flex:1 1 0}.sbtns .match{flex:1 1 0;padding:0 10px}
+}
 </style>
 </head>
 <body>
@@ -400,7 +422,7 @@ body[data-tab=check]{--acc:#F472D0;--acc2:#FFA8E8;--acc-ink:#24071C;--acc-soft:r
   <div class="boxes">
     <div class="box" id="boxP"><label class="lbl" for="qP">Trades for</label><span id="chipsP"></span><input id="qP" placeholder="Search a player or pick" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="dropP" aria-autocomplete="list"><ul class="drop" id="dropP" role="listbox" hidden></ul></div>
     <div class="box for" id="boxF"><label class="lbl" for="qF">Traded for</label><span id="chipsF"></span><input id="qF" placeholder="Any player or pick (optional)" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="dropF" aria-autocomplete="list"><ul class="drop" id="dropF" role="listbox" hidden></ul></div>
-    <button class="match" id="matchBtn" type="button">Match my league</button>
+    <div class="sbtns"><button class="go" id="goBtn" type="button">Search</button><button class="match" id="matchBtn" type="button">Match my league</button></div>
   </div>
   <div class="leaguepick" id="leaguePick" hidden></div>
   <div class="filters" id="filters"></div>
@@ -796,20 +818,29 @@ function wireBox(which){
     drop.hidden = false; input.setAttribute("aria-expanded", "true"); input.setAttribute("aria-activedescendant", `opt${which}${sel}`);
     if(which === "P" && !T.P.length || which === "F" && !T.P.length && !T.F.length) prefetch(opts[sel].k);   // the likely pick starts loading before Enter
   };
-  const pick = i => { const o = opts[i]; if(!o) return; input.value = ""; close(); add(which, o.k); input.focus(); };
+  const pick = i => { const o = opts[i]; if(!o) return; input.value = ""; close(); add(which, o.k); if(TOUCH) input.blur(); else input.focus(); };
   input.addEventListener("input", () => { sel = 0; show(); });
   input.addEventListener("focus", show);
   input.addEventListener("blur", () => setTimeout(close, 150));
   input.addEventListener("keydown", e => {
     if(e.key === "ArrowDown"){ e.preventDefault(); sel = Math.min(sel + 1, opts.length - 1); show(); }
     else if(e.key === "ArrowUp"){ e.preventDefault(); sel = Math.max(sel - 1, 0); show(); }
-    else if(e.key === "Enter"){ e.preventDefault(); pick(sel); }
+    else if(e.key === "Enter"){ e.preventDefault(); if(opts.length && !drop.hidden) pick(sel); if(TOUCH && (which === "P" || which === "F")) goSearch(); }
     else if(e.key === "Escape") close();
     else if(e.key === "Backspace" && !input.value){ if(which === "A" || which === "B"){ const L = which === "A" ? T.CA : T.CB; if(L.length){ L.pop(); renderCheck(); syncURL(); } return; }
       const L = which === "P" ? T.P : T.F; if(L.length){ L.pop(); T.shown = 25; render(); } }
   });
   drop.addEventListener("mousedown", e => { const li = e.target.closest("li"); if(li){ e.preventDefault(); pick(+li.dataset.i); } });
   $("box" + which).addEventListener("click", e => { if(e.target === e.currentTarget) input.focus(); });
+}
+const TOUCH = matchMedia("(pointer: coarse)").matches;
+// Search: takes the best match for whatever is typed in either box, puts the keyboard away and brings the results up
+function goSearch(){
+  for(const w of ["P", "F"]){ const inp = $("q" + w), q = inp.value.trim(); if(!q || !T.meta) continue;
+    const o = matches(q, T.P.concat(T.F))[0]; inp.value = ""; if(o) add(w, o.k); }
+  document.querySelectorAll("#dropP,#dropF").forEach(d => d.hidden = true); if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  const el = $("main"); if(!el) return; const y = el.getBoundingClientRect().top + scrollY - 12;
+  requestAnimationFrame(() => window.scrollTo({top: y, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}));
 }
 function add(which, k){
   if(which === "A" || which === "B"){ const L = which === "A" ? T.CA : T.CB; if(T.CA.concat(T.CB).includes(k)) return; L.push(k); loadValues(); renderCheck(); syncURL(); return; }
@@ -969,6 +1000,7 @@ document.addEventListener("click", e => {
   if(b.dataset.rm){ const [w, k] = b.dataset.rm.split(":"); const L = w === "P" ? T.P : T.F; L.splice(L.indexOf(k), 1); T.shown = 25; if(T.P[0] || T.F[0]) loadAsset(T.P[0] || T.F[0]); render(); return; }
   if(b.dataset.add){ T.P = [b.dataset.add]; T.F = []; T.shown = 25; loadAsset(b.dataset.add); render(); window.scrollTo({top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); return; }
   if(b.id === "moreBtn"){ T.shown += 50; render(); return; }
+  if(b.id === "goBtn"){ goSearch(); return; }
   if(b.id === "matchBtn"){ T.lgOpen = !T.lgOpen; if(T.lgOpen && !T.leagues){ const u = store.get("user", "") || sleeperName(); if(u) loadLeagues(u); } render(); return; }
   if(b.id === "slpGo"){ const u = $("slpU").value.trim(); if(u) loadLeagues(u); return; }
   if(b.id === "slpClear"){ T.league = null; store.set("league", null); T.lgOpen = false; render(); return; }
