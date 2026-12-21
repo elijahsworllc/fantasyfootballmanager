@@ -151,3 +151,14 @@ const spxIdx = (bar, cx) => { const r = bar.getBoundingClientRect(), n = bar.chi
     if(e.key === "ArrowRight" || e.key === "ArrowLeft"){ e.preventDefault(); spxPick(i < 0 ? 0 : i + (e.key === "ArrowRight" ? 1 : -1)); }
     else if(e.key === "Enter" && i >= 0){ e.preventDefault(); spxPick(i, true); } });
 }
+
+/* Dec 21: sort is one button in the style of the menu button (lines icon + the current order) that opens a short list */
+function lgSortBtn(s){
+  const cur = (LG_SORTS.find(z => z[0] === s) || LG_SORTS[0])[1], open = !!LGP.menu;
+  return `<span class="lgsortw"><button class="lgsortb${open ? " on" : ""}" data-lgmenu aria-haspopup="listbox" aria-expanded="${open}"><i class="lglines" aria-hidden="true"><b></b><b></b><b></b></i><span>${esc(cur)}</span></button>${open ? `<div class="lgmenu" role="listbox" aria-label="Sort leagues">${LG_SORTS.map(([k, l]) => `<button role="option" aria-selected="${k === s}" class="${k === s ? "on" : ""}" data-lgsort="${k}">${esc(l)}</button>`).join("")}</div>` : ""}</span>`;
+}
+document.addEventListener("click", e => {
+  if(e.target.closest("[data-lgmenu]")){ LGP.menu = !LGP.menu; render(); return; }
+  if(LGP.menu && (e.target.closest("[data-lgsort]") || !e.target.closest(".lgmenu"))){ LGP.menu = false; if(!e.target.closest("[data-lgsort]")) render(); }
+}, true);
+document.addEventListener("keydown", e => { if(e.key === "Escape" && LGP.menu){ LGP.menu = false; render(); } });
