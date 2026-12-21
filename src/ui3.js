@@ -144,7 +144,7 @@ function startSitHTML(){
       h += `<div class="lineup" style="margin:0"><table class="mini"><thead><tr><th>Your league</th><th>Start</th><th>Margin</th></tr></thead><tbody>${per.map(z=>`<tr${z.pick!==ra.w.id?' class="me"':""}><td>${esc(z.y.lg.name)}</td><td>${esc(lastNm(pname(z.pick)))}</td><td class="num">+${fmt(z.gap)}</td></tr>`).join("")}</tbody></table></div>`;
       if(per.some(z=>z.pick !== ra.w.id)) h += `<p class="note" style="margin:0">Highlighted leagues flip the call because of their scoring settings.</p>`; }
   }
-  h += `<p class="src">Projections: Sleeper (Rotowire)${x ? ", rescored with this league's settings" : ", PPR"}; Questionable counts at 85%, Doubtful at 20%. Matchups: PPR points allowed per game through week ${CTX.def && CTX.def.weeks || "—"}, Sleeper stats. Kickoff and roof: ESPN. Weather: National Weather Service hourly forecast for the stadium (Open-Meteo abroad), already applied to projected points; full forecasts and roof calls at <a href="${MSW}" target="_blank" rel="noopener">mysportsweather.com</a>. Model confidence assumes each projection can miss by about 45%.</p></section>`;
+  h += `<p class="src">Projections: Sleeper${x ? ", rescored with this league's settings" : ", PPR"}; Questionable counts at 85%, Doubtful at 20%. Matchups: PPR points allowed per game through week ${CTX.def && CTX.def.weeks || "—"}, Sleeper stats. Weather: hourly forecast for the stadium, already applied to projected points. Model confidence assumes each projection can miss by about 45%.</p></section>`;
   return h;
 }
 
@@ -183,7 +183,7 @@ function trAssets(team, fcIn){
 // one tag per fact: a player in an IR slot who is also tagged IR (or Out) shows IR once
 const TR_INJ = {Questionable:"Q", Doubtful:"D", Out:"OUT", IR:"IR", PUP:"PUP", Sus:"SUS", NA:"NA", DNR:"DNR", COV:"COV"};
 const trTag = a => a.pk ? "" : [...new Set([a.slot, a.inj && a.inj !== "Healthy" ? (TR_INJ[a.inj] || a.inj) : ""].filter(Boolean))].filter((x, i, arr) => !(x === "OUT" && arr.includes("IR"))).map(x=>`<em class="ttag${x === "Taxi" ? " tx" : x === "Q" ? " q" : ""}">${esc(x)}</em>`).join("")
-  + (a.src === "dp" ? `<em class="ttag xp" title="No market price yet: valued by expert consensus (DynastyProcess)">expert value</em>` : "")
+  + (a.src === "dp" ? `<em class="ttag xp" title="No market price yet: valued by expert consensus">expert value</em>` : "")
   + (a.adj && Math.abs(a.adj.rel - 1) >= 0.05 ? `<em class="ttag ${a.adj.rel > 1 ? "eup" : "edn"}" title="Scores this much more or less in this league's rules than the market assumes">${a.adj.rel > 1 ? "+" : ""}${Math.round((a.adj.rel - 1)*100)}% here</em>` : "");
 function trPick(team, list){
   const all = trAssets(team), taken = new Set(), out = [];
@@ -224,7 +224,7 @@ function tradeHTML(){
     ${TR.answer ? answerHTML(TR.answer) : ""}
     ${TR.give.length && TR.get.length && TR.partner != null ? `<button class="primary slpsend" data-slptrade="1">Send in Sleeper</button>` : ""}
     ${TR.give.length && TR.get.length ? `<button class="ghost tint" id="trSave" style="align-self:flex-start"${TR.saving ? " disabled" : ""}>${svgI("offers",16)} ${TR.saving ? "Grading the offer…" : TR.inbox ? "Save to my offers inbox" : "They offered me this: save to Offers"}</button>` : ""}
-    <p class="src">Values: FantasyCalc dynasty values matched to this league's QB, size and PPR settings (built from real trades). The bar applies a stud premium so two halves don't equal a whole. The full check adds win-now and future rank changes and position grades for your roster.</p>`;
+    <p class="src">Values: FFU dynasty values matched to this league's QB, size and PPR settings (built from real trades). The bar applies a stud premium so two halves don't equal a whole. The full check adds win-now and future rank changes and position grades for your roster.</p>`;
   return h;
 }
 async function trCheck(){
@@ -281,7 +281,7 @@ function compareHTML(){
     <div class="verdict"><span class="lab">Long term</span><b>${gap < .05 ? "Dead even" : esc(N[vw])}</b><span class="sub">${gap < .05 ? "Within 5% in dynasty value. Fit and age should decide." : `${Math.round(gap*100)}% more dynasty value.`} This week: ${esc(N[ww])} by ${fmt(Math.abs(a.f.eff - b.f.eff))} projected PPR.</span></div>
     ${chart}<div class="crows">${rows}</div>
     <div class="dblinks">${[A, B].map(o => /^\d+$/.test(String(o.id)) ? `<a class="dblink" href="/database?p=${o.id}" target="_blank" rel="noopener">${svgI("market",15)}Real trades: ${esc(o.name)} ↗</a>` : "").join("")}</div>
-    <p class="src">Dynasty values and 30-day trends: FantasyCalc (Superflex, 12 teams, PPR), built from real trades. Season stats: Sleeper. This week: Sleeper (Rotowire) PPR projection.</p></section>`;
+    <p class="src">Dynasty values and 30-day trends: FFU values (Superflex, 12 teams, PPR), built from real trades. Season stats: Sleeper. This week: Sleeper PPR projection.</p></section>`;
   return h;
 }
 

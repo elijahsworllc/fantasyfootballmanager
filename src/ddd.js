@@ -335,6 +335,7 @@ function dddHTML(x){
   const tw = R.tw, wk = S.week ? `Week ${S.week}` : "";
   let h = `<section class="ddd glass rise" id="ddd" aria-label="FFU DDD: data-driven decisions">
     <div class="dddtop"><span class="dddtag">FFU DDD · Deep dive</span><span class="dddwhen">${esc([wk, tw.open ? (tw.left != null && tw.urg ? `trades close in ${twLeft(tw.left)}` : "trades open") : "trading closed"].filter(Boolean).join(" · "))}</span></div>`;
+  if(!R.read && R.err) return h + `<div class="dddverdict"><b class="dddword">No read yet</b><p class="dddline">${esc(R.err)}</p></div></section>`;   // never spin forever on an error
   if(!R.read) return h + `<div class="dddverdict"><b class="dddword">Reading your league…</b><p class="dddline">${esc(R.wait[0] || "")}</p></div><div class="skel" aria-hidden="true"><i style="height:180px"></i><i style="height:90px"></i></div></section>`;
   const call = dddCall(R), rd = R.read, waiting = R.wait.length && !R.err;
   const tot = rd.nowW + rd.futW, nN = rd.F.filter(f => f.lean === "now").length, nF = rd.F.filter(f => f.lean === "fut").length;

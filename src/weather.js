@@ -138,6 +138,6 @@ function viewWeather(){
     <tr><td>Rain or snow 60%+</td>${["QB","WR","TE","K","RB","DEF"].map(p => `<td class="num">${wxPct(WX_WET[p])}</td>`).join("")}</tr>
     <tr><td>Snow (extra)</td>${["QB","WR","TE","K","RB","DEF"].map(p => `<td class="num">${wxPct(WX_SNOW[p] || 1)}</td>`).join("")}</tr>
     <tr><td>20°F or colder</td>${["QB","WR","TE","K","RB","DEF"].map(p => `<td class="num">${wxPct(WX_COLD[p] || 1)}</td>`).join("")}</tr></tbody></table></details>`;
-  h += `<p class="src">Forecasts: National Weather Service hourly forecast for each stadium (Open-Meteo for international games and games more than a week out). Roofs: ESPN. For meteorologist notes and live roof calls, see <a href="${MSW}" target="_blank" rel="noopener">mysportsweather.com</a>.</p>`;
+  h += `<p class="src">Forecasts: hourly for each stadium, out to about two weeks. Domes and closed roofs count as indoors.</p>`;
   return h;
 }

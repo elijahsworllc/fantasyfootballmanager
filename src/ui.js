@@ -379,7 +379,7 @@ async function ensureSim(lid){
     if(!S.bp) await loadBlueprints();
     const b = (S.bp||[]).find(z=>z.lg.league_id === lid);
     if(!b) throw new Error("This league doesn't have enough roster data for trade recs yet.");
-    if(b.lg.status !== "in_season") throw new Error("Trade recs run once the season is underway.");
+    if(!lgLive(b.lg)) throw new Error("Trade recs run once the season is underway.");   // Dec 21: playoffs (post_season) count too
     st.phase = "Reading next week's projections and league trades"; render();
     if(!S.proj2){ const p2 = S.week < 18 ? await getJSON(`${API}/projections/nfl/${S.season}/${S.week+1}?season_type=regular&${PROJ_POS}`).catch(()=>[]) : []; S.proj2 = {}; for(const e of p2||[]) S.proj2[e.player_id] = e; }
     await loadTx().catch(()=>null);
@@ -466,7 +466,7 @@ function viewHome(){
   h += teamsSectionHTML(locks);
   h += accountCardHTML();
   h += renderSettings();
-  h += `<p class="src">Sources: Sleeper (leagues, rosters, injuries, Rotowire projections rescored with each league's settings) · ESPN schedule (kickoff times and venues) · FantasyCalc (dynasty values built from real trades). Playoff and title odds are simulations built on that data and are labeled as such.</p>`;
+  h += `<p class="src">Sources: Sleeper (leagues, rosters, injuries, projections rescored with each league's settings) · the NFL schedule (kickoff times and venues) · FFU values (built from real trades). Playoff and title odds are simulations built on that data and are labeled as such.</p>`;
   return h;
 }
 /* ---------- My teams: sort and filter every league to plan next steps ---------- */
@@ -549,7 +549,7 @@ function viewFix(){
               ${slpOn() && x.sub && !d ? `<button class="openbtn slpset" data-slplineup="${id}">Set</button>` : ""}<a class="openbtn" href="${leagueLink(id)}" target="_blank" rel="noopener">${slpOn() && x.sub && !d ? ICON.ext : `Open ${ICON.ext}`}</a></div>`; }).join("")}</section>`;
       }
     });
-    return h + `<p class="src">Ordered by when each decision locks: the earlier kickoff of the player who's out and his replacement. ${exact ? "Kickoff times from ESPN's NFL schedule." : "Exact kickoff times weren't available, so games are ordered by date with Thursday first."} Injury status from Sleeper.</p>`;
+    return h + `<p class="src">Ordered by when each decision locks: the earlier kickoff of the player who's out and his replacement. ${exact ? "Kickoff times from the NFL schedule." : "Exact kickoff times weren't available, so games are ordered by date with Thursday first."} Injury status from Sleeper.</p>`;
   }
   const kind = S.fixTab;
   let list = S.results.filter(r=>r.sev !== "off");
@@ -578,7 +578,7 @@ function viewBrief(){
     <section style="display:flex;flex-direction:column;gap:10px"><h2 class="h2">What decides your week</h2>
     ${B.items.map((it,i)=>`<div class="brief-item"><span class="n">0${i+1}</span><span style="flex:1;min-width:0"><b>${esc(it.title)}</b><p>${esc(it.body)}</p><button class="ghost tint" style="margin-top:8px" data-go="${it.go}"${it.tab?` data-tab="${it.tab}"`:""}>${esc(it.cta)} →</button></span></div>`).join("")}</section>
     ${B.long ? `<section class="summary"><h3>The long game</h3><p>${esc(B.long)}</p><div><button class="ghost" data-go="home" data-dirf2="none">See undecided teams →</button></div></section>` : ""}
-    <p class="src">Projections are Sleeper's (Rotowire), rescored with each league's settings and your best available lineup. Injury status from Sleeper, kickoff times from ESPN.</p><div><button class="ghost" data-brief="1">Regenerate</button></div>`;
+    <p class="src">Projections are Sleeper's, rescored with each league's settings and your best available lineup. Injury status from Sleeper, kickoff times from the NFL schedule.</p><div><button class="ghost" data-brief="1">Regenerate</button></div>`;
   return h;
 }
 function viewWaivers(){

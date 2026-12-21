@@ -3197,6 +3197,11 @@ body.cc .gt-o i::before{animation-duration:24s}
 .lgmeter.po{box-shadow:0 0 6px -1px var(--lc)}
 @media (max-width:480px){.spl{flex-direction:column;align-items:flex-start;gap:4px}.spl.k-middle{align-items:center}.spl.k-rebuild{align-items:flex-end}.spl span{font-size:8px;letter-spacing:.1em}.spbar{height:42px}}
 @media (prefers-reduced-motion:reduce){.spt{transition:none}}
+/* Sleeper pictures (Dec 21): the team's avatar on its page, the league's on the toolbar and menu rows; initials show until it loads or if it fails */
+.tav{position:relative;overflow:hidden}
+.tav img,.jdmono img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.jdmono{position:relative;overflow:hidden}
+.jdmono.av{color:transparent}
 /* ---------- Arrival (Dec 10) ----------
    Compositor-only motion (transform and opacity), so it stays smooth on phones: no clip-path, no blur, no masks. */
 body.ffuwarp #flash{background:radial-gradient(circle at 50% 50%,rgba(210,230,255,.85),rgba(120,90,255,.55) 22%,rgba(60,196,214,.22) 48%,transparent 74%)}
@@ -3947,6 +3952,8 @@ function buildBlueprint(x, users, traded, fc){
   const lg = x.lg, N = x.rosters.length, season = +lg.season;
   const rounds = Math.min((lg.settings||{}).draft_rounds || 4, 6);
   const names = {}; for(const u of users||[]) names[u.user_id] = (u.metadata && u.metadata.team_name) || u.display_name || "Team";
+  // the picture Sleeper shows for each team: its custom team avatar, else the manager's own (Dec 21)
+  const avs = {}; for(const u of users||[]){ const md = u.metadata || {}; avs[u.user_id] = md.avatar && /^https:/.test(md.avatar) ? md.avatar : u.avatar ? `https://sleepercdn.com/avatars/thumbs/${u.avatar}` : null; }
   // pick ownership for the next three drafts
   const own = {}; x.rosters.forEach(r=>own[r.roster_id]=[]);
   const seasons = [season+1, season+2, season+3];
@@ -3957,7 +3964,7 @@ function buildBlueprint(x, users, traded, fc){
   const teams = x.rosters.map(r=>{
     const pl = (r.players||[]).map(id=>{ const v = adjPlayer(lg, fc, id); return v ? {id, ...v} : null; }).filter(Boolean);
     const wn = winNowValue(lg, pl);
-    return {rid:r.roster_id, owner:r.owner_id, name: names[r.owner_id] || `Team ${r.roster_id}`, roster:r, pl, now:wn.value, nowStarters:wn.starters,
+    return {rid:r.roster_id, owner:r.owner_id, name: names[r.owner_id] || `Team ${r.roster_id}`, av: avs[r.owner_id] || null, roster:r, pl, now:wn.value, nowStarters:wn.starters,
             rec: r.settings ? `${r.settings.wins}-${r.settings.losses}${r.settings.ties?"-"+r.settings.ties:""}` : ""};
   });
   const nowSorted = teams.slice().sort((a,b)=>b.now-a.now);
@@ -3966,10 +3973,10 @@ function buildBlueprint(x, users, traded, fc){
     const tier = +s===season+1 && +rd<=4 ? tierOf(+orig) : null;
     const on = ["1st","2nd","3rd","4th"][rd-1], kT = `${s} ${on}${tier?` (${tier})`:""}`, kP = `${s} ${on}`, kY = `${+s-1} ${on}`;
     let base, src;
-    if(+rd > 4){ base = (fc.picks[`${s} 4th`] || 600) * 0.6; src = {how:"deep", key:`${s} 4th`, note:`FantasyCalc doesn't price round ${rd}. Estimated at 60% of a ${s} 4th${fc.picks[`${s} 4th`] ? "" : " (assumed 600)"}.`}; }
+    if(+rd > 4){ base = (fc.picks[`${s} 4th`] || 600) * 0.6; src = {how:"deep", key:`${s} 4th`, note:`No market price for round ${rd}. Estimated at 60% of a ${s} 4th${fc.picks[`${s} 4th`] ? "" : " (assumed 600)"}.`}; }
     else if(tier && fc.picks[kT]){ base = fc.picks[kT]; src = {how:"tier", key:kT}; }
     else if(fc.picks[kP]){ base = fc.picks[kP]; src = {how:"plain", key:kP}; }
-    else if(fc.picks[kY]){ base = fc.picks[kY]*0.9; src = {how:"prev", key:kY, note:`FantasyCalc has no ${kP} yet. Estimated at 90% of a ${kY}.`}; }
+    else if(fc.picks[kY]){ base = fc.picks[kY]*0.9; src = {how:"prev", key:kY, note:`No market price for a ${kP} yet. Estimated at 90% of a ${kY}.`}; }
     else { base = 0; src = {how:"none", note:"No market price found for this pick."}; }
     const ihp = fc.meta && fc.meta.dyn ? ffuFactor("pick", `${s}-${rd}`) : null; if(ihp && base){ base *= ihp.f; src.ffu = ihp; }
     const nowRank = nowSorted.findIndex(t=>t.rid===+orig) + 1;
@@ -4204,7 +4211,7 @@ async function answerCompare(){
   const v = dynW===wkW ? `${dynW.o.name}, now and later` : `${dynW.o.name} long term · ${wkW.o.name} this week`;
   const row = z => `${z.o.name}: dynasty value ${(z.v.v||0).toLocaleString()}${z.v.trend?` (${z.v.trend>0?"+":""}${z.v.trend} in 30 days)`:""} · age ${z.v.age?z.v.age.toFixed(1):"?"} · ${fmt(z.f.eff)} pts this week${z.f.status?` (${z.f.status})`:""} · on ${z.own} of your teams`;
   return {q:`${A.name} or ${B.name}${x?` in ${x.lg.name}`:""}?`, v, conf: 0.5 + Math.min(0.49, gap*1.2),
-    reasons:[row(a), row(b), `Values from FantasyCalc, ${key.startsWith("2")?"Superflex":"1QB"} ${key.split("|")[1]}-team ${key.split("|")[2]} PPR.`],
+    reasons:[row(a), row(b), `FFU values, ${key.startsWith("2")?"Superflex":"1QB"} ${key.split("|")[1]}-team ${key.split("|")[2]} PPR.`],
     flip: gap < 0.08 ? "They're within 8% in value. Team fit and age should decide, not the number." : `${dynW.o.name} leads by ${Math.round(gap*100)}% in value; it would take a major injury or role change to flip.`};
 }
 async function answerTrade(){
@@ -4823,7 +4830,7 @@ function pitchText(ev, mode){
   if(ev.th.po1 - ev.th.po0 >= 0.03) s.push(`By my projections it adds about ${fmt(ev.dTh)} points a week to your lineup and takes your playoff odds from ${pct(ev.th.po0)} to ${pct(ev.th.po1)}.`);
   const yg = ev.give.filter(a=>a.young);
   if(!buyer && yg.length) s.push(`You'd get ${yg.map(a=>a.pos==="PICK" ? a.name.replace(" (via trade)","") : `${a.name}${a.age?` (${Math.floor(a.age)})`:""}`).join(" and ")}, which fits where your roster is headed.`);
-  if(ev.giveV >= ev.getV*0.98) s.push(`On FantasyCalc you come out ahead: ${Math.round(sumV(ev.give)).toLocaleString()} in value for ${Math.round(sumV(ev.get)).toLocaleString()}.`);
+  if(ev.giveV >= ev.getV*0.98) s.push(`On FFU values you come out ahead: ${Math.round(sumV(ev.give)).toLocaleString()} in value for ${Math.round(sumV(ev.get)).toLocaleString()}.`);
   s.push("Open to a counter if you want to tweak it.");
   return s.join(" ");
 }
@@ -4901,7 +4908,7 @@ function renderDirDetail(L){
     </tbody></table></div></details>`;
   const primary = D.primary === "sell" ? D.sell : D.buy, other = D.primary === "sell" ? D.buy : D.sell;
   h += `<section class="summary"><h3>Trade finder: ${D.primary==="sell" ? "sell" : "buy"}</h3><p>${D.primary==="sell"
-      ? "Your veterans, sent to teams whose lineup they actually improve, for young players and picks. Asks stay within 15% of FantasyCalc value so they get accepted."
+      ? "Your veterans, sent to teams whose lineup they actually improve, for young players and picks. Asks stay within 15% of FFU value so they get accepted."
       : "Players who raise your weekly lineup, mostly from teams that are selling, paid for with bench pieces and picks. Offers lean slightly toward them so they get accepted."}</p></section>`;
   h += primary.length ? primary.map(ev=>offerHTML(L, ev, D.primary)).join("") : `<div class="empty">No clean ${D.primary} trades found in this league right now.</div>`;
   if(other.length) h += `<details class="settings"><summary>The other path: ${D.primary==="sell"?"buy":"sell"} ideas (${other.length})</summary><div class="stack">${other.map(ev=>offerHTML(L, ev, D.primary==="sell"?"buy":"sell")).join("")}</div></details>`;
@@ -4925,7 +4932,7 @@ function offerHTML(L, ev, mode){
     <div class="score">Accept odds<span class="num">${pct(ev.acc)}</span></div></div>
     <div class="moves"><span class="lab in">You get</span><span>${ev.get.map(x=>esc(x.name)+` <span class="pos">${x.pos==="PICK"?"pick":x.pos}${x.age?" · "+Math.floor(x.age):""}</span>`).join("<br>")}</span><span class="num">${Math.round(sumV(ev.get)).toLocaleString()}</span>
       <span class="lab out">You give</span><span>${ev.give.map(x=>esc(x.name)+` <span class="pos">${x.pos==="PICK"?"pick":x.pos}${x.age?" · "+Math.floor(x.age):""}</span>`).join("<br>")}</span><span class="num">${Math.round(sumV(ev.give)).toLocaleString()}</span>
-      <span class="gain">FantasyCalc value, ${diffPct>=0?"+":""}${Math.round(diffPct*100)}% for you after the stud premium</span></div>
+      <span class="gain">FFU value, ${diffPct>=0?"+":""}${Math.round(diffPct*100)}% for you after the stud premium</span></div>
     <div class="impact"><div><b>For you</b>${meLines.map(x=>`<span>${x}</span>`).join("")}</div><div><b>For them · why they'd say yes</b>${thLines.map(x=>`<span>${x}</span>`).join("")}</div></div>`;
   if(mk.length) h += `<ul class="issues">${mk.map(x=>`<li class="issue"><span class="pill p-info">Market</span><span class="txt">${esc(x)}</span></li>`).join("")}</ul>`;
   h += `<details class="pitch"><summary>Message to send ${esc(b.name)}</summary><p>${esc(pitch)}</p></details>
@@ -5124,7 +5131,7 @@ function renderBlueprints(){
   let h = `<section class="summary"><h3>Your dynasty portfolio</h3>
     <p>${all.length} teams reviewed (leagues still drafting are skipped). Most common weak spot: ${worst[0]}, graded D or F in ${worst[1]} leagues.</p>
     <div class="cselrow">${chipSelect("Show", "arch", [["", `All teams · ${all.length}`]].concat(ARCH_ORDER.filter(k=>counts[k]).map(k=>[k, `${ARCH[k].label} · ${counts[k]}`])), S.bpArch || "")}</div>
-    <p>Dynasty values from <a href="https://fantasycalc.com" target="_blank" rel="noopener">FantasyCalc</a>, matched to each league's QB, size and PPR settings. Grades rank your starters' value at each position against the league. The 2-season outlook applies age curves and is a rough estimate.</p></section>`;
+    <p>FFU dynasty values, matched to each league's QB, size and PPR settings. Grades rank your starters' value at each position against the league. The 2-season outlook applies age curves and is a rough estimate.</p></section>`;
   h += list.map(bpCardHTML).join("");
   return h;
 }
@@ -5140,7 +5147,7 @@ function renderSettings(){
     <div class="srow"><label for="hd">Hide leagues marked done</label><input type="checkbox" id="hd" ${S.hideDone?"checked":""}></div>
     <div class="srow"><span>Shake your phone to ask the crystal ball</span><button class="ghost${typeof SHAKE !== "undefined" && SHAKE.on ? " on" : ""}" id="shakeT" aria-pressed="${typeof SHAKE !== "undefined" && SHAKE.on}">${typeof SHAKE !== "undefined" && SHAKE.on ? "On" : "Off"}</button></div>
     <div class="srow"><span>Signed in as <b>${esc(S.displayName||S.username)}</b></span><button class="ghost" id="switch">Switch user</button></div>
-    <p class="note">Projections come from Sleeper (Rotowire) and are rescored with each league's settings. Questionable players count at 85% and Doubtful at 20% when comparing options. Sleeper doesn't share whether you've set an auto-sub, so Questionable starters stay flagged until you swap them.</p></details>`;
+    <p class="note">Projections come from Sleeper and are rescored with each league's settings. Questionable players count at 85% and Doubtful at 20% when comparing options. Sleeper doesn't share whether you've set an auto-sub, so Questionable starters stay flagged until you swap them.</p></details>`;
 }
 
 /* =====================================================================
@@ -5523,7 +5530,7 @@ async function ensureSim(lid){
     if(!S.bp) await loadBlueprints();
     const b = (S.bp||[]).find(z=>z.lg.league_id === lid);
     if(!b) throw new Error("This league doesn't have enough roster data for trade recs yet.");
-    if(b.lg.status !== "in_season") throw new Error("Trade recs run once the season is underway.");
+    if(!lgLive(b.lg)) throw new Error("Trade recs run once the season is underway.");   // Dec 21: playoffs (post_season) count too
     st.phase = "Reading next week's projections and league trades"; render();
     if(!S.proj2){ const p2 = S.week < 18 ? await getJSON(`${API}/projections/nfl/${S.season}/${S.week+1}?season_type=regular&${PROJ_POS}`).catch(()=>[]) : []; S.proj2 = {}; for(const e of p2||[]) S.proj2[e.player_id] = e; }
     await loadTx().catch(()=>null);
@@ -5610,7 +5617,7 @@ function viewHome(){
   h += teamsSectionHTML(locks);
   h += accountCardHTML();
   h += renderSettings();
-  h += `<p class="src">Sources: Sleeper (leagues, rosters, injuries, Rotowire projections rescored with each league's settings) · ESPN schedule (kickoff times and venues) · FantasyCalc (dynasty values built from real trades). Playoff and title odds are simulations built on that data and are labeled as such.</p>`;
+  h += `<p class="src">Sources: Sleeper (leagues, rosters, injuries, projections rescored with each league's settings) · the NFL schedule (kickoff times and venues) · FFU values (built from real trades). Playoff and title odds are simulations built on that data and are labeled as such.</p>`;
   return h;
 }
 /* ---------- My teams: sort and filter every league to plan next steps ---------- */
@@ -5693,7 +5700,7 @@ function viewFix(){
               ${slpOn() && x.sub && !d ? `<button class="openbtn slpset" data-slplineup="${id}">Set</button>` : ""}<a class="openbtn" href="${leagueLink(id)}" target="_blank" rel="noopener">${slpOn() && x.sub && !d ? ICON.ext : `Open ${ICON.ext}`}</a></div>`; }).join("")}</section>`;
       }
     });
-    return h + `<p class="src">Ordered by when each decision locks: the earlier kickoff of the player who's out and his replacement. ${exact ? "Kickoff times from ESPN's NFL schedule." : "Exact kickoff times weren't available, so games are ordered by date with Thursday first."} Injury status from Sleeper.</p>`;
+    return h + `<p class="src">Ordered by when each decision locks: the earlier kickoff of the player who's out and his replacement. ${exact ? "Kickoff times from the NFL schedule." : "Exact kickoff times weren't available, so games are ordered by date with Thursday first."} Injury status from Sleeper.</p>`;
   }
   const kind = S.fixTab;
   let list = S.results.filter(r=>r.sev !== "off");
@@ -5722,7 +5729,7 @@ function viewBrief(){
     <section style="display:flex;flex-direction:column;gap:10px"><h2 class="h2">What decides your week</h2>
     ${B.items.map((it,i)=>`<div class="brief-item"><span class="n">0${i+1}</span><span style="flex:1;min-width:0"><b>${esc(it.title)}</b><p>${esc(it.body)}</p><button class="ghost tint" style="margin-top:8px" data-go="${it.go}"${it.tab?` data-tab="${it.tab}"`:""}>${esc(it.cta)} →</button></span></div>`).join("")}</section>
     ${B.long ? `<section class="summary"><h3>The long game</h3><p>${esc(B.long)}</p><div><button class="ghost" data-go="home" data-dirf2="none">See undecided teams →</button></div></section>` : ""}
-    <p class="src">Projections are Sleeper's (Rotowire), rescored with each league's settings and your best available lineup. Injury status from Sleeper, kickoff times from ESPN.</p><div><button class="ghost" data-brief="1">Regenerate</button></div>`;
+    <p class="src">Projections are Sleeper's, rescored with each league's settings and your best available lineup. Injury status from Sleeper, kickoff times from the NFL schedule.</p><div><button class="ghost" data-brief="1">Regenerate</button></div>`;
   return h;
 }
 function viewWaivers(){
@@ -6266,7 +6273,7 @@ function startSitHTML(){
       h += `<div class="lineup" style="margin:0"><table class="mini"><thead><tr><th>Your league</th><th>Start</th><th>Margin</th></tr></thead><tbody>${per.map(z=>`<tr${z.pick!==ra.w.id?' class="me"':""}><td>${esc(z.y.lg.name)}</td><td>${esc(lastNm(pname(z.pick)))}</td><td class="num">+${fmt(z.gap)}</td></tr>`).join("")}</tbody></table></div>`;
       if(per.some(z=>z.pick !== ra.w.id)) h += `<p class="note" style="margin:0">Highlighted leagues flip the call because of their scoring settings.</p>`; }
   }
-  h += `<p class="src">Projections: Sleeper (Rotowire)${x ? ", rescored with this league's settings" : ", PPR"}; Questionable counts at 85%, Doubtful at 20%. Matchups: PPR points allowed per game through week ${CTX.def && CTX.def.weeks || "—"}, Sleeper stats. Kickoff and roof: ESPN. Weather: National Weather Service hourly forecast for the stadium (Open-Meteo abroad), already applied to projected points; full forecasts and roof calls at <a href="${MSW}" target="_blank" rel="noopener">mysportsweather.com</a>. Model confidence assumes each projection can miss by about 45%.</p></section>`;
+  h += `<p class="src">Projections: Sleeper${x ? ", rescored with this league's settings" : ", PPR"}; Questionable counts at 85%, Doubtful at 20%. Matchups: PPR points allowed per game through week ${CTX.def && CTX.def.weeks || "—"}, Sleeper stats. Weather: hourly forecast for the stadium, already applied to projected points. Model confidence assumes each projection can miss by about 45%.</p></section>`;
   return h;
 }
 
@@ -6305,7 +6312,7 @@ function trAssets(team, fcIn){
 // one tag per fact: a player in an IR slot who is also tagged IR (or Out) shows IR once
 const TR_INJ = {Questionable:"Q", Doubtful:"D", Out:"OUT", IR:"IR", PUP:"PUP", Sus:"SUS", NA:"NA", DNR:"DNR", COV:"COV"};
 const trTag = a => a.pk ? "" : [...new Set([a.slot, a.inj && a.inj !== "Healthy" ? (TR_INJ[a.inj] || a.inj) : ""].filter(Boolean))].filter((x, i, arr) => !(x === "OUT" && arr.includes("IR"))).map(x=>`<em class="ttag${x === "Taxi" ? " tx" : x === "Q" ? " q" : ""}">${esc(x)}</em>`).join("")
-  + (a.src === "dp" ? `<em class="ttag xp" title="No market price yet: valued by expert consensus (DynastyProcess)">expert value</em>` : "")
+  + (a.src === "dp" ? `<em class="ttag xp" title="No market price yet: valued by expert consensus">expert value</em>` : "")
   + (a.adj && Math.abs(a.adj.rel - 1) >= 0.05 ? `<em class="ttag ${a.adj.rel > 1 ? "eup" : "edn"}" title="Scores this much more or less in this league's rules than the market assumes">${a.adj.rel > 1 ? "+" : ""}${Math.round((a.adj.rel - 1)*100)}% here</em>` : "");
 function trPick(team, list){
   const all = trAssets(team), taken = new Set(), out = [];
@@ -6346,7 +6353,7 @@ function tradeHTML(){
     ${TR.answer ? answerHTML(TR.answer) : ""}
     ${TR.give.length && TR.get.length && TR.partner != null ? `<button class="primary slpsend" data-slptrade="1">Send in Sleeper</button>` : ""}
     ${TR.give.length && TR.get.length ? `<button class="ghost tint" id="trSave" style="align-self:flex-start"${TR.saving ? " disabled" : ""}>${svgI("offers",16)} ${TR.saving ? "Grading the offer…" : TR.inbox ? "Save to my offers inbox" : "They offered me this: save to Offers"}</button>` : ""}
-    <p class="src">Values: FantasyCalc dynasty values matched to this league's QB, size and PPR settings (built from real trades). The bar applies a stud premium so two halves don't equal a whole. The full check adds win-now and future rank changes and position grades for your roster.</p>`;
+    <p class="src">Values: FFU dynasty values matched to this league's QB, size and PPR settings (built from real trades). The bar applies a stud premium so two halves don't equal a whole. The full check adds win-now and future rank changes and position grades for your roster.</p>`;
   return h;
 }
 async function trCheck(){
@@ -6403,7 +6410,7 @@ function compareHTML(){
     <div class="verdict"><span class="lab">Long term</span><b>${gap < .05 ? "Dead even" : esc(N[vw])}</b><span class="sub">${gap < .05 ? "Within 5% in dynasty value. Fit and age should decide." : `${Math.round(gap*100)}% more dynasty value.`} This week: ${esc(N[ww])} by ${fmt(Math.abs(a.f.eff - b.f.eff))} projected PPR.</span></div>
     ${chart}<div class="crows">${rows}</div>
     <div class="dblinks">${[A, B].map(o => /^\d+$/.test(String(o.id)) ? `<a class="dblink" href="/database?p=${o.id}" target="_blank" rel="noopener">${svgI("market",15)}Real trades: ${esc(o.name)} ↗</a>` : "").join("")}</div>
-    <p class="src">Dynasty values and 30-day trends: FantasyCalc (Superflex, 12 teams, PPR), built from real trades. Season stats: Sleeper. This week: Sleeper (Rotowire) PPR projection.</p></section>`;
+    <p class="src">Dynasty values and 30-day trends: FFU values (Superflex, 12 teams, PPR), built from real trades. Season stats: Sleeper. This week: Sleeper PPR projection.</p></section>`;
   return h;
 }
 
@@ -6597,7 +6604,7 @@ function whyRank(r, ctx){
   } else {
     const spread = mates.length > 1 ? (mates[0].val - lastMate.val)/mates[0].val : 0, cliff = next ? (lastMate.val - next.val)/lastMate.val : null;
     out.push(["Tier", `<b>${esc(tierName(ctx.tiers[r.id]))}</b> · ${mates.length} player${mates.length>1?"s":""} within ${Math.round(spread*100)}% of each other${cliff != null ? ` · <b>${Math.round(cliff*100)}%</b> value drop to the next tier` : ""}`, ""]);
-    out.push(["Value", `<b>${r.val.toLocaleString()}</b> FantasyCalc ${RK.mode === "ros" ? "redraft" : "dynasty"} value · market rank #${r.srcRank}${r.pos !== "PICK" ? ` (${r.pos}${r.posSrcRank})` : ""}`, ""]);
+    out.push(["Value", `<b>${r.val.toLocaleString()}</b> FFU ${RK.mode === "ros" ? "redraft" : "dynasty"} value · market rank #${r.srcRank}${r.pos !== "PICK" ? ` (${r.pos}${r.posSrcRank})` : ""}`, ""]);
   }
   const d = (RK.pos === "ALL" ? r.srcRank - r.rank : r.posSrcRank - r.posRank);
   if(d) out.push(["Your call", `You have him <b>${Math.abs(d)} spot${Math.abs(d)>1?"s":""} ${d > 0 ? "higher" : "lower"}</b> than the source`, d > 0 ? "g" : "r"]);
@@ -6639,7 +6646,7 @@ function viewRankings(){
       ${RK.mode !== "week" ? `<button class="chip" data-rkqb="${RK.qb===2?1:2}" aria-pressed="false">${RK.qb===2?"Superflex":"1QB"} ⇄</button>` : ""}
       <button class="chip" data-rkmine="1" aria-pressed="${RK.mine}">My players</button></div>`;
   const data = rkCompute(), src = data && rkSourceAll();
-  if(!data || !src) return h + `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>Loading FantasyCalc values…</div><div class="skel" aria-hidden="true"><i style="height:90px"></i><i style="height:300px"></i></div>`;
+  if(!data || !src) return h + `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>Loading FFU values…</div><div class="skel" aria-hidden="true"><i style="height:90px"></i><i style="height:300px"></i></div>`;
   const by = {}; src.forEach(s=>{ by[s.id] = s; });
   data.rows.forEach(r=>{ const s = by[r.id]; if(s){ r.age = s.age; r.trend = s.trend; r.dv = s.dv; } });
   // tiers from the source order of what's on screen
@@ -6674,7 +6681,7 @@ function viewRankings(){
       ${open ? `<div class="rkdet">${s && s.g ? `<div class="spark">${spark(r.id)}<span class="sub"><b style="color:var(--ink)">${fmt(s.ppg)}</b> avg · best ${fmt(Math.max(...Object.values(s.w)))}</span></div>` : ""}
         <ul class="rwhy">${whyRank(r, ctx).map(([k,v,t])=>`<li class="${t}"><span>${esc(k)}</span><div>${v}</div></li>`).join("")}</ul>
         <div class="cfoot" style="padding:0"><button class="ghost tint" data-rkcmp="${esc(r.id)}">Compare</button>${owned[r.id] ? `<button class="ghost" data-rkexp="${esc(r.name)}">Your ${owned[r.id]} leagues</button>` : ""}<button class="ghost" data-rkmkt="${esc(r.name)}">Market</button></div></div>` : ""}</div>`; }).join("") || `<div class="empty" style="margin:0">No players match.</div>`}</section>
-    <p class="src">${RK.mode === "week" ? `Source order: Sleeper (Rotowire) week ${S.week} PPR projections. Matchup ranks: PPR points each defense has allowed by position.` : `Source order and 30-day moves: FantasyCalc ${RK.mode === "ros" ? "redraft" : "dynasty"} values, ${RK.qb === 2 ? "Superflex" : "1QB"}, 12 teams, PPR, built from real trades.`} Tiers break where value drops off sharply. Production and usage: Sleeper weekly stats. ↑↓ shows how far you've moved a player. Saved on this device.</p>`;
+    <p class="src">${RK.mode === "week" ? `Source order: Sleeper week ${S.week} PPR projections. Matchup ranks: PPR points each defense has allowed by position.` : `Source order and 30-day moves: FFU ${RK.mode === "ros" ? "redraft" : "dynasty"} values, ${RK.qb === 2 ? "Superflex" : "1QB"}, 12 teams, PPR, built from real trades.`} Tiers break where value drops off sharply. Production and usage: Sleeper weekly stats. ↑↓ shows how far you've moved a player. Saved on this device.</p>`;
   return h;
 }
 document.addEventListener("click", e=>{
@@ -6779,7 +6786,7 @@ function viewTeam(){
   const ov = teamOverlay(x, ready ? st : null);
   const pf = r.roster.settings ? (r.roster.settings.fpts||0) + (r.roster.settings.fpts_decimal||0)/100 : 0;
   // header, Sleeper-style
-  h += `<section class="tmhead glass"><span class="tav">${esc(me.name.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase())}</span><span class="t"><b>${esc(me.name)}</b><small>${esc(x.name)}</small><small>${esc(x.rec)}${pf ? ` · ${Math.round(pf)} PF` : ""}${t ? ` · ${ord(t.stand)} of ${N}` : ""} · ${esc(x.meta.split(" · ").slice(1).join(" · "))}</small></span><a class="openbtn" href="${leagueLink(id)}" target="_blank" rel="noopener">Sleeper ${ICON.ext}</a></section>`;
+  h += `<section class="tmhead glass"><span class="tav">${me.av ? `<img src="${esc(me.av)}" alt="" onerror="this.remove()">` : ""}${esc(me.name.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase())}</span><span class="t"><b>${esc(me.name)}</b><small>${esc(x.name)}</small><small>${esc(x.rec)}${pf ? ` · ${Math.round(pf)} PF` : ""}${t ? ` · ${ord(t.stand)} of ${N}` : ""} · ${esc(x.meta.split(" · ").slice(1).join(" · "))}</small></span><a class="openbtn" href="${leagueLink(id)}" target="_blank" rel="noopener">Sleeper ${ICON.ext}</a></section>`;
   // FFU DDD (Dec 13): the call and the next moves, scored in one currency, before anything else
   const dd = typeof dddHTML === "function" ? dddHTML(x) : "";
   h += dd;
@@ -6793,7 +6800,7 @@ function viewTeam(){
   h += `<section class="decide glass rise"><div class="lab">Your direction</div><div class="dline"><b class="dn-${x.dir}">${DIR3[x.dir]}</b><span class="cert ${agree===false?"bad":certainty==="Clear call"?"good":""}">${esc(certainty)}</span></div>
     <div class="dirsel" role="radiogroup" aria-label="Team direction">${["contend","none","rebuild"].map(k=>`<button class="${k}" role="radio" data-setdir="${k}" aria-checked="${x.dir===k}">${DIR3[k]}${sug===k?"<small>Data says</small>":""}</button>`).join("")}</div>
     <ul class="evid">${t ? `<li><b>${pct(t.odds.po)}</b> playoff odds, <b>${pct(t.odds.title)}</b> title odds <span class="src">simulated</span></li>` : ""}
-      <li>Win-now lineup value <b>${ord(me.nowRank)}</b> of ${N} · future value <b>${ord(me.futRank)}</b> of ${N} <span class="src">FantasyCalc</span></li>
+      <li>Win-now lineup value <b>${ord(me.nowRank)}</b> of ${N} · future value <b>${ord(me.futRank)}</b> of ${N}</li>
       <li>${me.pl.filter(p=>me.nowStarters.has(p.id) && isOld(p)).length} of your starters are past their position's age peak · value-weighted age <b>${me.age.toFixed(1)}</b></li>
       <li><b>${me.picks.filter(p=>p.round===1).length}</b> first-round picks over the next 3 drafts <span class="src">Sleeper</span></li></ul>
     ${agree === false ? `<p class="callout" style="margin:0">The season simulation and your roster values point to <b>${DIR3[simDir]}</b>. ${esc(headline(st.L, t))}</p>` : t ? `<p class="sub" style="margin:0">${esc(headline(st.L, t))}</p>` : ""}</section>`;
@@ -6805,7 +6812,7 @@ function viewTeam(){
     <div class="rsec">Bench</div>${bench.map(p=>rosterRow(r, p, "BN", ov, [])).join("")}
     ${taxi.size ? `<div class="rsec">Taxi</div>${[...taxi].map(p=>rosterRow(r, p, "TX", ov, [])).join("")}` : ""}
     ${reserve.size ? `<div class="rsec">IR</div>${[...reserve].map(p=>rosterRow(r, p, "IR", ov, [])).join("")}` : ""}
-    <p class="src" style="padding:0 14px 12px;margin:0">Points: this week's Sleeper projection in this league's scoring. Small number: FantasyCalc dynasty value. Tags come from the trade finder, 30-day value trends, age and your direction.</p></section>`;
+    <p class="src" style="padding:0 14px 12px;margin:0">Points: this week's Sleeper projection in this league's scoring. Small number: FFU dynasty value. Tags come from the trade finder, 30-day value trends, age and your direction.</p></section>`;
   // trades
   h += `<section id="trades" style="display:flex;flex-direction:column;gap:10px"><div class="sec"><h2 class="h2">Trades that fit</h2><span class="sub">${DIR3[x.dir]}</span></div>`;
   if(!st || st.busy) h += `<div class="skel" aria-hidden="true"><i style="height:150px"></i><i style="height:150px"></i></div>`;
@@ -7086,12 +7093,12 @@ function renderSettings(){
     <div class="srow"><label for="hd">Hide leagues marked done</label><input type="checkbox" id="hd" ${S.hideDone?"checked":""}></div>
     <div class="srow"><label for="homeSel">Home layout <small style="display:block;color:var(--ink-3)">Week Path keeps tools in a fixed weekly order</small></label><select id="homeSel">${[["week","Week Path: tools in weekly order"],["classic","Classic"],["focus","Focus: up next + top tools"],["launcher","Launcher: tools first"],["hub","League hub: your leagues first"]].map(([v,l])=>`<option value="${v}" ${HOME_V.get()===v?"selected":""}>${l}</option>`).join("")}</select></div>
     <div class="srow"><label for="lookSel">Look</label><select id="lookSel"><option value="cc" ${store.get("look","cc")!=="classic"?"selected":""}>Universe (photographic sky)</option><option value="classic" ${store.get("look","cc")==="classic"?"selected":""}>Classic</option></select></div>
-    <div class="srow"><label for="valSrc">Trade values</label><select id="valSrc"><option value="ffu" ${store.get("valSrc","ffu")==="ffu"?"selected":""}>FFU in-house (from real trades)</option><option value="market" ${store.get("valSrc","ffu")==="market"?"selected":""}>Market only (FantasyCalc)</option></select></div>
+    <div class="srow"><label for="valSrc">Trade values</label><select id="valSrc"><option value="ffu" ${store.get("valSrc","ffu")==="ffu"?"selected":""}>FFU in-house (from real trades)</option><option value="market" ${store.get("valSrc","ffu")==="market"?"selected":""}>Market only</option></select></div>
     <div class="srow"><label for="adjOn">Price trades by league scoring <small style="display:block;color:var(--ink-3)">Off is recommended: your leagues trade at market prices</small></label><input type="checkbox" id="adjOn" ${store.get("adjPrice", false) ? "checked" : ""}></div>
     <div class="srow"><label for="lkm">Open in Sleeper goes to <small style="display:block;color:var(--ink-3)">Automatic: your team page on sleeper.com</small></label><select id="lkm">${[["auto","Automatic"],["app","Sleeper app (from the link test)"],["web","Sleeper website (team page)"]].map(([v,l])=>`<option value="${v}" ${LINK.pref()===v?"selected":""}>${l}</option>`).join("")}</select></div>
     <div class="srow"><span>Sleeper: <b>${esc(S.displayName||S.username)}</b></span><button class="ghost" id="switch">Switch user</button></div>
     ${acct}
-    <p class="note">Projections come from Sleeper (Rotowire) and are rescored with each league's settings. Questionable players count at 85% and Doubtful at 20% when comparing options. Sleeper doesn't share whether you've set an auto-sub, so Questionable starters stay flagged until you swap them.</p></details>`;
+    <p class="note">Projections come from Sleeper and are rescored with each league's settings. Questionable players count at 85% and Doubtful at 20% when comparing options. Sleeper doesn't share whether you've set an auto-sub, so Questionable starters stay flagged until you swap them.</p></details>`;
 }
 
 /* =====================================================================
@@ -8057,7 +8064,7 @@ function recentTradesHTML(){
           ${z ? `<div class="rtimp"><span>Playoffs ${dl(z.po0, z.po1, pct, (b,a)=>b>a)}</span><span>Rest of season ${dl(z.r0, z.r1, ord, (b,a)=>b<a)}</span><span>Future ${dl(z.f0, z.f1, ord, (b,a)=>b<a)}</span><span>Lineup <b class="${z.dPts >= 0.05 ? "up" : z.dPts <= -0.05 ? "down" : ""}">${sgn(z.dPts)}</b> pts/wk</span></div>` : ""}</div>`; }).join("")}
     </article>`; }).join("");
   if(list.length > show.length) h += `<button class="ghost" data-rtmore="1" style="align-self:flex-start">Show ${Math.min(40, list.length) - show.length} more</button>`;
-  return h + `<p class="src">Ranks are among the ${"teams"} in that league: rest of season by projected weekly lineup in that league's scoring, future by young players and picks (FantasyCalc). "Before" undoes the trade on today's rosters, so later moves by either team are counted on both sides. Playoff odds from 1,000 simulated seasons.</p></section>`;
+  return h + `<p class="src">Ranks are among the ${"teams"} in that league: rest of season by projected weekly lineup in that league's scoring, future by young players and picks (FFU values). "Before" undoes the trade on today's rosters, so later moves by either team are counted on both sides. Playoff odds from 1,000 simulated seasons.</p></section>`;
 }
 document.addEventListener("click", e=>{
   const el = e.target.closest("[data-rtf],[data-rtsim],[data-rtmore]"); if(!el) return;
@@ -8098,17 +8105,17 @@ function whyPlayer(a, b){
   const dpx = f.dp, dpDate = meta.dp && meta.dp.scraped ? ` (rankings of ${meta.dp.scraped})` : "";
   const ecrTxt = x => x.ecr ? ` Expert consensus #${Math.round(x.ecr)} overall${x.pecr ? `, ${f.pos} #${Math.round(x.pecr)}` : ""}.` : "";
   if(f.src === "dp"){
-    const rows = [{k:"Market value", v:"None yet", n:"FantasyCalc doesn't price him yet: not enough trades. Without a stand-in he'd count as 0."},
-      {k:"Expert value", v:n0(dpx.v), n:`DynastyProcess value ${n0(dpx.raw)}, built from FantasyPros expert consensus rankings${dpDate}, converted to this league's market scale by rank: an expert value maps to the market value of the player at the same spot in the overlap.${ecrTxt(dpx)}`}];
+    const rows = [{k:"Market value", v:"None yet", n:"No market price yet: not enough trades. Without a stand-in he'd count as 0."},
+      {k:"Expert value", v:n0(dpx.v), n:`Expert consensus value ${n0(dpx.raw)}${dpDate}, converted to this league's market scale by rank: an expert value maps to the market value of the player at the same spot in the overlap.${ecrTxt(dpx)}`}];
     const wk0 = ppw(a.id, lg, {}); rows.push({k:"In this league", v: wk0 ? `${fmt(wk0)} pts/wk` : "–", n:"Rest-of-season points per week with this league's scoring, counting expected weeks out for injuries. Not part of the trade value."});
     if(a.slot) rows.push({k:"Roster spot", v:a.slot, n: a.slot === "Taxi" ? "On a taxi squad: full value in the trade." : "On injured reserve: full value in the trade."});
     rows.push({k:"Used in the calculator", v:n0(a.v), total:true, n:"The expert value, until the market prices him. No in-house adjustment: that needs a market price to adjust."});
     return rows;
   }
-  const rows = [{k:"Market value", v:n0(f.v), n:`FantasyCalc ${meta.dyn ? "dynasty" : "redraft"} value for ${fmtName}. FantasyCalc builds it from real trades made in fantasy leagues, then fits every player to one scale.${f.rank ? ` Overall #${f.rank}${f.prank ? `, ${f.pos} #${f.prank}` : ""}.` : ""}`}];
+  const rows = [{k:"Market value", v:n0(f.v), n:`Market ${meta.dyn ? "dynasty" : "redraft"} value for ${fmtName}, built from real trades made in fantasy leagues and fit to one scale.${f.rank ? ` Overall #${f.rank}${f.prank ? `, ${f.pos} #${f.prank}` : ""}.` : ""}`}];
   if(f.sd) rows.push({k:"How settled it is", v:`±${Math.round(f.sd)}%`, n:`How much this value has moved lately. A fair range today is ${n0(f.v*(1-f.sd/100))} to ${n0(f.v*(1+f.sd/100))}.${f.tf ? ` Traded often enough to trust (${typeof f.tf === "number" ? f.tf.toFixed(2) : f.tf} trade frequency).` : ""}`});
   if(f.trend) rows.push({k:"Last 30 days", v:`${f.trend > 0 ? "+" : ""}${n0(f.trend)}`, n: f.trend > 0 ? "Rising: the market is paying more for him than a month ago." : "Falling: the market is paying less than a month ago."});
-  rows.push({k:"Redraft value", v:n0(f.r), n:"FantasyCalc's this-season value. The full trade check uses it to rebuild your best lineup (win-now rank)."});
+  rows.push({k:"Redraft value", v:n0(f.r), n:"This-season market value. The full trade check uses it to rebuild your best lineup (win-now rank)."});
   const wk = ppw(a.id, lg, {});
   rows.push({k:"In this league", v: wk ? `${fmt(wk)} pts/wk` : "–", n: wk ? "Projected weekly points with this league's own scoring (Sleeper projections, this week and next, adjusted for injury status). Used for lineups and playoff odds, not for the trade value." : "No projection this week (bye, injury or no team)."});
   if(f.age) rows.push({k:"Age", v:Math.floor(f.age), n: isYoung({pos:f.pos, age:f.age}) ? `Counts toward future value (a ${f.pos} ${f.pos === "RB" ? "24" : f.pos === "QB" ? "27" : "25"} or younger).` : isOld({pos:f.pos, age:f.age}) ? "Past this position's usual peak: counts as a win-now piece only." : "Prime years: counts toward win-now, not future value."});
@@ -8121,7 +8128,7 @@ function whyPlayer(a, b){
       + (ad.priced ? ` You've chosen to price trades by league scoring (Settings), so it's applied to his trade value.`
       : ` Not added to his trade value: across ${CAL.n} trades in your leagues, managers paid market prices regardless of scoring rules (pricing it in made the fit worse). ${e >= 5 ? "So he's worth more to your lineup than he costs: a buy signal." : e <= -5 ? "So he's worth less to your lineup than the market pays: a sell signal." : ""} It does count toward your win-now lineup strength.`)}); }
   if(dpx){ const d = Math.round((f.v / dpx.v - 1)*100);
-    rows.push({k:"Experts' value", v:n0(dpx.v), n:`Second opinion: DynastyProcess value ${n0(dpx.raw)}, from FantasyPros expert consensus rankings${dpDate}, converted to this scale by rank.${ecrTxt(dpx)} ${Math.abs(d) < 10 ? "The market and the experts roughly agree." : `The market prices him ${Math.abs(d)}% ${d > 0 ? "above" : "below"} the experts.`} Not used in the price: on ${DPCAL.n.toLocaleString()} dynasty trades in the FFU database (${DPCAL.built}), mixing in even 25% expert value made real trades look less fair (median gap ${(DPCAL.market*100).toFixed(1)}% → ${(DPCAL.blend25*100).toFixed(1)}%), and gaps like this one didn't predict where his market price went next.`}); }
+    rows.push({k:"Experts' value", v:n0(dpx.v), n:`Second opinion: expert consensus value ${n0(dpx.raw)}${dpDate}, converted to this scale by rank.${ecrTxt(dpx)} ${Math.abs(d) < 10 ? "The market and the experts roughly agree." : `The market prices him ${Math.abs(d)}% ${d > 0 ? "above" : "below"} the experts.`} Not used in the price: on ${DPCAL.n.toLocaleString()} dynasty trades in the FFU database (${DPCAL.built}), mixing in even 25% expert value made real trades look less fair (median gap ${(DPCAL.market*100).toFixed(1)}% → ${(DPCAL.blend25*100).toFixed(1)}%), and gaps like this one didn't predict where his market price went next.`}); }
   const ih = a.ffu, H = S.inhouse;
   if(ih) rows.push({k:"FFU in-house", v:`×${ih.f.toFixed(2)}`, n:`Seen in ${ih.n} trade${ih.n === 1 ? "" : "s"} in the FFU database (${H.fit.trades.toLocaleString()} trades from ${H.fit.leagues.toLocaleString()} leagues). Those trades priced him ${ih.f >= 1 ? "+" : ""}${Math.round((ih.f - 1)*100)}% against the market value on the day. The fewer trades, the more the estimate is held near the market price.`});
   else if(ffuOn()) rows.push({k:"FFU in-house", v:"×1.00", n:`Not enough trades in the FFU database (${H.fit.trades.toLocaleString()} so far) to move him off the market price.`});
@@ -8134,7 +8141,7 @@ function whyPick(a, b){
   const rows = [];
   if(p.tier) rows.push({k:"Where it may land", v:p.tier, n:`${p.season} picks are slotted by how strong ${esc(nm)} is today: ${ord(p.origNowRank)} of ${p.N} in win-now lineup value. Bottom third = Early, middle = Mid, top third = Late.`});
   else rows.push({k:"Where it may land", v:"Unknown", n:`Too far out to slot. Priced as an average ${["1st","2nd","3rd","4th","5th","6th"][p.round-1] || "R"+p.round}.`});
-  const how = {tier:`FantasyCalc price for "${src.key}"`, plain:`FantasyCalc price for "${src.key}" (no tiered price available)`, prev:src.note, deep:src.note, none:src.note}[src.how] || "FantasyCalc pick price";
+  const how = {tier:`Market price for "${src.key}"`, plain:`Market price for "${src.key}" (no tiered price available)`, prev:src.note, deep:src.note, none:src.note}[src.how] || "Market pick price";
   if(src.ffu){ const base = p.val / src.ffu.f; rows.push({k:"Market value", v:n0(base), n:how}); rows.push({k:"FFU in-house", v:`×${src.ffu.f.toFixed(2)}`, n:`${p.season} ${["1st","2nd","3rd","4th"][p.round-1]}s were traded ${src.ffu.n} times in the FFU database, at ${src.ffu.f >= 1 ? "+" : ""}${Math.round((src.ffu.f - 1)*100)}% against the market price.`}); }
   else rows.push({k:"Market value", v:n0(p.val), n:how});
   rows.push({k:"Used in the calculator", v:n0(a.v), total:true, n:"The same number in the bar and in the full trade check."});
@@ -8550,7 +8557,7 @@ function liveCard(r, i){
 function viewLive(){
   if(!LIVE.data && !LIVE.busy && !LIVE.err) setTimeout(()=>liveRefresh(), 0);
   else if(!LIVE.timer && !LIVE.busy) liveSchedule();
-  let h = `<section class="pagehead">${backBtn("home","Home")}<h1 class="h1">Live</h1><div class="sub">Every matchup you're in, as it happens. Scores from Sleeper, game clocks from ESPN; projected finals add each starter's projection for the part of his game still to play.</div></section>`;
+  let h = `<section class="pagehead">${backBtn("home","Home")}<h1 class="h1">Live</h1><div class="sub">Every matchup you're in, as it happens. Scores from Sleeper, game clocks from the live NFL feed; projected finals add each starter's projection for the part of his game still to play.</div></section>`;
   const d = LIVE.data;
   if(!d) return h + (LIVE.err ? `<div class="glass ccempty">Couldn't load live scores: ${esc(LIVE.err)} <button class="ghost tint" data-liverefresh="1">Try again</button></div>` : `<div class="statusline"><span class="livedot"></span>Loading your matchups…</div><div class="skel" aria-hidden="true"><i style="height:90px"></i><i style="height:240px"></i></div>`);
   const ws = d.rows.filter(r => r.win != null), going = ws.filter(r => r.left), winning = ws.filter(r => r.win >= .5).length, close = going.filter(r => r.win > .3 && r.win < .7).length;
@@ -8651,7 +8658,7 @@ function homeHead(){
     <h1 class="h1">${c.fix ? `${c.fix} lineup${c.fix > 1 ? "s" : ""} need${c.fix > 1 ? "" : "s"} you` : "Every lineup is set"}</h1></section>`;
 }
 function homeFoot(){
-  return `${accountCardHTML()}${renderSettings()}<p class="src">Sources: Sleeper (leagues, rosters, injuries, projections rescored with each league's settings) · ESPN (kickoffs) · FFU values from real trades.</p>`;
+  return `${accountCardHTML()}${renderSettings()}<p class="src">Sources: Sleeper (leagues, rosters, injuries, projections rescored with each league's settings) · NFL schedule (kickoffs) · FFU values from real trades.</p>`;
 }
 function alsoLine(){
   const items = weekItems().filter(x => !x.calm && !/lineup/i.test(x.title || ""));
@@ -9947,7 +9954,7 @@ function viewWeather(){
     <tr><td>Rain or snow 60%+</td>${["QB","WR","TE","K","RB","DEF"].map(p => `<td class="num">${wxPct(WX_WET[p])}</td>`).join("")}</tr>
     <tr><td>Snow (extra)</td>${["QB","WR","TE","K","RB","DEF"].map(p => `<td class="num">${wxPct(WX_SNOW[p] || 1)}</td>`).join("")}</tr>
     <tr><td>20°F or colder</td>${["QB","WR","TE","K","RB","DEF"].map(p => `<td class="num">${wxPct(WX_COLD[p] || 1)}</td>`).join("")}</tr></tbody></table></details>`;
-  h += `<p class="src">Forecasts: National Weather Service hourly forecast for each stadium (Open-Meteo for international games and games more than a week out). Roofs: ESPN. For meteorologist notes and live roof calls, see <a href="${MSW}" target="_blank" rel="noopener">mysportsweather.com</a>.</p>`;
+  h += `<p class="src">Forecasts: hourly for each stadium, out to about two weeks. Domes and closed roofs count as indoors.</p>`;
   return h;
 }
 
@@ -12633,7 +12640,7 @@ document.addEventListener("click", e => { const m = e.target.closest("[data-plpc
 const FFU_MAIL = "hello@fantasyfootballuniverse.com";
 function legalFootHTML(){
   return `<footer class="ffoot"><nav><a href="/database">Trade database</a><a href="/waitlist">Waitlist</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><button type="button" data-ffreport="1">Report a problem</button><a href="/developers.html">Data API</a></nav>
-    <p>Fantasy Football Universe is independent and not affiliated with or endorsed by the NFL, NFLPA, Sleeper, ESPN or FantasyCalc.</p>
+    <p>Fantasy Football Universe is independent and not affiliated with or endorsed by the NFL, NFLPA or Sleeper.</p>
     <p class="c">© ${new Date().getFullYear()} Fantasy Football Universe</p></footer>`;
 }
 // the footer closes the Home layouts built on homeFoot (Week Path, Focus, Launcher, League hub; not the old Classic one)
@@ -13267,7 +13274,9 @@ function jdTeams(){
     .sort((a, b) => (a.star < 0 ? 1e3 : a.star) - (b.star < 0 ? 1e3 : b.star) || b.use - a.use || a.ord - b.ord);
 }
 const jdInit = n => { const w = n.replace(/^the\s+/i, "").split(/[\s\-_]+/).filter(x => /^[A-Za-z0-9]/.test(x)); return ((w[0] || "?")[0] + ((w[1] || w[0] || "")[w[1] ? 0 : 1] || "")).toUpperCase(); };
-const jdMono = t => `<span class="jdmono" style="--lc:${(LANE[t.lane] || LANE.middle).col}" aria-hidden="true">${esc(jdInit(t.name))}</span>`;
+// the league's own Sleeper picture when it has one (Dec 21), else its initials
+const jdAv = id => { const r = (S.results || []).find(z => z.league && z.league.league_id === id), a = r && r.league.avatar; return a ? (/^https:/.test(a) ? a : `https://sleepercdn.com/avatars/thumbs/${a}`) : null; };
+const jdMono = t => { const av = jdAv(t.id); return `<span class="jdmono${av ? " av" : ""}" style="--lc:${(LANE[t.lane] || LANE.middle).col}" aria-hidden="true">${av ? `<img src="${esc(av)}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('av');this.remove()">` : ""}${esc(jdInit(t.name))}</span>`; };
 const jdFlag = (n, lvl, tip) => n ? `<span class="jdflag${lvl ? " l-" + lvl : ""}"${tip ? ` title="${esc(tip)}"` : ""}>${n}</span>` : "";
 function jdRow(t){
   const ln = LANE[t.lane] || LANE.middle, cur = currentView() === "team" && S.teamLid === t.id;
@@ -14957,6 +14966,7 @@ function dddHTML(x){
   const tw = R.tw, wk = S.week ? `Week ${S.week}` : "";
   let h = `<section class="ddd glass rise" id="ddd" aria-label="FFU DDD: data-driven decisions">
     <div class="dddtop"><span class="dddtag">FFU DDD · Deep dive</span><span class="dddwhen">${esc([wk, tw.open ? (tw.left != null && tw.urg ? `trades close in ${twLeft(tw.left)}` : "trades open") : "trading closed"].filter(Boolean).join(" · "))}</span></div>`;
+  if(!R.read && R.err) return h + `<div class="dddverdict"><b class="dddword">No read yet</b><p class="dddline">${esc(R.err)}</p></div></section>`;   // never spin forever on an error
   if(!R.read) return h + `<div class="dddverdict"><b class="dddword">Reading your league…</b><p class="dddline">${esc(R.wait[0] || "")}</p></div><div class="skel" aria-hidden="true"><i style="height:180px"></i><i style="height:90px"></i></div></section>`;
   const call = dddCall(R), rd = R.read, waiting = R.wait.length && !R.err;
   const tot = rd.nowW + rd.futW, nN = rd.F.filter(f => f.lean === "now").length, nF = rd.F.filter(f => f.lean === "fut").length;
@@ -15759,10 +15769,9 @@ function newsHTML(){
   const rank = n => (n.who.some(w => mine.has(w)) ? 2 : 0) + (n.fantasy ? 1 : 0);
   const list = NEWS.items.slice().sort((a, b) => rank(b) - rank(a) || b.t - a.t).slice(0, 5);
   if(!list.length) return "";
-  return `<section class="glass ccs plcard ffnews"><div class="plh"><h2>Fantasy news</h2><span class="plcd"><i class="nwlive"></i>ESPN</span></div>
+  return `<section class="glass ccs plcard ffnews"><div class="plh"><h2>Fantasy news</h2><span class="plcd"><i class="nwlive"></i>Live</span></div>
     ${list.map(n => { const yours = n.who.find(w => mine.has(w));
-      return `<a class="nwi" href="${esc(n.url)}" target="_blank" rel="noopener"><b>${esc(n.h)}</b><small>${yours ? `<em>Your player · ${esc(yours)}</em>` : n.who[0] ? esc(n.who[0]) : esc(n.team || "NFL")} · ${agoShort(n.t)}</small></a>`; }).join("")}
-    <a class="pllink" href="https://www.espn.com/fantasy/football/" target="_blank" rel="noopener">More fantasy news →</a></section>`;
+      return `<a class="nwi" href="${esc(n.url)}" target="_blank" rel="noopener"><b>${esc(n.h)}</b><small>${yours ? `<em>Your player · ${esc(yours)}</em>` : n.who[0] ? esc(n.who[0]) : esc(n.team || "NFL")} · ${agoShort(n.t)}</small></a>`; }).join("")}</section>`;
 }
 if(typeof plExposureHTML === "function") plExposureHTML = () => "";
 { const _cs = ccSideHTML; ccSideHTML = function(){ let n = ""; try{ n = newsHTML(); }catch(_){ } return n + _cs.apply(this, arguments); }; }
