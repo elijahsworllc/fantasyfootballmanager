@@ -137,3 +137,4 @@ main:has(> .schero){max-width:1120px}
 .scmore summary,.scmoretr summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink-2);padding:4px 0}
 .scmore[open] summary{margin-bottom:8px}.scmore > div + div{margin-top:8px}
 .scmoretr[open] summary{margin-bottom:8px}
+.scback{align-self:flex-start;margin:2px 0 -4px}
