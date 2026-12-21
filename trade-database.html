@@ -12,7 +12,7 @@
 <link rel="icon" href="/favicon.ico?v=6" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=6"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6">
 <link rel="preload" href="/api/app/tradedb" as="fetch" crossorigin="anonymous">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Barlow+Condensed:ital,wght@1,900&display=swap">
 <style>
 :root{--bg:#070A1A;--card:rgba(14,19,48,.86);--well:#070A1A;--line:#1E2550;--line2:#2A3368;--rule:#161C40;--ink:#E8ECFF;--ink2:#C9D0F0;--ink3:#9AA3C7;--ink4:#8C96BF;--cyan:#46E6F5;--violet:#9B7BFF;--down:#FFA24C;
   --QB:#FF8FB1;--RB:#4FE3B0;--WR:#46E6F5;--TE:#FFB454;--PK:#B9A6FF;--K:#C9D0F0;--DEF:#C9D0F0;color-scheme:dark}
@@ -308,12 +308,79 @@ body[data-tab=check]{--acc:#F472D0;--acc2:#FFA8E8;--acc-ink:#24071C;--acc-soft:r
 .bdg .lg i.tk{width:0;height:12px;border-left:1px dashed #8C96BF;border-radius:0;margin-left:8px}
 .verdict .bd{margin-top:14px}
 @media (max-width:860px){.bd{padding:10px 8px}.bdr{gap:6px;font-size:12.5px;grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1fr)}.bdr>span:first-child{font-size:11px}}
+
+/* ===== Dec 20 polish: live FFU mark, safe-area header, quieter metrics, two-tone sections, filters that never wrap, breakdown with a takeaway ===== */
+.wrap{gap:26px;padding-top:calc(env(safe-area-inset-top,0px) + 22px)}
+[data-tab]{gap:22px!important}
+.logo{width:128px;height:128px;margin:-8px}
+.logo img{position:absolute;inset:18%;width:64%;height:64%;animation:none;filter:drop-shadow(0 0 14px rgba(155,123,255,.5))}
+.logo canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.logo.live img{opacity:0}
+.eyebrow{font-size:11px;letter-spacing:.2em;color:var(--acc2);opacity:.9}
+.hero{padding:26px 28px;border-color:rgba(120,110,230,.28);background:radial-gradient(120% 140% at 0% 0%,var(--acc-soft),transparent 55%),linear-gradient(160deg,rgba(26,24,74,.94),rgba(10,12,34,.94) 70%)}
+.hero::before{content:"";position:absolute;left:28px;right:28px;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--acc),#9B7BFF,transparent);opacity:.55}
+.hero .stats{gap:0;border:1px solid var(--line);border-radius:14px;background:rgba(7,10,26,.5);overflow:hidden}
+.hero .stat{background:none;border:0;border-radius:0;padding:11px 16px}
+.hero .stat:nth-child(even){border-left:1px solid var(--line)}
+.hero .stat:nth-child(n+3){border-top:1px solid var(--line)}
+.stat b{font-size:18px;letter-spacing:-.01em}
+.stat span{font-size:11px;line-height:1.3}
+/* two tones: controls sit on a lighter panel, results on a deeper one with a lighter header band */
+.card.search{background:linear-gradient(180deg,rgba(28,34,84,.9),rgba(19,24,62,.9));border-color:rgba(120,130,220,.22);box-shadow:0 14px 40px rgba(0,0,0,.28)}
+.card.list,.side .card,.card.mc{background:rgba(8,11,30,.9);border-color:var(--line)}
+.lh{background:rgba(24,30,74,.55);border-bottom-color:var(--line2)}
+.side .card h2{padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.fgrid{display:flex;flex-wrap:wrap;gap:14px 16px;align-items:flex-end}
+.fld{flex:0 1 auto}
+.fld .seg button{flex:1 0 auto;white-space:nowrap;padding:0 11px;min-width:38px}
+.box{background:rgba(7,10,26,.7)}
+/* breakdown */
+.bd{padding:14px;display:flex;flex-direction:column;gap:12px;background:linear-gradient(180deg,rgba(20,25,64,.65),rgba(7,10,26,.6))}
+.bdtk{display:flex;gap:12px;align-items:center}
+.bdtk b{display:block;font:700 15.5px/1.3 "Space Grotesk",Inter,sans-serif;color:var(--ink)}
+.bdtk span{display:block;font-size:12.5px;color:var(--ink3);margin-top:2px;line-height:1.4}
+.bdtk .gr.big{display:grid;place-items:center;flex:none;min-width:44px;height:44px;border-radius:12px;font-size:20px}
+.gap{display:flex;flex-direction:column;gap:4px}
+.gapw{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--rule)}
+.gapw .bdc{height:92px}
+.gk{position:absolute;left:8px;font-size:10.5px;font-weight:700;letter-spacing:.02em;pointer-events:none}
+.gk.c1{top:5px;color:#7FF0FA}.gk.c2{bottom:5px;color:#C4B2FF}
+.gapend{position:absolute;right:6px;transform:translateY(-50%);font:700 12px "Space Grotesk",Inter,sans-serif;padding:2px 6px;border-radius:6px;background:rgba(7,10,26,.85);color:var(--ink2)}
+.gapend.c1{color:#7FF0FA}.gapend.c2{color:#C4B2FF}
+.ax .tkl{color:var(--ink4)}
+.bdt{border-top:1px solid var(--rule)}
+.bdn{font-size:11.5px;color:var(--ink4);line-height:1.45}
+.bdn .up{color:var(--cyan)}
+@media (max-width:860px){
+  .wrap{gap:20px;padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
+  [data-tab]{gap:18px!important}
+  .hero{grid-template-columns:76px minmax(0,1fr);gap:4px 14px;padding:18px 16px 16px;border-radius:18px}
+  .hero::before{left:16px;right:16px}
+  .ht{display:contents}
+  .logo,.logo img{width:auto;height:auto}
+  .logo{grid-row:1/3;width:88px;height:88px;margin:-6px}
+  .logo img{inset:18%;width:64%;height:64%}
+  .eyebrow{align-self:end;font-size:10px;letter-spacing:.16em;margin-top:6px}
+  .hero h1{font-size:30px;margin:2px 0 0;align-self:start}
+  .lede{grid-column:1/-1;font-size:14px;margin-top:10px}
+  .hero .stats{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px}
+  .hero .stat{padding:9px 8px}
+  .hero .stat:nth-child(n){border-top:0;border-left:1px solid var(--line)}.hero .stat:first-child{border-left:0}
+  .stat b{font-size:15px}.stat span{font-size:10px}
+  .fgrid{gap:8px}
+  .fld{flex:1 1 100%;flex-direction:row;align-items:center;gap:10px}
+  .fld>.fl{flex:none;width:58px;font-size:10.5px;letter-spacing:.08em}
+  .fld .seg{flex:1;min-width:0}
+  .fld .seg button{padding:0 6px;min-width:0;min-height:34px;flex:1 1 auto}
+  .bd{padding:12px 10px}
+  .bdtk b{font-size:14.5px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="hero">
-  <a class="logo" href="/" aria-label="Fantasy Football Universe home"><span class="glow"></span><span class="halo"></span><img src="brand/mark-72.png?v=6" width="112" height="112" alt=""></a>
+  <a class="logo" href="/" aria-label="Fantasy Football Universe home"><img src="brand/mark-72.png?v=6" width="112" height="112" alt="" id="logoImg"><canvas id="logoCv" aria-hidden="true"></canvas></a>
   <div class="ht">
     <div class="eyebrow">Fantasy Football Universe</div>
     <h1>Trade Database</h1>
@@ -368,6 +435,7 @@ body[data-tab=check]{--acc:#F472D0;--acc2:#FFA8E8;--acc-ink:#24071C;--acc-soft:r
 <div class="toast" id="toast" role="status" hidden></div>
 <footer><span>League names and managers are never shown. Excluded accounts, opt-outs and trades with more than a 75% value gap are left out.</span><a href="/">Open Fantasy Football Universe</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
 </div>
+<script src="/src/ffulogo.js" defer></script>
 <script>
 "use strict";
 const API = "/api/app/tradedb";
@@ -518,40 +586,71 @@ function sideStats(L, val, row){
   if(line) line = line.map(x => x ? Math.pow(x, 1 / P_POW) : 0);
   return {n: items.length, picks: picks.length, v, top, pshare: raw ? pv / raw : 0, trend, depth, faab, line};
 }
-function bdChart(a, b, ts){
-  if(!a || !b) return "";
-  const W = 320, H = 80, all = a.concat(b).filter(x => x > 0); if(all.length < 4) return "";
-  const lo = Math.min(...all) * .97, hi = Math.max(...all) * 1.02, n = a.length, X = i => Math.round(i / (n - 1) * W), Y = y => Math.round(H - 4 - (y - lo) / (hi - lo || 1) * (H - 8));
-  const pl = (L, c) => `<polyline points="${L.map((y, i) => y > 0 ? `${X(i)},${Y(y)}` : null).filter(Boolean).join(" ")}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
-  let mk = ""; if(ts){ const d = (Date.now() / 1e3 - ts) / 86400; if(d <= 90){ const x = Math.max(1, Math.min(W - 1, Math.round((1 - d / 90) * W))); mk = `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="#8C96BF" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`; } }
-  return {svg: `<svg class="bdc" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Side values over the last 90 days">${mk}${pl(a, "#46E6F5")}${pl(b, "#9B7BFF")}</svg><div class="ax"><span>90d ago</span><span>Today</span></div>`, mk: !!mk};
+// the gap between the sides over 90 days: above the line one side is worth more, below it the other. The takeaway is which side leads and which way it's moving
+function gapSeries(a, b){ if(!a || !b || a.length !== b.length) return null; const g = a.map((x, i) => x > 0 && b[i] > 0 ? (x - b[i]) / Math.max(x, b[i]) : null);
+  for(let i = 1; i < g.length; i++) if(g[i] == null) g[i] = g[i - 1]; for(let i = g.length - 2; i >= 0; i--) if(g[i] == null) g[i] = g[i + 1];
+  return g.every(x => x != null) && g.length >= 4 ? g : null; }
+function gapChart(g, labels, ts, nowGap){
+  if(!g) return "";
+  if(nowGap != null) g = g.slice(0, -1).concat([nowGap]);   // end on the same number the rows show
+  if(Math.max(...g) - Math.min(...g) < .03) return "";   // a flat gap says nothing a chart can add: the takeaway line says it instead
+  const W = 320, H = 92, m = Math.max(.06, ...g.map(Math.abs)) * 1.7, n = g.length, X = i => +(i / (n - 1) * W).toFixed(1), Y = v => +(H / 2 - v / m * (H / 2 - 6)).toFixed(1);
+  const pts = g.map((v, i) => `${X(i)},${Y(v)}`).join(" "), mid = H / 2;
+  const area = `M0,${mid} L${pts.replace(/ /g, " L")} L${W},${mid} Z`;
+  let mk = ""; if(ts){ const d = (Date.now() / 1e3 - ts) / 86400; if(d <= 90){ const x = Math.max(1, Math.min(W - 1, Math.round((1 - d / 90) * W))); mk = `<line x1="${x}" y1="4" x2="${x}" y2="${H - 4}" stroke="#8C96BF" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>`; } }
+  const last = g[n - 1], first = g[0], lead = Math.abs(last) < .05 ? null : last > 0 ? 0 : 1, f = v => Math.abs(v) < .05 ? "Even" : `+${Math.round(Math.abs(v) * 100)}%`;
+  const id = "gc" + (++T.seq);
+  return `<div class="gap"><div class="gapw"><span class="gk c1">▲ ${labels[0]} worth more</span><span class="gk c2">▼ ${labels[1]} worth more</span><svg class="bdc" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Value gap over 90 days: ${f(first)} then, ${f(last)} today">
+      <defs><clipPath id="${id}a"><rect x="0" y="0" width="${W}" height="${mid}"/></clipPath><clipPath id="${id}b"><rect x="0" y="${mid}" width="${W}" height="${mid}"/></clipPath></defs>
+      <rect x="0" y="0" width="${W}" height="${mid}" fill="rgba(70,230,245,.035)"/><rect x="0" y="${mid}" width="${W}" height="${mid}" fill="rgba(155,123,255,.045)"/>
+      <path d="${area}" fill="rgba(70,230,245,.22)" clip-path="url(#${id}a)"/><path d="${area}" fill="rgba(155,123,255,.26)" clip-path="url(#${id}b)"/>
+      <line x1="0" y1="${mid}" x2="${W}" y2="${mid}" stroke="#3A4380" vector-effect="non-scaling-stroke"/>${mk}
+      <polyline points="${pts}" fill="none" stroke="${lead === 1 ? "#B9A6FF" : "#7FF0FA"}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+      <span class="gapend ${lead === 1 ? "c2" : lead === 0 ? "c1" : ""}" style="top:${(Y(last) / H * 100).toFixed(1)}%">${f(last)}</span></div>
+    <div class="ax"><span>90 days ago · ${f(first)}${Math.abs(first) >= .05 ? " " + labels[first > 0 ? 0 : 1] : ""}</span>${mk ? `<span class="tkl">┊ Trade</span>` : ""}<span>Today</span></div></div>`;
 }
 function breakdownHTML({labels, L, then, today, val, row, ts, cons, mine}){
   const S = L.map(x => sideStats(x, val, row)), now = today && today[0] && today[1] ? today : S.map(x => x.v || null), hasNow = now[0] && now[1];
   const f = n => n == null ? "–" : Math.round(n).toLocaleString(), pc = (x, sign) => x == null ? "–" : `${sign && x > 0 ? "+" : ""}${Math.round(x * 1000) / 10}%`;
   const best = (a, b, hiWins = true) => a == null || b == null || a === b ? ["", ""] : (a > b) === hiWins ? [" best", ""] : ["", " best"];
+  const gap = (x, y) => x && y ? (x - y) / Math.max(x, y) : null, P = v => Math.round(Math.abs(v) * 100);
+  const gT = then ? gap(then[0], then[1]) : null, gN = hasNow ? gap(now[0], now[1]) : null;
+  // 1. the takeaway: who came out ahead, and whether time is helping or hurting
+  let head = "", sub = "";
+  if(mine != null){   // Trade check: the verdict above already says who's ahead, so this reads the momentum
+    head = "This deal holds its value";
+  } else if(gT != null && gN != null){
+    const wT = Math.abs(gT) < .05 ? -1 : gT > 0 ? 0 : 1, wN = Math.abs(gN) < .05 ? -1 : gN > 0 ? 0 : 1;
+    if(wT < 0 && wN < 0) head = "Still an even trade";
+    else if(wT === wN) head = `${labels[wN]} won and still leads by ${P(gN)}%` + (Math.abs(P(gN) - P(gT)) >= 3 ? ` (${P(gT)}% at the trade)` : "");
+    else if(wT < 0) head = `Even at the trade. ${labels[wN]} has pulled ${P(gN)}% ahead since`;
+    else if(wN < 0) head = `${labels[wT]} won by ${P(gT)}%. It's even today`;
+    else head = `Flipped: ${labels[wN]} now leads by ${P(gN)}%`;
+  } else if(gN != null) head = Math.abs(gN) < .05 ? "Even at today's prices" : `${labels[gN > 0 ? 0 : 1]} leads by ${P(gN)}% today`;
+  if(S[0].trend != null && S[1].trend != null && Math.abs(S[0].trend - S[1].trend) >= .01){
+    const up = S[0].trend > S[1].trend ? 0 : 1;
+    if(mine != null){ head = up === 1 ? "Time is on your side" : "Time works against you"; sub = `What you get moved ${pc(S[1].trend, 1)} in the last 30 days. What you give moved ${pc(S[0].trend, 1)}.`; }
+    else sub = `Momentum favors ${labels[up]}: ${pc(S[up].trend, 1)} vs ${pc(S[1 - up].trend, 1)} over the last 30 days.`;
+  } else if(S[0].trend != null && S[1].trend != null) sub = "Both sides are moving at the same pace over 30 days.";
+  const myG = mine != null && gN != null ? grade(now[1], now[0]) : null;
+  // 2. the few numbers that matter
   const rows = [];
-  const gT = then ? [grade(then[0], then[1]), grade(then[1], then[0])] : null, gN = hasNow ? [grade(now[0], now[1]), grade(now[1], now[0])] : null;
-  const gCell = i => [gT && gT[i] ? `<b class="gr ${gCls(gT[i])}">${gT[i]}</b>` : "", gT && gN ? `<span class="ar">→</span>` : "", gN && gN[i] ? `<b class="gr ${gCls(gN[i])}">${gN[i]}</b>` : ""].join("");
-  if(gT || gN) rows.push([mine != null ? "Your grade" : gT && gN ? "Grade" : gN ? "Grade" : "Grade at trade", mine === 1 ? "" : gCell(0), mine === 0 ? "" : gCell(1), ["", ""]]);
-  if(then) rows.push(["Value at trade", f(then[0]), f(then[1]), best(then[0], then[1])]);
-  if(hasNow) rows.push([then ? "Value today" : "Value", f(now[0]) + (then && then[0] ? ` <small class="${now[0] >= then[0] ? "up" : "dn"}">${pc(now[0] / then[0] - 1, 1)}</small>` : ""), f(now[1]) + (then && then[1] ? ` <small class="${now[1] >= then[1] ? "up" : "dn"}">${pc(now[1] / then[1] - 1, 1)}</small>` : ""), best(now[0], now[1])]);
-  if(S[0].top && S[1].top) rows.push(["Top asset", `${esc(nameOf(S[0].top.k))} <small>${f(S[0].top.v)}</small>`, `${esc(nameOf(S[1].top.k))} <small>${f(S[1].top.v)}</small>`, best(S[0].top.v, S[1].top.v)]);
-  rows.push(["Pieces", S.map(x => `${x.n}${x.picks ? ` <small>· ${x.picks} pick${x.picks > 1 ? "s" : ""}</small>` : ""}${x.faab ? ` <small>$${x.faab} FAAB</small>` : ""}`)[0], S.map(x => `${x.n}${x.picks ? ` <small>· ${x.picks} pick${x.picks > 1 ? "s" : ""}</small>` : ""}${x.faab ? ` <small>$${x.faab} FAAB</small>` : ""}`)[1], ["", ""]]);
-  if(hasNow && (S[0].picks || S[1].picks)) rows.push(["Pick share", pc(S[0].pshare), pc(S[1].pshare), ["", ""]]);
-  if(S[0].trend != null && S[1].trend != null) rows.push(["30d trend", `<span class="${S[0].trend >= 0 ? "up" : "dn"}">${pc(S[0].trend, 1)}</span>`, `<span class="${S[1].trend >= 0 ? "up" : "dn"}">${pc(S[1].trend, 1)}</span>`, best(S[0].trend, S[1].trend)]);
-  if(S[0].depth != null && S[1].depth != null) rows.push(["Trades · 30d", S.map(x => `<span class="${x.depth < 5 ? "thin" : ""}">${x.depth.toLocaleString()}</span>`)[0], S.map(x => `<span class="${x.depth < 5 ? "thin" : ""}">${x.depth.toLocaleString()}</span>`)[1], ["", ""]]);
-  // quick read chips
-  const chips = [];
-  if(S[0].n !== S[1].n && S[0].n && S[1].n){ const c = S[0].n < S[1].n ? 0 : 1; chips.push(`${Math.min(S[0].n, S[1].n)}-for-${Math.max(S[0].n, S[1].n)} · ${(cons || labels.map(l => l + " consolidated"))[c]}`); }
-  if(then && hasNow){ const w0 = then[0] > then[1] ? 0 : 1, w1 = now[0] > now[1] ? 0 : 1; const g0 = Math.abs(then[0] - then[1]) / Math.max(...then), g1 = Math.abs(now[0] - now[1]) / Math.max(...now);
-    if(g0 >= .05 && g1 >= .05) chips.push(w0 === w1 ? `${labels[w0]} still ahead` : `Flipped to ${labels[w1]}`); else if(g0 < .05 && g1 >= .05) chips.push(`Now ${labels[w1]} +${Math.round(g1 * 100)}%`); else if(g0 >= .05 && g1 < .05) chips.push("Even today"); }
-  const dmin = Math.min(...S.map(x => x.depth == null ? 0 : x.depth)); if(hasNow) chips.push(`<span class="${dmin >= 150 ? "up" : dmin >= 30 ? "" : "thin"}">Confidence ${dmin >= 150 ? "high" : dmin >= 30 ? "medium" : "low"}</span>`);   // fewest trades behind any piece
-  const ch = bdChart(S[0].line, S[1].line, ts);
-  return `<div class="bd"><div class="bdt" role="table"><div class="bdr bdh" role="row"><span role="columnheader"></span><span role="columnheader" class="c1">${labels[0]}</span><span role="columnheader" class="c2">${labels[1]}</span></div>
-    ${rows.map(([m, a, b, w]) => `<div class="bdr" role="row"><span role="rowheader">${m}</span><span class="c1${w[0]}" role="cell">${a}</span><span class="c2${w[1]}" role="cell">${b}</span></div>`).join("")}</div>
-    ${ch ? `<div class="bdg"><div class="lg"><i class="c1"></i>${labels[0]}<i class="c2"></i>${labels[1]}${ch.mk ? `<i class="tk"></i>Trade` : ""}<span>Side value · 90d</span></div>${ch.svg}</div>` : ""}
-    ${chips.length ? `<div class="sub2" style="margin:10px 0 0">${chips.map(x => `<span class="pill2">${x}</span>`).join("")}</div>` : ""}</div>`;
+  const gr = (a, b) => { const x = grade(a, b); return x ? `<b class="gr ${gCls(x)}">${x}</b>` : ""; };
+  if(mine == null && (then || hasNow)) rows.push(["Grade", [0, 1].map(i => { const a = then ? gr(then[i], then[1 - i]) : "", b = hasNow ? gr(now[i], now[1 - i]) : ""; return a && b && a !== b ? a + `<span class="ar">→</span>` + b : a || b; }), ["", ""]]);
+  if(then) rows.push(["At the trade", [f(then[0]), f(then[1])], best(then[0], then[1])]);
+  if(hasNow) rows.push([then ? "Today" : "Value", [0, 1].map(i => f(now[i]) + (then && then[i] ? ` <small class="${now[i] >= then[i] ? "up" : "dn"}">${pc(now[i] / then[i] - 1, 1)}</small>` : "")), best(now[0], now[1])]);
+  if(S[0].trend != null && S[1].trend != null) rows.push(["30-day trend", S.map(x => `<span class="${x.trend >= 0 ? "up" : "dn"}">${pc(x.trend, 1)}</span>`), best(S[0].trend, S[1].trend)]);
+  // 3. the fine print, one quiet line
+  const notes = [];
+  if(S[0].n !== S[1].n && S[0].n && S[1].n){ const c = S[0].n < S[1].n ? 0 : 1; notes.push(`${Math.min(S[0].n, S[1].n)}-for-${Math.max(S[0].n, S[1].n)}: ${(cons || labels.map(l => l + " consolidated"))[c]}`); }
+  if(hasNow && S.every(x => x.depth != null)){ const d = Math.min(...S.map(x => x.depth)); notes.push(`<span class="${d >= 150 ? "up" : d >= 30 ? "" : "thin"}">${d >= 150 ? "High" : d >= 30 ? "Medium" : "Low"} confidence</span>: ${d.toLocaleString()}+ trades in 30 days behind every piece`); }
+  const gs = gapSeries(S[0].line, S[1].line), ch = gapChart(gs, labels, ts, gN);
+  if(gs && !ch) notes.unshift("The value gap has held steady for 90 days");
+  return `<div class="bd">${head ? `<div class="bdtk">${myG ? `<b class="gr big ${gCls(myG)}" title="Your grade">${myG}</b>` : ""}<div><b>${esc(head)}</b>${sub ? `<span>${sub}</span>` : ""}</div></div>` : ""}
+    ${ch}
+    <div class="bdt" role="table"><div class="bdr bdh" role="row"><span role="columnheader"></span><span role="columnheader" class="c1">${labels[0]}</span><span role="columnheader" class="c2">${labels[1]}</span></div>
+    ${rows.map(([m, v, w]) => `<div class="bdr" role="row"><span role="rowheader">${m}</span><span class="c1${w[0]}" role="cell">${v[0]}</span><span class="c2${w[1]}" role="cell">${v[1]}</span></div>`).join("")}</div>
+    ${notes.length ? `<div class="bdn">${notes.join(" · ")}</div>` : ""}</div>`;
 }
 function cardBreakdown(c){
   const {r, A, B, vA, vB, tA, tB} = c, sh = r[2] === 2 ? "sf" : "oneqb";
@@ -632,7 +731,7 @@ function render(){
   $("chipsP").innerHTML = chipsHTML(T.P, "P"); $("chipsF").innerHTML = chipsHTML(T.F, "F");
   $("filters").innerHTML = filtersHTML();
   const m = T.meta;
-  $("stats").innerHTML = m ? `<div class="stat"><b>${m.counts.d30.toLocaleString()}</b><span>dynasty trades · 30 days</span></div>${m.stats && m.stats.avgWeek ? `<div class="stat"><b>${m.stats.avgWeek.toLocaleString()}</b><span>trades a week</span></div>` : ""}<div class="stat"><b>${m.counts.d24.toLocaleString()}</b><span>in the last 24 hours</span></div><div class="stat"><b>${esc(ago(m.built / 1000))}</b><span>last update</span></div>` : T.err ? "" : $("stats").innerHTML;
+  $("stats").innerHTML = m ? `<div class="stat"><b>${m.counts.d30.toLocaleString()}</b><span>in 30 days</span></div>${m.stats && m.stats.avgWeek ? `<div class="stat"><b>${m.stats.avgWeek.toLocaleString()}</b><span>a week</span></div>` : ""}<div class="stat"><b>${m.counts.d24.toLocaleString()}</b><span>in 24 hours</span></div><div class="stat"><b>${esc(ago(m.built / 1000))}</b><span>updated</span></div>` : T.err ? "" : $("stats").innerHTML;
   if(m && m.stats && m.stats.total) $("heroCount").textContent = m.stats.total >= 1e6 ? (Math.floor(m.stats.total / 1e5) / 10) + " million" : m.stats.total.toLocaleString();
   $("matchBtn").classList.toggle("on", !!T.league); $("matchBtn").textContent = T.league ? `Matched: ${T.league.name}` : "Match my league";
   $("matchBtn").setAttribute("aria-expanded", String(T.lgOpen));
@@ -883,6 +982,21 @@ document.addEventListener("click", e => { const tr = e.target.closest("tr[data-k
 $("vq").addEventListener("input", e => { T.vq = e.target.value; T.vshown = 100; renderValues(); });
 document.addEventListener("keydown", e => { const t = e.target.closest && e.target.closest('[role="tab"]'); if(!t || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
   const tabs = [...document.querySelectorAll('[role="tab"]')], i = tabs.indexOf(t), n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]; n.focus(); setTab(n.dataset.goTab); });
+/* ---------- the live FFU mark in the header ---------- */
+window.addEventListener("DOMContentLoaded", () => {
+  const cv = $("logoCv"); if(!cv || typeof ffuLogo !== "function") return;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches; let S = 0, t = Math.random() * 10, last = 0, on = true;
+  const draw = dt => { const s = Math.round(cv.getBoundingClientRect().width); if(!s) return; const d = Math.min(2.5, window.devicePixelRatio || 1);
+    if(s !== S || cv.width !== Math.round(s * d)){ S = s; cv.width = cv.height = Math.round(s * d); }
+    t += dt; const c = cv.getContext("2d"); c.setTransform(d, 0, 0, d, 0, 0); ffuLogo(c, S, t, {live: !still, dpr: d}); cv.parentNode.classList.add("live"); };
+  draw(0);
+  if(document.fonts && document.fonts.load) document.fonts.load('italic 900 40px "Barlow Condensed"').then(() => setTimeout(() => { S = 0; draw(0); }, 0)).catch(() => {});
+  if(still) return;
+  if("IntersectionObserver" in window) new IntersectionObserver(es => { on = es[0].isIntersecting; }).observe(cv);
+  const loop = now => { requestAnimationFrame(loop); if(!on || document.hidden || now - last < 32) return; const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now; draw(dt); };
+  requestAnimationFrame(loop);
+  addEventListener("resize", () => { S = 0; draw(0); });
+});
 readURL(); render(); setTab(T.tab, true); loadMeta().then(() => (window.requestIdleCallback || setTimeout)(() => loadValues()));
 </script>
 </body>
