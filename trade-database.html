@@ -397,6 +397,22 @@ body::before{background:linear-gradient(rgba(7,10,26,.72),rgba(7,10,26,.72)),url
   .sbtns{flex:1 1 100%}
   .sbtns .go{flex:1 1 0}.sbtns .match{flex:1 1 0;padding:0 10px}
 }
+
+/* Dec 21: filters first and tighter */
+.card.search{gap:12px}
+.fgrid{gap:10px 14px}
+.fld{gap:4px}
+.fld>.fl{font-size:10.5px}
+.fld .seg{padding:2px;border-radius:10px}
+.fld .seg button{min-height:32px;font-size:12.5px;border-radius:7px}
+.fbar:has(.note:empty):not(:has(.reset)){display:none}
+#filters{padding-bottom:12px;border-bottom:1px solid rgba(120,130,220,.16)}
+@media (max-width:860px){
+  .fgrid{gap:6px}
+  .fld{gap:8px}
+  .fld>.fl{width:54px;font-size:10px}
+  .fld .seg button{min-height:30px;font-size:12.5px}
+}
 </style>
 </head>
 <body>
@@ -419,13 +435,13 @@ body::before{background:linear-gradient(rgba(7,10,26,.72),rgba(7,10,26,.72)),url
 </nav>
 <div data-tab="trades" id="pane-trades" role="tabpanel" aria-labelledby="tab-trades" style="display:flex;flex-direction:column;gap:18px">
 <section class="card search" aria-label="Search trades">
+  <div class="filters" id="filters"></div>
   <div class="boxes">
     <div class="box" id="boxP"><label class="lbl" for="qP">Trades for</label><span id="chipsP"></span><input id="qP" placeholder="Search a player or pick" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="dropP" aria-autocomplete="list"><ul class="drop" id="dropP" role="listbox" hidden></ul></div>
     <div class="box for" id="boxF"><label class="lbl" for="qF">Traded for</label><span id="chipsF"></span><input id="qF" placeholder="Any player or pick (optional)" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="dropF" aria-autocomplete="list"><ul class="drop" id="dropF" role="listbox" hidden></ul></div>
     <div class="sbtns"><button class="go" id="goBtn" type="button">Search</button><button class="match" id="matchBtn" type="button">Match my league</button></div>
   </div>
   <div class="leaguepick" id="leaguePick" hidden></div>
-  <div class="filters" id="filters"></div>
 </section>
 
 <div class="cols">
@@ -733,7 +749,7 @@ function marketCard(){
 function filtersHTML(){
   const changed = Object.keys(F0).some(k => T.f[k] !== F0[k]);
   return `<div class="fgrid">${GROUPS.map(g => `<div class="fld" role="group" aria-label="${g.label}"><span class="fl">${g.label}</span><div class="seg">${g.opts.map(([v, l]) => `<button type="button" data-f="${g.k}" data-v="${v}" aria-pressed="${T.f[g.k] === v}">${l}</button>`).join("")}</div></div>`).join("")}</div>
-    <div class="fbar"><span class="note">${T.league ? `Matched to ${esc(T.league.name)}` : "Filters update instantly"}</span>${changed ? `<button type="button" class="reset" id="resetF">Reset filters</button>` : ""}</div>`;
+    <div class="fbar"><span class="note">${T.league ? `Matched to ${esc(T.league.name)}` : ""}</span>${changed ? `<button type="button" class="reset" id="resetF">Reset filters</button>` : ""}</div>`;
 }
 function sideHTMLPanel(){
   if(!T.meta && T.err) return `<section class="card"><h2>Most traded · 7 days</h2><p class="hint">Coming with the first feed.</p></section>`;
