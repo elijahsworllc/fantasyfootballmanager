@@ -83,6 +83,7 @@ function jdTeamsHTML(where){
     if(q){
       const ts = jdTeams().filter(t => t.name.toLowerCase().includes(q)).slice(0, 10);
       const tools = WSTAGES.flatMap((s, k) => s.tools.filter(id => defs[id] && (defs[id].label.toLowerCase().includes(q) || s.name.toLowerCase().includes(q))).map(id => nvTool(id, defs, s.hue, act)));
+      if(defs.money && /^(mon|due|pay|win|buy|pot|led|leag)/.test(q)) tools.unshift(nvTool("money", defs, defs.money.col, act));
       h += ts.length ? `<div class="mgroup jdm"><div class="lab">Teams</div>${ts.map(jdRow).join("")}</div>` : "";
       h += tools.length ? `<div class="mgroup jdm"><div class="lab">Pages</div><div class="jdgrid">${tools.join("")}</div></div>` : "";
       if(!ts.length && !tools.length) h += `<p class="sub" style="padding:4px 8px;margin:0">Nothing matches "${esc(MENU.q)}". Try a team name or a tool like waivers.</p>`;
@@ -90,6 +91,7 @@ function jdTeamsHTML(where){
       const nw = typeof nvNow === "function" ? nvNow() : [];
       if(nw.length) h += `<div class="mgroup jdm"><div class="lab">Right now</div>${nw.map(x => `<button class="nvi nvnow l-${x.lvl}" ${x.attr}>${svgI(x.ic, 18)}<span class="cl">${esc(x.label)}</span>${x.lvl === "live" ? `<span class="nvb l-live">Live</span>` : jdFlag(x.n, x.lvl)}</button>`).join("")}</div>`;
       h += `<div class="mgroup jdm">${jdTeamsHTML("menu")}</div>`;
+      if(defs.money) h += `<div class="mgroup jdm"><div class="lab">Money</div>${nvTool("money", {money: {...defs.money, label: "Dues and winnings"}}, defs.money.col, act)}</div>`;
       h += `<div class="mgroup jdm"><div class="lab">Your week</div>${WSTAGES.map((s, k) => `<div class="jdstage${k === now ? " now" : ""}" style="--h:${s.hue}"><div class="jdsh"><span class="nvgn">${k + 1}</span><b>${esc(s.name)}</b>${k === now ? `<em>Now</em>` : `<small>${esc(s.when || "")}</small>`}</div><div class="jdgrid">${s.tools.map(id => nvTool(id, defs, s.hue, act)).join("")}</div></div>`).join("")}</div>`;
     }
     const acct = !(typeof accountsOn === "function" && accountsOn()) ? "" : ACC.session ? menuItem("user", "Account", accName(), `data-acopen="account"`) : menuItem("user", "Sign in", "Save your setup and use it on every device", `data-acopen="signin"`);

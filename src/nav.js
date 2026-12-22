@@ -65,6 +65,7 @@ ccRailHTML = function(){
     <button class="nvtog" data-railtog="1" aria-label="${wide ? "Collapse" : "Expand"} the menu" data-nvtip="${wide ? "Collapse" : "Expand"} menu|Shortcut: [">${svgI(wide ? "collapse" : "expand", 16)}</button></div>`;
   h += `<button class="nvjump" data-jump="1" aria-label="Jump to any tool, team or league (Command K)" data-nvtip="Jump to…|Any tool, team or league · ⌘K">${svgI("jump", 17)}<span class="cl">Jump to…</span><kbd class="cl">⌘K</kbd></button>`;
   h += `<button class="nvi nvh" style="--h:#46E6F5" data-go="home"${v === "home" ? ' aria-current="page"' : ""} data-nvtip="Home|Your week and your leagues">${svgI("home", 18)}<span class="cl">Home</span></button>`;
+  if(defs.money) h += nvTool("money", defs, defs.money.col, act);
   // right now: only what needs you
   const nw = nvNow();
   if(nw.length) h += `<div class="nvsec"><span class="cl">Right now</span></div>` + nw.map(x => `<button class="nvi nvnow l-${x.lvl}" ${x.attr}${act === x.id ? ' aria-current="page"' : ""} data-nvtip="${esc(x.label)}">${svgI(x.ic, 18)}<span class="cl">${esc(x.label)}</span><span class="nvb l-${x.lvl}">${x.n}</span></button>`).join("");

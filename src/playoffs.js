@@ -121,7 +121,7 @@ function poStatus(M, R){
 // Monte Carlo on the real remaining schedule: playoff, bye and title odds, seed spread, and what next week's game is worth
 function poSim(M, n, seed){
   const r = rng(seed), N = M.N, P = M.P, B = M.B, half = N >> 1, ids = [...Array(N).keys()];
-  const po = new Float64Array(N), bye = new Float64Array(N), title = new Float64Array(N), seeds = new Float64Array(N*N);
+  const po = new Float64Array(N), bye = new Float64Array(N), title = new Float64Array(N), second = new Float64Array(N), third = new Float64Array(N), seeds = new Float64Array(N*N);
   const won = new Float64Array(N), poW = new Float64Array(N), poL = new Float64Array(N), byW = new Float64Array(N), byL = new Float64Array(N), tiW = new Float64Array(N), tiL = new Float64Array(N);
   const W = new Float64Array(N), PF = new Float64Array(N), sc = new Float64Array(N), seedOf = new Int32Array(N), res0 = new Int8Array(N);
   const sd = M.mean.map(m => 0.16*Math.max(m, 40) + 6);
@@ -139,17 +139,22 @@ function poSim(M, n, seed){
     order.forEach((i, k) => { seedOf[i] = k; seeds[i*N + k]++; if(k < P) po[i]++; if(k < B) bye[i]++; });
     for(let i = 0; i < N; i++) if(res0[i] >= 0){ const inP = seedOf[i] < P, inB = seedOf[i] < B;
       if(res0[i]){ won[i]++; if(inP) poW[i]++; if(inB) byW[i]++; } else { if(inP) poL[i]++; if(inB) byL[i]++; } }
-    let alive = order.slice(0, P);
+    let alive = order.slice(0, P), semi = null;   // semi: the two semifinal losers, who play for 3rd
     while(alive.length > 1){
+      const was = alive;
       let p2 = 1; while(p2 < alive.length) p2 *= 2;
       const nb = p2 - alive.length, next = alive.slice(0, nb), rest = alive.slice(nb);
       for(let k = 0; k < rest.length/2; k++){ const a = rest[k], b = rest[rest.length - 1 - k]; next.push(M.mean[a] + sd[a]*gauss(r) >= M.mean[b] + sd[b]*gauss(r) ? a : b); }
       alive = next.sort((a, b) => seedOf[a] - seedOf[b]);
+      if(alive.length === 1) second[was[0] === alive[0] ? was[1] : was[0]]++;
+      else if(alive.length === 2) semi = was.filter(i => !alive.includes(i));
     }
+    if(semi && semi.length === 2){ const [a, b] = semi, q = Phi((M.mean[a] - M.mean[b])/Math.sqrt(sd[a]*sd[a] + sd[b]*sd[b])); third[a] += q; third[b] += 1 - q; }
+    else if(semi && semi.length === 1) third[semi[0]]++;
     if(alive.length){ const t = alive[0]; title[t]++; if(res0[t] === 1) tiW[t]++; else if(res0[t] === 0) tiL[t]++; }
   }
   return ids.map(i => { const w = won[i], l = n - won[i], hasNext = res0[i] >= 0 || w > 0;
-    return {po:po[i]/n, bye:bye[i]/n, title:title[i]/n, seeds:Array.from(seeds.subarray(i*N, i*N + N), v => v/n),
+    return {po:po[i]/n, bye:bye[i]/n, title:title[i]/n, second:second[i]/n, third:third[i]/n, seeds:Array.from(seeds.subarray(i*N, i*N + N), v => v/n),
       next: M.weeks.length && M.weeks[0] && hasNext ? {win:w/n, poW: w ? poW[i]/w : 0, poL: l ? poL[i]/l : 0, byW: w ? byW[i]/w : 0, byL: l ? byL[i]/l : 0, tiW: w ? tiW[i]/w : 0, tiL: l ? tiL[i]/l : 0} : null}; });
 }
 /* ---------- end of the math ---------- */
@@ -174,7 +179,8 @@ const poPct = p => p >= .995 ? ">99%" : p <= .005 ? "<1%" : pct(p);
    Decided games keep their winners; the rest are simulated round by round (each team's strength leans on this week's
    projected lineup: 45% points per game, 55% lineup). Gives title odds, the chance of reaching each round (which
    weeks still count for waivers), and the final. Placement games (3rd, 5th) are left out. */
-function poBracketSim(D, n){
+// obs(W, L, fin), if given, sees every run: the winner and loser of each game by number (Money reads 2nd and 3rd place from it)
+function poBracketSim(D, n, obs){
   const br = D.bracket || [], main = br.filter(m => !m.p || m.p === 1); if(!main.length) return null;
   const N = D.M.N, idx = D.idx, str = D.M.mean.map((m, i) => D.lu && D.lu[i] > 20 ? .45*m + .55*D.lu[i] : m), sd = str.map(m => .16*Math.max(m, 40) + 6);
   const rounds = [...new Set(main.map(m => m.r))].sort((a, b) => a - b), last = rounds[rounds.length - 1];
@@ -206,8 +212,35 @@ function poBracketSim(D, n){
         if(ia == null || ib == null){ W[m.m] = a; L[m.m] = b; continue; }
         if(str[ia] + sd[ia]*gauss(r) >= str[ib] + sd[ib]*gauss(r)){ W[m.m] = a; L[m.m] = b; } else { W[m.m] = b; L[m.m] = a; } } }
     const c = W[fin.m]; if(c != null && idx[c] != null) title[idx[c]]++;
+    if(obs) obs(W, L, fin);
   }
   return {title: Array.from(title, v => v/n), reach: reach.map(a => Array.from(a, v => v/n)), rounds, last, fin, wk: rounds.map(x => D.ps + x - 1), str, sd};
+}
+// Sleeper can take hours after Monday night to post a round's winners. A finished week's games are settled from the final
+// scores until it does, so a team that already lost isn't still shown alive. One-week rounds only.
+async function poSettle(lid, bracket, ps, set){
+  if(!Array.isArray(bracket) || (set.playoff_round_type || 0) !== 0) return bracket;
+  const br = bracket.map(m => ({...m})), from = f => { const g = f && br.find(m => m.m === (f.w != null ? f.w : f.l)); return g ? (f.w != null ? g.w : g.l) : null; };
+  for(const rd of [...new Set(br.map(m => m.r))].sort((a, b) => a - b)){
+    const wk = ps + rd - 1; if(!(wk < (S.nflWeek || 0))) break;
+    const open = br.filter(m => m.r === rd && m.w == null); if(!open.length) continue;
+    const mu = await getJSON(`/v1/league/${lid}/matchups/${wk}`, {cache: "network"}).catch(() => null); if(!Array.isArray(mu)) break;
+    const pts = {}; for(const z of mu) pts[z.roster_id] = z.custom_points != null ? z.custom_points : z.points;
+    for(const m of open){ if(m.t1 == null) m.t1 = from(m.t1_from); if(m.t2 == null) m.t2 = from(m.t2_from);
+      const a = pts[m.t1], b = pts[m.t2]; if(!(a > 0) || !(b > 0) || a === b) continue;
+      m.w = a > b ? m.t1 : m.t2; m.l = a > b ? m.t2 : m.t1; } }
+  for(const m of br) if(m.w == null){ if(m.t1 == null) m.t1 = from(m.t1_from); if(m.t2 == null) m.t2 = from(m.t2_from); }
+  return br;
+}
+// re-seeding leagues leave the next round's slots empty until Sleeper fills them: once a round is settled, place its winners the
+// way the bracket sim does (the best seed waiting meets the lowest seed left)
+function poPlace(br, M, idx){
+  const main = br.filter(m => !m.p || m.p === 1), rounds = [...new Set(main.map(m => m.r))].sort((a, b) => a - b), seed = rid => rid != null && idx[rid] != null ? M.stand.indexOf(idx[rid]) : 99;
+  for(let k = 1; k < rounds.length; k++){ const prev = main.filter(m => m.r === rounds[k - 1]), ms = main.filter(m => m.r === rounds[k]); if(prev.some(m => m.w == null)) break;
+    const placed = new Set(ms.flatMap(m => [m.t1, m.t2])), pool = prev.map(m => m.w).filter(v => !placed.has(v)).sort((a, b) => seed(b) - seed(a));
+    const top = m => seed(m.t1 != null ? m.t1 : m.t2);
+    for(const m of ms.filter(m => (m.t1 == null && !m.t1_from) || (m.t2 == null && !m.t2_from)).sort((a, b) => top(a) - top(b)))
+      for(const q of ["t1", "t2"]) if(m[q] == null && !m[q + "_from"] && pool.length) m[q] = pool.shift(); }
 }
 // "Championship", "Semifinal", "Quarterfinal", else "Round N"
 function poRoundName(D, rd){ const last = D.pb ? D.pb.last : Math.max(1, Math.ceil(Math.log2(Math.max(2, D.M.P)))), k = last - rd;
@@ -222,10 +255,11 @@ async function poBuild(x){
   const weekNums = []; for(let w = start + played; w < ps && w <= 18; w++) weekNums.push(w);
   const idx = {}; rosters.forEach((r, i) => idx[r.roster_id] = i);
   const playoffsOn = !weekNums.length && (S.week || 0) >= ps;
-  const [users, bracket, ...wks] = await Promise.all([
+  const [users, bracket0, ...wks] = await Promise.all([
     getJSON(`/v1/league/${lid}/users`, {cache: "prefer"}).catch(() => []),
     playoffsOn ? getJSON(`/v1/league/${lid}/winners_bracket`, {cache: "network"}).catch(() => null) : Promise.resolve(null),
     ...weekNums.map(w => w === S.week && Array.isArray(x.matchups) ? Promise.resolve(x.matchups) : getJSON(`/v1/league/${lid}/matchups/${w}`, {cache: "prefer"}).catch(() => null))]);
+  const bracket = playoffsOn ? await poSettle(lid, bracket0, ps, set) : null;
   const weeks = wks.map(arr => { if(!Array.isArray(arr) || !arr.some(m => m.matchup_id != null)) return null;
     const by = {}; for(const m of arr) if(m.matchup_id != null && idx[m.roster_id] != null) (by[m.matchup_id] ||= []).push(idx[m.roster_id]);
     return Object.values(by).filter(p => p.length === 2); });
@@ -249,12 +283,14 @@ async function poBuild(x){
     pf: rosters.map(r => (st(r).fpts || 0) + (st(r).fpts_decimal || 0)/100),
     pa: rosters.map(r => (st(r).fpts_against || 0) + (st(r).fpts_against_decimal || 0)/100), weeks, mean};
   M.stand = poStand(M);
+  if(Array.isArray(bracket) && bracket !== bracket0) poPlace(bracket, M, idx);
   // the exact playout, a slice at a time
   let R = poExactInit(M);
   if(R){ while(!poExactStep(R, 4096)) await uiIdle(); } else R = poBounds(M);
   await uiIdle();   // the math and the sim in separate slices
   const knocked = new Set(); if(Array.isArray(bracket)) for(const m of bracket) if(m.l != null) knocked.add(idx[m.l]);
-  const D = {lid, lg, x, M, R, teams, weekNums, live, ps, playoffsOn, bracket: Array.isArray(bracket) ? bracket : null, idx, knocked: playoffsOn && Array.isArray(bracket) ? knocked : null, me: idx[x.mine.roster_id], at: Date.now()};
+  const D = {lid, lg, x, M, R, teams, weekNums, live, ps, playoffsOn, bracket: Array.isArray(bracket) ? bracket : null, idx, knocked: playoffsOn && Array.isArray(bracket) ? knocked : null, me: idx[x.mine.roster_id], at: Date.now(),
+    commish: (users || []).some(u => u.is_owner && u.user_id === S.userId)};
   D.status = poStatus(M, R);
   // 4,000 finishes keep every odd within about a point; once the regular season is over the seeds are set and
   // title odds come from the bracket, so a small run is enough there

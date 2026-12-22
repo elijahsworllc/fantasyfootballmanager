@@ -4,7 +4,8 @@ const src = fs.readFileSync(require("path").join(__dirname, "../src/playoffs.js"
 const math = src.slice(src.indexOf("/* ---------- the math"), src.indexOf("/* ---------- end of the math"));
 function rng(seed){ let a = seed>>>0; return ()=>{ a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a>>>15, 1 | a); t = t + Math.imul(t ^ t>>>7, 61 | t) ^ t; return ((t ^ t>>>14)>>>0) / 4294967296; }; }
 function gauss(r){ let u = 0; while(!u) u = r(); return Math.sqrt(-2*Math.log(u)) * Math.cos(2*Math.PI*r()); }
-const E = new Function("rng", "gauss", math + "\nreturn {poByes, poRangeFlat, poRangeDiv, poExact, poBounds, poStand, poStatus, poSim};")(rng, gauss);
+const Phi = z => 1/(1 + Math.exp(-1.702*z));   // close enough here: it only splits 3rd place
+const E = new Function("rng", "gauss", "Phi", math + "\nreturn {poByes, poRangeFlat, poRangeDiv, poExact, poBounds, poStand, poStatus, poSim};")(rng, gauss, Phi);
 
 const R = rng(5);
 function perms(a){ if(a.length <= 1) return [a]; const o = []; a.forEach((v, i) => perms(a.slice(0, i).concat(a.slice(i+1))).forEach(p => o.push([v, ...p]))); return o; }

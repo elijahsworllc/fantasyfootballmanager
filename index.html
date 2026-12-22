@@ -2516,6 +2516,79 @@ main:has(> .schero){max-width:1120px}
 .rbnr .t{flex:1;min-width:0;display:flex;flex-direction:column}.rbnr .t b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rbnr .t small{font-size:11.5px;color:var(--ink-2)}
 .rbnr em{flex:none;font-style:normal;font:700 13px var(--display);color:var(--ink-2);font-variant-numeric:tabular-nums}
 .rbnear .pnote{margin:4px 0 0}
+/* ---------- Money (src/money.js) ---------- */
+:root{--mn:#E9C77A;--mn-2:#F6E3B0}
+.mnshell{display:flex;flex-direction:column;gap:16px;min-width:0}
+.mnmain{display:flex;flex-direction:column;gap:14px;min-width:0}
+@media (min-width:1100px){.mnshell{display:grid;grid-template-columns:minmax(320px,400px) minmax(0,1fr);gap:28px;align-items:start}.mnside{position:sticky;top:136px}}
+.mnhero{border-radius:20px;padding:18px 18px 8px;display:flex;flex-direction:column;gap:16px}
+.mntop{display:flex;flex-direction:column;gap:2px}
+.mntop .lab{font-size:13px;color:var(--ink-2)}
+.mntop b{font:700 54px/1 var(--display);letter-spacing:.005em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.mntop b.up{color:var(--mn)}
+.mntop small{font-size:12px;color:var(--ink-3)}
+.mnbar{position:relative;padding-bottom:22px}
+.mntrack{position:relative;height:16px;border-radius:5px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--hair)}
+.mntrack i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;transition:width .6s var(--ease)}
+.mntrack .b{background:repeating-linear-gradient(115deg,rgba(233,199,122,.26) 0 2px,transparent 2px 7px);box-shadow:inset 0 0 0 1px rgba(233,199,122,.3)}
+.mntrack .e{background:linear-gradient(90deg,#A8823A,var(--mn))}
+.mntrack .w{background:var(--mn-2)}
+.mntrack u{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--ink)}
+.mnbe{position:absolute;bottom:0;font-size:12px;line-height:1;color:var(--ink-2);white-space:nowrap}
+.mnlines{display:flex;flex-direction:column}
+.mnln{display:grid;grid-template-columns:minmax(84px,auto) 1fr auto;align-items:baseline;gap:10px;padding:10px 0;border-top:1px solid var(--hair);font-size:14px}
+.mnln small{font-size:12.5px;color:var(--ink-3)}
+.mnln b{font:700 20px/1 var(--display);font-variant-numeric:tabular-nums}
+.mnln.play b{color:var(--mn)}.mnln.due b{color:#FFB37A}
+.mngrp{display:flex;flex-direction:column;padding:14px 16px 8px;border-radius:18px;background:rgba(8,11,26,.72)}
+.mngh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 2px 6px;border-bottom:1px solid var(--hair-2)}
+.mngh h2{margin:0;font-size:16px;font-weight:650;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mngh small{flex:none;font-size:12.5px;color:var(--ink-3)}
+.mnrow{border-bottom:1px solid var(--hair)}
+.mnrow.on{background:rgba(233,199,122,.045);border-radius:14px;border-color:transparent;margin:4px -8px;padding:0 8px}
+.mnr,.mnrb{display:flex;align-items:center;gap:12px;width:100%;min-width:0;min-height:56px;padding:9px 2px;border:0;background:none;color:var(--ink);text-align:left}
+.mnr .mnrb{flex:1;padding:0;min-height:38px}
+.mnrow .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.mnrow .t b{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mnrow .t small{font-size:12.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mnrow em{font-style:normal;color:var(--mn)}
+.mnrow .v{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.mnrow .v b{font:700 20px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.mnrow .v small{font-size:12px;color:var(--ink-3)}
+.mnrow.live .v b{color:var(--mn)}
+.mnrow.paid .t b,.mnrow.paid .v b{color:var(--ink-2)}
+.mnr>.linkbtn{padding:10px 6px;flex:none}
+.mnmore{align-self:flex-start;padding:12px 2px 2px}
+.mnck{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-4px -8px -4px -10px;border:0;background:none}
+.mnck svg{width:24px;height:24px;padding:3px;border-radius:50%;fill:none;stroke:transparent;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;box-shadow:inset 0 0 0 1.5px var(--ink-3);transition:background .2s,box-shadow .2s,transform .2s var(--ease)}
+.mnck:active svg{transform:scale(.86)}
+.mnck[aria-checked="true"] svg{background:var(--mn);stroke:#1A1508;box-shadow:none}
+.mnedit{display:flex;flex-direction:column;gap:12px;padding:4px 2px 16px}
+.mngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.mnf{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mnf>span:first-child{font-size:12px;color:var(--ink-2)}
+.mnin{display:flex;align-items:center;gap:2px;height:40px;padding:0 10px;border-radius:10px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--hair-2)}
+.mnin:focus-within{box-shadow:inset 0 0 0 1.5px var(--mn)}
+.mnin i{font-style:normal;color:var(--ink-3)}
+.mnin input{width:100%;min-width:0;border:0;background:none;outline:0;font-size:16px;font-variant-numeric:tabular-nums}
+.mnr>.mnin{flex:none;width:84px}
+.mnf select,.mnurl{height:40px;width:100%;border:0;border-radius:10px;padding:0 10px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--hair-2);font-size:16px;color:var(--ink);outline:0}
+.mnf select:focus,.mnurl:focus{box-shadow:inset 0 0 0 1.5px var(--mn)}
+.mnf select option{background:#12172B}
+.mnnote{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink-2)}.mnnote em{font-style:normal;color:#FFB37A}
+.mnedit .ghost{align-self:flex-start}
+.mnyr{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;font-size:13.5px;color:var(--ink-2)}
+.mnyr .seg{width:150px}.mnyr b{color:var(--ink)}.mnyr .linkbtn{padding:6px 0;margin-left:auto}
+.mnrun{gap:12px}.mnrun .mngh{border:0;padding-bottom:0}
+.mnprog{display:block;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--mn) calc(var(--p)*100%),var(--hair-2) 0)}
+.mnmgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0 14px}
+.mnmgr button{display:flex;align-items:center;gap:9px;min-height:44px;min-width:0;padding:4px 2px;border:0;border-bottom:1px solid var(--hair);background:none;color:var(--ink-2);text-align:left;font-size:13.5px}
+.mnmgr span:not(.poav){flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mnmgr svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--mn);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.mnmgr [aria-checked="true"]{color:var(--ink)}.mnmgr [aria-checked="true"] svg{opacity:1}
+.mnact{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}.mnact .mnf{width:110px}
+@media (prefers-reduced-motion:reduce){.mntrack i,.mnck svg{transition:none}}
+.mnmain>.mnnote{padding:0 16px}
 /* FFU DDD deep dive (Dec 16, 2026): top of the team page. Scoped to .ddd. Cyan leans contend, violet leans sell. */
 .ddd{border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:16px;position:relative;overflow:hidden}
 .ddd::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:var(--grad);opacity:.9}
@@ -5907,7 +5980,7 @@ function render(){
   else if(v === "loading") body = viewLoading();
   else {
     if(S.error) body += `<div class="err">${esc(S.error)}</div>`;
-    body += {home:viewHome, playoffs:(typeof viewPlayoffs === "function" ? viewPlayoffs : viewHome), rebuild:(typeof viewRebuild === "function" ? viewRebuild : viewHome), injuries:(typeof viewInjuries === "function" ? viewInjuries : viewHome), fix:viewFix, team:viewTeam, ask:viewAsk, brief:viewBrief, waivers:viewWaivers, players:viewPlayers, rankings:viewRankings, direction:viewDirection, trades:viewTrades, offers:viewOffers, edges:viewEdges, managers:viewManagers, scout:(typeof viewScout === "function" ? viewScout : viewHome), datacenter:(typeof viewDataCenter === "function" ? viewDataCenter : viewHome), live:viewLive, optimizer:viewOptimizer, weather:viewWeather, matchups:viewMatchups, odds:viewMarket}[v]();
+    body += {home:viewHome, playoffs:(typeof viewPlayoffs === "function" ? viewPlayoffs : viewHome), money:(typeof viewMoney === "function" ? viewMoney : viewHome), rebuild:(typeof viewRebuild === "function" ? viewRebuild : viewHome), injuries:(typeof viewInjuries === "function" ? viewInjuries : viewHome), fix:viewFix, team:viewTeam, ask:viewAsk, brief:viewBrief, waivers:viewWaivers, players:viewPlayers, rankings:viewRankings, direction:viewDirection, trades:viewTrades, offers:viewOffers, edges:viewEdges, managers:viewManagers, scout:(typeof viewScout === "function" ? viewScout : viewHome), datacenter:(typeof viewDataCenter === "function" ? viewDataCenter : viewHome), live:viewLive, optimizer:viewOptimizer, weather:viewWeather, matchups:viewMatchups, odds:viewMarket}[v]();
   }
   if(changed) S.flowUntil = performance.now() + 1100;
   main.className = (performance.now() < (S.flowUntil || 0) ? "flow " : "") + (ready ? "" : "bare");
@@ -6902,7 +6975,7 @@ const SB_URL = "https://uxqevvuqibqvypwpccjz.supabase.co";
 const SB_KEY = window.CC_SB_KEY ?? "sb_publishable_wclXgOusrUUgopfTF_K-NQ_enryoOh8";   // publishable (client-safe) key
 const ACC = {session:null, sheet:null, msg:null, msgKind:"", busy:false, remember: store.get("auth:remember", true), show:false, pendingPhone:null, delArm:false, syncedAt:null};
 const accountsOn = () => !!SB_KEY;
-const SYNC_KEY = /^(username|threshold|hideDone|sort|dir:|done:|rk:)/;
+const SYNC_KEY = /^(username|threshold|hideDone|sort|dir:|done:|rk:|mny:)/;
 
 /* ---------- session storage: "stay signed in" keeps it in localStorage, otherwise only for this visit ---------- */
 function authLoad(){ for(const s of [localStorage, sessionStorage]){ try{ const v = s.getItem("cc:auth"); if(v) return JSON.parse(v); }catch(_){} } return null; }
@@ -10894,7 +10967,7 @@ function poStatus(M, R){
 // Monte Carlo on the real remaining schedule: playoff, bye and title odds, seed spread, and what next week's game is worth
 function poSim(M, n, seed){
   const r = rng(seed), N = M.N, P = M.P, B = M.B, half = N >> 1, ids = [...Array(N).keys()];
-  const po = new Float64Array(N), bye = new Float64Array(N), title = new Float64Array(N), seeds = new Float64Array(N*N);
+  const po = new Float64Array(N), bye = new Float64Array(N), title = new Float64Array(N), second = new Float64Array(N), third = new Float64Array(N), seeds = new Float64Array(N*N);
   const won = new Float64Array(N), poW = new Float64Array(N), poL = new Float64Array(N), byW = new Float64Array(N), byL = new Float64Array(N), tiW = new Float64Array(N), tiL = new Float64Array(N);
   const W = new Float64Array(N), PF = new Float64Array(N), sc = new Float64Array(N), seedOf = new Int32Array(N), res0 = new Int8Array(N);
   const sd = M.mean.map(m => 0.16*Math.max(m, 40) + 6);
@@ -10912,17 +10985,22 @@ function poSim(M, n, seed){
     order.forEach((i, k) => { seedOf[i] = k; seeds[i*N + k]++; if(k < P) po[i]++; if(k < B) bye[i]++; });
     for(let i = 0; i < N; i++) if(res0[i] >= 0){ const inP = seedOf[i] < P, inB = seedOf[i] < B;
       if(res0[i]){ won[i]++; if(inP) poW[i]++; if(inB) byW[i]++; } else { if(inP) poL[i]++; if(inB) byL[i]++; } }
-    let alive = order.slice(0, P);
+    let alive = order.slice(0, P), semi = null;   // semi: the two semifinal losers, who play for 3rd
     while(alive.length > 1){
+      const was = alive;
       let p2 = 1; while(p2 < alive.length) p2 *= 2;
       const nb = p2 - alive.length, next = alive.slice(0, nb), rest = alive.slice(nb);
       for(let k = 0; k < rest.length/2; k++){ const a = rest[k], b = rest[rest.length - 1 - k]; next.push(M.mean[a] + sd[a]*gauss(r) >= M.mean[b] + sd[b]*gauss(r) ? a : b); }
       alive = next.sort((a, b) => seedOf[a] - seedOf[b]);
+      if(alive.length === 1) second[was[0] === alive[0] ? was[1] : was[0]]++;
+      else if(alive.length === 2) semi = was.filter(i => !alive.includes(i));
     }
+    if(semi && semi.length === 2){ const [a, b] = semi, q = Phi((M.mean[a] - M.mean[b])/Math.sqrt(sd[a]*sd[a] + sd[b]*sd[b])); third[a] += q; third[b] += 1 - q; }
+    else if(semi && semi.length === 1) third[semi[0]]++;
     if(alive.length){ const t = alive[0]; title[t]++; if(res0[t] === 1) tiW[t]++; else if(res0[t] === 0) tiL[t]++; }
   }
   return ids.map(i => { const w = won[i], l = n - won[i], hasNext = res0[i] >= 0 || w > 0;
-    return {po:po[i]/n, bye:bye[i]/n, title:title[i]/n, seeds:Array.from(seeds.subarray(i*N, i*N + N), v => v/n),
+    return {po:po[i]/n, bye:bye[i]/n, title:title[i]/n, second:second[i]/n, third:third[i]/n, seeds:Array.from(seeds.subarray(i*N, i*N + N), v => v/n),
       next: M.weeks.length && M.weeks[0] && hasNext ? {win:w/n, poW: w ? poW[i]/w : 0, poL: l ? poL[i]/l : 0, byW: w ? byW[i]/w : 0, byL: l ? byL[i]/l : 0, tiW: w ? tiW[i]/w : 0, tiL: l ? tiL[i]/l : 0} : null}; });
 }
 /* ---------- end of the math ---------- */
@@ -10947,7 +11025,8 @@ const poPct = p => p >= .995 ? ">99%" : p <= .005 ? "<1%" : pct(p);
    Decided games keep their winners; the rest are simulated round by round (each team's strength leans on this week's
    projected lineup: 45% points per game, 55% lineup). Gives title odds, the chance of reaching each round (which
    weeks still count for waivers), and the final. Placement games (3rd, 5th) are left out. */
-function poBracketSim(D, n){
+// obs(W, L, fin), if given, sees every run: the winner and loser of each game by number (Money reads 2nd and 3rd place from it)
+function poBracketSim(D, n, obs){
   const br = D.bracket || [], main = br.filter(m => !m.p || m.p === 1); if(!main.length) return null;
   const N = D.M.N, idx = D.idx, str = D.M.mean.map((m, i) => D.lu && D.lu[i] > 20 ? .45*m + .55*D.lu[i] : m), sd = str.map(m => .16*Math.max(m, 40) + 6);
   const rounds = [...new Set(main.map(m => m.r))].sort((a, b) => a - b), last = rounds[rounds.length - 1];
@@ -10979,8 +11058,35 @@ function poBracketSim(D, n){
         if(ia == null || ib == null){ W[m.m] = a; L[m.m] = b; continue; }
         if(str[ia] + sd[ia]*gauss(r) >= str[ib] + sd[ib]*gauss(r)){ W[m.m] = a; L[m.m] = b; } else { W[m.m] = b; L[m.m] = a; } } }
     const c = W[fin.m]; if(c != null && idx[c] != null) title[idx[c]]++;
+    if(obs) obs(W, L, fin);
   }
   return {title: Array.from(title, v => v/n), reach: reach.map(a => Array.from(a, v => v/n)), rounds, last, fin, wk: rounds.map(x => D.ps + x - 1), str, sd};
+}
+// Sleeper can take hours after Monday night to post a round's winners. A finished week's games are settled from the final
+// scores until it does, so a team that already lost isn't still shown alive. One-week rounds only.
+async function poSettle(lid, bracket, ps, set){
+  if(!Array.isArray(bracket) || (set.playoff_round_type || 0) !== 0) return bracket;
+  const br = bracket.map(m => ({...m})), from = f => { const g = f && br.find(m => m.m === (f.w != null ? f.w : f.l)); return g ? (f.w != null ? g.w : g.l) : null; };
+  for(const rd of [...new Set(br.map(m => m.r))].sort((a, b) => a - b)){
+    const wk = ps + rd - 1; if(!(wk < (S.nflWeek || 0))) break;
+    const open = br.filter(m => m.r === rd && m.w == null); if(!open.length) continue;
+    const mu = await getJSON(`/v1/league/${lid}/matchups/${wk}`, {cache: "network"}).catch(() => null); if(!Array.isArray(mu)) break;
+    const pts = {}; for(const z of mu) pts[z.roster_id] = z.custom_points != null ? z.custom_points : z.points;
+    for(const m of open){ if(m.t1 == null) m.t1 = from(m.t1_from); if(m.t2 == null) m.t2 = from(m.t2_from);
+      const a = pts[m.t1], b = pts[m.t2]; if(!(a > 0) || !(b > 0) || a === b) continue;
+      m.w = a > b ? m.t1 : m.t2; m.l = a > b ? m.t2 : m.t1; } }
+  for(const m of br) if(m.w == null){ if(m.t1 == null) m.t1 = from(m.t1_from); if(m.t2 == null) m.t2 = from(m.t2_from); }
+  return br;
+}
+// re-seeding leagues leave the next round's slots empty until Sleeper fills them: once a round is settled, place its winners the
+// way the bracket sim does (the best seed waiting meets the lowest seed left)
+function poPlace(br, M, idx){
+  const main = br.filter(m => !m.p || m.p === 1), rounds = [...new Set(main.map(m => m.r))].sort((a, b) => a - b), seed = rid => rid != null && idx[rid] != null ? M.stand.indexOf(idx[rid]) : 99;
+  for(let k = 1; k < rounds.length; k++){ const prev = main.filter(m => m.r === rounds[k - 1]), ms = main.filter(m => m.r === rounds[k]); if(prev.some(m => m.w == null)) break;
+    const placed = new Set(ms.flatMap(m => [m.t1, m.t2])), pool = prev.map(m => m.w).filter(v => !placed.has(v)).sort((a, b) => seed(b) - seed(a));
+    const top = m => seed(m.t1 != null ? m.t1 : m.t2);
+    for(const m of ms.filter(m => (m.t1 == null && !m.t1_from) || (m.t2 == null && !m.t2_from)).sort((a, b) => top(a) - top(b)))
+      for(const q of ["t1", "t2"]) if(m[q] == null && !m[q + "_from"] && pool.length) m[q] = pool.shift(); }
 }
 // "Championship", "Semifinal", "Quarterfinal", else "Round N"
 function poRoundName(D, rd){ const last = D.pb ? D.pb.last : Math.max(1, Math.ceil(Math.log2(Math.max(2, D.M.P)))), k = last - rd;
@@ -10995,10 +11101,11 @@ async function poBuild(x){
   const weekNums = []; for(let w = start + played; w < ps && w <= 18; w++) weekNums.push(w);
   const idx = {}; rosters.forEach((r, i) => idx[r.roster_id] = i);
   const playoffsOn = !weekNums.length && (S.week || 0) >= ps;
-  const [users, bracket, ...wks] = await Promise.all([
+  const [users, bracket0, ...wks] = await Promise.all([
     getJSON(`/v1/league/${lid}/users`, {cache: "prefer"}).catch(() => []),
     playoffsOn ? getJSON(`/v1/league/${lid}/winners_bracket`, {cache: "network"}).catch(() => null) : Promise.resolve(null),
     ...weekNums.map(w => w === S.week && Array.isArray(x.matchups) ? Promise.resolve(x.matchups) : getJSON(`/v1/league/${lid}/matchups/${w}`, {cache: "prefer"}).catch(() => null))]);
+  const bracket = playoffsOn ? await poSettle(lid, bracket0, ps, set) : null;
   const weeks = wks.map(arr => { if(!Array.isArray(arr) || !arr.some(m => m.matchup_id != null)) return null;
     const by = {}; for(const m of arr) if(m.matchup_id != null && idx[m.roster_id] != null) (by[m.matchup_id] ||= []).push(idx[m.roster_id]);
     return Object.values(by).filter(p => p.length === 2); });
@@ -11022,12 +11129,14 @@ async function poBuild(x){
     pf: rosters.map(r => (st(r).fpts || 0) + (st(r).fpts_decimal || 0)/100),
     pa: rosters.map(r => (st(r).fpts_against || 0) + (st(r).fpts_against_decimal || 0)/100), weeks, mean};
   M.stand = poStand(M);
+  if(Array.isArray(bracket) && bracket !== bracket0) poPlace(bracket, M, idx);
   // the exact playout, a slice at a time
   let R = poExactInit(M);
   if(R){ while(!poExactStep(R, 4096)) await uiIdle(); } else R = poBounds(M);
   await uiIdle();   // the math and the sim in separate slices
   const knocked = new Set(); if(Array.isArray(bracket)) for(const m of bracket) if(m.l != null) knocked.add(idx[m.l]);
-  const D = {lid, lg, x, M, R, teams, weekNums, live, ps, playoffsOn, bracket: Array.isArray(bracket) ? bracket : null, idx, knocked: playoffsOn && Array.isArray(bracket) ? knocked : null, me: idx[x.mine.roster_id], at: Date.now()};
+  const D = {lid, lg, x, M, R, teams, weekNums, live, ps, playoffsOn, bracket: Array.isArray(bracket) ? bracket : null, idx, knocked: playoffsOn && Array.isArray(bracket) ? knocked : null, me: idx[x.mine.roster_id], at: Date.now(),
+    commish: (users || []).some(u => u.is_owner && u.user_id === S.userId)};
   D.status = poStatus(M, R);
   // 4,000 finishes keep every odd within about a point; once the regular season is over the seeds are set and
   // title odds come from the bracket, so a small run is enough there
@@ -12491,6 +12600,7 @@ ccRailHTML = function(){
     <button class="nvtog" data-railtog="1" aria-label="${wide ? "Collapse" : "Expand"} the menu" data-nvtip="${wide ? "Collapse" : "Expand"} menu|Shortcut: [">${svgI(wide ? "collapse" : "expand", 16)}</button></div>`;
   h += `<button class="nvjump" data-jump="1" aria-label="Jump to any tool, team or league (Command K)" data-nvtip="Jump to…|Any tool, team or league · ⌘K">${svgI("jump", 17)}<span class="cl">Jump to…</span><kbd class="cl">⌘K</kbd></button>`;
   h += `<button class="nvi nvh" style="--h:#46E6F5" data-go="home"${v === "home" ? ' aria-current="page"' : ""} data-nvtip="Home|Your week and your leagues">${svgI("home", 18)}<span class="cl">Home</span></button>`;
+  if(defs.money) h += nvTool("money", defs, defs.money.col, act);
   // right now: only what needs you
   const nw = nvNow();
   if(nw.length) h += `<div class="nvsec"><span class="cl">Right now</span></div>` + nw.map(x => `<button class="nvi nvnow l-${x.lvl}" ${x.attr}${act === x.id ? ' aria-current="page"' : ""} data-nvtip="${esc(x.label)}">${svgI(x.ic, 18)}<span class="cl">${esc(x.label)}</span><span class="nvb l-${x.lvl}">${x.n}</span></button>`).join("");
@@ -13381,6 +13491,7 @@ function jdTeamsHTML(where){
     if(q){
       const ts = jdTeams().filter(t => t.name.toLowerCase().includes(q)).slice(0, 10);
       const tools = WSTAGES.flatMap((s, k) => s.tools.filter(id => defs[id] && (defs[id].label.toLowerCase().includes(q) || s.name.toLowerCase().includes(q))).map(id => nvTool(id, defs, s.hue, act)));
+      if(defs.money && /^(mon|due|pay|win|buy|pot|led|leag)/.test(q)) tools.unshift(nvTool("money", defs, defs.money.col, act));
       h += ts.length ? `<div class="mgroup jdm"><div class="lab">Teams</div>${ts.map(jdRow).join("")}</div>` : "";
       h += tools.length ? `<div class="mgroup jdm"><div class="lab">Pages</div><div class="jdgrid">${tools.join("")}</div></div>` : "";
       if(!ts.length && !tools.length) h += `<p class="sub" style="padding:4px 8px;margin:0">Nothing matches "${esc(MENU.q)}". Try a team name or a tool like waivers.</p>`;
@@ -13388,6 +13499,7 @@ function jdTeamsHTML(where){
       const nw = typeof nvNow === "function" ? nvNow() : [];
       if(nw.length) h += `<div class="mgroup jdm"><div class="lab">Right now</div>${nw.map(x => `<button class="nvi nvnow l-${x.lvl}" ${x.attr}>${svgI(x.ic, 18)}<span class="cl">${esc(x.label)}</span>${x.lvl === "live" ? `<span class="nvb l-live">Live</span>` : jdFlag(x.n, x.lvl)}</button>`).join("")}</div>`;
       h += `<div class="mgroup jdm">${jdTeamsHTML("menu")}</div>`;
+      if(defs.money) h += `<div class="mgroup jdm"><div class="lab">Money</div>${nvTool("money", {money: {...defs.money, label: "Dues and winnings"}}, defs.money.col, act)}</div>`;
       h += `<div class="mgroup jdm"><div class="lab">Your week</div>${WSTAGES.map((s, k) => `<div class="jdstage${k === now ? " now" : ""}" style="--h:${s.hue}"><div class="jdsh"><span class="nvgn">${k + 1}</span><b>${esc(s.name)}</b>${k === now ? `<em>Now</em>` : `<small>${esc(s.when || "")}</small>`}</div><div class="jdgrid">${s.tools.map(id => nvTool(id, defs, s.hue, act)).join("")}</div></div>`).join("")}</div>`;
     }
     const acct = !(typeof accountsOn === "function" && accountsOn()) ? "" : ACC.session ? menuItem("user", "Account", accName(), `data-acopen="account"`) : menuItem("user", "Sign in", "Save your setup and use it on every device", `data-acopen="signin"`);
@@ -14689,6 +14801,232 @@ if(typeof TOOL_ORDER !== "undefined" && !TOOL_ORDER.includes("rebuild")){ const 
     if(/\b(rebuild\w*|tank\w*|draft (pick|slot|order)|lottery|sell (my )?(vets|veterans)|future value|next year'?s pick)\b/.test(low)){
       const j = JUMPS.find(z => z.k === "rebuild"); I.list = I.list.filter(z => z.label !== j.label); I.list.unshift({icon: j.icon, label: j.label, detail: j.detail, run: j.run, score: 999}); }
     return I; }; }
+
+/* =====================================================================
+   Money (Dec 22, 2026), from Elijah: "a section called Money that calculates league dues, shows what is
+   paid and what is due, projects potential winnings and pulls LeagueSafe-style dues into one place."
+   Nothing here moves money. It keeps the books for every league in one place:
+   - Buy-in: read from the league's name when it says so ("Dynasty League $75"), otherwise typed in once.
+   - Winnings: your odds of finishing 1st, 2nd and 3rd (the playoff bracket played forward, the season sim
+     before that) times each league's payouts. Payouts are 60/30/10 of the pot until you set them.
+   - Dues: this season counts as paid once the league has drafted, until you say otherwise. Next season's
+     dues are listed for every dynasty and keeper league, grouped by where the money is held.
+   - Collecting: for leagues you run, who has paid you and a reminder to copy.
+   Your entries are saved per league ("mny:<league id>") and sync with your FFU account.
+   ===================================================================== */
+VIEWS.add("money");
+NI.money = `<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-1-1.5-1.5-2.8-1.5-1.6 0-2.8.8-2.8 2.1 0 2.9 5.8 1.4 5.8 4.4 0 1.3-1.3 2.1-3 2.1-1.4 0-2.5-.6-3-1.7M12 6v1.7M12 16.3V18"/>`;
+const MNY = {tab: store.get("mnyTab", "win"), yr: null, open: null, all: {}, queued: false, models: new Map()};
+const MNY_SPLIT = [.6, .3, .1], MNY_HUE = "#E9C77A";
+const MNY_AT = {sleeper: "Sleeper", leaguesafe: "LeagueSafe", commish: "Commissioner", other: "Somewhere else"};
+const mnyUSD = n => (n < 0 ? "−$" : "$") + Math.round(Math.abs(n)).toLocaleString();
+const mnyCfg = lid => store.get("mny:" + lid, null) || {};
+const mnySave = (lid, patch) => store.set("mny:" + lid, {...mnyCfg(lid), ...patch});
+// "$50" or "($25 Best Ball)": the buy-in many leagues put in their name
+function mnyFromName(name){ const m = /\$\s?(\d{1,4})(?![\d,]|\s?k\b)/i.exec(name || ""); return m ? +m[1] : null; }
+
+/* ---------- odds of finishing in the money ---------- */
+// {p: [1st, 2nd, 3rd], win, loss: the same after this round's result, done: nothing left to play for}
+function mnyOdds(D){
+  const me = D.me, rid = D.teams[me].rid, zero = () => [0, 0, 0];
+  if(D.playoffsOn && D.bracket){
+    const br = D.bracket, third = br.find(m => m.p === 3), n = 3000;
+    const mine = br.find(m => (!m.p || m.p === 1) && m.w == null && (m.t1 === rid || m.t2 === rid));
+    const T = {w: zero(), l: zero()}, meet = {w: new Map(), l: new Map()}; let nw = 0;
+    const pb = poBracketSim(D, n, (W, L, fin) => {
+      const k = mine && W[mine.m] !== rid ? "l" : "w"; if(k === "w") nw++;
+      if(W[fin.m] === rid) T[k][0]++; else if(L[fin.m] === rid) T[k][1]++;
+      else if(third){
+        if(third.w != null){ if(third.w === rid) T[k][2]++; return; }
+        const s = (t, f) => t != null ? t : f && f.l != null ? L[f.l] : f && f.w != null ? W[f.w] : null, a = s(third.t1, third.t1_from), b = s(third.t2, third.t2_from);
+        if(a === rid || b === rid){ const o = a === rid ? b : a; meet[k].set(o, (meet[k].get(o) || 0) + 1); }
+      } });
+    if(!pb) return null;
+    for(const k of ["w", "l"]) for(const [o, c] of meet[k]){ const j = o == null ? null : D.idx[o]; T[k][2] += c*(j == null ? 1 : Phi((pb.str[me] - pb.str[j])/Math.sqrt(pb.sd[me]**2 + pb.sd[j]**2))); }
+    const nl = n - nw, p = [0, 1, 2].map(i => (T.w[i] + T.l[i])/n), open = p.some(v => v > 0 && v < 1);
+    return {p, done: !open, win: mine && nw ? T.w.map(v => v/nw) : null, loss: mine && nl ? T.l.map(v => v/nl) : null};
+  }
+  const s = D.sim[me]; return {p: [s.title, s.second || 0, s.third || 0], done: false, win: null, loss: null};
+}
+// what the page needs from one league, worked out once per load
+function mnyModel(x){
+  const lid = x.lg.league_id, D = PO.L[lid], set = x.lg.settings || {}, bp = (S.bp || []).find(b => b.lg && b.lg.league_id === lid);
+  const hit = MNY.models.get(lid); if(hit && hit.D === D && hit.bp === bp) return hit.m;
+  const m = {lid, name: x.lg.name, av: typeof jdAv === "function" ? jdAv(lid) : null, season: +x.lg.season, dyn: (set.type || 0) > 0, N: x.rosters.length, ready: !!D, err: !!(D && D.err)};
+  if(D && !D.err){
+    const M = D.M, me = D.me, rid = D.teams[me].rid, over = !M.weeks.length, top = M.pf.indexOf(Math.max(...M.pf));
+    m.o = mnyOdds(D); m.commish = !!D.commish; m.teams = D.teams.map(t => ({rid: t.rid, name: t.name, mgr: t.mgr, av: t.av})); m.me = rid;
+    m.reg = over && M.stand[0] === me; m.pts = over && top === me; m.alive = !!m.o && !m.o.done && m.o.p.some(v => v > 0);
+    m.rec = D.teams[me].rec;
+    if(D.playoffsOn && m.alive){ const nx = (D.bracket || []).filter(b => (!b.p || b.p === 1) && b.w == null && (b.t1 === rid || b.t2 === rid))[0];
+      if(nx){ const o = nx.t1 === rid ? nx.t2 : nx.t1; m.game = {round: poRoundName(D, nx.r), opp: o != null && D.idx[o] != null ? D.teams[D.idx[o]].name : null}; } }
+    // your own picks in next year's draft that now belong to someone else
+    if(bp && m.dyn){ const mine = bp.me.picks.filter(p => p.season === m.season + 1 && p.orig === rid), all = bp.teams.flatMap(t => t.picks).filter(p => p.season === m.season + 1 && p.orig === rid);
+      m.gone = all.filter(p => !mine.some(q => q.round === p.round)).map(p => p.round).sort(); }
+  }
+  if(D) MNY.models.set(lid, {D, bp, m});
+  return m;
+}
+
+/* ---------- one league's books ---------- */
+function mnyBook(m){
+  const c = mnyCfg(m.lid), nm = mnyFromName(m.name), buy = c.buy != null ? c.buy : nm, pot = (buy || 0)*m.N, yr = m.season;
+  const own = Array.isArray(c.pay), pay = own ? c.pay : MNY_SPLIT.map(s => Math.round(pot*s)), reg = c.reg || 0, pts = c.pts || 0;
+  const ev = p => p ? p.reduce((s, v, i) => s + v*(pay[i] || 0), 0) : 0, fixed = (m.reg ? reg : 0) + (m.pts ? pts : 0) + (c.extra || 0);
+  const paid = y => (c.paid || {})[y] != null ? !!c.paid[y] : y <= yr;      // a drafted season counts as paid until you say otherwise
+  const o = m.o, sure = o && o.done ? ev(o.p) : 0;
+  return {m, c, buy, known: buy != null, named: c.buy == null && nm != null, pot, own, pay, reg, pts, paid, at: c.at || "", link: c.link || "",
+    won: fixed + sure, exp: o && !o.done ? ev(o.p) : 0, best: m.alive ? Math.max(...pay.filter((v, i) => o.p[i] > 0), 0) : 0,
+    swing: o && o.win && o.loss ? ev(o.win) - ev(o.loss) : 0};
+}
+const mnySum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+const mnyWord = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+function mnyTotals(B){
+  const P = B.filter(b => b.known && b.buy > 0), owe = P.filter(b => !b.paid(b.m.season));
+  const inn = mnySum(P, b => b.buy), won = mnySum(P, b => b.won), exp = mnySum(P, b => b.exp), best = mnySum(P, b => b.best);
+  const nextL = P.filter(b => b.m.dyn && !b.paid(b.m.season + 1));
+  return {P, inn, won, exp, best, owe, net: won + exp - inn, nextL, next: mnySum(nextL, b => b.buy)};
+}
+
+/* ---------- pieces ---------- */
+function mnyAv(m){ return poAv({name: m.name.replace(/[^A-Za-z0-9 ]/g, "").trim(), av: m.av}); }
+// the season against its cost: won (solid), expected (soft), best case (outline), and where you break even
+function mnyBar(t){
+  const max = Math.max(t.inn, t.won + t.best, 1)*1.04, w = v => (100*v/max).toFixed(2) + "%", be = 100*t.inn/max;
+  return `<div class="mnbar" role="img" aria-label="${mnyUSD(t.won)} won, ${mnyUSD(t.exp)} expected, up to ${mnyUSD(t.won + t.best)}. You break even at ${mnyUSD(t.inn)}.">
+    <div class="mntrack"><i class="b" style="width:${w(t.won + t.best)}"></i><i class="e" style="width:${w(t.won + t.exp)}"></i>${t.won ? `<i class="w" style="width:${w(t.won)}"></i>` : ""}<u style="left:${be.toFixed(2)}%"></u></div>
+    <span class="mnbe" style="${be > 60 ? `right:${(100 - be).toFixed(2)}%` : `left:${be.toFixed(2)}%`}">Break even ${mnyUSD(t.inn)}</span></div>`;
+}
+function mnyHero(t, B, wait){
+  const line = (l, v, s, k) => `<div class="mnln${k ? " " + k : ""}"><span>${l}</span><small>${s}</small><b>${v}</b></div>`;
+  const alive = t.P.filter(b => b.m.alive), yr = B.length ? B[0].m.season : 0;
+  return `<section class="mnhero glass"><div class="mntop"><span class="lab">${yr} season, projected</span><b class="${t.net >= 0 ? "up" : ""}">${t.net > 0 ? "+" : ""}${mnyUSD(t.net)}</b>${wait ? `<small>Playing out ${wait} more leagues…</small>` : ""}</div>
+    ${mnyBar(t)}
+    <div class="mnlines">${line("Dues", mnyUSD(t.inn), mnyWord(t.P.length, "money league"))}
+      ${t.owe.length ? line("Still owed", mnyUSD(mnySum(t.owe, b => b.buy)), mnyWord(t.owe.length, "league"), "due") : ""}
+      ${line("Won", mnyUSD(t.won), t.won ? "Locked in" : "Nothing locked in yet")}
+      ${alive.length ? line("Still in play", mnyUSD(t.exp), `Up to ${mnyUSD(t.best)} in ${mnyWord(alive.length, "league")}`, "play") : ""}
+      ${t.nextL.length ? line(`${yr + 1} dues`, mnyUSD(t.next), mnyWord(t.nextL.length, "league")) : ""}</div></section>`;
+}
+function mnyNum(id, lid, k, v, ph){ return `<span class="mnin"><i>$</i><input id="${id}" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-mnf="${k}" data-lid="${esc(lid)}" value="${v == null ? "" : v}" placeholder="${ph == null ? "" : ph}"></span>`; }
+// the editor under an open row
+function mnyEdit(b, B){
+  const {m, c, pay} = b, id = "mn" + m.lid, f = (l, h) => `<label class="mnf"><span>${l}</span>${h}</label>`;
+  const same = B.filter(z => z !== b && z.known && z.buy === b.buy && z.m.N === m.N).length, tot = mnySum(pay, v => v || 0) + b.reg + b.pts;
+  const off = b.own && b.pot && tot !== b.pot ? ` <em>${mnyUSD(Math.abs(b.pot - tot))} ${tot > b.pot ? "over" : "under"} the pot</em>` : "";
+  return `<div class="mnedit"><div class="mngrid">${f("Buy-in", mnyNum(id + "b", m.lid, "buy", b.buy))}
+      ${["1st", "2nd", "3rd"].map((l, i) => f(l, mnyNum(id + "p" + i, m.lid, "pay" + i, pay[i] || (b.own ? pay[i] : null), "0"))).join("")}
+      ${f("Best record", mnyNum(id + "r", m.lid, "reg", b.reg || null, "0"))}${f("Most points", mnyNum(id + "t", m.lid, "pts", b.pts || null, "0"))}
+      ${f("Other winnings", mnyNum(id + "x", m.lid, "extra", c.extra || null, "0"))}
+      ${f("Held by", `<select id="${id}a" data-mnf="at" data-lid="${esc(m.lid)}"><option value="">Not set</option>${Object.entries(MNY_AT).map(([k, v]) => `<option value="${k}"${b.at === k ? " selected" : ""}>${v}</option>`).join("")}</select>`)}</div>
+    ${f("Payment link", `<input class="mnurl" id="${id}u" type="url" autocomplete="off" data-mnf="link" data-lid="${esc(m.lid)}" value="${esc(b.link)}" placeholder="Paste the league's dues page">`)}
+    <p class="mnnote">${b.pot ? `The pot is ${mnyUSD(b.pot)} from ${m.N} teams.${b.own ? off : " Payouts are a 60/30/10 guess until you set them."}` : "Enter the buy-in to see the pot. Use 0 for a free league."}</p>
+    ${b.won > 0 ? `<button class="ghost sm${c.got ? " on" : ""}" role="checkbox" aria-checked="${!!c.got}" data-mngot="${esc(m.lid)}">${c.got ? "Paid to you" : `Mark ${mnyUSD(b.won)} as paid to you`}</button>` : ""}
+    ${same && b.buy ? `<button class="ghost sm" data-mnsame="${esc(m.lid)}">Use these payouts for ${same === 1 ? "the other" : `all ${same} other`} ${mnyUSD(b.buy)} league${same === 1 ? "" : "s"}</button>` : ""}</div>`;
+}
+function mnyRow(b, B, sub, val, vs, cls){
+  const on = MNY.open === b.m.lid;
+  return `<div class="mnrow${on ? " on" : ""}${cls ? " " + cls : ""}"><button class="mnr" data-mnopen="${esc(b.m.lid)}" aria-expanded="${on}">${mnyAv(b.m)}<span class="t"><b>${esc(b.m.name)}</b><small>${sub}</small></span><span class="v"><b>${val}</b><small>${vs}</small></span></button>${on ? mnyEdit(b, B) : ""}</div>`;
+}
+function mnyGroup(k, title, note, rows, cap){
+  if(!rows.length) return ""; const all = MNY.all[k] || rows.length <= cap + 1, show = all ? rows : rows.slice(0, cap);
+  return `<section class="mngrp"><div class="mngh"><h2>${title}</h2><small>${note}</small></div>${show.map(f => f()).join("")}${all ? "" : `<button class="linkbtn mnmore" data-mnall="${k}">Show all ${rows.length}</button>`}</section>`;
+}
+
+/* ---------- winnings ---------- */
+function mnyWinPane(B, t){
+  const live = t.P.filter(b => b.m.alive).sort((a, b) => b.exp - a.exp), cash = t.P.filter(b => b.won > 0 && !b.m.alive).sort((a, b) => b.won - a.won);
+  const out = t.P.filter(b => b.m.ready && !b.m.alive && !(b.won > 0)), un = B.filter(b => !b.known).sort((a, b) => b.m.alive - a.m.alive);
+  let h = mnyGroup("live", "Still in play", "Expected winnings", live.map(b => () => { const g = b.m.game;
+    return mnyRow(b, B, [g ? esc(g.round) + (g.opp ? " vs " + esc(g.opp) : "") : esc(b.m.rec || ""), b.swing >= 1 ? `A win is worth <em>${mnyUSD(b.swing)}</em>` : ""].filter(Boolean).join("</small><small>"), mnyUSD(b.won + b.exp), `up to ${mnyUSD(b.won + b.best)}`, "live"); }), 8);
+  if(live.some(b => !b.own)) h += `<p class="mnnote mntight">Payouts are a 60/30/10 split of the pot until you open a league and set its own.</p>`;
+  h += mnyGroup("cash", "Won", mnyUSD(mnySum(cash, b => b.won)), cash.map(b => () => mnyRow(b, B, b.c.got ? "Paid to you" : "Waiting on the payout", mnyUSD(b.won), `${mnyUSD(b.buy)} in`)), 8);
+  h += mnyGroup("un", "Add a buy-in", `${mnyWord(un.length, "league")} not counted yet`, un.map(b => () => `<div class="mnrow"><div class="mnr">${mnyAv(b.m)}<span class="t"><b>${esc(b.m.name)}</b><small>${b.m.alive ? "<em>Still alive for a title</em>" : `${b.m.N} teams`}</small></span><button class="linkbtn" data-mnfree="${esc(b.m.lid)}">Free</button>${mnyNum("mq" + b.m.lid, b.m.lid, "buy", null, "0")}</div></div>`), 5);
+  h += mnyGroup("out", "Out of the money", `${mnyUSD(mnySum(out, b => b.buy))} in dues`, out.map(b => () => mnyRow(b, B, esc(b.m.rec || ""), mnyUSD(-b.buy), "")), 3);
+  return h;
+}
+
+/* ---------- dues ---------- */
+function mnyDuesPane(B, t){
+  const y0 = B.length ? B[0].m.season : 0, yr = MNY.yr || y0 + 1, L = t.P.filter(b => yr === y0 || b.m.dyn), due = L.filter(b => !b.paid(yr)), paid = L.filter(b => b.paid(yr));
+  const early = b => yr > y0 && (b.m.gone || []).length, rd = r => ["", "1st", "2nd", "3rd"][r] || r + "th";
+  const row = b => () => { const p = b.paid(yr), sub = p ? "Paid" : early(b) ? `<em>Traded ${yr} ${b.m.gone.map(rd).join(" and ")}</em>` : "Due";
+    const on = MNY.open === b.m.lid;
+    return `<div class="mnrow${on ? " on" : ""}${p ? " paid" : ""}"><div class="mnr"><button class="mnck" role="checkbox" aria-checked="${p}" data-mnpaid="${esc(b.m.lid)}" data-yr="${yr}" aria-label="${esc(b.m.name)} ${yr} dues paid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg></button>
+      <button class="mnrb" data-mnopen="${esc(b.m.lid)}" aria-expanded="${on}">${mnyAv(b.m)}<span class="t"><b>${esc(b.m.name)}</b><small>${sub}</small></span><span class="v"><b>${mnyUSD(b.buy)}</b></span></button>${!p && b.link ? `<a class="ghost sm" href="${esc(b.link)}" target="_blank" rel="noopener">Pay</a>` : ""}</div>${on ? mnyEdit(b, B) : ""}</div>`; };
+  let h = `<div class="mnyr"><div class="seg sm" style="--n:2;--i:${yr === y0 ? 0 : 1}" role="tablist" aria-label="Season"><i></i>${[y0, y0 + 1].map(y => `<button role="tab" data-mnyr="${y}" aria-selected="${y === yr}">${y}</button>`).join("")}</div>
+    <span><b>${mnyUSD(mnySum(due, b => b.buy))}</b> due${paid.length ? ` · ${mnyUSD(mnySum(paid, b => b.buy))} paid` : ""}</span>${due.length ? `<button class="linkbtn" data-mnallpaid="${yr}">Mark all paid</button>` : ""}</div>`;
+  const by = {}; for(const b of due) (by[b.at || "none"] ||= []).push(b);
+  for(const k of [...Object.keys(MNY_AT), "none"]) if(by[k]){ const g = by[k].sort((a, b) => (early(b) ? 1 : 0) - (early(a) ? 1 : 0) || b.buy - a.buy || a.m.name.localeCompare(b.m.name));
+    h += mnyGroup("due" + k, k === "none" ? "Due" : `Due through ${k === "other" ? "another service" : k === "commish" ? "the commissioner" : MNY_AT[k]}`, `${mnyUSD(mnySum(g, b => b.buy))} in ${mnyWord(g.length, "league")}`, g.map(row), 8); }
+  if(!due.length) h += `<p class="mnnote mnall">Every ${yr} buy-in is paid.</p>`;
+  h += mnyGroup("paid", "Paid", mnyUSD(mnySum(paid, b => b.buy)), paid.map(row), 3);
+  if(yr === y0 && paid.some(b => (b.c.paid || {})[yr] == null)) h += `<p class="mnnote">A league that has drafted counts as paid. Tap the check if you still owe one.</p>`;
+  return h + (yr > y0 && due.some(early) ? `<p class="mnnote">Leagues where you traded a ${yr} pick come first. Many commissioners ask for that year's dues before the trade goes through.</p>` : "");
+}
+
+/* ---------- collecting: leagues you run ---------- */
+function mnyRunPane(R, B){
+  const y0 = R[0].m.season, yr = MNY.yr || y0 + 1;
+  let h = `<div class="mnyr"><div class="seg sm" style="--n:2;--i:${yr === y0 ? 0 : 1}" role="tablist" aria-label="Season"><i></i>${[y0, y0 + 1].map(y => `<button role="tab" data-mnyr="${y}" aria-selected="${y === yr}">${y}</button>`).join("")}</div><span>Tap a manager when they pay you</span></div>`;
+  for(const b of R){ const got = ((b.c.from || {})[yr]) || {}, T = b.m.teams, n = T.filter(t => got[t.rid]).length, late = T.filter(t => !got[t.rid] && t.rid !== b.m.me);
+    const msg = `${yr} dues for ${b.m.name}${b.buy ? ` are ${mnyUSD(b.buy)}` : " are due"}. Still waiting on ${late.map(t => "@" + (t.mgr || t.name)).join(" ")}${b.link ? `\nPay here: ${b.link}` : ""}`;
+    h += `<section class="mngrp mnrun"><div class="mngh"><h2>${esc(b.m.name)}</h2><small>${b.known ? `${mnyUSD(n*b.buy)} of ${mnyUSD(b.pot)} in` : `${n} of ${T.length} paid`}</small></div>
+      <i class="mnprog" style="--p:${(n/T.length).toFixed(3)}"></i>
+      <div class="mnmgr">${T.map(t => `<button role="checkbox" aria-checked="${!!got[t.rid]}" data-mnfrom="${esc(b.m.lid)}" data-rid="${t.rid}" data-yr="${yr}">${poAv(t, "sm")}<span>${esc(t.mgr || t.name)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg></button>`).join("")}</div>
+      <div class="mnact">${b.known ? "" : `<label class="mnf"><span>Buy-in</span>${mnyNum("mr" + b.m.lid, b.m.lid, "buy", null, "0")}</label>`}${late.length ? `<button class="ghost sm" data-copy="${esc(msg)}">Copy reminder for ${late.length}</button>` : `<p class="mnnote">Everyone is paid.</p>`}</div></section>`; }
+  return h;
+}
+
+/* ---------- the page ---------- */
+function mnyBooks(){ return poLeagues().map(x => mnyBook(mnyModel(x))); }
+function mnyEnsure(lgs){ if(!S.bp && !S.bpLoading && typeof loadBlueprints === "function") loadBlueprints();
+  if(MNY.queued) return; MNY.queued = true; setTimeout(() => poQueue(lgs, () => mnySoon()), 60); }
+function mnySoon(){ if(MNY.rs) return; MNY.rs = setTimeout(() => { MNY.rs = null; if(S.view === "money") render(); }, 700); }
+function viewMoney(){
+  const lgs = poLeagues(), head = `<section class="pagehead">${backBtn("home", "Home")}<h1 class="h1">Money</h1><div class="sub">What you put in, what you owe and what you can still win.</div></section>`;
+  if(!lgs.length) return head + `<div class="glass ccempty">None of your leagues has a season in progress.</div>`;
+  mnyEnsure(lgs);
+  return head + mnyPage(mnyBooks());
+}
+function mnyPage(B){
+  const t = mnyTotals(B), R = B.filter(b => b.m.commish), tabs = [["win", "Winnings"], ["dues", "Dues"]].concat(R.length ? [["run", "Collecting"]] : []);
+  const tab = tabs.some(x => x[0] === MNY.tab) ? MNY.tab : "win", i = tabs.findIndex(x => x[0] === tab), wait = B.filter(b => !b.m.ready).length;
+  return `<div class="mnshell"><div class="mnside">${mnyHero(t, B, wait)}</div><div class="mnmain">
+    <div class="seg mntabs" style="--n:${tabs.length};--i:${i}" role="tablist" aria-label="Show"><i></i>${tabs.map(([k, l]) => `<button role="tab" data-mntab="${k}" aria-selected="${k === tab}">${l}</button>`).join("")}</div>
+    ${tab === "dues" ? mnyDuesPane(B, t) : tab === "run" ? mnyRunPane(R, B) : mnyWinPane(B, t)}</div></div>`;
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-mntab],[data-mnopen],[data-mnall],[data-mnyr],[data-mnpaid],[data-mnallpaid],[data-mnfrom],[data-mnfree],[data-mnsame],[data-mngot]"); if(!el) return;
+  const d = el.dataset;
+  if(d.mntab){ MNY.tab = d.mntab; MNY.open = null; store.set("mnyTab", d.mntab); }
+  else if(d.mnopen) MNY.open = MNY.open === d.mnopen ? null : d.mnopen;
+  else if(d.mnall) MNY.all[d.mnall] = true;
+  else if(d.mnyr) MNY.yr = +d.mnyr;
+  else if(d.mnpaid){ const b = mnyBooks().find(z => z.m.lid === d.mnpaid); if(b) mnySave(d.mnpaid, {paid: {...(b.c.paid || {}), [d.yr]: !b.paid(+d.yr)}}); try{ haptic(); }catch(_){} }
+  else if(d.mnallpaid){ const y = +d.mnallpaid, B = mnyBooks(); for(const b of mnyTotals(B).P) if((y === b.m.season || b.m.dyn) && !b.paid(y)) mnySave(b.m.lid, {paid: {...(b.c.paid || {}), [y]: true}}); }
+  else if(d.mnfrom){ const c = mnyCfg(d.mnfrom), f = c.from || {}, y = {...(f[d.yr] || {})}; if(y[d.rid]) delete y[d.rid]; else y[d.rid] = 1; mnySave(d.mnfrom, {from: {...f, [d.yr]: y}}); try{ haptic(); }catch(_){} }
+  else if(d.mngot) mnySave(d.mngot, {got: !mnyCfg(d.mngot).got});
+  else if(d.mnfree) mnySave(d.mnfree, {buy: 0});
+  else if(d.mnsame){ const B = mnyBooks(), b = B.find(z => z.m.lid === d.mnsame); if(b) for(const z of B) if(z !== b && z.known && z.buy === b.buy && z.m.N === b.m.N) mnySave(z.m.lid, {pay: b.pay.slice(), reg: b.reg, pts: b.pts}); if(typeof toast === "function") toast("Payouts copied"); }
+  render();
+});
+document.addEventListener("change", e => {
+  const el = e.target.closest("[data-mnf]"); if(!el) return; const k = el.dataset.mnf, lid = el.dataset.lid, raw = el.value.trim();
+  if(k === "at") mnySave(lid, {at: raw});
+  else if(k === "link") mnySave(lid, {link: /^https:\/\/\S+$/i.test(raw) ? raw : raw && !/:/.test(raw) && /\.\w/.test(raw) ? "https://" + raw : ""});   // web links only
+  else { const n = raw === "" ? null : Math.max(0, Math.min(1e6, Math.round(+raw.replace(/[$,\s]/g, "")) || 0));
+    if(/^pay/.test(k)){ const b = mnyBooks().find(z => z.m.lid === lid), p = b.pay.slice(); p[+k.slice(3)] = n || 0; mnySave(lid, {pay: p}); }
+    else mnySave(lid, {[k]: n}); }
+  render();
+});
+
+/* ---------- where it lives: its own place under Home on the toolbar and at the top of the menu ---------- */
+CC_TOOLS.push(["Money", [["money", "Money", "money", MNY_HUE, {go: "money"}, 1]]]);
+JUMPS.push({k: "money", icon: "money", label: "Money", detail: "Dues, payouts and projected winnings", words: "money dues due paid pay owe owed buy-in buyin buy in entry fee payout payouts winnings winning prize prizes pot leaguesafe league safe collect collecting break even profit cash", run: () => go("money")});
+RELATED.money = ["playoffs", "matchups", "teams"];
+{ const base = toolStatus; toolStatus = function(id){ return id === "money" ? {t: "Dues and winnings"} : base(id); }; }
+{ const base = loadAll; loadAll = async function(){ const r = await base.apply(this, arguments); if(!FAST && !S.error){ MNY.queued = false; if(S.view === "money") render(); } return r; }; }
 
 /* =====================================================================
    FFU DDD: data-driven decisions. The top of the team page (v1 Dec 13; deep dive v2 Dec 16, 2026).
