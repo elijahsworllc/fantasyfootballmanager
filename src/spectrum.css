@@ -130,3 +130,43 @@ body.cc .lgpanel{background-size:auto,auto,140px 140px,180px 180px,120px 120px,a
 .spends i{font-style:normal;color:var(--ink-3);opacity:.75}
 @media (max-width:480px){.spends{letter-spacing:.12em}}
 @media (max-width:480px){.spends i{display:none}}
+/* Dec 23: FFU team score on the Team page */
+.ffteam{border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:14px;background:linear-gradient(160deg,color-mix(in srgb,var(--lc) 10%,rgba(22,26,52,.92)),rgba(10,12,28,.94) 60%)}
+.fftop{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.ffbig{display:flex;flex-direction:column;line-height:1;padding-right:16px;box-shadow:1px 0 0 rgba(255,255,255,.08)}
+.ffbig b{font:700 46px/1 var(--display,inherit);color:var(--lc);text-shadow:0 0 22px color-mix(in srgb,var(--lc) 50%,transparent)}
+.ffbig small{font:600 9px/1 var(--mono,inherit);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin-top:6px}
+.ffbig em{font-style:normal;font-size:12px;color:var(--ink-3);margin-top:5px}
+.ffbar{display:flex;height:8px;width:var(--w);border-radius:4px;overflow:hidden;gap:1px;background:none}
+.ffbar b{display:block;min-width:0}
+.ffbar.big{height:14px;border-radius:5px;box-shadow:0 0 18px -6px var(--lc)}
+.ffparts{position:relative;display:flex;flex-direction:column;gap:10px;min-width:0}
+.ffparts::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;border-radius:5px;background:rgba(255,255,255,.06);z-index:-1}
+.ffbar .b0,.ffp .b0{background:var(--lc)}
+.ffbar .sk1,.ffp .sk1{background:color-mix(in srgb,var(--lc) 66%,#11142a)}
+.ffbar .sk2,.ffp .sk2{background:color-mix(in srgb,var(--lc) 44%,#11142a)}
+.ffbar .sk3,.ffp .sk3{background:color-mix(in srgb,var(--lc) 28%,#11142a)}
+.ffpl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ffp{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ffp i{width:8px;height:8px;border-radius:2px}
+.ffp>span{font:600 9px/1 var(--mono,inherit);letter-spacing:.12em;white-space:nowrap;overflow:hidden;text-overflow:clip;text-transform:uppercase;color:var(--ink-3)}
+.ffp b{font:700 17px/1 var(--display,inherit);color:#fff}
+.ffp u{text-decoration:none;font-size:11px;color:var(--ink-3);font-weight:600}
+.ffp small{font-size:11px;color:var(--ink-2)}
+.fflab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-top:1px solid rgba(255,255,255,.07);padding-top:12px}
+.fflab span{font:600 9.5px/1 var(--mono,inherit);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
+.fflab small{font-size:11px;color:var(--ink-3);text-align:right}
+.fflist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;--lc2:#8F9BFF}
+.fflist li{display:grid;grid-template-columns:18px 24px minmax(0,1.1fr) minmax(0,1fr) 28px;gap:10px;align-items:center;padding:6px 8px;border-radius:10px}
+.fflist li .ffbar{--lc:var(--lc2);opacity:.75}
+.fflist li.me{background:color-mix(in srgb,var(--lc) 12%,transparent);box-shadow:inset 2px 0 0 var(--lc)}
+.fflist li.me .ffbar{--lc:inherit;opacity:1}
+.fflist .fr{font:700 12px/1 var(--mono,inherit);color:var(--ink-3);text-align:right}
+.fflist li.me .fr,.fflist li.me .fs{color:var(--lc)}
+.fflist img{width:24px;height:24px;border-radius:50%;object-fit:cover;background:rgba(10,14,30,.8)}
+.fflist .fn{min-width:0;font-size:13px;font-weight:600;color:#E6EBFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fflist .fn small{margin-left:6px;font-size:11px;font-weight:500;color:var(--ink-3)}
+.fflist .fs{font:700 14px/1 var(--display,inherit);color:#fff;text-align:right}
+.ffmore{align-self:center;border:0;background:none;color:#B9C4FF;font:600 12px/1 var(--body,inherit);cursor:pointer;padding:4px 8px}
+@media (max-width:480px){.ffbig b{font-size:40px}.ffbig{padding-right:12px}.fftop{gap:12px}.ffp b{font-size:15px}.ffp>span{font-size:8px;letter-spacing:.02em}.ffpl{gap:10px}.fflab small{display:none}.fflist li{grid-template-columns:16px 22px minmax(0,1fr) 70px 24px;gap:8px}.fflist img{width:22px;height:22px}.fflist .fn small{display:none}}
+@media (max-width:480px){.fftop{grid-template-columns:1fr;gap:14px}.ffbig{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:end;padding:0;box-shadow:none}.ffbig b{grid-row:1 / span 2}.ffbig small{margin:0 0 4px}.ffbig em{margin:0 0 2px}.ffp>span{font-size:8.5px;letter-spacing:.08em}}

@@ -305,6 +305,8 @@ function viewTeam(){
   // FFU DDD (Dec 13): the call and the next moves, scored in one currency, before anything else
   const dd = typeof dddHTML === "function" ? dddHTML(x) : "";
   h += dd;
+  // FFU team score (Dec 23): the score, its parts, and the league ranked by it
+  if(typeof ffuTeamHTML === "function") h += ffuTeamHTML(x);
   // the decision
   const simMode = t ? DIR[t.dir].mode : null, simDir = simMode === "buy" ? "contend" : simMode === "sell" ? "rebuild" : null;
   const agree = !t ? null : x.dir === "none" ? null : simDir === x.dir;

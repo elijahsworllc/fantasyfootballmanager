@@ -225,3 +225,30 @@ document.addEventListener("click", e => {
   if(LGP.menu && (e.target.closest("[data-lgsort]") || !e.target.closest(".lgmenu"))){ LGP.menu = false; if(!e.target.closest("[data-lgsort]")) render(); }
 }, true);
 document.addEventListener("keydown", e => { if(e.key === "Escape" && LGP.menu){ LGP.menu = false; render(); } });
+
+/* =====================================================================
+   FFU team score on the Team page (Dec 23): the score and its parts, then the league ranked by it.
+   Same numbers as the Home scale (ffuScores), so a team reads the same everywhere.
+   ===================================================================== */
+function ffuTeamHTML(x){
+  const b = x && x.b, m = b && ffuScores(b, x.r.league); if(!m) return "";
+  const me = m.get(b.me.rid); if(!me) return "";
+  const lc = LANE[x.dir === "contend" ? "contend" : x.dir === "rebuild" ? "rebuild" : "middle"].col;
+  const tone = ["b0", "sk1", "sk2", "sk3"];
+  const bar = (fs, cls) => `<span class="ffbar ${cls || ""}" style="--w:${fs.sc}%">${fs.parts.map((p, j) => `<b class="${tone[j]}" style="flex:${Math.max(.01, p.pts).toFixed(2)}"></b>`).join("")}</span>`;
+  const parts = me.parts.map((p, j) => `<span class="ffp"><i class="${tone[j]}"></i><span>${p.lab}</span><b>${p.n}<u>/${p.w}</u></b><small>${ord(p.rank)}</small></span>`).join("");
+  const rows = b.teams.map(t => ({t, fs: m.get(t.rid)})).filter(z => z.fs).sort((a, c) => c.fs.score - a.fs.score);
+  const open = !!FFUT.open[x.id], show = open ? rows : rows.slice(0, 5);
+  if(!open && !show.some(z => z.t.rid === b.me.rid)){ show.pop(); show.push(rows.find(z => z.t.rid === b.me.rid)); }
+  const row = z => { const mine = z.t.rid === b.me.rid;
+    return `<li class="${mine ? "me" : ""}"><span class="fr">${z.fs.rank}</span><img src="${esc(z.t.av || SLP_DEF_AV)}" alt="" loading="lazy" onerror="this.onerror=null;this.src=SLP_DEF_AV"><span class="fn">${esc(z.t.name)}${z.t.rec ? `<small>${esc(z.t.rec)}</small>` : ""}</span>${bar(z.fs)}<b class="fs">${z.fs.sc}</b></li>`; };
+  return `<section class="ffteam glass rise" style="--lc:${lc}" aria-label="FFU team score">
+    <div class="fftop"><div class="ffbig" title="${esc(ffuTitle(me))}"><b>${me.sc}</b><small>FFU team score</small><em>${ord(me.rank)} of ${me.N} in the league</em></div>
+      <div class="ffparts">${bar(me, "big")}<div class="ffpl">${parts}</div></div></div>
+    <div class="fflab"><span>League by FFU team score</span><small>Each part: your value ÷ the league's best × its weight</small></div>
+    <ol class="fflist">${show.map(row).join("")}</ol>
+    ${rows.length > 5 ? `<button class="ffmore" data-ffopen="${x.id}">${open ? "Show less" : `Show all ${rows.length} teams`}</button>` : ""}
+  </section>`;
+}
+const FFUT = {open: {}};
+document.addEventListener("click", e => { const o = e.target.closest("[data-ffopen]"); if(!o) return; const id = o.dataset.ffopen; FFUT.open[id] = !FFUT.open[id]; render(); });
