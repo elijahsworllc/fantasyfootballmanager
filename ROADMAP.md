@@ -578,3 +578,6 @@ they rest on data the app already trusts. Everything checked and cut is listed u
   read its bracket). Dynasty/keeper drops are picked by value and must be depth (under 300); otherwise the edge is held back
   and says why. Real account after the fix: 19 title matchups, 15 situations checked, 2 edges (+2.5%).
 - Next: win-chance lineups (variance and simple correlation rules), scoring arbitrage for January.
+
+## Off Season (Dec 23, 2026)
+One dashboard for dynasty and keeper teams between seasons (`src/offseason.js`). Opens when Sleeper passes week 17, closes when the next season kicks off. Doesn't use the season sims, which have nothing to play once Sleeper marks leagues complete. Draft order: the commissioner's once set in Sleeper, otherwise fewest max points for teams that missed the playoffs, then playoff teams in reverse order of finish. Follows leagues renewed for the new season through `previous_league_id`. Trade targets must pass Trade Check's own math from both seats. While it's open, `cbLeagues` also lists dynasty leagues marked complete, so the trade tools keep working.

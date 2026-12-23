@@ -8,7 +8,7 @@ const SB_URL = "https://uxqevvuqibqvypwpccjz.supabase.co";
 const SB_KEY = window.CC_SB_KEY ?? "sb_publishable_wclXgOusrUUgopfTF_K-NQ_enryoOh8";   // publishable (client-safe) key
 const ACC = {session:null, sheet:null, msg:null, msgKind:"", busy:false, remember: store.get("auth:remember", true), show:false, pendingPhone:null, delArm:false, syncedAt:null};
 const accountsOn = () => !!SB_KEY;
-const SYNC_KEY = /^(username|threshold|hideDone|sort|dir:|done:|rk:)/;
+const SYNC_KEY = /^(username|threshold|hideDone|sort|dir:|done:|rk:|mny:|off:)/;
 
 /* ---------- session storage: "stay signed in" keeps it in localStorage, otherwise only for this visit ---------- */
 function authLoad(){ for(const s of [localStorage, sessionStorage]){ try{ const v = s.getItem("cc:auth"); if(v) return JSON.parse(v); }catch(_){} } return null; }
