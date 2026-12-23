@@ -17,7 +17,7 @@ const GALAXY = {t:0, acc:0, P:null, mq: window.matchMedia("(min-width:1100px)"),
     const back = st.querySelector(".hgal.back"), front = st.querySelector(".hgal.front"), cv = $("orb"); if(!back || !front || !cv) return;
     this.acc += dt; const W = st.clientWidth, H = st.clientHeight, d = Math.min(ORB2_Q.q < .85 ? 1 : 1.5, window.devicePixelRatio || 1), pw = Math.round(W*d), hh = Math.round(H*d);
     const fresh = back.width !== pw || back.height !== hh;
-    if(!fresh && (still ? this.ph === ph : this.acc < .03)) return;   // it moves slowly, so 30 frames a second is plenty
+    if(!fresh && (still ? this.ph === ph : this.acc < (INTRO.busy() ? .064 : .03))) return;   // it moves slowly, so 30 frames a second is plenty (15 while the ball flies in and it is still fading up)
     if(!still) this.t += this.acc*(1 + 3*Math.min(1, boost)); this.acc = 0; this.ph = ph;
     if(fresh) for(const c of [back, front]){ c.width = pw; c.height = hh; }
     const P = this.P ||= this.build(), t = this.t, Q = ORB2_Q.q, ball = cv.clientWidth*.235, cx = W/2, cy = cv.parentNode.offsetTop + cv.clientHeight*.47, rx = W*.55, ry = 119, rot = -.13, cs = Math.cos(rot), sn = Math.sin(rot);
