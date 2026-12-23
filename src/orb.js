@@ -269,12 +269,13 @@ function orb2Frame(now){
     if(spd > 50) a = Math.min(1, a + spd/1200);
     if(a < .01) continue;
     const sz = p.s*dpr*f*(.7 + .5*depth)*(e < 1 ? 1 + (1-e)*.6 : 1)*sk;
-    if(k === 8){ const gr = sz*2.6, hg = ctx.createRadialGradient(sx, sy, 0, sx, sy, gr); hg.addColorStop(0, `rgba(230,247,255,${(.9*Math.min(1, a)).toFixed(3)})`); hg.addColorStop(.25, `rgba(160,220,255,${(.35*Math.min(1, a)).toFixed(3)})`); hg.addColorStop(1, "rgba(160,220,255,0)");
+    if(k === 8){ const gr = sz*2.6; a *= Math.max(0, Math.min(1, (Math.min(sx, sy, W - sx, H - sy) - gr)/(gr*2)));   // fades out before the canvas edge instead of being cut by it
+      const hg = ctx.createRadialGradient(sx, sy, 0, sx, sy, gr); hg.addColorStop(0, `rgba(230,247,255,${(.9*Math.min(1, a)).toFixed(3)})`); hg.addColorStop(.25, `rgba(160,220,255,${(.35*Math.min(1, a)).toFixed(3)})`); hg.addColorStop(1, "rgba(160,220,255,0)");
       ctx.globalAlpha = 1; ctx.fillStyle = hg; ctx.fillRect(sx - gr, sy - gr, gr*2, gr*2); lastC = ""; continue; }
     ctx.globalAlpha = a > 1 ? 1 : a; if(col !== lastC){ ctx.fillStyle = col; lastC = col; } ctx.fillRect(sx - sz/2, sy - sz/2, sz, sz);
   }
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
-  if(hero) return;
+  if(hero){ GALAXY.draw(dt, bo, ph, red); return; }
   g = ctx.createRadialGradient(cx, cy, Rg*.72, cx, cy, Rg); g.addColorStop(0,"rgba(200,230,255,0)"); g.addColorStop(.85,`rgba(170,215,255,${(.16*ph).toFixed(3)})`); g.addColorStop(1,`rgba(230,245,255,${(.4*ph).toFixed(3)})`);
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, Rg, 0, TAU); ctx.fill();
   ctx.strokeStyle = `rgba(220,240,255,${(.45*ph).toFixed(3)})`; ctx.lineWidth = 1.1*dpr; ctx.beginPath(); ctx.arc(cx, cy, Rg, -Math.PI/2, -Math.PI/2 + TAU*ph); ctx.stroke();
