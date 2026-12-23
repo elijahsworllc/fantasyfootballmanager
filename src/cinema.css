@@ -2,3 +2,7 @@
    The curtain lies over the sky and under the streaks (#ffuhs), so the first stars move on black while the sky comes up behind them. */
 #ffublack{position:fixed;inset:0;z-index:-2;background:#03050f;pointer-events:none;opacity:1;will-change:opacity}
 #ffublack.up{opacity:0;transition:opacity 2.4s cubic-bezier(.45,.05,.3,1)}
+/* the sign-in ball and the docking glow grow past the screen's edge: a phone took that as a wider page and zoomed out for a moment,
+   so the sky, the ball and the menu jumped. Nothing may widen the page now (clip keeps the sticky header working). */
+html{overflow-x:hidden}
+body{overflow-x:clip}

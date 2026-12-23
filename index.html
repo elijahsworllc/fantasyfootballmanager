@@ -3348,6 +3348,10 @@ body.ffusoft .hh3 .ohorb canvas{animation:ffuFade 1.4s ease both}
    The curtain lies over the sky and under the streaks (#ffuhs), so the first stars move on black while the sky comes up behind them. */
 #ffublack{position:fixed;inset:0;z-index:-2;background:#03050f;pointer-events:none;opacity:1;will-change:opacity}
 #ffublack.up{opacity:0;transition:opacity 2.4s cubic-bezier(.45,.05,.3,1)}
+/* the sign-in ball and the docking glow grow past the screen's edge: a phone took that as a wider page and zoomed out for a moment,
+   so the sky, the ball and the menu jumped. Nothing may widen the page now (clip keeps the sticky header working). */
+html{overflow-x:hidden}
+body{overflow-x:clip}
 /* ---------- Fantasy news (Dec 10) ---------- */
 .ffnews .plcd{display:inline-flex;align-items:center;gap:6px;font:600 9.5px/1 var(--mono,inherit);letter-spacing:.16em;text-transform:uppercase}
 .nwlive{width:6px;height:6px;border-radius:50%;background:#FF5C7A;box-shadow:0 0 8px #FF5C7A}
