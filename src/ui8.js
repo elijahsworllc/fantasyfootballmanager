@@ -39,14 +39,14 @@ function skyInit(){
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const U = {M:gl.getUniformLocation(pr, "M"), tanH:gl.getUniformLocation(pr, "tanH"), asp:gl.getUniformLocation(pr, "asp"), dim:gl.getUniformLocation(pr, "dim"), tint:gl.getUniformLocation(pr, "tint")};
-  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  let tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([3, 5, 15]));
   const aniso = gl.getExtension("EXT_texture_filter_anisotropic") || gl.getExtension("WEBKIT_EXT_texture_filter_anisotropic");
   let level = 0;
   let drawn = null, drawnAt = 0;   // the sky drifts about 2 px a second: redraw only when it has visibly moved
   const upload = (img, lv) => { if(lv < level) return; level = lv; drawn = null; SKY.ready = true; if(SKY.onready) SKY.onready();
-    gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D); wrap(); };
+  const wrap = () => { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     if(aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); };
   // Dec 16: decode the sky photo off the main thread (an <img> was decoded during the upload, a long freeze while the site opened)
@@ -54,7 +54,24 @@ function skyInit(){
     const viaImg = () => { const im = new Image(); im.decoding = "async"; im.onload = () => done(im); im.src = src; };
     if(window.createImageBitmap && window.fetch) fetch(src).then(r => r.ok ? r.blob() : Promise.reject()).then(b => createImageBitmap(b)).then(done, viaImg); else viaImg(); };
   const big = gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 8192 && window.innerWidth > 700 && !(navigator.connection && navigator.connection.saveData);
-  load("sky-4k.jpg", 1, big ? () => { const go = () => { if(!INTRO.later(go)) load("sky-8k.jpg", 2); }; setTimeout(go, 1500); } : null);   // the sharper copy waits for the arrival: unpacking it stalls the page
+  load("sky-4k.jpg", 1, big ? () => { const go = () => { if(!INTRO.later(go)) setTimeout(sharpen, 5000); }; setTimeout(go, 1500); } : null);
+  // the sharper copy comes in after the arrival and the page's own loading, in thin strips, one a frame, into a second texture that is
+  // swapped in when it's complete. Handing all 8192 x 4096 to the graphics card at once froze the page right after the ball landed (Dec 23).
+  async function sharpen(){
+    if(!window.createImageBitmap || !window.fetch) return;
+    const beat = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+    try{
+      const r = await fetch("sky-8k.jpg"); if(!r.ok) return;
+      const bmp = await createImageBitmap(await r.blob()), w = bmp.width, h = bmp.height, n = 128, t2 = gl.createTexture();
+      const on = f => { gl.bindTexture(gl.TEXTURE_2D, t2); f(); gl.bindTexture(gl.TEXTURE_2D, tex); };   // the sky keeps drawing from the first one meanwhile
+      on(() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, w, h, 0, gl.RGB, gl.UNSIGNED_BYTE, null));
+      for(let y = 0; y < h; y += n){ await uiIdle(); const s = await createImageBitmap(bmp, 0, y, w, Math.min(n, h - y)); await beat();
+        on(() => gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, gl.RGB, gl.UNSIGNED_BYTE, s)); s.close(); }
+      bmp.close(); await uiIdle(); await beat();
+      on(() => { gl.generateMipmap(gl.TEXTURE_2D); wrap(); });
+      await beat(); const old = tex; tex = t2; level = 2; drawn = null; gl.bindTexture(gl.TEXTURE_2D, tex); gl.deleteTexture(old);
+    }catch(e){ console.warn("sky", e); gl.bindTexture(gl.TEXTURE_2D, tex); }   // the 4K sky stays
+  }
   let W = 0, H = 0, fov = 58, dim = 1; const look = {x:0, y:0, tx:0, ty:0};
   const baseFov = () => innerWidth/innerHeight < .9 ? 74 : 58;
   const resize = () => { const dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 700 ? 1.5 : 2); drawn = null; W = Math.round(innerWidth*dpr); H = Math.round(innerHeight*dpr); cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); };
@@ -138,6 +155,19 @@ function ccMovers(){
   const up = out.filter(x=>x.p > .02).sort((a,b)=>b.p - a.p).slice(0, 3), dn = out.filter(x=>x.p < -.02).sort((a,b)=>a.p - b.p).slice(0, 3);
   return up.concat(dn);
 }
+// Dec 23: only the card that changed is swapped; one new number used to rebuild the whole column
+function sideCards(side, html){
+  if(side._h === html && side.childElementCount) return; side._h = html;
+  const tpl = document.createElement("template"); tpl.innerHTML = html;
+  const name = n => { const h = n.querySelector("h2"); return h ? h.textContent : n.className; }, old = new Map([...side.children].map(n => [name(n), n]));
+  let at = side.firstElementChild;
+  for(const n of [...tpl.content.children]){ const k = name(n), o = old.get(k); old.delete(k);
+    if(!o){ side.insertBefore(n, at); continue; }
+    const same = o.outerHTML === n.outerHTML; if(o === at) at = o.nextElementSibling;
+    if(!same) o.replaceWith(n);
+    const el = same ? o : n; if(el.nextElementSibling !== at) side.insertBefore(el, at); }
+  for(const o of old.values()) o.remove();
+}
 const CCW = matchMedia("(min-width:1100px)");
 try{ CCW.addEventListener("change", () => { try{ ccSync(); }catch(e){} }); }catch(_){}
 function ccSync(){
@@ -153,7 +183,7 @@ function ccSync(){
   // both on every screen update, a big share of each tap's work. They're built when the screen is wide (resizing re-syncs).
   if(CCW.matches || rail.childElementCount){ if(!CCW.matches){ rail.textContent = ""; side.textContent = ""; } else {
   const rh = ccRailHTML(); if(rail.innerHTML !== rh) rail.innerHTML = rh;
-  const sh = ccSideHTML(); if(side.innerHTML !== sh) side.innerHTML = sh; } }
+  sideCards(side, ccSideHTML()); } }
   SKY.setFocus(!["home","connect","loading"].includes(currentView()));
 }
 { const _render = render; render = function(){ _render(); try{ ccSync(); }catch(e){ console.warn(e); } }; }

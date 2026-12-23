@@ -1941,6 +1941,8 @@ body .top .askbar input::placeholder{color:#8F98BA}
 .plexn{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px;width:44px}
 .plexn b{font:700 15px var(--display);color:#fff;font-variant-numeric:tabular-nums}
 .plexn i{display:block;height:3px;border-radius:9px;background:linear-gradient(90deg,#5FE3FF,#9B7BFF);align-self:flex-end;min-width:4px}
+/* Value movers before its first result: same rows, same height, soft bars */
+.plwait{pointer-events:none}.plwait i{display:inline-block;height:.62em;width:118px;border-radius:4px;background:rgba(160,150,220,.13)}.plwait small i{width:84px;opacity:.7}
 /* launch basics: legal footer and the Report a problem sheet (src/launch.js) */
 .ffoot{margin:22px 0 6px;padding-top:16px;border-top:1px solid var(--hair);font-size:12.5px;color:var(--ink-3);text-align:center}
 .ffoot nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-bottom:8px}
@@ -8340,14 +8342,14 @@ function skyInit(){
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const U = {M:gl.getUniformLocation(pr, "M"), tanH:gl.getUniformLocation(pr, "tanH"), asp:gl.getUniformLocation(pr, "asp"), dim:gl.getUniformLocation(pr, "dim"), tint:gl.getUniformLocation(pr, "tint")};
-  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  let tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([3, 5, 15]));
   const aniso = gl.getExtension("EXT_texture_filter_anisotropic") || gl.getExtension("WEBKIT_EXT_texture_filter_anisotropic");
   let level = 0;
   let drawn = null, drawnAt = 0;   // the sky drifts about 2 px a second: redraw only when it has visibly moved
   const upload = (img, lv) => { if(lv < level) return; level = lv; drawn = null; SKY.ready = true; if(SKY.onready) SKY.onready();
-    gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D); wrap(); };
+  const wrap = () => { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     if(aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); };
   // Dec 16: decode the sky photo off the main thread (an <img> was decoded during the upload, a long freeze while the site opened)
@@ -8355,7 +8357,24 @@ function skyInit(){
     const viaImg = () => { const im = new Image(); im.decoding = "async"; im.onload = () => done(im); im.src = src; };
     if(window.createImageBitmap && window.fetch) fetch(src).then(r => r.ok ? r.blob() : Promise.reject()).then(b => createImageBitmap(b)).then(done, viaImg); else viaImg(); };
   const big = gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 8192 && window.innerWidth > 700 && !(navigator.connection && navigator.connection.saveData);
-  load("sky-4k.jpg", 1, big ? () => { const go = () => { if(!INTRO.later(go)) load("sky-8k.jpg", 2); }; setTimeout(go, 1500); } : null);   // the sharper copy waits for the arrival: unpacking it stalls the page
+  load("sky-4k.jpg", 1, big ? () => { const go = () => { if(!INTRO.later(go)) setTimeout(sharpen, 5000); }; setTimeout(go, 1500); } : null);
+  // the sharper copy comes in after the arrival and the page's own loading, in thin strips, one a frame, into a second texture that is
+  // swapped in when it's complete. Handing all 8192 x 4096 to the graphics card at once froze the page right after the ball landed (Dec 23).
+  async function sharpen(){
+    if(!window.createImageBitmap || !window.fetch) return;
+    const beat = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+    try{
+      const r = await fetch("sky-8k.jpg"); if(!r.ok) return;
+      const bmp = await createImageBitmap(await r.blob()), w = bmp.width, h = bmp.height, n = 128, t2 = gl.createTexture();
+      const on = f => { gl.bindTexture(gl.TEXTURE_2D, t2); f(); gl.bindTexture(gl.TEXTURE_2D, tex); };   // the sky keeps drawing from the first one meanwhile
+      on(() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, w, h, 0, gl.RGB, gl.UNSIGNED_BYTE, null));
+      for(let y = 0; y < h; y += n){ await uiIdle(); const s = await createImageBitmap(bmp, 0, y, w, Math.min(n, h - y)); await beat();
+        on(() => gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, gl.RGB, gl.UNSIGNED_BYTE, s)); s.close(); }
+      bmp.close(); await uiIdle(); await beat();
+      on(() => { gl.generateMipmap(gl.TEXTURE_2D); wrap(); });
+      await beat(); const old = tex; tex = t2; level = 2; drawn = null; gl.bindTexture(gl.TEXTURE_2D, tex); gl.deleteTexture(old);
+    }catch(e){ console.warn("sky", e); gl.bindTexture(gl.TEXTURE_2D, tex); }   // the 4K sky stays
+  }
   let W = 0, H = 0, fov = 58, dim = 1; const look = {x:0, y:0, tx:0, ty:0};
   const baseFov = () => innerWidth/innerHeight < .9 ? 74 : 58;
   const resize = () => { const dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 700 ? 1.5 : 2); drawn = null; W = Math.round(innerWidth*dpr); H = Math.round(innerHeight*dpr); cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); };
@@ -8439,6 +8458,19 @@ function ccMovers(){
   const up = out.filter(x=>x.p > .02).sort((a,b)=>b.p - a.p).slice(0, 3), dn = out.filter(x=>x.p < -.02).sort((a,b)=>a.p - b.p).slice(0, 3);
   return up.concat(dn);
 }
+// Dec 23: only the card that changed is swapped; one new number used to rebuild the whole column
+function sideCards(side, html){
+  if(side._h === html && side.childElementCount) return; side._h = html;
+  const tpl = document.createElement("template"); tpl.innerHTML = html;
+  const name = n => { const h = n.querySelector("h2"); return h ? h.textContent : n.className; }, old = new Map([...side.children].map(n => [name(n), n]));
+  let at = side.firstElementChild;
+  for(const n of [...tpl.content.children]){ const k = name(n), o = old.get(k); old.delete(k);
+    if(!o){ side.insertBefore(n, at); continue; }
+    const same = o.outerHTML === n.outerHTML; if(o === at) at = o.nextElementSibling;
+    if(!same) o.replaceWith(n);
+    const el = same ? o : n; if(el.nextElementSibling !== at) side.insertBefore(el, at); }
+  for(const o of old.values()) o.remove();
+}
 const CCW = matchMedia("(min-width:1100px)");
 try{ CCW.addEventListener("change", () => { try{ ccSync(); }catch(e){} }); }catch(_){}
 function ccSync(){
@@ -8454,7 +8486,7 @@ function ccSync(){
   // both on every screen update, a big share of each tap's work. They're built when the screen is wide (resizing re-syncs).
   if(CCW.matches || rail.childElementCount){ if(!CCW.matches){ rail.textContent = ""; side.textContent = ""; } else {
   const rh = ccRailHTML(); if(rail.innerHTML !== rh) rail.innerHTML = rh;
-  const sh = ccSideHTML(); if(side.innerHTML !== sh) side.innerHTML = sh; } }
+  sideCards(side, ccSideHTML()); } }
   SKY.setFocus(!["home","connect","loading"].includes(currentView()));
 }
 { const _render = render; render = function(){ _render(); try{ ccSync(); }catch(e){ console.warn(e); } }; }
@@ -12716,8 +12748,13 @@ function plLockHTML(){
     <div class="plrow"><span><b>${ready}</b> of ${nl.n} ${esc(kickLabel(nl.k).split(" ")[0])} lineup${nl.n === 1 ? "" : "s"} ready</span>${nl.fix ? `<button class="plbtn crit" data-go="fix" data-tab="fix">Fix ${nl.fix} →</button>` : `<span class="plok">All set</span>`}</div>
     ${nl.total > nl.n ? `<small class="plsub">${nl.total - nl.n} more league${nl.total - nl.n === 1 ? "" : "s"} lock later this week</small>` : ""}</section>`;
 }
+// Dec 23 (user: Value movers loads in late): it needs every league's values, which arrive after the entrance. A return shows the last
+// result right away and updates it in place; the very first time, the card holds its space so nothing below it jumps.
+const MOVERS = {bp: null, M: null, snap: undefined,
+  saved(){ if(this.snap === undefined) this.snap = store.get("moversSnap", null); const z = this.snap; return z && z.u === S.username && Date.now() - z.at < 7*864e5 ? z.M : null; }};
 function plMovers(){
   if(!S.bp) return [];
+  if(MOVERS.bp === S.bp) return MOVERS.M;   // once per build, not on every screen update
   const by = new Map();
   for(const b of S.bp) for(const p of b.me.pl || []){
     const v = p.mv || p.v; if(!p.trend || v < 1200) continue;
@@ -12726,10 +12763,16 @@ function plMovers(){
     by.set(p.id, {id:p.id, name:pname(p.id), pos:p.pos, v, d:p.trend, p:p.trend / base, n:1});
   }
   const all = [...by.values()];
-  return {up:all.filter(x => x.p > .02).sort((a, c) => c.p - a.p).slice(0, 3), dn:all.filter(x => x.p < -.02).sort((a, c) => a.p - c.p).slice(0, 3)};
+  MOVERS.bp = S.bp; MOVERS.M = {up:all.filter(x => x.p > .02).sort((a, c) => c.p - a.p).slice(0, 3), dn:all.filter(x => x.p < -.02).sort((a, c) => a.p - c.p).slice(0, 3)};
+  store.set("moversSnap", {u: S.username, at: Date.now(), M: MOVERS.M});
+  return MOVERS.M;
 }
 function plMoversHTML(){
-  const M = plMovers(); if(!M.up || (!M.up.length && !M.dn.length)) return "";
+  const wait = !S.bp && !S.bpError, M = wait ? MOVERS.saved() : plMovers();
+  if(!M && wait) return `<section class="glass ccs plcard" aria-busy="true"><div class="plh"><h2>Value movers</h2><span class="plcd">30 days</span></div>
+    <p class="plsub" style="margin:-4px 0 8px">Your players whose FFU dynasty value moved most. Sell into a rise, buy the dip.</p>
+    ${["Rising", "Falling"].map(g => `<div class="plgrp">${g}</div>` + `<div class="plmv plwait"><span class="plmt"><b><i></i></b><small><i></i></small></span><span class="plmc"><b>&nbsp;</b><small>&nbsp;</small></span></div>`.repeat(3)).join("")}</section>`;
+  if(!M.up || (!M.up.length && !M.dn.length)) return "";
   const nf = n => Math.round(n).toLocaleString();
   const row = m => `<button class="plmv ${m.p > 0 ? "up" : "dn"}" data-plpc="${esc(m.id)}" title="See every lineup ${esc(m.name)} is in">
       <span class="plmt"><b>${esc(m.name)}</b><small>${esc(m.pos)} · value ${nf(m.v)} · in ${m.n} league${m.n === 1 ? "" : "s"}</small></span>
@@ -13085,7 +13128,7 @@ const GALAXY = {t:0, acc:0, P:null, mq: window.matchMedia("(min-width:1100px)"),
     const back = st.querySelector(".hgal.back"), front = st.querySelector(".hgal.front"), cv = $("orb"); if(!back || !front || !cv) return;
     this.acc += dt; const W = st.clientWidth, H = st.clientHeight, d = Math.min(ORB2_Q.q < .85 ? 1 : 1.5, window.devicePixelRatio || 1), pw = Math.round(W*d), hh = Math.round(H*d);
     const fresh = back.width !== pw || back.height !== hh;
-    if(!fresh && (still ? this.ph === ph : this.acc < .03)) return;   // it moves slowly, so 30 frames a second is plenty
+    if(!fresh && (still ? this.ph === ph : this.acc < (INTRO.busy() ? .064 : .03))) return;   // it moves slowly, so 30 frames a second is plenty (15 while the ball flies in and it is still fading up)
     if(!still) this.t += this.acc*(1 + 3*Math.min(1, boost)); this.acc = 0; this.ph = ph;
     if(fresh) for(const c of [back, front]){ c.width = pw; c.height = hh; }
     const P = this.P ||= this.build(), t = this.t, Q = ORB2_Q.q, ball = cv.clientWidth*.235, cx = W/2, cy = cv.parentNode.offsetTop + cv.clientHeight*.47, rx = W*.55, ry = 119, rot = -.13, cs = Math.cos(rot), sn = Math.sin(rot);
@@ -15373,6 +15416,10 @@ function dcAll(){
   return {E, C, n, live: live - skip.length - wait.length, skip, wait};
 }
 
+// the menu's one-line hint asks for this on every screen update: the answer is kept for a few seconds
+const DCH = {r:null, at:0, A:null};
+function dcHint(){ if(DCH.r !== S.results || Date.now() - DCH.at > 5000){ DCH.A = dcAll(); DCH.r = S.results; DCH.at = Date.now(); } return DCH.A; }
+
 /* ---------- the screen ---------- */
 const dcName = id => { const x = (S.raw || []).find(z => z && z.lg && z.lg.league_id === id); return x ? x.lg.name : "League"; };
 const dcTime = ts => kickLabel({ts});
@@ -15452,7 +15499,7 @@ JUMPS.unshift({k: "datacenter", icon: "dc", label: "Data Center", detail: "Edges
 if(typeof RELATED !== "undefined"){ RELATED.datacenter = ["fix", "matchups", "waivers"]; if(RELATED.fix && !RELATED.fix.includes("datacenter")) RELATED.fix.push("datacenter"); }
 if(typeof TOOL_ORDER !== "undefined" && !TOOL_ORDER.includes("datacenter")){ const k = TOOL_ORDER.indexOf("live"); TOOL_ORDER.splice(k < 0 ? 1 : k + 1, 0, "datacenter"); }
 { const base = toolStatus; toolStatus = function(id){ if(id !== "datacenter") return base(id);
-    try{ if(!(S.raw || []).length) return {t: "Edges you can still act on"}; const A = dcAll(); return {t: A.E.length ? `${A.E.length} edge${A.E.length === 1 ? "" : "s"} · ${dcPct(A.E.reduce((s, e) => s + e.gain, 0))}` : `Checked ${A.n}, nothing cleared the bar`}; }catch(_){ return {t: "Edges you can still act on"}; } }; }
+    try{ if(!(S.raw || []).length) return {t: "Edges you can still act on"}; const A = dcHint(); return {t: A.E.length ? `${A.E.length} edge${A.E.length === 1 ? "" : "s"} · ${dcPct(A.E.reduce((s, e) => s + e.gain, 0))}` : `Checked ${A.n}, nothing cleared the bar`}; }catch(_){ return {t: "Edges you can still act on"}; } }; }
 { const base = interpret;
   interpret = function(raw){ const I = base(raw), low = raw.toLowerCase();
     if(/\b(data center|edges? (this week|right now|to act on)|late[- ]swap|pivot|inactives?|block (a |the )?(claim|pickup)|opponent'?s? (hole|fix))\b/.test(low) && !/scoring edge/.test(low)){
@@ -15873,7 +15920,13 @@ const INTRO = {
   // the way the sign-in docking does, so the whole jump reads around one fixed point. Jump 1.3 s (0.9 until the fade from black, Dec 23) once the page is built, arrival ~1.7 s.
   quick: false, QJUMP: 1300, QLEN: 1700, len(){ return this.quick ? this.QLEN : this.LEN; },
   busy(){ return performance.now() < this.until; },
-  later(fn){ const w = this.until - performance.now(); if(w <= 0) return false; setTimeout(fn, w + 80); return true; },
+  // Dec 23 (user: stuttery towards the end of the intro): everything that waited used to start in the same instant, right as the ball
+  // seated. Now it starts once the entrance has fully cleared, one job at a time, with frames in between.
+  q: [], qOn: false,
+  later(fn){ if(!this.busy()) return false; this.q.push(fn); if(!this.qOn){ this.qOn = true; this.drain(); } return true; },
+  drain(){ const w = this.until - performance.now(); if(w > -300){ setTimeout(() => this.drain(), w + 320); return; }
+    const fn = this.q.shift(); if(!fn){ this.qOn = false; return; }
+    uiIdle().then(() => { try{ fn(); }catch(e){ console.warn("later", e); } setTimeout(() => this.drain(), 90); }); },
   // Dec 11: hyperdrive, then the live ball glides in from the vanishing point and docks in its place; the deck assembles around it
   play(){
     this.pending = false; const b = document.body; clearTimeout(this.t);
@@ -16074,35 +16127,34 @@ const CURTAIN = {el: null,
 CURTAIN.drop();
 
 /* The sound is made on the spot (Web Audio, nothing to download) and runs on the browser's audio thread, so it can't slow the picture.
-   A drone with two slightly detuned low voices (their beating is the buzz) and a breath of filtered noise. It swells into the jump, sinks as
-   the stars slow, and is silent once the page has settled. Browsers only allow sound after a tap: signing in always has one; a plain
-   reopen is silent unless the browser lets it play or the person taps during the jump. Never starts late, over the page.
-   Settings → Intro sound turns it off. */
+   Dec 23, second pass (Elijah: "a little intense, more of a subtle movement type noise to go with the hyperspeed, almost like the low ominous
+   hum of a docking space ship"): the buzzing voices and the tremble are gone. What's left is a soft hull hum, pure low tones drifting very
+   slowly against each other, and a dark rush of air that rises with the jump and falls away as the ball docks. Much quieter too: about 9 dB down.
+   Browsers only allow sound after a tap: signing in always has one; a plain reopen is silent unless the browser lets it play or the
+   person taps during the jump. Never starts late, over the page. Settings → Intro sound turns it off. */
 const HUM = {ctx: null, g: null, live: false, jumped: false, t: 0,
   on(){ return store.get("introSnd", true) !== false; },
   // the whole graph, for any audio context. jump(t): full speed, land(t, len): sink to silence over len seconds
   graph(c, at){
-    const out = c.createGain(), low = c.createBiquadFilter(), air = c.createGain(), bp = c.createBiquadFilter(), lfo = c.createOscillator(), depth = c.createGain(), buzz = c.createGain(), main = c.createGain(); main.gain.value = .42; main.connect(c.destination);   // quiet: it sits under the room
-    out.gain.setValueAtTime(0, at); out.gain.linearRampToValueAtTime(.2, at + 1.6);
-    low.type = "lowpass"; low.Q.value = 1.2; low.frequency.setValueAtTime(120, at); low.frequency.linearRampToValueAtTime(260, at + 1.6);
-    const voices = [], v = (type, f, g, to) => { const o = c.createOscillator(), a = c.createGain(); o.type = type; o.frequency.value = f; a.gain.value = g; o.connect(a); a.connect(to); o.start(at); voices.push(o); };
-    v("sine", 49, .8, low); v("sine", 58.3, .3, low); v("triangle", 98, .35, low);   // a low G with a minor third under it: the ominous part
-    v("sawtooth", 98.6, .26, buzz); v("sawtooth", 97.7, .26, buzz); v("sawtooth", 147.4, .1, buzz); v("sawtooth", 196.6, .12, buzz);   // the upper two carry it on phone speakers
-    lfo.frequency.value = 5.2; depth.gain.value = .22; buzz.gain.value = .7; lfo.connect(depth); depth.connect(buzz.gain); lfo.start(at); voices.push(lfo); buzz.connect(low);
-    const n = c.createBuffer(1, c.sampleRate*2, c.sampleRate), d = n.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1;
-    const noise = c.createBufferSource(); noise.buffer = n; noise.loop = true; noise.start(at); voices.push(noise);
-    bp.type = "bandpass"; bp.Q.value = .7; bp.frequency.setValueAtTime(260, at); air.gain.setValueAtTime(.05, at);
-    noise.connect(bp); bp.connect(air); air.connect(out); low.connect(out); out.connect(main);
+    const main = c.createGain(), out = c.createGain(), rush = c.createBiquadFilter(), dark = c.createBiquadFilter(), air = c.createGain(), pitch = c.createConstantSource(); main.gain.value = .11; main.connect(c.destination);
+    const live = [pitch]; pitch.offset.setValueAtTime(-60, at); pitch.offset.linearRampToValueAtTime(0, at + 2.4); pitch.start(at);   // cents: the engine leans up to pitch, and settles down again on landing
+    out.gain.setValueAtTime(0, at); out.gain.setTargetAtTime(.42, at, .9); out.connect(main);
+    const v = (f, g, drift) => { const o = c.createOscillator(), a = c.createGain(), l = c.createOscillator(), d = c.createGain(); o.frequency.value = f; a.gain.value = g; pitch.connect(o.detune);
+      l.frequency.value = drift; d.gain.value = g*.3; l.connect(d); d.connect(a.gain); o.connect(a); a.connect(out); o.start(at); l.start(at); live.push(o, l); };
+    v(46, .62, .19); v(69, .34, .13); v(92.4, .3, .23); v(138.4, .13, .17); v(184.6, .055, .29);   // the last two carry it on phone and laptop speakers
+    // brown noise, already dark: air over the hull, not hiss
+    const n = c.createBuffer(1, c.sampleRate*4, c.sampleRate), d = n.getChannelData(0), N = d.length; let y = 0; for(let i = 0; i < N; i++){ y = (y + .02*(Math.random()*2 - 1))/1.02; d[i] = y*3.5; }
+    for(let i = 0, F = c.sampleRate >> 1; i < F; i++){ const k = i/F; d[i] = d[i]*k + d[N - F + i]*(1 - k); }   // the ends meet, so the loop never clicks
+    const noise = c.createBufferSource(); noise.buffer = n; noise.loop = true; noise.loopEnd = 3.5; noise.start(at); live.push(noise);
+    rush.type = "bandpass"; rush.Q.value = .8; rush.frequency.setValueAtTime(130, at); dark.type = "lowpass"; dark.frequency.value = 480; air.gain.setValueAtTime(0, at); air.gain.setTargetAtTime(.5, at, .8);
+    noise.connect(rush); rush.connect(dark); dark.connect(air); air.connect(main);
     // take over from wherever a ramp has got to
     const hold = (p, t) => { if(p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else { const x = p.value; p.cancelScheduledValues(t); p.setValueAtTime(x, t); } };
     return {out,
-      jump(t){ hold(out.gain, t); out.gain.linearRampToValueAtTime(.34, t + 1); hold(low.frequency, t); low.frequency.linearRampToValueAtTime(520, t + 1.1);
-        bp.frequency.setValueAtTime(260, t); bp.frequency.exponentialRampToValueAtTime(1100, t + 1.2); air.gain.setValueAtTime(.05, t); air.gain.linearRampToValueAtTime(.2, t + 1.2); },
-      land(t, len){ hold(out.gain, t); out.gain.setTargetAtTime(0, t + .15, len/4); hold(low.frequency, t); low.frequency.setTargetAtTime(90, t, len/4);
-        hold(bp.frequency, t); bp.frequency.setTargetAtTime(160, t, len/5); hold(air.gain, t); air.gain.setTargetAtTime(0, t, len/5);
-        const s = c.createOscillator(), a = c.createGain(); s.frequency.setValueAtTime(82, t); s.frequency.exponentialRampToValueAtTime(38, t + len*.7);   // the drop out of the jump, felt more than heard
-        a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(.3, t + .12); a.gain.setTargetAtTime(0, t + .3, len/6); s.connect(a); a.connect(main); s.start(t); s.stop(t + len + .5);
-        for(const o of voices) o.stop(t + len + 1); }}; },
+      jump(t){ hold(out.gain, t); out.gain.setTargetAtTime(.6, t, .5); hold(rush.frequency, t); rush.frequency.setTargetAtTime(300, t, .55); hold(air.gain, t); air.gain.setTargetAtTime(1.15, t, .5); },
+      land(t, len){ hold(out.gain, t); out.gain.setTargetAtTime(0, t + len*.18, len/5); hold(pitch.offset, t); pitch.offset.linearRampToValueAtTime(-420, t + len);   // powering down into the dock
+        hold(rush.frequency, t); rush.frequency.setTargetAtTime(95, t, len/5); hold(air.gain, t); air.gain.setTargetAtTime(0, t + .1, len/5);
+        for(const o of live) o.stop(t + len + 1); }}; },
   start(){
     if(!this.on() || this.live || document.hidden) return; const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
     try{ if(navigator.audioSession) navigator.audioSession.type = "ambient"; }catch(_){ }   // iPhone: mixes with their music and obeys the silent switch
@@ -16140,7 +16192,7 @@ document.addEventListener("change", e => { if(e.target.id === "introSnd") store.
    - The banner under the ask bar is the week's slate: live games first with scores and the clock, then
      the next kickoffs, then finals. Tap a game for its box score (quarters and leaders).
    ===================================================================== */
-const NEWS = {items:null, at:0, busy:false};
+const NEWS = {items:store.get("newsSnap", null), at:0, busy:false};   // the last headlines show at once; fresh ones replace them
 async function newsLoad(){
   if(NEWS.busy || Date.now() - NEWS.at < 10 * 60e3) return; NEWS.busy = true;
   try{
@@ -16152,7 +16204,7 @@ async function newsLoad(){
         team:(cats.find(c => c.type === "team" && c.description) || {}).description || "",
         fantasy:cats.some(c => /fantasy/i.test(c.description || ""))};
     });
-    NEWS.at = Date.now();
+    NEWS.at = Date.now(); store.set("newsSnap", NEWS.items.slice(0, 40));
   }catch(_){ NEWS.at = Date.now() - 8 * 60e3; }   // try again in a couple of minutes
   NEWS.busy = false;
   try{ if(document.body.classList.contains("cc-ready")) ccSync(); }catch(_){ }
@@ -16289,6 +16341,38 @@ addEventListener("click", e => {
    glides, like the sky and the hero ball (scrollingNow), and pick up where they were the moment it stops */
 if(typeof MARKS !== "undefined" && MARKS.loop){ const _ml = MARKS.loop;
   MARKS.loop = function(now){ if(scrollingNow()){ this.last = now; requestAnimationFrame(t => this.loop(t)); return; } return _ml.call(this, now); }; }
+
+/* ---------- a clear runway (Dec 23): nothing redraws the page while the ball lands ----------
+   Elijah: "site gets stuttery towards the end of the intro animation". Weather, news and projections arrive at their own pace, and each one
+   redrew the whole page, often in the middle of the arrival. Now a background update that lands during the arrival is held and drawn once
+   afterwards. Anything the person taps still draws right away. */
+const LANDING = {
+  live(){ const c = document.body.classList; return INTRO.busy() && (c.contains("ffuquick") || c.contains("ffuintro")); },
+  tapped(){ return performance.now() - UIB.actAt < 400; }
+};
+{ const _r = render; let held = false;
+  render = function(){
+    if(LANDING.live() && !LANDING.tapped() && S.lastView === currentView() && S.results.length){
+      if(!held) held = INTRO.later(() => { held = false; render(); });
+      if(held) return;
+    }
+    return _r.apply(this, arguments);
+  }; }
+// the page's own entrance (main.flow) has been covered by the arrival's; left on, it would play again, a blink, the moment the arrival clears
+{ const _p = INTRO.play; INTRO.play = function(){ const r = _p.apply(this, arguments); S.flowUntil = 0; $("main").classList.remove("flow"); return r; }; }
+{ const _wx = wxApply; let held = false;
+  wxApply = function(){ if(held) return; held = INTRO.later(() => { held = false; wxApply(); }); if(!held) return _wx.apply(this, arguments); }; }
+
+/* the menu and the side column: a burst of background updates refreshes them once, in a quiet moment, instead of once per update.
+   The first build, a change of screen and anything tapped still go straight through. */
+{ const _cs = ccSync; let wait = false, view = "";
+  ccSync = function(){
+    const side = $("ccside"), v = currentView(), ready = !!S.results.length && !["connect", "loading"].includes(v);
+    if(!side || !side.childElementCount || v !== view || ready !== document.body.classList.contains("cc-ready") || LANDING.tapped()){ view = v; return _cs(); }
+    if(wait) return; wait = true;
+    const go = () => { wait = false; try{ _cs(); }catch(e){ console.warn(e); } };
+    if(!INTRO.later(go)) uiIdle().then(() => window.requestIdleCallback ? requestIdleCallback(go, {timeout: 500}) : setTimeout(go, 120));
+  }; }
 
 /* ---------- ref links (outreach): ?ref=x, ?ref=ig ... from the social bios and posts.
    Counts the visit once per browser session, and whether that visitor then enters a Sleeper username, so the

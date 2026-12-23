@@ -163,6 +163,10 @@ function dcAll(){
   return {E, C, n, live: live - skip.length - wait.length, skip, wait};
 }
 
+// the menu's one-line hint asks for this on every screen update: the answer is kept for a few seconds
+const DCH = {r:null, at:0, A:null};
+function dcHint(){ if(DCH.r !== S.results || Date.now() - DCH.at > 5000){ DCH.A = dcAll(); DCH.r = S.results; DCH.at = Date.now(); } return DCH.A; }
+
 /* ---------- the screen ---------- */
 const dcName = id => { const x = (S.raw || []).find(z => z && z.lg && z.lg.league_id === id); return x ? x.lg.name : "League"; };
 const dcTime = ts => kickLabel({ts});
@@ -242,7 +246,7 @@ JUMPS.unshift({k: "datacenter", icon: "dc", label: "Data Center", detail: "Edges
 if(typeof RELATED !== "undefined"){ RELATED.datacenter = ["fix", "matchups", "waivers"]; if(RELATED.fix && !RELATED.fix.includes("datacenter")) RELATED.fix.push("datacenter"); }
 if(typeof TOOL_ORDER !== "undefined" && !TOOL_ORDER.includes("datacenter")){ const k = TOOL_ORDER.indexOf("live"); TOOL_ORDER.splice(k < 0 ? 1 : k + 1, 0, "datacenter"); }
 { const base = toolStatus; toolStatus = function(id){ if(id !== "datacenter") return base(id);
-    try{ if(!(S.raw || []).length) return {t: "Edges you can still act on"}; const A = dcAll(); return {t: A.E.length ? `${A.E.length} edge${A.E.length === 1 ? "" : "s"} · ${dcPct(A.E.reduce((s, e) => s + e.gain, 0))}` : `Checked ${A.n}, nothing cleared the bar`}; }catch(_){ return {t: "Edges you can still act on"}; } }; }
+    try{ if(!(S.raw || []).length) return {t: "Edges you can still act on"}; const A = dcHint(); return {t: A.E.length ? `${A.E.length} edge${A.E.length === 1 ? "" : "s"} · ${dcPct(A.E.reduce((s, e) => s + e.gain, 0))}` : `Checked ${A.n}, nothing cleared the bar`}; }catch(_){ return {t: "Edges you can still act on"}; } }; }
 { const base = interpret;
   interpret = function(raw){ const I = base(raw), low = raw.toLowerCase();
     if(/\b(data center|edges? (this week|right now|to act on)|late[- ]swap|pivot|inactives?|block (a |the )?(claim|pickup)|opponent'?s? (hole|fix))\b/.test(low) && !/scoring edge/.test(low)){

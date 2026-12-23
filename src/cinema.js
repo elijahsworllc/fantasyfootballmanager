@@ -12,35 +12,34 @@ const CURTAIN = {el: null,
 CURTAIN.drop();
 
 /* The sound is made on the spot (Web Audio, nothing to download) and runs on the browser's audio thread, so it can't slow the picture.
-   A drone with two slightly detuned low voices (their beating is the buzz) and a breath of filtered noise. It swells into the jump, sinks as
-   the stars slow, and is silent once the page has settled. Browsers only allow sound after a tap: signing in always has one; a plain
-   reopen is silent unless the browser lets it play or the person taps during the jump. Never starts late, over the page.
-   Settings → Intro sound turns it off. */
+   Dec 23, second pass (Elijah: "a little intense, more of a subtle movement type noise to go with the hyperspeed, almost like the low ominous
+   hum of a docking space ship"): the buzzing voices and the tremble are gone. What's left is a soft hull hum, pure low tones drifting very
+   slowly against each other, and a dark rush of air that rises with the jump and falls away as the ball docks. Much quieter too: about 9 dB down.
+   Browsers only allow sound after a tap: signing in always has one; a plain reopen is silent unless the browser lets it play or the
+   person taps during the jump. Never starts late, over the page. Settings → Intro sound turns it off. */
 const HUM = {ctx: null, g: null, live: false, jumped: false, t: 0,
   on(){ return store.get("introSnd", true) !== false; },
   // the whole graph, for any audio context. jump(t): full speed, land(t, len): sink to silence over len seconds
   graph(c, at){
-    const out = c.createGain(), low = c.createBiquadFilter(), air = c.createGain(), bp = c.createBiquadFilter(), lfo = c.createOscillator(), depth = c.createGain(), buzz = c.createGain(), main = c.createGain(); main.gain.value = .42; main.connect(c.destination);   // quiet: it sits under the room
-    out.gain.setValueAtTime(0, at); out.gain.linearRampToValueAtTime(.2, at + 1.6);
-    low.type = "lowpass"; low.Q.value = 1.2; low.frequency.setValueAtTime(120, at); low.frequency.linearRampToValueAtTime(260, at + 1.6);
-    const voices = [], v = (type, f, g, to) => { const o = c.createOscillator(), a = c.createGain(); o.type = type; o.frequency.value = f; a.gain.value = g; o.connect(a); a.connect(to); o.start(at); voices.push(o); };
-    v("sine", 49, .8, low); v("sine", 58.3, .3, low); v("triangle", 98, .35, low);   // a low G with a minor third under it: the ominous part
-    v("sawtooth", 98.6, .26, buzz); v("sawtooth", 97.7, .26, buzz); v("sawtooth", 147.4, .1, buzz); v("sawtooth", 196.6, .12, buzz);   // the upper two carry it on phone speakers
-    lfo.frequency.value = 5.2; depth.gain.value = .22; buzz.gain.value = .7; lfo.connect(depth); depth.connect(buzz.gain); lfo.start(at); voices.push(lfo); buzz.connect(low);
-    const n = c.createBuffer(1, c.sampleRate*2, c.sampleRate), d = n.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1;
-    const noise = c.createBufferSource(); noise.buffer = n; noise.loop = true; noise.start(at); voices.push(noise);
-    bp.type = "bandpass"; bp.Q.value = .7; bp.frequency.setValueAtTime(260, at); air.gain.setValueAtTime(.05, at);
-    noise.connect(bp); bp.connect(air); air.connect(out); low.connect(out); out.connect(main);
+    const main = c.createGain(), out = c.createGain(), rush = c.createBiquadFilter(), dark = c.createBiquadFilter(), air = c.createGain(), pitch = c.createConstantSource(); main.gain.value = .11; main.connect(c.destination);
+    const live = [pitch]; pitch.offset.setValueAtTime(-60, at); pitch.offset.linearRampToValueAtTime(0, at + 2.4); pitch.start(at);   // cents: the engine leans up to pitch, and settles down again on landing
+    out.gain.setValueAtTime(0, at); out.gain.setTargetAtTime(.42, at, .9); out.connect(main);
+    const v = (f, g, drift) => { const o = c.createOscillator(), a = c.createGain(), l = c.createOscillator(), d = c.createGain(); o.frequency.value = f; a.gain.value = g; pitch.connect(o.detune);
+      l.frequency.value = drift; d.gain.value = g*.3; l.connect(d); d.connect(a.gain); o.connect(a); a.connect(out); o.start(at); l.start(at); live.push(o, l); };
+    v(46, .62, .19); v(69, .34, .13); v(92.4, .3, .23); v(138.4, .13, .17); v(184.6, .055, .29);   // the last two carry it on phone and laptop speakers
+    // brown noise, already dark: air over the hull, not hiss
+    const n = c.createBuffer(1, c.sampleRate*4, c.sampleRate), d = n.getChannelData(0), N = d.length; let y = 0; for(let i = 0; i < N; i++){ y = (y + .02*(Math.random()*2 - 1))/1.02; d[i] = y*3.5; }
+    for(let i = 0, F = c.sampleRate >> 1; i < F; i++){ const k = i/F; d[i] = d[i]*k + d[N - F + i]*(1 - k); }   // the ends meet, so the loop never clicks
+    const noise = c.createBufferSource(); noise.buffer = n; noise.loop = true; noise.loopEnd = 3.5; noise.start(at); live.push(noise);
+    rush.type = "bandpass"; rush.Q.value = .8; rush.frequency.setValueAtTime(130, at); dark.type = "lowpass"; dark.frequency.value = 480; air.gain.setValueAtTime(0, at); air.gain.setTargetAtTime(.5, at, .8);
+    noise.connect(rush); rush.connect(dark); dark.connect(air); air.connect(main);
     // take over from wherever a ramp has got to
     const hold = (p, t) => { if(p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else { const x = p.value; p.cancelScheduledValues(t); p.setValueAtTime(x, t); } };
     return {out,
-      jump(t){ hold(out.gain, t); out.gain.linearRampToValueAtTime(.34, t + 1); hold(low.frequency, t); low.frequency.linearRampToValueAtTime(520, t + 1.1);
-        bp.frequency.setValueAtTime(260, t); bp.frequency.exponentialRampToValueAtTime(1100, t + 1.2); air.gain.setValueAtTime(.05, t); air.gain.linearRampToValueAtTime(.2, t + 1.2); },
-      land(t, len){ hold(out.gain, t); out.gain.setTargetAtTime(0, t + .15, len/4); hold(low.frequency, t); low.frequency.setTargetAtTime(90, t, len/4);
-        hold(bp.frequency, t); bp.frequency.setTargetAtTime(160, t, len/5); hold(air.gain, t); air.gain.setTargetAtTime(0, t, len/5);
-        const s = c.createOscillator(), a = c.createGain(); s.frequency.setValueAtTime(82, t); s.frequency.exponentialRampToValueAtTime(38, t + len*.7);   // the drop out of the jump, felt more than heard
-        a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(.3, t + .12); a.gain.setTargetAtTime(0, t + .3, len/6); s.connect(a); a.connect(main); s.start(t); s.stop(t + len + .5);
-        for(const o of voices) o.stop(t + len + 1); }}; },
+      jump(t){ hold(out.gain, t); out.gain.setTargetAtTime(.6, t, .5); hold(rush.frequency, t); rush.frequency.setTargetAtTime(300, t, .55); hold(air.gain, t); air.gain.setTargetAtTime(1.15, t, .5); },
+      land(t, len){ hold(out.gain, t); out.gain.setTargetAtTime(0, t + len*.18, len/5); hold(pitch.offset, t); pitch.offset.linearRampToValueAtTime(-420, t + len);   // powering down into the dock
+        hold(rush.frequency, t); rush.frequency.setTargetAtTime(95, t, len/5); hold(air.gain, t); air.gain.setTargetAtTime(0, t + .1, len/5);
+        for(const o of live) o.stop(t + len + 1); }}; },
   start(){
     if(!this.on() || this.live || document.hidden) return; const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
     try{ if(navigator.audioSession) navigator.audioSession.type = "ambient"; }catch(_){ }   // iPhone: mixes with their music and obeys the silent switch
