@@ -89,3 +89,32 @@ body.cc .lgpanel{background-size:auto,auto,140px 140px,180px 180px,120px 120px,a
 .lgrow + .lgrow{box-shadow:inset 0 1px 0 rgba(160,175,255,.07)}
 .lgrow.open{background:linear-gradient(90deg,color-mix(in srgb,var(--lc) 14%,transparent),rgba(10,12,30,.4) 70%)}
 .lgbox{background:none!important}
+/* Dec 23: bar height = FFU team score, stacked from its parts (starters at the bottom, then future, depth, picks) */
+.spbar{height:64px}
+.spt::before{content:none}
+.sps{width:min(100%,10px);height:var(--h);display:flex;flex-direction:column-reverse;gap:1px;transform-origin:bottom;opacity:.7;transition:opacity .18s,transform .22s cubic-bezier(.2,.9,.3,1.3),filter .18s}
+.sps b{display:block;min-height:0;background:var(--lc)}
+.sps b:last-child{border-radius:2px 2px 0 0}
+.sps .pp-fu{opacity:.66}.sps .pp-dp{opacity:.44}.sps .pp-pk{opacity:.28}
+.spbar.dense .sps{width:100%;gap:0}.spbar.dense .sps b:last-child{border-radius:0}
+.spt.fix .sps{box-shadow:0 -2px 0 #FF7A92}
+.spt.n1 .sps{opacity:.88;transform:scaleY(1.05)}
+.spt.n2 .sps{opacity:.78;transform:scaleY(1.02)}
+.spt.on .sps{opacity:1;transform:scaleY(1.1);filter:drop-shadow(0 0 7px var(--lc)) brightness(1.25)}
+.spt.on .sps b:last-child{box-shadow:inset 0 2px 0 rgba(255,255,255,.85)}
+.spbar:hover .spt:not(.on):not(.n1):not(.n2) .sps{opacity:.55}
+.spends em{font-style:normal;color:var(--ink-3);opacity:.8;letter-spacing:.14em}
+.spkey{display:inline-flex;gap:10px;margin-left:12px;color:var(--ink-3)}
+.spkey i,.spff i{display:inline-block;width:7px;height:7px;border-radius:2px;background:#A9B4FF;margin-right:5px;vertical-align:1px}
+.spkey b{display:none;font-weight:600;color:var(--ink-2)}
+.spkey .pp-fu,.spff .pp-fu{opacity:.66}.spkey .pp-dp,.spff .pp-dp{opacity:.44}.spkey .pp-pk,.spff .pp-pk{opacity:.28}
+.spff i{background:var(--lc)}
+.sprk.ffu b{font-size:24px;text-shadow:0 0 14px color-mix(in srgb,var(--lc) 55%,transparent)}
+.spff{display:flex;flex-wrap:nowrap;gap:10px;overflow:hidden;font:600 10.5px/1.2 var(--mono,inherit);letter-spacing:.04em;color:var(--ink-3);white-space:nowrap}
+.spt2 .spff b{color:#fff;font-weight:700;font-size:inherit;white-space:nowrap;overflow:visible}
+.spkey{flex-wrap:nowrap;white-space:nowrap}.spkey span{display:inline-flex;align-items:center}
+.spff u{text-decoration:none;opacity:.6}
+.spfr{color:var(--ink-2)}
+.lgmeter.ffm{background:var(--g) no-repeat 0 0/var(--p) 100%,rgba(255,255,255,.1)}
+@media (max-width:480px){.spbar{height:56px}.spkey{display:flex;gap:9px;margin:6px 0 0;letter-spacing:.06em}.spkey b{display:inline}.spends em{display:none}.spff{gap:9px;font-size:10px;letter-spacing:0}.spff u,.spfr{display:none}}
+@media (prefers-reduced-motion:reduce){.sps{transition:none}}

@@ -71,6 +71,45 @@ function spxScore(x, me){
   return v;
 }
 
+/* =====================================================================
+   FFU team score (Dec 23), from Elijah: bar height should mean something, be one algorithmic value used
+   across our rankings, and break back down into the values of the team that produced it.
+   0-100 within each league. Each part is the team's value against the best team in its league at that part,
+   times the part's weight, so the parts add up to the score:
+     Dynasty/keeper: Starters 40 (best lineup's projected points) · Future 35 (players' value over the next
+       seasons on the FFU age curve) · Depth 10 (top 6 bench players' FFU value) · Picks 15 (draft picks' FFU value)
+     Redraft: Starters 80 · Depth 20
+   ===================================================================== */
+const FFU_W = {dyn: [["st", "Starters", 40], ["fu", "Future", 35], ["dp", "Depth", 10], ["pk", "Picks", 15]],
+               red: [["st", "Starters", 80], ["dp", "Depth", 20]]};
+const FFU_C = new WeakMap();
+function ffuScores(b, lg){
+  if(!b || !b.teams) return null;
+  const hit = FFU_C.get(b); if(hit) return hit;
+  const W = (((lg && lg.settings) || {}).type | 0) === 0 ? FFU_W.red : FFU_W.dyn;
+  const raw = b.teams.map(t => { const st = t.nowStarters instanceof Set ? t.nowStarters : new Set(t.nowStarters || []);
+    const bench = (t.pl || []).filter(p => !st.has(p.id)).sort((a, c) => (c.v || 0) - (a.v || 0)).slice(0, 6);
+    return {rid: t.rid, st: t.now || 0, fu: Math.max(0, (t.young || 0) - (t.pickVal || 0)), dp: bench.reduce((s, p) => s + (p.v || 0), 0), pk: t.pickVal || 0}; });
+  const mx = {}; for(const [k] of W) mx[k] = Math.max(1e-9, ...raw.map(r => r[k]));
+  const out = new Map();
+  for(const r of raw){ const parts = W.map(([k, lab, w]) => ({k, lab, w, pts: w*r[k]/mx[k]}));
+    const score = parts.reduce((s, p) => s + p.pts, 0), sc = Math.round(score);
+    // whole-number parts that add up exactly to the whole-number score (largest remainder)
+    parts.forEach(p => p.n = Math.floor(p.pts)); let left = sc - parts.reduce((s, p) => s + p.n, 0);
+    parts.slice().sort((a, c) => (c.pts - c.n) - (a.pts - a.n)).forEach(p => { if(left > 0){ p.n++; left--; } });
+    out.set(r.rid, {score, sc, parts, N: raw.length}); }
+  const all = [...out.values()];
+  all.slice().sort((a, c) => c.score - a.score).forEach((v, i) => v.rank = i + 1);
+  W.forEach(([k], j) => all.slice().sort((a, c) => c.parts[j].pts - a.parts[j].pts).forEach((v, i) => v.parts[j].rank = i + 1));
+  FFU_C.set(b, out);
+  return out;
+}
+const ffuOf = x => { const m = x && x.b && ffuScores(x.b, x.r.league); return m ? m.get(x.b.me.rid) || null : null; };
+const ffuTitle = fs => `FFU team score ${fs.sc}, ${ord(fs.rank)} of ${fs.N} in the league: ` + fs.parts.map(p => `${p.lab} ${p.n}/${p.w}`).join(" + ");
+// the parts as a stacked gradient for small meters (bottom/left = Starters)
+const ffuGrad = (fs, dir) => { let a = 0; const op = [1, .72, .5, .32];
+  return `linear-gradient(${dir},` + fs.parts.map((p, i) => { const b0 = a/fs.score*100; a += p.pts; return `color-mix(in srgb,var(--lc) ${op[i]*100}%,transparent) ${b0.toFixed(1)}% ${(a/fs.score*100).toFixed(1)}%`; }).join(",") + ")"; };
+
 // a lane you set yourself (Team page) wins; otherwise the score decides
 const spxLane = (x, v) => x.userSet ? (x.dir === "contend" ? "contend" : x.dir === "rebuild" ? "rebuild" : "middle") : v.s >= SPX_CUT ? "contend" : v.s <= -SPX_CUT ? "rebuild" : "middle";
 { const _lo = laneOf; laneOf = function(x, me){
@@ -80,33 +119,36 @@ const spxLane = (x, v) => x.userSet ? (x.dir === "contend" ? "contend" : x.dir =
     return spxLane(x, spxScore(x, me));
   }; }
 { const _rows = lgRows; lgRows = function(){ const rows = _rows.apply(this, arguments);
-    for(const R of rows) if(R.lane !== "pending"){ R.sp = spxScore(R.x, R.me); } return rows; }; }
+    for(const R of rows){ R.fs = ffuOf(R.x); if(R.lane !== "pending"){ R.sp = spxScore(R.x, R.me); } } return rows; }; }
 
 // "Record" sorts by regular-season finish (place in its league), then win %, so it keeps working once the playoffs start
 { const i = LG_SORTS.findIndex(z => z[0] === "rec"); if(i >= 0) LG_SORTS[i] = ["rec", "Regular season"]; }
-LG_SORTS.splice(1, 0, ["spx", "Contend → rebuild"]);
+LG_SORTS.splice(1, 0, ["spx", "Contend → rebuild"], ["ffu", "FFU team score"]);
+LG_NOTE.ffu = "FFU team score, best first: starters, future, depth and picks against the best team in each league.";
 LG_NOTE.rec = "Regular-season finish in each league, best first. Ties go to the better record.";
 LG_NOTE.spx = "Same order as the scale: most contending first, most rebuilding last.";
 { const _s = lgSortRows; lgSortRows = function(rows, s){
     if(s === "rec"){ const f = R => { const d = spxStand(R.x); return d ? (d.k - 1)/Math.max(1, d.N - 1) : 2; };
       return rows.sort((a, c) => f(a) - f(c) || c.f.wp - a.f.wp || c.f.pf - a.f.pf); }
     if(s === "spx"){ const f = R => R.sp ? R.sp.s : -9; return rows.sort((a, c) => f(c) - f(a)); }
+    if(s === "ffu"){ const f = R => R.fs ? R.fs.score : -1; return rows.sort((a, c) => f(c) - f(a)); }
     return _s.apply(this, arguments); }; }
 
 // the scale: every team as one tick, ranked from most contending (left) to most rebuilding (right).
-// Tick height is how far the team leans. The lane names sit under their stretch of the scale and still filter.
+// Bar height is the team's FFU team score (Dec 23), stacked from its parts: starters at the bottom, then future, depth, picks. The lane names sit under their stretch of the scale and still filter.
 function spxHTML(all, n){
   const rows = all.filter(R => R.sp).sort((a, c) => c.sp.s - a.sp.s);
   if(!rows.length) return "";
   SPX.rows = rows;
   if(SPX.sel && !rows.some(R => R.x.id === SPX.sel)) SPX.sel = null;
   const si = rows.findIndex(R => R.x.id === SPX.sel);
-  const ticks = rows.map((R, i) => { const s = R.sp.s, h = 18 + 82*Math.abs(s);
-    return `<i class="spt l-${R.lane}${spxNear(i, si)}${R.x.alert === "crit" ? " fix" : ""}" style="--h:${h.toFixed(0)}%;--lc:${LANE[R.lane].col}" data-i="${i}"></i>`; }).join("");
+  const ticks = rows.map((R, i) => { const fs = R.fs, h = fs ? fs.score : 18 + 82*Math.abs(R.sp.s);
+    const st = fs ? fs.parts.map(p => `<b class="pp-${p.k}" style="flex:${Math.max(.01, p.pts).toFixed(2)}"></b>`).join("") : `<b class="pp-st" style="flex:1"></b>`;
+    return `<i class="spt l-${R.lane}${spxNear(i, si)}${R.x.alert === "crit" ? " fix" : ""}" style="--h:${h.toFixed(0)}%;--lc:${LANE[R.lane].col}" data-i="${i}"><span class="sps">${st}</span></i>`; }).join("");
   const lab = {contend: "Contending", middle: "Undecided", rebuild: "Rebuilding"};
   const segs = ["contend", "middle", "rebuild"].filter(k => n[k]).map(k => `<button class="spl k-${k}${LGP.filt === k ? " on" : ""}" data-lgf="${LGP.filt === k ? "all" : k}" style="--lc:${LANE[k].col};flex:${n[k]}" aria-pressed="${LGP.filt === k}" title="${LGP.filt === k ? "Show all leagues" : `Show only ${lab[k].toLowerCase()}`}"><b>${n[k]}</b><span>${lab[k]}</span></button>`).join("");
   return `<div class="spx" role="group" aria-label="Your teams from contending to rebuilding">
-    <div class="spends" aria-hidden="true"><span>Win now</span><span>Build for later</span></div>
+    <div class="spends" aria-hidden="true"><span>Win now</span><em>Height · FFU team score</em><span>Build for later</span></div>
     <div class="spbar${rows.length > 120 ? " dense" : ""}${si >= 0 ? " sel" : ""}" id="spbar" data-spx tabindex="0" style="${si >= 0 ? spxPos(si, rows) : ""}" aria-label="Scale of ${rows.length} teams. Use the arrow keys to move, Enter to open a team.">${ticks}<i class="spmk"></i></div>
     <div class="splanes">${segs}</div>
     <div class="spread" id="spread" aria-live="polite">${spxRead()}</div>
@@ -116,12 +158,15 @@ const spxNear = (i, si) => si < 0 ? "" : i === si ? " on" : Math.abs(i - si) ===
 const spxPos = (i, rows) => `--x:${((i + .5)/rows.length*100).toFixed(2)}%;--sc:${LANE[rows[i].lane].col}`;
 function spxRead(){
   const rows = SPX.rows || [], i = rows.findIndex(R => R.x.id === SPX.sel);
-  if(i < 0) return `<span class="sphint">${matchMedia("(hover:hover)").matches ? "Point at the scale to find a team · click to manage" : "Slide along the scale · tap a team to manage"}</span>`;
+  if(i < 0) return `<span class="sphint">${matchMedia("(hover:hover)").matches ? "Point at the scale to find a team · click to manage" : "Slide along the scale · tap a team to manage"}<span class="spkey"><b>Height = FFU score</b>${FFU_W.dyn.map(([k, l]) => `<span><i class="pp-${k}"></i>${l}</span>`).join("")}</span></span>`;
   const R = rows[i], v = R.sp, d = v.sd, lean = R.lane === "contend" ? "Contending" : R.lane === "rebuild" ? "Rebuilding" : "Undecided";
   // Dec 21: one line, no filler: record, finish, then the one thing that moved it most
   const finish = d ? `${ord(d.k)}/${d.N}${d.inPO && v.po ? " · playoffs" : ""}` : "";
   const line = [R.x.r.bestBall ? "" : R.x.rec, finish, v.short].filter(Boolean).join(" · ");
-  return `<button class="spgo" data-team="${R.x.id}" style="--lc:${LANE[R.lane].col}"><span class="sprk"><b>${i + 1}</b><small>of ${rows.length}</small></span><span class="spt2"><b>${esc(R.x.name)}</b><small><em>${lean}</em> · ${esc(line)}</small></span><span class="spmg" aria-label="Manage"></span></button>`;
+  // Dec 23: the big number is the FFU team score, and the parts under it add up to it
+  const fs = R.fs, rk = fs ? `<span class="sprk ffu" title="${esc(ffuTitle(fs))}"><b>${fs.sc}</b><small>FFU</small></span>` : `<span class="sprk"><b>${i + 1}</b><small>of ${rows.length}</small></span>`;
+  const parts = fs ? `<span class="spff">${fs.parts.map(p => `<span><i class="pp-${p.k}"></i>${p.lab} <b>${p.n}</b><u>/${p.w}</u></span>`).join("")}<span class="spfr">${ord(fs.rank)} of ${fs.N}</span></span>` : "";
+  return `<button class="spgo" data-team="${R.x.id}" style="--lc:${LANE[R.lane].col}">${rk}<span class="spt2"><b>${esc(R.x.name)}</b><small><em>${lean}</em> · ${esc(line)}</small>${parts}</span><span class="spmg" aria-label="Manage"></span></button>`;
 }
 function spxPick(i, open){
   const rows = SPX.rows || []; if(!rows.length) return;
