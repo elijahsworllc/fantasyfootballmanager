@@ -44,7 +44,7 @@ function skyInit(){
   const aniso = gl.getExtension("EXT_texture_filter_anisotropic") || gl.getExtension("WEBKIT_EXT_texture_filter_anisotropic");
   let level = 0;
   let drawn = null, drawnAt = 0;   // the sky drifts about 2 px a second: redraw only when it has visibly moved
-  const upload = (img, lv) => { if(lv < level) return; level = lv; drawn = null;
+  const upload = (img, lv) => { if(lv < level) return; level = lv; drawn = null; SKY.ready = true; if(SKY.onready) SKY.onready();
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -54,7 +54,7 @@ function skyInit(){
     const viaImg = () => { const im = new Image(); im.decoding = "async"; im.onload = () => done(im); im.src = src; };
     if(window.createImageBitmap && window.fetch) fetch(src).then(r => r.ok ? r.blob() : Promise.reject()).then(b => createImageBitmap(b)).then(done, viaImg); else viaImg(); };
   const big = gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 8192 && window.innerWidth > 700 && !(navigator.connection && navigator.connection.saveData);
-  load("sky-4k.jpg", 1, big ? () => load("sky-8k.jpg", 2) : null);
+  load("sky-4k.jpg", 1, big ? () => { const go = () => { if(!INTRO.later(go)) load("sky-8k.jpg", 2); }; setTimeout(go, 1500); } : null);   // the sharper copy waits for the arrival: unpacking it stalls the page
   let W = 0, H = 0, fov = 58, dim = 1; const look = {x:0, y:0, tx:0, ty:0};
   const baseFov = () => innerWidth/innerHeight < .9 ? 74 : 58;
   const resize = () => { const dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 700 ? 1.5 : 2); drawn = null; W = Math.round(innerWidth*dpr); H = Math.round(innerHeight*dpr); cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); };

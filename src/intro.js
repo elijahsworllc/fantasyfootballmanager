@@ -14,8 +14,8 @@ const INTRO = {
   // it. The story reads in three beats: the jump (0.95 s, speeding up), the drop out (the streaks fly past and a soft flash
   // fades behind the ball), then the ball arrives and the page settles around it (~1.5 s). About 2.5 s from the page being ready.
   // Dec 20: the live streaks are back (HYPER below) and the ball comes out of the vanishing point at the screen's center into its seat,
-  // the way the sign-in docking does, so the whole jump reads around one fixed point. Jump 0.9 s once the page is built, arrival ~1.7 s.
-  quick: false, QJUMP: 900, QLEN: 1700, len(){ return this.quick ? this.QLEN : this.LEN; },
+  // the way the sign-in docking does, so the whole jump reads around one fixed point. Jump 1.3 s (0.9 until the fade from black, Dec 23) once the page is built, arrival ~1.7 s.
+  quick: false, QJUMP: 1300, QLEN: 1700, len(){ return this.quick ? this.QLEN : this.LEN; },
   busy(){ return performance.now() < this.until; },
   later(fn){ const w = this.until - performance.now(); if(w <= 0) return false; setTimeout(fn, w + 80); return true; },
   // Dec 11: hyperdrive, then the live ball glides in from the vanishing point and docks in its place; the deck assembles around it
