@@ -187,3 +187,15 @@ body.cc .lgpanel{padding:22px 24px 16px}
 .lgtools{margin-top:6px}
 @media (max-width:699px){body.cc .lgpanel{padding:18px 16px 14px}.spgo{padding:8px 10px 8px 12px;gap:12px}}
 @media (max-width:480px){.spff{gap:7px;font-size:9.5px}.spff i{width:6px;height:6px;margin-right:3px}.spgo{padding:8px 6px 8px 12px;gap:10px}.sprk.ffu b{font-size:22px}}
+/* Dec 23: one fixed shape from the first frame. Before the columns rise: the base line with the status on it, lane counts held in place */
+.spx.wait .splanes{visibility:hidden}
+.spwait{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center}
+.spwait .lgstatus,.spst .lgstatus{font:600 9.5px/1 var(--mono,inherit);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);padding-bottom:0}
+.spwait .lgstatus::after,.spst .lgstatus::after{display:none}
+.spst{display:flex;align-items:center}
+.spx .splanes{transition:opacity .5s ease .35s}
+.spbar.pre ~ .splanes{opacity:0}
+.spbar.rise ~ .splanes{opacity:1}
+.spbar .spt.mv{animation:spMove 700ms cubic-bezier(.22,1,.36,1) both;animation-delay:var(--md,0ms)}
+@keyframes spMove{from{transform:translateX(calc(var(--dx,0) * 100%)) scaleY(var(--hs,1))}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.spbar .spt.mv{animation:none}}
