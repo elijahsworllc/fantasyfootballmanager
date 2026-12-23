@@ -145,7 +145,9 @@ async function warpIn(){
   SPACE.warpFrom = {x: r.left + r.width/2, y: r.top + r.height*.47};
   sec.classList.add("leaving");
   ORB.mode = "think"; ORB.boost = 1;
-  const dx = innerWidth/2 - (r.left + r.width/2), dy = innerHeight/2 - (r.top + r.height*.47);
+  // the ball flies to the jump's vanishing point (the screen's center, or on a wide screen where the Home ball will sit: see HSEAT)
+  const at = (typeof HYPER === "object" && HYPER.el) ? {x: HYPER.cx, y: HYPER.cy} : {x: innerWidth/2, y: innerHeight/2};
+  const dx = at.x - (r.left + r.width/2), dy = at.y - (r.top + r.height*.47);
   wrap.animate([{transform:"none"},{transform:`translate(${dx*.25}px,${dy*.25}px) scale(1.12)`, offset:.3},{transform:`translate(${dx}px,${dy}px) scale(3.4)`}], {duration:1150, easing:"cubic-bezier(.65,0,.3,1)", fill:"forwards"});
   SPACE.warpTarget = 1;
   loadAll(null);                     // data starts loading while you fly in

@@ -6169,7 +6169,9 @@ async function warpIn(){
   SPACE.warpFrom = {x: r.left + r.width/2, y: r.top + r.height*.47};
   sec.classList.add("leaving");
   ORB.mode = "think"; ORB.boost = 1;
-  const dx = innerWidth/2 - (r.left + r.width/2), dy = innerHeight/2 - (r.top + r.height*.47);
+  // the ball flies to the jump's vanishing point (the screen's center, or on a wide screen where the Home ball will sit: see HSEAT)
+  const at = (typeof HYPER === "object" && HYPER.el) ? {x: HYPER.cx, y: HYPER.cy} : {x: innerWidth/2, y: innerHeight/2};
+  const dx = at.x - (r.left + r.width/2), dy = at.y - (r.top + r.height*.47);
   wrap.animate([{transform:"none"},{transform:`translate(${dx*.25}px,${dy*.25}px) scale(1.12)`, offset:.3},{transform:`translate(${dx}px,${dy}px) scale(3.4)`}], {duration:1150, easing:"cubic-bezier(.65,0,.3,1)", fill:"forwards"});
   SPACE.warpTarget = 1;
   loadAll(null);                     // data starts loading while you fly in
@@ -15706,6 +15708,7 @@ const INTRO = {
     this.pending = false; const b = document.body; clearTimeout(this.t);
     const hero = document.querySelector(".hh3"), seat = hero && hero.querySelector(".ohorb");
     // the ball starts on the vanishing point (HYPER's fixed center), so it never has to jump or re-aim when it appears
+    if(seat) HSEAT.save(HSEAT.measure());
     if(seat){ const r = seat.getBoundingClientRect(), vx = HYPER.el ? HYPER.cx : innerWidth/2, vy = HYPER.el ? HYPER.cy : innerHeight/2;
       hero.style.setProperty("--dkx", Math.round(vx - (r.left + r.width/2)) + "px");
       hero.style.setProperty("--dky", Math.round(vy - (r.top + r.height*.47)) + "px"); }
@@ -15744,7 +15747,7 @@ const INTRO = {
     return _la.apply(this, arguments);
   }; }
 { const _w = warpIn; warpIn = function(){ INTRO.pending = INTRO.on(); INTRO.fastFirst = true; INTRO.quick = false;
-    if(INTRO.pending){ const now = performance.now(); INTRO.hyperUntil = now + 2700; INTRO.until = INTRO.hyperUntil + INTRO.LEN; document.body.classList.add("ffuwarp", "ffuhyper"); HYPER.start(1); }
+    if(INTRO.pending){ const now = performance.now(); INTRO.hyperUntil = now + 2700; INTRO.until = INTRO.hyperUntil + INTRO.LEN; document.body.classList.add("ffuwarp", "ffuhyper"); HYPER.start(1, HSEAT.get()); }
     return _w.apply(this, arguments); }; }
 { const _r = render; render = function(){ const r = _r.apply(this, arguments);
     // full hyperdrive the whole time the leagues load (the base render eases it to a cruise)
@@ -15755,7 +15758,7 @@ const INTRO = {
       // the jump always lasts long enough to feel; a fast account waits behind the stars (hidden by ffuhyper) until then
       if(INTRO.quick){ INTRO.hyperUntil = performance.now() + INTRO.QJUMP; INTRO.until = INTRO.hyperUntil + INTRO.QLEN;
         // two frames so the page built behind the stars is painted before the jump starts (its first frame is then free)
-        requestAnimationFrame(() => requestAnimationFrame(() => { HYPER.set(1); setTimeout(() => INTRO.play(), INTRO.QJUMP); })); return r; }
+        requestAnimationFrame(() => requestAnimationFrame(() => { if(!HYPER.el) HYPER.start(.6, HSEAT.wide() ? HSEAT.measure() : null); HYPER.set(1); setTimeout(() => INTRO.play(), INTRO.QJUMP); })); return r; }
       const w = Math.max(0, INTRO.hyperUntil - performance.now()); INTRO.until = performance.now() + w + INTRO.len();
       setTimeout(() => requestAnimationFrame(() => INTRO.play()), w); }
     return r; }; }
@@ -15811,11 +15814,11 @@ function HYPER_CORE(post, mk){
   };
 }
 const HYPER = {el: null, w: null, fn: null, on: false, cx: 0, cy: 0,
-  start(target){
+  start(target, at){
     if(this.el){ this.set(target); return; }
     if(!document.body) return;
     const W = innerWidth, H0 = innerHeight, H = Math.max(H0, screen && screen.height ? Math.min(screen.height, H0 + 160) : H0), dpr = Math.min(window.devicePixelRatio || 1, W < 700 ? 1.25 : 1.5);
-    this.cx = W/2; this.cy = H0/2;
+    this.cx = at ? at.x : W/2; this.cy = at ? at.y : H0/2;
     const cv = document.createElement("canvas"); cv.id = "ffuhs"; cv.setAttribute("aria-hidden", "true");
     cv.style.cssText = `width:${W}px;height:${H}px`;
     document.body.insertBefore(cv, document.body.firstChild); this.el = cv; this.on = true;
@@ -15837,6 +15840,19 @@ const HYPER = {el: null, w: null, fn: null, on: false, cx: 0, cy: 0,
   },
   set(target, decay){ const m = {target, decay}; if(this.w) this.w.postMessage(m); else if(this.fn) this.fn(m); },
   drop(){ this.on = false; if(this.w){ try{ this.w.terminate(); }catch(_){ } this.w = null; } if(this.fn){ this.fn({stop: 1}); this.fn = null; } if(this.el){ this.el.remove(); this.el = null; } }};
+// Dec 22 (user: on the website the ball isn't centered in the jump or where it comes to rest; phones are right): on a wide screen
+// the Home ball doesn't sit at the screen's center (the rail and the side column move it), so there the jump is centered on the
+// ball's own seat instead, and the ball grows in place on the vanishing point. The seat is measured on every arrival and kept per
+// window size, so the next open can start the jump on it before the page is built; with no saved seat the jump waits for the page.
+// Phones keep the screen's center (the ball flies from it into its seat), which the user called perfect.
+const HSEAT = {
+  wide(){ return innerWidth >= 900 && !COARSE; },
+  key(){ return innerWidth + "x" + innerHeight; },
+  get(){ if(!this.wide()) return null; const s = store.get("hyperSeat", null); return s && s.k === this.key() ? s : null; },
+  measure(){ const seat = document.querySelector(".hh3 .ohorb"); if(!seat) return null; const r = seat.getBoundingClientRect(); if(!r.width) return null;
+    return {x: Math.round(r.left + r.width/2), y: Math.round(r.top + r.height*.47)}; },
+  save(m){ if(this.wide() && m && scrollY < 4) store.set("hyperSeat", {k: this.key(), x: m.x, y: m.y}); }
+};
 // while HYPER runs, the old starfield streaks stay off (they slid their center around); the starfield's meteors carry on
 { const _d = SPACE.draw; SPACE.draw = function(){ if(HYPER.on){ this.warpTarget = 0; this.warp = 0; } return _d.apply(this, arguments); }; }
 // safety: never leave the deck hidden if something goes sideways
@@ -15847,7 +15863,9 @@ INTRO.soft = false;
 { const _st = startup; startup = function(){
     if(S.username && store.get("introFx", "on") !== "off"){
       if(INTRO.on()){ const now = performance.now(); INTRO.pending = true; INTRO.quick = true; INTRO.hyperUntil = now + INTRO.QJUMP; INTRO.until = INTRO.hyperUntil + INTRO.len();
-        document.body.classList.add("ffuhyper", "ffuqwait"); HYPER.start(.35); }
+        document.body.classList.add("ffuhyper", "ffuqwait");
+        // wide screens: start on the saved seat, or wait for the page so the jump can be centered on the ball
+        if(!HSEAT.wide()) HYPER.start(.35); else { const at = HSEAT.get(); if(at) HYPER.start(.35, at); } }
       else INTRO.soft = true;
     }
     return _st.apply(this, arguments); }; }
