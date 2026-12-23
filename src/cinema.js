@@ -60,7 +60,7 @@ const HUM = {ctx: null, g: null, live: false, jumped: false, t: 0,
 };
 document.addEventListener("visibilitychange", () => { if(document.hidden) HUM.close(); });
 // the cues: it starts with the stars, swells at full speed and sinks as the ball arrives
-{ const _st = startup; startup = function(){ const r = _st.apply(this, arguments); if(INTRO.pending && INTRO.quick) HUM.start(); return r; }; }
+{ const _st = startup; startup = function(){ const r = _st.apply(this, arguments); if(INTRO.pending && INTRO.quick){ HUM.start(); if(INTRO.jumpAt) HUM.jump(); } return r; }; }
 { const _w = warpIn; warpIn = function(){ const r = _w.apply(this, arguments); if(document.body.classList.contains("ffuhyper")){ HUM.start(); HUM.jump(); } return r; }; }
 { const _s = HYPER.set; HYPER.set = function(target){ if(target === 1 && INTRO.quick && !HUM.jumped) HUM.jump(); return _s.apply(this, arguments); }; }
 { const _p = INTRO.play; INTRO.play = function(){ HUM.land(this.quick ? 2.6 : 4);

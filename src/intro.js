@@ -77,9 +77,12 @@ const INTRO = {
     // behind the stars until the safety below cleared it (Dec 18). Off Home there's no ball to dock; the deck just lands.
     if(INTRO.pending && !S.warping && S.results.length){ INTRO.pending = false;
       // the jump always lasts long enough to feel; a fast account waits behind the stars (hidden by ffuhyper) until then
-      if(INTRO.quick){ INTRO.hyperUntil = performance.now() + INTRO.QJUMP; INTRO.until = INTRO.hyperUntil + INTRO.QLEN;
-        // two frames so the page built behind the stars is painted before the jump starts (its first frame is then free)
-        requestAnimationFrame(() => requestAnimationFrame(() => { if(!HYPER.el) HYPER.start(.6, HSEAT.wide() ? HSEAT.measure() : null); HYPER.set(1); setTimeout(() => INTRO.play(), INTRO.QJUMP); })); return r; }
+      if(INTRO.quick){ const now = performance.now(), left = INTRO.jumpAt ? Math.max(0, INTRO.jumpAt + INTRO.QJUMP - now) : INTRO.QJUMP;
+        INTRO.hyperUntil = now + left; INTRO.until = INTRO.hyperUntil + INTRO.QLEN;
+        // two frames so the page built behind the stars is painted before it lands (its first frame is then free)
+        requestAnimationFrame(() => requestAnimationFrame(() => { if(!HYPER.el){ INTRO.jumpAt = performance.now(); HYPER.start(.6, HSEAT.wide() ? HSEAT.measure() : null); } HYPER.set(1);
+          const w = Math.max(0, (INTRO.jumpAt || 0) + INTRO.QJUMP - performance.now()); INTRO.hyperUntil = performance.now() + w; INTRO.until = INTRO.hyperUntil + INTRO.QLEN;
+          setTimeout(() => INTRO.play(), w); })); return r; }
       const w = Math.max(0, INTRO.hyperUntil - performance.now()); INTRO.until = performance.now() + w + INTRO.len();
       setTimeout(() => requestAnimationFrame(() => INTRO.play()), w); }
     return r; }; }
@@ -186,7 +189,10 @@ INTRO.soft = false;
       if(INTRO.on()){ const now = performance.now(); INTRO.pending = true; INTRO.quick = true; INTRO.hyperUntil = now + INTRO.QJUMP; INTRO.until = INTRO.hyperUntil + INTRO.len();
         document.body.classList.add("ffuhyper", "ffuqwait");
         // wide screens: start on the saved seat, or wait for the page so the jump can be centered on the ball
-        if(!HSEAT.wide()) HYPER.start(.35); else { const at = HSEAT.get(); if(at) HYPER.start(.35, at); } }
+        // Dec 23 (user's phone recording: about a second of dim, slow stars before the jump): the jump starts right away and the page is
+        // built behind it (the streaks run in their own thread, so the build can't stall them); it lands once both are done
+        INTRO.jumpAt = now;
+        if(!HSEAT.wide()) HYPER.start(1); else { const at = HSEAT.get(); if(at) HYPER.start(1, at); else INTRO.jumpAt = 0; } }
       else INTRO.soft = true;
     }
     return _st.apply(this, arguments); }; }
