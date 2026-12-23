@@ -3281,6 +3281,18 @@ body.cc .lgpanel{background-size:auto,auto,140px 140px,180px 180px,120px 120px,a
 .lgmeter.ffm{background:var(--g) no-repeat 0 0/var(--p) 100%,rgba(255,255,255,.1)}
 @media (max-width:480px){.spbar{height:56px}.spkey{display:flex;gap:9px;margin:6px 0 0;letter-spacing:.06em}.spkey b{display:inline}.spends em{display:none}.spff{gap:9px;font-size:10px;letter-spacing:0}.spff u,.spfr{display:none}}
 @media (prefers-reduced-motion:reduce){.sps{transition:none}}
+/* Dec 23: bars stacked by the value their lane is ranked by (production for contenders, future for rebuilders) */
+.sps b,.sps .pp-fu,.sps .pp-dp,.sps .pp-pk{opacity:1}
+.sps b.b0{background:var(--lc)}
+.sps b.sk1:not(.b0){background:color-mix(in srgb,var(--lc) 62%,#11142a)}
+.sps b.sk2{background:color-mix(in srgb,var(--lc) 26%,#11142a)}
+.spt.l-middle .sps b.pp-fu{background:color-mix(in srgb,var(--lc) 66%,#11142a)}.spt.l-middle .sps b.pp-dp{background:color-mix(in srgb,var(--lc) 44%,#11142a)}.spt.l-middle .sps b.pp-pk{background:color-mix(in srgb,var(--lc) 28%,#11142a)}
+.spkey .kb{background:#A9B4FF;opacity:1}.spkey .ko{background:#A9B4FF;opacity:.3}
+.spff i.b0{background:var(--lc);opacity:1}.spff i.sk1:not(.b0){background:color-mix(in srgb,var(--lc) 62%,#11142a);opacity:1}.spff i.sk2{background:color-mix(in srgb,var(--lc) 26%,#11142a);opacity:1}
+.spgo:not([style*="FFC15C"]) .spff i{box-shadow:0 0 0 .5px rgba(255,255,255,.15)}
+.spends i{font-style:normal;color:var(--ink-3);opacity:.75}
+@media (max-width:480px){.spends{letter-spacing:.12em}}
+@media (max-width:480px){.spends i{display:none}}
 /* ---------- Arrival (Dec 10) ----------
    Compositor-only motion (transform and opacity), so it stays smooth on phones: no clip-path, no blur, no masks. */
 body.ffuwarp #flash{background:radial-gradient(circle at 50% 50%,rgba(210,230,255,.85),rgba(120,90,255,.55) 22%,rgba(60,196,214,.22) 48%,transparent 74%)}
@@ -15659,6 +15671,22 @@ const ffuTitle = fs => `FFU team score ${fs.sc}, ${ord(fs.rank)} of ${fs.N} in t
 const ffuGrad = (fs, dir) => { let a = 0; const op = [1, .72, .5, .32];
   return `linear-gradient(${dir},` + fs.parts.map((p, i) => { const b0 = a/fs.score*100; a += p.pts; return `color-mix(in srgb,var(--lc) ${op[i]*100}%,transparent) ${b0.toFixed(1)}% ${(a/fs.score*100).toFixed(1)}%`; }).join(",") + ")"; };
 
+/* Dec 23, from Elijah: order the scale by value. Contenders by production (starters + depth), most at the far left;
+   rebuilders by future value (future + picks), most at the far right; Undecided in the middle by lean. Each bar is stacked
+   so the value its lane is ranked by sits at the base, which draws a clean valley from production down and back up to future. */
+// share of the lane's parts earned against each league's best (redraft has no future parts, so its rebuilders fall back to the lean)
+const ffuFrac = (fs, ks) => { if(!fs) return null; const p = fs.parts.filter(q => ks.includes(q.k)), w = p.reduce((s, q) => s + q.w, 0); return w ? p.reduce((s, q) => s + q.pts, 0)/w : null; };
+const ffuProd = fs => ffuFrac(fs, ["st", "dp"]), ffuFut = fs => ffuFrac(fs, ["fu", "pk"]);
+const SPX_BASE = {contend: ["st", "dp", "fu", "pk"], rebuild: ["fu", "pk", "st", "dp"], middle: ["st", "fu", "dp", "pk"]};
+function spxOrder(rows){
+  const g = k => rows.filter(R => R.lane === k);
+  const v = (R, f) => { const x = f(R.fs); return x == null ? (R.sp ? (R.sp.s + 1)/2 : 0) : x; };
+  return g("contend").sort((a, c) => v(c, ffuProd) - v(a, ffuProd) || c.sp.s - a.sp.s)
+    .concat(g("middle").sort((a, c) => c.sp.s - a.sp.s))
+    .concat(g("rebuild").sort((a, c) => v(a, ffuFut) - v(c, ffuFut) || c.sp.s - a.sp.s))
+    .concat(rows.filter(R => !SPX_BASE[R.lane]));
+}
+
 // a lane you set yourself (Team page) wins; otherwise the score decides
 const spxLane = (x, v) => x.userSet ? (x.dir === "contend" ? "contend" : x.dir === "rebuild" ? "rebuild" : "middle") : v.s >= SPX_CUT ? "contend" : v.s <= -SPX_CUT ? "rebuild" : "middle";
 { const _lo = laneOf; laneOf = function(x, me){
@@ -15679,25 +15707,26 @@ LG_NOTE.spx = "Same order as the scale: most contending first, most rebuilding l
 { const _s = lgSortRows; lgSortRows = function(rows, s){
     if(s === "rec"){ const f = R => { const d = spxStand(R.x); return d ? (d.k - 1)/Math.max(1, d.N - 1) : 2; };
       return rows.sort((a, c) => f(a) - f(c) || c.f.wp - a.f.wp || c.f.pf - a.f.pf); }
-    if(s === "spx"){ const f = R => R.sp ? R.sp.s : -9; return rows.sort((a, c) => f(c) - f(a)); }
+    if(s === "spx"){ const on = spxOrder(rows.filter(R => R.sp)); return on.concat(rows.filter(R => !R.sp)); }
     if(s === "ffu"){ const f = R => R.fs ? R.fs.score : -1; return rows.sort((a, c) => f(c) - f(a)); }
     return _s.apply(this, arguments); }; }
 
 // the scale: every team as one tick, ranked from most contending (left) to most rebuilding (right).
 // Bar height is the team's FFU team score (Dec 23), stacked from its parts: starters at the bottom, then future, depth, picks. The lane names sit under their stretch of the scale and still filter.
 function spxHTML(all, n){
-  const rows = all.filter(R => R.sp).sort((a, c) => c.sp.s - a.sp.s);
+  const rows = spxOrder(all.filter(R => R.sp));
   if(!rows.length) return "";
   SPX.rows = rows;
   if(SPX.sel && !rows.some(R => R.x.id === SPX.sel)) SPX.sel = null;
   const si = rows.findIndex(R => R.x.id === SPX.sel);
   const ticks = rows.map((R, i) => { const fs = R.fs, h = fs ? fs.score : 18 + 82*Math.abs(R.sp.s);
-    const st = fs ? fs.parts.map(p => `<b class="pp-${p.k}" style="flex:${Math.max(.01, p.pts).toFixed(2)}"></b>`).join("") : `<b class="pp-st" style="flex:1"></b>`;
+    const base = SPX_BASE[R.lane] || SPX_BASE.middle, lead = R.lane === "middle" ? 4 : 2;
+    const st = fs ? base.map((k, j) => fs.parts.find(p => p.k === k)).filter(Boolean).map((p, j) => `<b class="pp-${p.k} ${j < lead ? "sk1" : "sk2"}${j ? "" : " b0"}" style="flex:${Math.max(.01, p.pts).toFixed(2)}"></b>`).join("") : `<b class="pp-st sk1 b0" style="flex:1"></b>`;
     return `<i class="spt l-${R.lane}${spxNear(i, si)}${R.x.alert === "crit" ? " fix" : ""}" style="--h:${h.toFixed(0)}%;--lc:${LANE[R.lane].col}" data-i="${i}"><span class="sps">${st}</span></i>`; }).join("");
   const lab = {contend: "Contending", middle: "Undecided", rebuild: "Rebuilding"};
   const segs = ["contend", "middle", "rebuild"].filter(k => n[k]).map(k => `<button class="spl k-${k}${LGP.filt === k ? " on" : ""}" data-lgf="${LGP.filt === k ? "all" : k}" style="--lc:${LANE[k].col};flex:${n[k]}" aria-pressed="${LGP.filt === k}" title="${LGP.filt === k ? "Show all leagues" : `Show only ${lab[k].toLowerCase()}`}"><b>${n[k]}</b><span>${lab[k]}</span></button>`).join("");
   return `<div class="spx" role="group" aria-label="Your teams from contending to rebuilding">
-    <div class="spends" aria-hidden="true"><span>Win now</span><em>Height · FFU team score</em><span>Build for later</span></div>
+    <div class="spends" aria-hidden="true"><span>Win now <i>· production</i></span><em>Height · FFU team score</em><span><i>future value ·</i> Build for later</span></div>
     <div class="spbar${rows.length > 120 ? " dense" : ""}${si >= 0 ? " sel" : ""}" id="spbar" data-spx tabindex="0" style="${si >= 0 ? spxPos(si, rows) : ""}" aria-label="Scale of ${rows.length} teams. Use the arrow keys to move, Enter to open a team.">${ticks}<i class="spmk"></i></div>
     <div class="splanes">${segs}</div>
     <div class="spread" id="spread" aria-live="polite">${spxRead()}</div>
@@ -15707,14 +15736,15 @@ const spxNear = (i, si) => si < 0 ? "" : i === si ? " on" : Math.abs(i - si) ===
 const spxPos = (i, rows) => `--x:${((i + .5)/rows.length*100).toFixed(2)}%;--sc:${LANE[rows[i].lane].col}`;
 function spxRead(){
   const rows = SPX.rows || [], i = rows.findIndex(R => R.x.id === SPX.sel);
-  if(i < 0) return `<span class="sphint">${matchMedia("(hover:hover)").matches ? "Point at the scale to find a team · click to manage" : "Slide along the scale · tap a team to manage"}<span class="spkey"><b>Height = FFU score</b>${FFU_W.dyn.map(([k, l]) => `<span><i class="pp-${k}"></i>${l}</span>`).join("")}</span></span>`;
+  if(i < 0) return `<span class="sphint">${matchMedia("(hover:hover)").matches ? "Point at the scale to find a team · click to manage" : "Slide along the scale · tap a team to manage"}<span class="spkey"><b>Height = FFU score</b><span><i class="kb"></i>Ranked value</span><span><i class="ko"></i>Rest of score</span></span></span>`;
   const R = rows[i], v = R.sp, d = v.sd, lean = R.lane === "contend" ? "Contending" : R.lane === "rebuild" ? "Rebuilding" : "Undecided";
   // Dec 21: one line, no filler: record, finish, then the one thing that moved it most
   const finish = d ? `${ord(d.k)}/${d.N}${d.inPO && v.po ? " · playoffs" : ""}` : "";
   const line = [R.x.r.bestBall ? "" : R.x.rec, finish, v.short].filter(Boolean).join(" · ");
   // Dec 23: the big number is the FFU team score, and the parts under it add up to it
   const fs = R.fs, rk = fs ? `<span class="sprk ffu" title="${esc(ffuTitle(fs))}"><b>${fs.sc}</b><small>FFU</small></span>` : `<span class="sprk"><b>${i + 1}</b><small>of ${rows.length}</small></span>`;
-  const parts = fs ? `<span class="spff">${fs.parts.map(p => `<span><i class="pp-${p.k}"></i>${p.lab} <b>${p.n}</b><u>/${p.w}</u></span>`).join("")}<span class="spfr">${ord(fs.rank)} of ${fs.N}</span></span>` : "";
+  const base = SPX_BASE[R.lane] || SPX_BASE.middle, lead = R.lane === "middle" ? 4 : 2;
+  const parts = fs ? `<span class="spff">${base.map(k => fs.parts.find(p => p.k === k)).filter(Boolean).map((p, j) => `<span><i class="${j < lead ? "sk1" : "sk2"}${j ? "" : " b0"} pp-${p.k}"></i>${p.lab} <b>${p.n}</b><u>/${p.w}</u></span>`).join("")}<span class="spfr">${ord(fs.rank)} of ${fs.N}</span></span>` : "";
   return `<button class="spgo" data-team="${R.x.id}" style="--lc:${LANE[R.lane].col}">${rk}<span class="spt2"><b>${esc(R.x.name)}</b><small><em>${lean}</em> · ${esc(line)}</small>${parts}</span><span class="spmg" aria-label="Manage"></span></button>`;
 }
 function spxPick(i, open){

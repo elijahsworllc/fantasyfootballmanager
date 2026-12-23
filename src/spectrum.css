@@ -118,3 +118,15 @@ body.cc .lgpanel{background-size:auto,auto,140px 140px,180px 180px,120px 120px,a
 .lgmeter.ffm{background:var(--g) no-repeat 0 0/var(--p) 100%,rgba(255,255,255,.1)}
 @media (max-width:480px){.spbar{height:56px}.spkey{display:flex;gap:9px;margin:6px 0 0;letter-spacing:.06em}.spkey b{display:inline}.spends em{display:none}.spff{gap:9px;font-size:10px;letter-spacing:0}.spff u,.spfr{display:none}}
 @media (prefers-reduced-motion:reduce){.sps{transition:none}}
+/* Dec 23: bars stacked by the value their lane is ranked by (production for contenders, future for rebuilders) */
+.sps b,.sps .pp-fu,.sps .pp-dp,.sps .pp-pk{opacity:1}
+.sps b.b0{background:var(--lc)}
+.sps b.sk1:not(.b0){background:color-mix(in srgb,var(--lc) 62%,#11142a)}
+.sps b.sk2{background:color-mix(in srgb,var(--lc) 26%,#11142a)}
+.spt.l-middle .sps b.pp-fu{background:color-mix(in srgb,var(--lc) 66%,#11142a)}.spt.l-middle .sps b.pp-dp{background:color-mix(in srgb,var(--lc) 44%,#11142a)}.spt.l-middle .sps b.pp-pk{background:color-mix(in srgb,var(--lc) 28%,#11142a)}
+.spkey .kb{background:#A9B4FF;opacity:1}.spkey .ko{background:#A9B4FF;opacity:.3}
+.spff i.b0{background:var(--lc);opacity:1}.spff i.sk1:not(.b0){background:color-mix(in srgb,var(--lc) 62%,#11142a);opacity:1}.spff i.sk2{background:color-mix(in srgb,var(--lc) 26%,#11142a);opacity:1}
+.spgo:not([style*="FFC15C"]) .spff i{box-shadow:0 0 0 .5px rgba(255,255,255,.15)}
+.spends i{font-style:normal;color:var(--ink-3);opacity:.75}
+@media (max-width:480px){.spends{letter-spacing:.12em}}
+@media (max-width:480px){.spends i{display:none}}
