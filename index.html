@@ -3521,6 +3521,22 @@ body.ffusoft .hh3 .ohorb canvas{animation:ffuFade 1.4s ease both}
 .hh3 .ohorb{animation:ohFloat 12s ease-in-out infinite}
 @keyframes ohFloat{0%,100%{translate:0 0}50%{translate:0 -6px}}
 @media (prefers-reduced-motion:reduce){.hh3 .ohorb{animation:none}}
+/* ---------- the galaxy behind the Home hero (Dec 23, src/galaxy.js) ----------
+   Wide screens only: phones keep the ball exactly as it was. The ball is 18% bigger there; the readouts keep their places (--os). */
+.hgal{display:none}
+/* the ball always fills its seat, also right after the window is resized */
+.hh3 .ohorb canvas{width:100%!important;height:100%!important}
+@media (min-width:1100px){
+  .hgal{display:block;position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+  .hgal.front{z-index:2}
+  .hh3 .ohorb{width:520px;height:520px;top:-22px;pointer-events:none}
+  /* the canvas is taller than its seat, so its empty bottom edge is cut off and never covers a tap on Your leagues below */
+  .hh3 .ohorb canvas{pointer-events:auto;clip-path:inset(0 0 24px 0)}
+  /* arrivals: the ball comes in first, then its galaxy fades up around it */
+  body.ffuintro .hgal{animation:ffuFade 1.6s ease 2.5s both}
+  body.ffuquick .hgal{animation:ffuFade 1.1s ease .6s both}
+}
+@media (prefers-reduced-motion:reduce){body.ffuintro .hgal,body.ffuquick .hgal{animation:none}}
 </style>
 </head>
 <body>
@@ -13001,6 +13017,47 @@ function ffuLogo(c, S, t, o = {}){
 if(document.fonts && document.fonts.load) document.fonts.load('italic 900 40px "Barlow Condensed"').then(() => { STAR6.reset(); FFULOGO.cache.clear();
   if(typeof MARKS !== "undefined") MARKS.list.forEach(m => { m.drawn = false; }); }).catch(() => {});
 
+/* ---------- the galaxy behind the Home hero (Dec 23, wide screens only) ----------
+   The live ball sits at the core of a thin, slow disk of star dust that reaches both edges of the column, with three small moons far out.
+   Two canvases, one behind the ball and one in front, so the dust passes around it. Drawn from the ball's own frame (orb2Frame in orb.js),
+   so it pauses, fades and quickens with the ball. No rings, the ball's own violet palette. */
+const GALAXY = {t:0, acc:0, P:null, mq: window.matchMedia("(min-width:1100px)"),
+  html(){ return ["back", "front"].map(f => `<canvas class="hgal ${f}" aria-hidden="true"></canvas>`); },
+  COL: ["#C9BCFF", "#A08CFF", "#8B6CFF", "#E6DEFF", "#8FC7FF", "#D79BEA"],
+  // q: distance out (0-1), a: angle, w: pace (outer dust is slower). Grouped by color so the brush rarely changes
+  build(){ let n = 0x9E3779B9; const r = () => { n = n + 0x6D2B79F5 | 0; let q = Math.imul(n ^ n >>> 15, 1 | n); q = q + Math.imul(q ^ q >>> 7, 61 | q) ^ q; return ((q ^ q >>> 14) >>> 0)/4294967296; };   // seeded, the same galaxy every visit
+    const g = () => (r() + r() + r())/1.5 - 1;
+    return Array.from({length: 4600}, (_, i) => { const q = .34 + .66*Math.pow(r(), .62), loose = r() < .6, big = r() < .05;
+      return {q, a: loose ? r()*6.283 : (i % 2)*Math.PI + 2.5 + q*3.1 + g()*.62, y: g()*.09, s: big ? 1.1 + r()*.7 : .35 + r()*.55, al: big ? .9 : .25 + .55*r(), w: .03/Math.pow(q, 1.2), tw: r()*6.283, c: Math.floor(r()*6), o: r()}; }).sort((x, y) => x.c - y.c); },
+  MOONS: [[.86, 2.75, .05, 2.6], [.82, 5.9, .05, 2.2], [.68, .55, .07, 1.8]],
+  draw(dt, boost, ph, still){
+    if(!this.mq.matches) return;
+    const st = this.st && this.st.isConnected ? this.st : (this.st = document.querySelector(".hh3 .ohstage")); if(!st) return;
+    const back = st.querySelector(".hgal.back"), front = st.querySelector(".hgal.front"), cv = $("orb"); if(!back || !front || !cv) return;
+    this.acc += dt; const W = st.clientWidth, H = st.clientHeight, d = Math.min(ORB2_Q.q < .85 ? 1 : 1.5, window.devicePixelRatio || 1), pw = Math.round(W*d), hh = Math.round(H*d);
+    const fresh = back.width !== pw || back.height !== hh;
+    if(!fresh && (still ? this.ph === ph : this.acc < .03)) return;   // it moves slowly, so 30 frames a second is plenty
+    if(!still) this.t += this.acc*(1 + 3*Math.min(1, boost)); this.acc = 0; this.ph = ph;
+    if(fresh) for(const c of [back, front]){ c.width = pw; c.height = hh; }
+    const P = this.P ||= this.build(), t = this.t, Q = ORB2_Q.q, ball = cv.clientWidth*.235, cx = W/2, cy = cv.parentNode.offsetTop + cv.clientHeight*.47, rx = W*.55, ry = 119, rot = -.13, cs = Math.cos(rot), sn = Math.sin(rot);
+    const B = back.getContext("2d"), F = front.getContext("2d");
+    for(const c of [B, F]){ c.setTransform(d, 0, 0, d, 0, 0); c.globalCompositeOperation = "source-over"; c.clearRect(0, 0, W, H); c.globalCompositeOperation = "lighter"; }
+    const side = x => Math.max(0, Math.min(1, Math.min(x, W - x)/60));   // everything fades out before the column's edge
+    B.save(); B.globalAlpha = ph; B.translate(cx, cy); B.rotate(rot); B.scale(1, ry/rx);
+    const g = B.createRadialGradient(0, 0, ball*.8, 0, 0, W/2); g.addColorStop(0, "rgba(123,92,255,.30)"); g.addColorStop(.5, "rgba(110,80,230,.12)"); g.addColorStop(1, "rgba(90,60,200,0)"); B.fillStyle = g; B.fillRect(-W/2, -W/2, W, W); B.restore();
+    let col = -1;
+    for(const p of P){ if(p.o > Q) continue;
+      const a = p.a + t*p.w, z = Math.sin(a), x0 = Math.cos(a)*p.q*rx, y0 = z*p.q*ry + p.y*ball, x = cx + x0*cs - y0*sn, y = cy + x0*sn + y0*cs;
+      const al = ph*p.al*Math.min(1, (1 - p.q)/.16)*(.72 + .28*z)*(.85 + .15*Math.sin(t*.6 + p.tw))*side(x); if(al < .02) continue;
+      if(p.c !== col){ col = p.c; B.fillStyle = F.fillStyle = this.COL[col]; }
+      const c = z > 0 ? F : B, s = p.s*(.8 + .35*z); c.globalAlpha = al > 1 ? 1 : al;
+      if(s > .9){ c.beginPath(); c.arc(x, y, s, 0, 6.283); c.fill(); } else c.fillRect(x - s*.89, y - s*.89, s*1.78, s*1.78); }
+    // the moons, each with a short fading wake
+    for(const [q, a0, w, s] of this.MOONS) for(let k = 26; k >= 0; k--){ const a = a0 + t*w - k*.012, z = Math.sin(a), x0 = Math.cos(a)*q*rx, y0 = z*q*ry, x = cx + x0*cs - y0*sn, y = cy + x0*sn + y0*cs, c = z > 0 ? F : B;
+      if(k){ c.globalAlpha = .3*ph*Math.pow(1 - k/27, 2)*side(x); c.fillStyle = "#A9D8FF"; c.beginPath(); c.arc(x, y, s*.45, 0, 6.283); c.fill(); }
+      else { const m = c.createRadialGradient(x, y, 0, x, y, s*5); m.addColorStop(0, "rgba(235,245,255,.95)"); m.addColorStop(.22, "rgba(165,205,255,.4)"); m.addColorStop(1, "rgba(150,170,255,0)"); c.globalAlpha = ph*side(x); c.fillStyle = m; c.fillRect(x - s*5, y - s*5, s*10, s*10); } }
+  } };
+
 /* ---------- the FFU crystal ball, v2 (Dec 2026 brand) ----------
    The Ask-screen ball with the login screen's glass shell and a star-particle football (laces + FFU) in its core.
    One engine for every big ball (login, loading, Ask) and a drawn small mark for the header, ask bar, dock, toasts,
@@ -13272,12 +13329,13 @@ function orb2Frame(now){
     if(spd > 50) a = Math.min(1, a + spd/1200);
     if(a < .01) continue;
     const sz = p.s*dpr*f*(.7 + .5*depth)*(e < 1 ? 1 + (1-e)*.6 : 1)*sk;
-    if(k === 8){ const gr = sz*2.6, hg = ctx.createRadialGradient(sx, sy, 0, sx, sy, gr); hg.addColorStop(0, `rgba(230,247,255,${(.9*Math.min(1, a)).toFixed(3)})`); hg.addColorStop(.25, `rgba(160,220,255,${(.35*Math.min(1, a)).toFixed(3)})`); hg.addColorStop(1, "rgba(160,220,255,0)");
+    if(k === 8){ const gr = sz*2.6; a *= Math.max(0, Math.min(1, (Math.min(sx, sy, W - sx, H - sy) - gr)/(gr*2)));   // fades out before the canvas edge instead of being cut by it
+      const hg = ctx.createRadialGradient(sx, sy, 0, sx, sy, gr); hg.addColorStop(0, `rgba(230,247,255,${(.9*Math.min(1, a)).toFixed(3)})`); hg.addColorStop(.25, `rgba(160,220,255,${(.35*Math.min(1, a)).toFixed(3)})`); hg.addColorStop(1, "rgba(160,220,255,0)");
       ctx.globalAlpha = 1; ctx.fillStyle = hg; ctx.fillRect(sx - gr, sy - gr, gr*2, gr*2); lastC = ""; continue; }
     ctx.globalAlpha = a > 1 ? 1 : a; if(col !== lastC){ ctx.fillStyle = col; lastC = col; } ctx.fillRect(sx - sz/2, sy - sz/2, sz, sz);
   }
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
-  if(hero) return;
+  if(hero){ GALAXY.draw(dt, bo, ph, red); return; }
   g = ctx.createRadialGradient(cx, cy, Rg*.72, cx, cy, Rg); g.addColorStop(0,"rgba(200,230,255,0)"); g.addColorStop(.85,`rgba(170,215,255,${(.16*ph).toFixed(3)})`); g.addColorStop(1,`rgba(230,245,255,${(.4*ph).toFixed(3)})`);
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, Rg, 0, TAU); ctx.fill();
   ctx.strokeStyle = `rgba(220,240,255,${(.45*ph).toFixed(3)})`; ctx.lineWidth = 1.1*dpr; ctx.beginPath(); ctx.arc(cx, cy, Rg, -Math.PI/2, -Math.PI/2 + TAU*ph); ctx.stroke();
@@ -15456,15 +15514,15 @@ const HERO = { get(){ try{ const q = new URLSearchParams(location.search).get("h
     // readouts hang off the ring on a HUD leader line: node on the ring, a short diagonal, a run outward, text on the run
     const sat = (pos, n, lab, col, go, ic, p) => `<button class="ohsat ${pos}" style="--sc:${col};--p:${Math.round((p || 0) * 100)}%" ${go}><i class="nd"></i><i class="ld"></i><i class="lh"></i><span class="ot"><b>${typeof svgI === "function" ? `<i>${svgI(ic, 11)}</i>` : ""}${n}</b><small>${lab}</small><em></em></span></button>`;
     const vw = Math.min(window.innerWidth, document.documentElement.clientWidth || window.innerWidth);
-    const size = Math.round(vw < 700 ? Math.min(400, vw) : 440);
-    setTimeout(() => { try{ if(typeof orb2Build === "function" && ORB._ohs !== size){ ORB._ohs = size; ORB.P = orb2Build(size); } }catch(_){ } }, 0);   // particles sized for this ball, so it stays sharp
+    const size = Math.round(vw < 700 ? Math.min(400, vw) : 440), ball = GALAXY.mq.matches ? 520 : size, gal = GALAXY.html();   // wide screens: a bigger ball in its galaxy (galaxy.css)
+    setTimeout(() => { try{ if(typeof orb2Build === "function" && ORB._ohs !== ball){ ORB._ohs = ball; ORB.P = orb2Build(ball); } }catch(_){ } }, 0);   // particles sized for this ball, so it stays sharp
     const R = 46, C = 2 * Math.PI * R;
     const ltab = c.fix ? "fix" : c.startsit ? "startsit" : c.monitor ? "monitor" : "fix";   // nothing broken: open Lineups on the tab that still has moves to make
     const ticks = Array.from({length:72}, (_, i) => { const a = i * 5 * Math.PI / 180, big = i % 6 === 0, r1 = big ? 47.4 : 48.3, r2 = 49.5; return `<line x1="${(50 + r1 * Math.cos(a)).toFixed(2)}" y1="${(50 + r1 * Math.sin(a)).toFixed(2)}" x2="${(50 + r2 * Math.cos(a)).toFixed(2)}" y2="${(50 + r2 * Math.sin(a)).toFixed(2)}"${big ? ' class="b"' : ""}/>`; }).join("");
     const first = !HERO.shown; HERO.shown = true; if(first) setTimeout(heroCount, 60);
     return `<section class="hhead hh3${c.fix ? " hot" : ""}${first ? " ohin" : ""}" style="--os:${size}px">
       <div class="ohstage">
-        <div class="ohorb">${orbCanvas(size)}</div>
+        ${gal[0]}<div class="ohorb">${orbCanvas(ball)}</div>${gal[1]}
         <i class="ohsweep" aria-hidden="true"></i>
         <svg class="ohring" viewBox="0 0 100 100" aria-hidden="true"><g class="tk">${ticks}</g><circle cx="50" cy="50" r="${R}" class="bg"/><circle cx="50" cy="50" r="${R}" class="ok" style="stroke-dasharray:${(C * set / 100).toFixed(1)} ${C.toFixed(1)}"/><circle cx="50" cy="50" r="${R}" class="bad" style="stroke-dasharray:${(C * (100 - set) / 100).toFixed(1)} ${C.toFixed(1)};stroke-dashoffset:${(-C * set / 100).toFixed(1)}"/></svg>
         <button class="ohk" data-go="fix" data-tab="${ltab}" aria-label="${set}% of lineups set${c.fix ? `, ${c.fix} to fix` : ""}. Open Lineups"><b>${set}%</b><span>Lineups set</span>${c.fix ? `<em>${c.fix} to fix<i aria-hidden="true">›</i></em>` : ""}</button>
