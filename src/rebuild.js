@@ -28,7 +28,7 @@ function rbSim(D, n){
   const ros = D.x.rosters.slice().sort((a, b) => a.roster_id - b.roster_id), st = q => q.settings || {};
   const pp0 = ros.map(q => (st(q).ppts || 0) + (st(q).ppts_decimal || 0)/100);
   const games = ros.map(q => (st(q).wins || 0) + (st(q).losses || 0) + (st(q).ties || 0)), gp = games.map(g => M.median ? g/2 : g);
-  const gap = pp0.map((v, i) => gp[i] ? Math.max(0, (v - M.pf[i])/gp[i]) : 8), hasPP = pp0.some(v => v > 0);
+  const gap = pp0.map((v, i) => gp[i] ? Math.max(0, (v - M.pf[i])/gp[i]) : 8), hasPP = pp0.some(v => v > 0) && !(typeof PK !== "undefined" && PK.rule[D.lid] === "record");
   const sd = M.mean.map(m => 0.16*Math.max(m, 40) + 6), dist = ids.map(() => new Float64Array(N)), ppSum = new Float64Array(N);
   const W = new Float64Array(N), PF = new Float64Array(N), PP = new Float64Array(N), sc = new Float64Array(N);
   const runs = M.weeks.length ? n : 1;
@@ -238,7 +238,7 @@ function rbBoard(lgs, cur){
     const cap = RBLD.all[g] ? list.length : 5, ci = list.findIndex(z => z.y === cur), shown = list.filter((z, k) => k < cap || k === ci);
     body += `<div class="pbsec rbsec g-${g}"><div class="pbsh"><span>${label}</span><small>${list.length}</small>${fold ? `<button class="linkbtn" data-rbshowc="1">Show</button>` : ""}</div>${fold ? "" : `<div class="pbrows">${shown.map(row).join("")}</div>${list.length > shown.length ? `<button class="linkbtn rbmore" data-rball="${g}">Show all ${list.length}</button>` : ""}`}</div>`; }
   const top3 = ready.filter(z => z.m.g !== "ct" && z.m.likely <= 3).length;
-  return `<section class="poboard rbboard glass"><div class="pbh"><span class="lab">Rebuild board</span><small class="rbsum">${ready.filter(z => z.m.g === "rb").length} rebuilding · ${top3} on track for a top-3 pick · ${ready.filter(z => z.m.race).length} tight races · ${ready.filter(z => z.m.g !== "ct" && z.m.work && z.m.work.k === "heavy").length} heavy lifts</small></div>
+  return `<section class="poboard rbboard glass"><div class="pbh"><span class="lab">Rebuild board</span><small class="rbsum">${ready.filter(z => z.m.g === "rb").length} rebuilding · ${top3} on track for a top-3 pick · ${ready.filter(z => z.m.g !== "ct" && z.m.work && z.m.work.k === "heavy").length} heavy lifts</small></div>
     ${body || `<p class="pnone">Working out your leagues…</p>`}
     ${ready.length < n ? `<div class="poprog"><span>Working out ${ready.length} of ${n} leagues</span><i style="--p:${(ready.length/n).toFixed(3)}"></i></div>` : ""}</section>`;
 }
