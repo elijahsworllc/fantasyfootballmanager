@@ -2891,7 +2891,7 @@ body.cc .hh3 .h1{order:-1;margin:-6px 0 6px;font-size:clamp(24px,6vw,32px);text-
 .hh3 .ohsweep{z-index:2;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 72%,rgba(92,225,230,.0) 72%,rgba(92,225,230,.55) 99.6%,transparent 100%);
   -webkit-mask:radial-gradient(closest-side,transparent 86%,#000 89%,#000 99%,transparent 100%);mask:radial-gradient(closest-side,transparent 86%,#000 89%,#000 99%,transparent 100%);animation:ohSweep 7s linear infinite;opacity:.7}
 @keyframes ohSweep{to{transform:translate(-50%,-50%) rotate(270deg)}}
-.hh3 .ohk{position:absolute;left:50%;top:calc(var(--os) * .89 + 4px);transform:translateX(-50%);z-index:3;background:none;border:0;padding:4px 8px;cursor:pointer;
+.hh3 .ohk{position:absolute;left:50%;top:calc(var(--os) * .89 + 4px);translate:-50% 0;z-index:3;background:none;border:0;padding:4px 8px;cursor:pointer;
   font:600 9.5px/1 var(--mono,inherit);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap}
 .hh3 .ohk b{color:#4BE3A0;font-weight:700;letter-spacing:.06em;margin-right:4px;text-shadow:0 0 10px rgba(75,227,160,.5)}
 /* readouts: a 0x0 anchor on the ring at 45 degrees, the rest hangs off it */
@@ -3102,7 +3102,6 @@ body.cc .gt-c i::after{animation:none;background:none;border-style:solid;border-
 .hh3 .ohk::before{left:0;border-right:0}.hh3 .ohk::after{right:0;border-left:0}
 .hh3 .ohk:hover::before,.hh3 .ohk:hover::after,.hh3 .ohk:focus-visible::before,.hh3 .ohk:focus-visible::after{width:16px;border-color:#5CE1E6}
 .hh3 .ohk:hover em i,.hh3 .ohk:focus-visible em i{transform:translateX(3px)}
-.hh3 .ohk:active{transform:translateX(-50%) scale(.97)}
 
 /* ---------- FFU TOOLBAR header (Dec 10 pm): the live mark without a box, the name as a wordmark, a HUD status line ---------- */
 .nvtop{padding:4px 0 14px;border-bottom:0;position:relative}
@@ -6138,10 +6137,11 @@ const haptic = (()=>{ let lab = null; return ()=>{ try{
 }catch(e){} }; })();
 const TAP_SEL = "button, a, summary, [data-go]";
 let press = null;
+// composite "add" scales on top of an element's own transform; replacing it made anything centered with translateX(-50%) jump out from under the finger
 document.addEventListener("pointerdown", e=>{
   const el = e.target.closest(TAP_SEL); if(!el || el.disabled || e.button > 0) return;
   const big = el.offsetWidth > 240 || el.offsetHeight > 120;   // wide rows and panels dip less than buttons
-  press = {el, big, x:e.clientX, y:e.clientY, anim: reduceMotion() ? null : el.animate([{transform:"scale(1)"},{transform:`scale(${big ? .985 : .955})`}], {duration:120, easing:"cubic-bezier(.2,.8,.2,1)", fill:"forwards"})};
+  press = {el, big, x:e.clientX, y:e.clientY, anim: reduceMotion() ? null : el.animate([{transform:"scale(1)"},{transform:`scale(${big ? .985 : .955})`}], {duration:120, easing:"cubic-bezier(.2,.8,.2,1)", fill:"forwards", composite:"add"})};
 }, {passive:true});
 document.addEventListener("pointerup", e=>{
   const p = press; press = null; if(!p) return;
@@ -6149,7 +6149,7 @@ document.addEventListener("pointerup", e=>{
   if(Math.hypot(e.clientX - p.x, e.clientY - p.y) > 12) return;   // a scroll, not a tap
   haptic();
   if(reduceMotion()) return;
-  p.el.animate(p.big ? [{transform:"scale(.985)"},{transform:"scale(1.004)", offset:.5},{transform:"scale(1)"}] : [{transform:"scale(.955)"},{transform:"scale(1.03)", offset:.45},{transform:"scale(1)"}], {duration:p.big ? 360 : 440, easing:"cubic-bezier(.22,1,.36,1)"});
+  p.el.animate(p.big ? [{transform:"scale(.985)"},{transform:"scale(1.004)", offset:.5},{transform:"scale(1)"}] : [{transform:"scale(.955)"},{transform:"scale(1.03)", offset:.45},{transform:"scale(1)"}], {duration:p.big ? 360 : 440, easing:"cubic-bezier(.22,1,.36,1)", composite:"add"});
   const r = p.el.getBoundingClientRect(); if(!r.width) return;
   const d = document.createElement("div"); d.className = "tapring";
   Object.assign(d.style, {left:r.left+"px", top:r.top+"px", width:r.width+"px", height:r.height+"px", borderRadius:getComputedStyle(p.el).borderRadius});
@@ -15459,6 +15459,7 @@ const HERO = { get(){ try{ const q = new URLSearchParams(location.search).get("h
     const size = Math.round(vw < 700 ? Math.min(400, vw) : 440);
     setTimeout(() => { try{ if(typeof orb2Build === "function" && ORB._ohs !== size){ ORB._ohs = size; ORB.P = orb2Build(size); } }catch(_){ } }, 0);   // particles sized for this ball, so it stays sharp
     const R = 46, C = 2 * Math.PI * R;
+    const ltab = c.fix ? "fix" : c.startsit ? "startsit" : c.monitor ? "monitor" : "fix";   // nothing broken: open Lineups on the tab that still has moves to make
     const ticks = Array.from({length:72}, (_, i) => { const a = i * 5 * Math.PI / 180, big = i % 6 === 0, r1 = big ? 47.4 : 48.3, r2 = 49.5; return `<line x1="${(50 + r1 * Math.cos(a)).toFixed(2)}" y1="${(50 + r1 * Math.sin(a)).toFixed(2)}" x2="${(50 + r2 * Math.cos(a)).toFixed(2)}" y2="${(50 + r2 * Math.sin(a)).toFixed(2)}"${big ? ' class="b"' : ""}/>`; }).join("");
     const first = !HERO.shown; HERO.shown = true; if(first) setTimeout(heroCount, 60);
     return `<section class="hhead hh3${c.fix ? " hot" : ""}${first ? " ohin" : ""}" style="--os:${size}px">
@@ -15466,7 +15467,7 @@ const HERO = { get(){ try{ const q = new URLSearchParams(location.search).get("h
         <div class="ohorb">${orbCanvas(size)}</div>
         <i class="ohsweep" aria-hidden="true"></i>
         <svg class="ohring" viewBox="0 0 100 100" aria-hidden="true"><g class="tk">${ticks}</g><circle cx="50" cy="50" r="${R}" class="bg"/><circle cx="50" cy="50" r="${R}" class="ok" style="stroke-dasharray:${(C * set / 100).toFixed(1)} ${C.toFixed(1)}"/><circle cx="50" cy="50" r="${R}" class="bad" style="stroke-dasharray:${(C * (100 - set) / 100).toFixed(1)} ${C.toFixed(1)};stroke-dashoffset:${(-C * set / 100).toFixed(1)}"/></svg>
-        <button class="ohk" data-go="fix" data-tab="fix" aria-label="${set}% of lineups set${c.fix ? `, ${c.fix} to fix` : ""}. Open Lineups to fix"><b>${set}%</b><span>Lineups set</span>${c.fix ? `<em>${c.fix} to fix<i aria-hidden="true">›</i></em>` : ""}</button>
+        <button class="ohk" data-go="fix" data-tab="${ltab}" aria-label="${set}% of lineups set${c.fix ? `, ${c.fix} to fix` : ""}. Open Lineups"><b>${set}%</b><span>Lineups set</span>${c.fix ? `<em>${c.fix} to fix<i aria-hidden="true">›</i></em>` : ""}</button>
         ${out ? sat("tl", out, "Starters out", "#FF5C7A", 'data-go="injuries"', "monitor", Math.min(1, out / 12)) : ""}
         ${c.monitor ? sat("tr", c.monitor, "Game-time calls", "#FFC15C", 'data-go="fix" data-tab="monitor"', "weather", c.monitor / live) : ""}
         ${c.startsit ? sat("bl", c.startsit, "Upgrades", "#5CE1E6", 'data-go="fix" data-tab="startsit"', "swaps", c.startsit / live) : ""}

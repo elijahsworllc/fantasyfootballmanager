@@ -114,10 +114,11 @@ const haptic = (()=>{ let lab = null; return ()=>{ try{
 }catch(e){} }; })();
 const TAP_SEL = "button, a, summary, [data-go]";
 let press = null;
+// composite "add" scales on top of an element's own transform; replacing it made anything centered with translateX(-50%) jump out from under the finger
 document.addEventListener("pointerdown", e=>{
   const el = e.target.closest(TAP_SEL); if(!el || el.disabled || e.button > 0) return;
   const big = el.offsetWidth > 240 || el.offsetHeight > 120;   // wide rows and panels dip less than buttons
-  press = {el, big, x:e.clientX, y:e.clientY, anim: reduceMotion() ? null : el.animate([{transform:"scale(1)"},{transform:`scale(${big ? .985 : .955})`}], {duration:120, easing:"cubic-bezier(.2,.8,.2,1)", fill:"forwards"})};
+  press = {el, big, x:e.clientX, y:e.clientY, anim: reduceMotion() ? null : el.animate([{transform:"scale(1)"},{transform:`scale(${big ? .985 : .955})`}], {duration:120, easing:"cubic-bezier(.2,.8,.2,1)", fill:"forwards", composite:"add"})};
 }, {passive:true});
 document.addEventListener("pointerup", e=>{
   const p = press; press = null; if(!p) return;
@@ -125,7 +126,7 @@ document.addEventListener("pointerup", e=>{
   if(Math.hypot(e.clientX - p.x, e.clientY - p.y) > 12) return;   // a scroll, not a tap
   haptic();
   if(reduceMotion()) return;
-  p.el.animate(p.big ? [{transform:"scale(.985)"},{transform:"scale(1.004)", offset:.5},{transform:"scale(1)"}] : [{transform:"scale(.955)"},{transform:"scale(1.03)", offset:.45},{transform:"scale(1)"}], {duration:p.big ? 360 : 440, easing:"cubic-bezier(.22,1,.36,1)"});
+  p.el.animate(p.big ? [{transform:"scale(.985)"},{transform:"scale(1.004)", offset:.5},{transform:"scale(1)"}] : [{transform:"scale(.955)"},{transform:"scale(1.03)", offset:.45},{transform:"scale(1)"}], {duration:p.big ? 360 : 440, easing:"cubic-bezier(.22,1,.36,1)", composite:"add"});
   const r = p.el.getBoundingClientRect(); if(!r.width) return;
   const d = document.createElement("div"); d.className = "tapring";
   Object.assign(d.style, {left:r.left+"px", top:r.top+"px", width:r.width+"px", height:r.height+"px", borderRadius:getComputedStyle(p.el).borderRadius});

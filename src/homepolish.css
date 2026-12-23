@@ -197,7 +197,7 @@ body.cc .hh3 .h1{order:-1;margin:-6px 0 6px;font-size:clamp(24px,6vw,32px);text-
 .hh3 .ohsweep{z-index:2;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 72%,rgba(92,225,230,.0) 72%,rgba(92,225,230,.55) 99.6%,transparent 100%);
   -webkit-mask:radial-gradient(closest-side,transparent 86%,#000 89%,#000 99%,transparent 100%);mask:radial-gradient(closest-side,transparent 86%,#000 89%,#000 99%,transparent 100%);animation:ohSweep 7s linear infinite;opacity:.7}
 @keyframes ohSweep{to{transform:translate(-50%,-50%) rotate(270deg)}}
-.hh3 .ohk{position:absolute;left:50%;top:calc(var(--os) * .89 + 4px);transform:translateX(-50%);z-index:3;background:none;border:0;padding:4px 8px;cursor:pointer;
+.hh3 .ohk{position:absolute;left:50%;top:calc(var(--os) * .89 + 4px);translate:-50% 0;z-index:3;background:none;border:0;padding:4px 8px;cursor:pointer;
   font:600 9.5px/1 var(--mono,inherit);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap}
 .hh3 .ohk b{color:#4BE3A0;font-weight:700;letter-spacing:.06em;margin-right:4px;text-shadow:0 0 10px rgba(75,227,160,.5)}
 /* readouts: a 0x0 anchor on the ring at 45 degrees, the rest hangs off it */
@@ -408,7 +408,6 @@ body.cc .gt-c i::after{animation:none;background:none;border-style:solid;border-
 .hh3 .ohk::before{left:0;border-right:0}.hh3 .ohk::after{right:0;border-left:0}
 .hh3 .ohk:hover::before,.hh3 .ohk:hover::after,.hh3 .ohk:focus-visible::before,.hh3 .ohk:focus-visible::after{width:16px;border-color:#5CE1E6}
 .hh3 .ohk:hover em i,.hh3 .ohk:focus-visible em i{transform:translateX(3px)}
-.hh3 .ohk:active{transform:translateX(-50%) scale(.97)}
 
 /* ---------- FFU TOOLBAR header (Dec 10 pm): the live mark without a box, the name as a wordmark, a HUD status line ---------- */
 .nvtop{padding:4px 0 14px;border-bottom:0;position:relative}
