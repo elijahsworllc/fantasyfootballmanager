@@ -26,6 +26,7 @@
 - `landing.js`: while the ball flies in, background screen updates wait, then run one at a time; the menu and side column refresh once per burst of updates
 - `cinema.js` + `cinema.css`: the open fades in from black behind the first stars, and the low hum under the jump (Web Audio, Settings → Intro sound)
 - `leagues.js`: Your leagues panel on Home (lanes, sorts, first move and trade capital for teams in the middle)
+- `picks.js` + `picks.css`: rookie picks across leagues: the Rookie picks order and filters in Your leagues, and Rebuilder's Max points races
 - `nav.js` + `nav.css`: navigation rail V5 (wide / slim, Right now, the five week stages, leagues that need you); `nav.css` is added to the head's styles by `assemble.py`
 
 Tests (Playwright, all network mocked): serve the repo root on port 8765, then
