@@ -19,6 +19,7 @@
 - `playoffs.js` + `playoffs.css`: Playoff Prep (clinch math, scenarios, playoff odds, roster vs the playoff schedule); math checks in `tools/pomath.js`, screen test in `tools/playoffs.js`
 - `ptrades.js` + `ptrades.css`: Playoff Prep → Playoff trades (trades scored on your playoff-week lineup, sellers first, deadline-aware); test `tools/ptrades.js`
 - `scout.js` + `scout.css`: Leaguemate Report (scout any Sleeper manager: record, titles, trades, saturation, activity, shark-to-fish rating, data checks); server side `api/_lib/app/scout.js`; screen test `tools/scout.js`
+- `money.js` + `money.css`: Money (buy-ins, dues paid and due, projected winnings from the playoff odds, collecting for leagues you run); entries saved per league as `mny:<league id>`
 - `weather.js`: game weather (NWS forecast) and the projection multiplier it applies
 - `ddd.js` + `ddd.css`: FFU DDD deep dive at the top of the team page: the call, league map, the facts ranked against the league, jointly simulated trade paths easiest first, trade block, this week; screen test `tools/ddd.js`
 - `datacenter.js` + `datacenter.css`: Data Center (edges only): late-swap pivots (a Questionable/Doubtful starter whose inactive news lands after every eligible bench player locks → a free agent who plays later) and block-their-fix (take the free agent your opponent needs first), each valued in win chance and shown only at +0.5% or more; everything checked and cut is listed. Screen test `tools/datacenter.js`

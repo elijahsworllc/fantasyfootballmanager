@@ -121,7 +121,7 @@ function poStatus(M, R){
 // Monte Carlo on the real remaining schedule: playoff, bye and title odds, seed spread, and what next week's game is worth
 function poSim(M, n, seed){
   const r = rng(seed), N = M.N, P = M.P, B = M.B, half = N >> 1, ids = [...Array(N).keys()];
-  const po = new Float64Array(N), bye = new Float64Array(N), title = new Float64Array(N), seeds = new Float64Array(N*N);
+  const po = new Float64Array(N), bye = new Float64Array(N), title = new Float64Array(N), second = new Float64Array(N), third = new Float64Array(N), seeds = new Float64Array(N*N);
   const won = new Float64Array(N), poW = new Float64Array(N), poL = new Float64Array(N), byW = new Float64Array(N), byL = new Float64Array(N), tiW = new Float64Array(N), tiL = new Float64Array(N);
   const W = new Float64Array(N), PF = new Float64Array(N), sc = new Float64Array(N), seedOf = new Int32Array(N), res0 = new Int8Array(N);
   const sd = M.mean.map(m => 0.16*Math.max(m, 40) + 6);
@@ -139,17 +139,22 @@ function poSim(M, n, seed){
     order.forEach((i, k) => { seedOf[i] = k; seeds[i*N + k]++; if(k < P) po[i]++; if(k < B) bye[i]++; });
     for(let i = 0; i < N; i++) if(res0[i] >= 0){ const inP = seedOf[i] < P, inB = seedOf[i] < B;
       if(res0[i]){ won[i]++; if(inP) poW[i]++; if(inB) byW[i]++; } else { if(inP) poL[i]++; if(inB) byL[i]++; } }
-    let alive = order.slice(0, P);
+    let alive = order.slice(0, P), semi = null;   // semi: the two semifinal losers, who play for 3rd
     while(alive.length > 1){
+      const was = alive;
       let p2 = 1; while(p2 < alive.length) p2 *= 2;
       const nb = p2 - alive.length, next = alive.slice(0, nb), rest = alive.slice(nb);
       for(let k = 0; k < rest.length/2; k++){ const a = rest[k], b = rest[rest.length - 1 - k]; next.push(M.mean[a] + sd[a]*gauss(r) >= M.mean[b] + sd[b]*gauss(r) ? a : b); }
       alive = next.sort((a, b) => seedOf[a] - seedOf[b]);
+      if(alive.length === 1) second[was[0] === alive[0] ? was[1] : was[0]]++;
+      else if(alive.length === 2) semi = was.filter(i => !alive.includes(i));
     }
+    if(semi && semi.length === 2){ const [a, b] = semi, q = Phi((M.mean[a] - M.mean[b])/Math.sqrt(sd[a]*sd[a] + sd[b]*sd[b])); third[a] += q; third[b] += 1 - q; }
+    else if(semi && semi.length === 1) third[semi[0]]++;
     if(alive.length){ const t = alive[0]; title[t]++; if(res0[t] === 1) tiW[t]++; else if(res0[t] === 0) tiL[t]++; }
   }
   return ids.map(i => { const w = won[i], l = n - won[i], hasNext = res0[i] >= 0 || w > 0;
-    return {po:po[i]/n, bye:bye[i]/n, title:title[i]/n, seeds:Array.from(seeds.subarray(i*N, i*N + N), v => v/n),
+    return {po:po[i]/n, bye:bye[i]/n, title:title[i]/n, second:second[i]/n, third:third[i]/n, seeds:Array.from(seeds.subarray(i*N, i*N + N), v => v/n),
       next: M.weeks.length && M.weeks[0] && hasNext ? {win:w/n, poW: w ? poW[i]/w : 0, poL: l ? poL[i]/l : 0, byW: w ? byW[i]/w : 0, byL: l ? byL[i]/l : 0, tiW: w ? tiW[i]/w : 0, tiL: l ? tiL[i]/l : 0} : null}; });
 }
 /* ---------- end of the math ---------- */
@@ -174,7 +179,8 @@ const poPct = p => p >= .995 ? ">99%" : p <= .005 ? "<1%" : pct(p);
    Decided games keep their winners; the rest are simulated round by round (each team's strength leans on this week's
    projected lineup: 45% points per game, 55% lineup). Gives title odds, the chance of reaching each round (which
    weeks still count for waivers), and the final. Placement games (3rd, 5th) are left out. */
-function poBracketSim(D, n){
+// obs(W, L, fin), if given, sees every run: the winner and loser of each game by number (Money reads 2nd and 3rd place from it)
+function poBracketSim(D, n, obs){
   const br = D.bracket || [], main = br.filter(m => !m.p || m.p === 1); if(!main.length) return null;
   const N = D.M.N, idx = D.idx, str = D.M.mean.map((m, i) => D.lu && D.lu[i] > 20 ? .45*m + .55*D.lu[i] : m), sd = str.map(m => .16*Math.max(m, 40) + 6);
   const rounds = [...new Set(main.map(m => m.r))].sort((a, b) => a - b), last = rounds[rounds.length - 1];
@@ -206,6 +212,7 @@ function poBracketSim(D, n){
         if(ia == null || ib == null){ W[m.m] = a; L[m.m] = b; continue; }
         if(str[ia] + sd[ia]*gauss(r) >= str[ib] + sd[ib]*gauss(r)){ W[m.m] = a; L[m.m] = b; } else { W[m.m] = b; L[m.m] = a; } } }
     const c = W[fin.m]; if(c != null && idx[c] != null) title[idx[c]]++;
+    if(obs) obs(W, L, fin);
   }
   return {title: Array.from(title, v => v/n), reach: reach.map(a => Array.from(a, v => v/n)), rounds, last, fin, wk: rounds.map(x => D.ps + x - 1), str, sd};
 }
@@ -282,7 +289,8 @@ async function poBuild(x){
   if(R){ while(!poExactStep(R, 4096)) await uiIdle(); } else R = poBounds(M);
   await uiIdle();   // the math and the sim in separate slices
   const knocked = new Set(); if(Array.isArray(bracket)) for(const m of bracket) if(m.l != null) knocked.add(idx[m.l]);
-  const D = {lid, lg, x, M, R, teams, weekNums, live, ps, playoffsOn, bracket: Array.isArray(bracket) ? bracket : null, idx, knocked: playoffsOn && Array.isArray(bracket) ? knocked : null, me: idx[x.mine.roster_id], at: Date.now()};
+  const D = {lid, lg, x, M, R, teams, weekNums, live, ps, playoffsOn, bracket: Array.isArray(bracket) ? bracket : null, idx, knocked: playoffsOn && Array.isArray(bracket) ? knocked : null, me: idx[x.mine.roster_id], at: Date.now(),
+    commish: (users || []).some(u => u.is_owner && u.user_id === S.userId)};
   D.status = poStatus(M, R);
   // 4,000 finishes keep every odd within about a point; once the regular season is over the seeds are set and
   // title odds come from the bracket, so a small run is enough there
