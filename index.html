@@ -16358,6 +16358,8 @@ const LANDING = {
     }
     return _r.apply(this, arguments);
   }; }
+// the page's own entrance (main.flow) has been covered by the arrival's; left on, it would play again, a blink, the moment the arrival clears
+{ const _p = INTRO.play; INTRO.play = function(){ const r = _p.apply(this, arguments); S.flowUntil = 0; $("main").classList.remove("flow"); return r; }; }
 { const _wx = wxApply; let held = false;
   wxApply = function(){ if(held) return; held = INTRO.later(() => { held = false; wxApply(); }); if(!held) return _wx.apply(this, arguments); }; }
 
