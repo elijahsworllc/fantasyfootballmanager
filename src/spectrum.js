@@ -152,23 +152,67 @@ LG_NOTE.spx = "Same order as the scale: most contending first, most rebuilding l
 
 // the scale: every team as one tick, ranked from most contending (left) to most rebuilding (right).
 // Bar height is the team's FFU team score (Dec 23), stacked from its parts: starters at the bottom, then future, depth, picks. The lane names sit under their stretch of the scale and still filter.
-function spxHTML(all, n){
-  const rows = spxOrder(all.filter(R => R.sp));
-  if(!rows.length) return "";
+/* Dec 23, from Elijah (phone recording): "the league columns preload out of order then clip into the right order; this should load in
+   without the columns showing, and then rise from the bottom bar". The scale keeps one fixed shape from the first frame: while the
+   leagues are still being read it is only the base line (with the status on it), and the columns rise once, after the arrival,
+   when every team has its FFU score and the fresh data is in, so they come up already in their final order. Nothing above or
+   below it moves when they do. */
+function spxReady(rows, wait){
+  if(wait || !rows.length || (typeof INTRO === "object" && INTRO.busy())) return false;
+  if(rows.every(R => R.fs) && !S.dirLoading && !S.refreshWait && !S.bpLoading) return true;
+  // a league that never gets a score (no roster values) must not hold the columns back forever
+  SPX.firstAt = SPX.firstAt || performance.now();
+  if(performance.now() - SPX.firstAt > 15000) return true;
+  if(!SPX.late){ SPX.late = setTimeout(() => { SPX.late = 0; render(); }, 15200); }
+  return false;
+}
+let SPX_RECHECK = false;
+/* the scale as it last stood (each team's lane, lean and FFU score), so a reopen can raise the columns the moment the ball lands,
+   in their real order, instead of waiting several seconds for every league to be read again. If the fresh read moves anything,
+   those columns glide to their new place (below) rather than jumping. */
+function spxSnapSave(rows){
+  const v = rows.map(R => ({id: R.x.id, lane: R.lane, sp: {s: +R.sp.s.toFixed(4), sd: R.sp.sd, short: R.sp.short, po: R.sp.po}, fs: R.fs ? {score: +R.fs.score.toFixed(2), sc: R.fs.sc, rank: R.fs.rank, N: R.fs.N, parts: R.fs.parts.map(p => ({k: p.k, lab: p.lab, w: p.w, pts: +p.pts.toFixed(2), n: p.n, rank: p.rank}))} : null}));
+  const j = JSON.stringify(v); if(j === SPX.snapJ) return; SPX.snapJ = j; store.set("spxSnap", v);
+}
+function spxSnapRows(all){
+  const v = store.get("spxSnap", null); if(!Array.isArray(v) || !v.length) return null;
+  const by = new Map(all.map(R => [R.x.id, R])), out = [];
+  for(const e of v){ const R = by.get(e.id); if(R && e.fs && LANE[e.lane]) out.push({...R, lane: e.lane, sp: e.sp, fs: e.fs, snap: true}); }
+  return out.length >= all.length*.8 ? spxOrder(out) : null;
+}
+function spxHTML(all, n, status, wait){
+  if(!all.length) return "";
+  let rows = spxOrder(all.filter(R => R.sp)), snap = false, ready = false;
+  if(SPX.liveSeen && rows.length) ready = true;
+  else if(spxReady(rows, wait)){ ready = SPX.liveSeen = true; }
+  else { const s = spxSnapRows(all); if(s){ rows = s; snap = true; ready = SPX_RISE.armed || !(typeof INTRO === "object" && INTRO.busy());
+      n = {contend: 0, middle: 0, rebuild: 0}; for(const R of rows) n[R.lane]++; } }
+  if(ready) SPX_RISE.armed = true;
+  if(ready && !snap) spxSnapSave(rows);
+  // still landing: look again once the arrival has cleared (its queued renders may all be skipped)
+  if(!ready && !SPX_RECHECK && typeof INTRO === "object" && INTRO.busy()){ SPX_RECHECK = true; INTRO.later(() => { SPX_RECHECK = false; render(); }); }
+  if(!ready){
+    const st = status || `<span class="lgstatus"><i class="lgspin" aria-hidden="true"></i>Reading your leagues</span>`;
+    return `<div class="spx wait" role="group" aria-label="Your teams from contending to rebuilding" aria-busy="true">
+    <div class="spends" aria-hidden="true"><span>Win now <i>· production</i></span><em>Height · FFU team score</em><span><i>future value ·</i> Build for later</span></div>
+    <div class="spbar pre" id="spbar"><span class="spwait">${st}</span></div>
+    <div class="splanes" aria-hidden="true"><span class="spl"><b>0</b><span>Contending</span></span></div>
+    <div class="spread" id="spread"><span class="sphint">&nbsp;</span></div>
+  </div>`; }
   SPX.rows = rows;
   if(SPX.sel && !rows.some(R => R.x.id === SPX.sel)) SPX.sel = null;
   const si = rows.findIndex(R => R.x.id === SPX.sel);
   const ticks = rows.map((R, i) => { const fs = R.fs, h = fs ? fs.score : 18 + 82*Math.abs(R.sp.s);
     const base = SPX_BASE[R.lane] || SPX_BASE.middle, lead = R.lane === "middle" ? 4 : 2;
     const st = fs ? base.map((k, j) => fs.parts.find(p => p.k === k)).filter(Boolean).map((p, j) => `<b class="pp-${p.k} ${j < lead ? "sk1" : "sk2"}${j ? "" : " b0"}" style="flex:${Math.max(.01, p.pts).toFixed(2)}"></b>`).join("") : `<b class="pp-st sk1 b0" style="flex:1"></b>`;
-    return `<i class="spt l-${R.lane}${spxNear(i, si)}${R.x.alert === "crit" ? " fix" : ""}" style="--h:${h.toFixed(0)}%;--lc:${LANE[R.lane].col};--d:${spxDelay(i, rows.length)}ms" data-i="${i}"><span class="sps">${st}</span></i>`; }).join("");
+    return `<i class="spt l-${R.lane}${spxNear(i, si)}${R.x.alert === "crit" ? " fix" : ""}${spxMove(R.x.id, i, h)}" style="--h:${h.toFixed(0)}%;--lc:${LANE[R.lane].col};--d:${spxDelay(i, rows.length)}ms${SPX.mvS}" data-i="${i}"><span class="sps">${st}</span></i>`; }).join("");
   const lab = {contend: "Contending", middle: "Undecided", rebuild: "Rebuilding"};
   const segs = ["contend", "middle", "rebuild"].filter(k => n[k]).map(k => `<button class="spl k-${k}${LGP.filt === k ? " on" : ""}" data-lgf="${LGP.filt === k ? "all" : k}" style="--lc:${LANE[k].col};flex:${n[k]}" aria-pressed="${LGP.filt === k}" title="${LGP.filt === k ? "Show all leagues" : `Show only ${lab[k].toLowerCase()}`}"><b>${n[k]}</b><span>${lab[k]}</span></button>`).join("");
   return `<div class="spx" role="group" aria-label="Your teams from contending to rebuilding">
     <div class="spends" aria-hidden="true"><span>Win now <i>· production</i></span><em>Height · FFU team score</em><span><i>future value ·</i> Build for later</span></div>
     <div class="spbar${rows.length > 120 ? " dense" : ""}${si >= 0 ? " sel" : ""}${spxRiseCls()}" id="spbar" data-spx tabindex="0" style="${si >= 0 ? spxPos(si, rows) : ""}" aria-label="Scale of ${rows.length} teams. Use the arrow keys to move, Enter to open a team.">${ticks}<i class="spmk"></i></div>
     <div class="splanes">${segs}</div>
-    <div class="spread" id="spread" aria-live="polite">${spxRead()}</div>
+    <div class="spread" id="spread" aria-live="polite">${SPX.sel || !status ? spxRead() : `<span class="sphint spst">${status}</span>`}</div>
   </div>`;
 }
 /* Dec 23, from Elijah: the bars rise from the base line, super smooth and zero stutter, instead of popping in late.
@@ -196,6 +240,20 @@ function spxRiseWatch(){
       c.classList.remove("pre"); c.classList.add("rise");
       setTimeout(() => { SPX_RISE.done = true; const d = $("spbar"); if(d) d.classList.remove("rise"); }, SPX_RISE.dur + SPX_RISE.spread + 120); })); }, {threshold: .35});
   SPX_IO.observe(bar);
+}
+/* after the columns are up, a column whose place or height changes glides there (transform only) instead of jumping;
+   a re-render mid-glide carries on from where it was */
+SPX.pos = new Map(); SPX.mv = new Map(); SPX.mvS = "";
+function spxMove(id, i, h){
+  SPX.mvS = "";
+  if(!SPX_RISE.done){ SPX.pos.set(id, {i, h}); return ""; }
+  const p = SPX.pos.get(id), now = performance.now(); SPX.pos.set(id, {i, h});
+  if(p && (p.i !== i || Math.abs(p.h - h) > .6)){ const m = SPX.mv.get(id), was = m && now - m.t < 700 ? m : null;
+    SPX.mv.set(id, {dx: (p.i - i) + (was ? was.dx*(1 - (now - was.t)/700) : 0), hs: Math.max(.05, p.h/Math.max(1, h)), t: now}); }
+  const m = SPX.mv.get(id); if(!m) return "";
+  const el = now - m.t; if(el >= 700){ SPX.mv.delete(id); return ""; }
+  SPX.mvS = `;--dx:${m.dx.toFixed(2)};--hs:${m.hs.toFixed(3)};--md:${-Math.round(el)}ms`;
+  return " mv";
 }
 const spxNear = (i, si) => si < 0 ? "" : i === si ? " on" : Math.abs(i - si) === 1 ? " n1" : Math.abs(i - si) === 2 ? " n2" : "";
 const spxPos = (i, rows) => `--x:${((i + .5)/rows.length*100).toFixed(2)}%;--sc:${LANE[rows[i].lane].col}`;
