@@ -71,3 +71,5 @@ body .top .askbar input::placeholder{color:#8F98BA}
 .plexn{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px;width:44px}
 .plexn b{font:700 15px var(--display);color:#fff;font-variant-numeric:tabular-nums}
 .plexn i{display:block;height:3px;border-radius:9px;background:linear-gradient(90deg,#5FE3FF,#9B7BFF);align-self:flex-end;min-width:4px}
+/* Value movers before its first result: same rows, same height, soft bars */
+.plwait{pointer-events:none}.plwait i{display:inline-block;height:.62em;width:118px;border-radius:4px;background:rgba(160,150,220,.13)}.plwait small i{width:84px;opacity:.7}

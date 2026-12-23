@@ -5,7 +5,7 @@
    - The banner under the ask bar is the week's slate: live games first with scores and the clock, then
      the next kickoffs, then finals. Tap a game for its box score (quarters and leaders).
    ===================================================================== */
-const NEWS = {items:null, at:0, busy:false};
+const NEWS = {items:store.get("newsSnap", null), at:0, busy:false};   // the last headlines show at once; fresh ones replace them
 async function newsLoad(){
   if(NEWS.busy || Date.now() - NEWS.at < 10 * 60e3) return; NEWS.busy = true;
   try{
@@ -17,7 +17,7 @@ async function newsLoad(){
         team:(cats.find(c => c.type === "team" && c.description) || {}).description || "",
         fantasy:cats.some(c => /fantasy/i.test(c.description || ""))};
     });
-    NEWS.at = Date.now();
+    NEWS.at = Date.now(); store.set("newsSnap", NEWS.items.slice(0, 40));
   }catch(_){ NEWS.at = Date.now() - 8 * 60e3; }   // try again in a couple of minutes
   NEWS.busy = false;
   try{ if(document.body.classList.contains("cc-ready")) ccSync(); }catch(_){ }

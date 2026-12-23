@@ -17,7 +17,13 @@ const INTRO = {
   // the way the sign-in docking does, so the whole jump reads around one fixed point. Jump 1.3 s (0.9 until the fade from black, Dec 23) once the page is built, arrival ~1.7 s.
   quick: false, QJUMP: 1300, QLEN: 1700, len(){ return this.quick ? this.QLEN : this.LEN; },
   busy(){ return performance.now() < this.until; },
-  later(fn){ const w = this.until - performance.now(); if(w <= 0) return false; setTimeout(fn, w + 80); return true; },
+  // Dec 23 (user: stuttery towards the end of the intro): everything that waited used to start in the same instant, right as the ball
+  // seated. Now it starts once the entrance has fully cleared, one job at a time, with frames in between.
+  q: [], qOn: false,
+  later(fn){ if(!this.busy()) return false; this.q.push(fn); if(!this.qOn){ this.qOn = true; this.drain(); } return true; },
+  drain(){ const w = this.until - performance.now(); if(w > -300){ setTimeout(() => this.drain(), w + 320); return; }
+    const fn = this.q.shift(); if(!fn){ this.qOn = false; return; }
+    uiIdle().then(() => { try{ fn(); }catch(e){ console.warn("later", e); } setTimeout(() => this.drain(), 90); }); },
   // Dec 11: hyperdrive, then the live ball glides in from the vanishing point and docks in its place; the deck assembles around it
   play(){
     this.pending = false; const b = document.body; clearTimeout(this.t);
