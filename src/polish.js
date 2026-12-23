@@ -59,7 +59,7 @@ function plLockHTML(){
 // Dec 23 (user: Value movers loads in late): it needs every league's values, which arrive after the entrance. A return shows the last
 // result right away and updates it in place; the very first time, the card holds its space so nothing below it jumps.
 const MOVERS = {bp: null, M: null, snap: undefined,
-  saved(){ if(this.snap === undefined) this.snap = store.get("moversSnap", null); const z = this.snap; return z && z.u === S.username && Date.now() - z.at < 7*864e5 ? z.M : null; }};
+  saved(){ if(this.snap === undefined) this.snap = store.get("moversSnap2", null); const z = this.snap; return z && z.u === S.username && Date.now() - z.at < 7*864e5 ? z.M : null; }};
 function plMovers(){
   if(!S.bp) return [];
   if(MOVERS.bp === S.bp) return MOVERS.M;   // once per build, not on every screen update
@@ -67,12 +67,12 @@ function plMovers(){
   for(const b of S.bp) for(const p of b.me.pl || []){
     const v = p.mv || p.v; if(!p.trend || v < 1200) continue;
     const m = by.get(p.id); if(m){ m.n++; continue; }
-    const base = Math.max(1, v - p.trend);
-    by.set(p.id, {id:p.id, name:pname(p.id), pos:p.pos, v, d:p.trend, p:p.trend / base, n:1});
+    const t = trendMove(v, p.trend);
+    by.set(p.id, {id:p.id, name:pname(p.id), pos:p.pos, v, d:p.trend, p:t.p, from:t.small ? t.from : null, n:1});
   }
   const all = [...by.values()];
-  MOVERS.bp = S.bp; MOVERS.M = {up:all.filter(x => x.p > .02).sort((a, c) => c.p - a.p).slice(0, 3), dn:all.filter(x => x.p < -.02).sort((a, c) => a.p - c.p).slice(0, 3)};
-  store.set("moversSnap", {u: S.username, at: Date.now(), M: MOVERS.M});
+  MOVERS.bp = S.bp; MOVERS.M = {up:all.filter(x => x.p > .02).sort((a, c) => c.p - a.p || c.d - a.d).slice(0, 3), dn:all.filter(x => x.p < -.02).sort((a, c) => a.p - c.p).slice(0, 3)};
+  store.set("moversSnap2", {u: S.username, at: Date.now(), M: MOVERS.M});
   return MOVERS.M;
 }
 function plMoversHTML(){
@@ -84,7 +84,7 @@ function plMoversHTML(){
   const nf = n => Math.round(n).toLocaleString();
   const row = m => `<button class="plmv ${m.p > 0 ? "up" : "dn"}" data-plpc="${esc(m.id)}" title="See every lineup ${esc(m.name)} is in">
       <span class="plmt"><b>${esc(m.name)}</b><small>${esc(m.pos)} · value ${nf(m.v)} · in ${m.n} league${m.n === 1 ? "" : "s"}</small></span>
-      <span class="plmc"><b>${m.p > 0 ? "▲" : "▼"} ${Math.abs(Math.round(m.p * 100))}%</b><small>${m.d > 0 ? "+" : "−"}${nf(Math.abs(m.d))}</small></span></button>`;
+      <span class="plmc">${m.from != null ? `<b>▲ +${nf(m.d)}</b><small>from ${nf(m.from)}</small>` : `<b>${m.p > 0 ? "▲" : "▼"} ${Math.abs(Math.round(m.p * 100))}%</b><small>${m.d > 0 ? "+" : "−"}${nf(Math.abs(m.d))}</small>`}</span></button>`;
   return `<section class="glass ccs plcard"><div class="plh"><h2>Value movers</h2><span class="plcd">30 days</span></div>
     <p class="plsub" style="margin:-4px 0 8px">Your players whose FFU dynasty value moved most. Sell into a rise, buy the dip.</p>
     ${M.up.length ? `<div class="plgrp">Rising</div>${M.up.map(row).join("")}` : ""}

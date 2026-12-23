@@ -6891,8 +6891,14 @@ function tiersFor(src){
   return out;
 }
 const tierName = t => (TIER_NAMES[RK.mode] || TIER_NAMES.dyn)[t-1] || `Tier ${t}`;
-const trendPct = r => r.trend && (r.dv || r.val) ? r.trend / Math.max(1, (r.dv || r.val) - r.trend) : 0;
-function trChip(r){ if(RK.mode === "week" || r.trend == null) return ""; const p = trendPct(r);
+// 30-day value change. A player who had almost no value a month ago gives a meaningless percent (0 to 1,264 read as
+// 126,400%), so one who more than doubled from under TR_MIN shows the value he gained instead
+const TR_MIN = 1000;
+function trendMove(v, d){ if(!d || !v) return {p:0, from:v || 0, small:false};
+  const from = Math.max(0, v - d), raw = d/Math.max(1, from), small = from < TR_MIN && raw > 1; return {p:small ? 1 : raw, from, small}; }
+const trendOf = r => trendMove(r.dv || r.val, r.trend), trendPct = r => trendOf(r).p;
+function trChip(r){ if(RK.mode === "week" || r.trend == null) return ""; const {p, small} = trendOf(r);
+  if(small) return `<i class="tr up" title="Value gained in 30 days">▲+${Math.round(r.trend).toLocaleString()}</i>`;
   return Math.abs(p) < .015 ? `<i class="tr flat">—</i>` : `<i class="tr ${p > 0 ? "up" : "dn"}" title="30-day value change">${p > 0 ? "▲" : "▼"}${Math.abs(Math.round(p*100))}%</i>`; }
 function ageNote(pos, age){
   if(!age) return null; const a = Math.floor(age);
@@ -6935,8 +6941,8 @@ function whyRank(r, ctx){
     if(f){ const dr = defRank(f); out.push(["Matchup", `${esc(oppText(f) || "—")}${dr ? ` · ${esc(dr.opp)} allows the <b>${ord(dr.rank)}-most</b> PPR to ${f.pos}s (${fmt(dr.per)}/g)` : ""}${f.team && kickoff(f.team) ? ` · ${esc(kickLabel(kickoff(f.team)))}` : ""}`, ""]);
       if(f.status) out.push(["Status", esc(f.status), "r"]); }
   } else if(r.trend != null){
-    const p = trendPct(r);
-    out.push(["Market", Math.abs(p) < .015 ? "Value steady over 30 days" : `${p > 0 ? "Up" : "Down"} <b>${Math.abs(Math.round(p*100))}%</b> in 30 days (${((r.dv||r.val) - r.trend).toLocaleString()} → ${(r.dv||r.val).toLocaleString()} dynasty): ${p > 0 ? "buyers are paying up" : "the market is selling"}${fcv.sd ? ` · price swings about ±${Math.round(fcv.sd)}%` : ""}`, p >= .015 ? "g" : p <= -.015 ? "r" : ""]);
+    const {p, small, from} = trendOf(r);
+    out.push(["Market", small ? `Up from ${Math.round(from).toLocaleString()} to <b>${Math.round(r.dv||r.val).toLocaleString()}</b> dynasty value in 30 days: buyers are paying up${fcv.sd ? ` · price swings about ±${Math.round(fcv.sd)}%` : ""}` : Math.abs(p) < .015 ? "Value steady over 30 days" : `${p > 0 ? "Up" : "Down"} <b>${Math.abs(Math.round(p*100))}%</b> in 30 days (${((r.dv||r.val) - r.trend).toLocaleString()} → ${(r.dv||r.val).toLocaleString()} dynasty): ${p > 0 ? "buyers are paying up" : "the market is selling"}${fcv.sd ? ` · price swings about ±${Math.round(fcv.sd)}%` : ""}`, p >= .015 ? "g" : p <= -.015 ? "r" : ""]);
   }
   if(ctx.owned[r.id]) out.push(["Your teams", `On <b>${ctx.owned[r.id]}</b> of your rosters`, ""]);
   return out;
@@ -6968,7 +6974,7 @@ function viewRankings(){
   const viewSrc = src.filter(s=>RK.pos === "ALL" || s.pos === RK.pos), tiers = tiersFor(viewSrc);
   // 30-day movers
   if(RK.mode !== "week"){
-    const pool = viewSrc.slice(0, RK.pos === "ALL" ? 160 : 60).filter(s=>s.trend != null && s.val >= 800).map(s=>({s, p:trendPct(s)}));
+    const pool = viewSrc.slice(0, RK.pos === "ALL" ? 160 : 60).filter(s=>s.trend != null && s.val >= 800 && !trendOf(s).small).map(s=>({s, p:trendPct(s)}));
     const up = pool.filter(z=>z.p > .02).sort((a,b)=>b.p - a.p).slice(0,4), dn = pool.filter(z=>z.p < -.02).sort((a,b)=>a.p - b.p).slice(0,4);
     if(up.length || dn.length) h += `<section class="movers"><div class="mov glass"><div class="lab">▲ Risers · 30 days</div>${up.map(z=>`<button data-rkjump="${esc(z.s.id)}"><span>${esc(z.s.name)} <small>${z.s.pos}</small></span><i class="tr up">+${Math.round(z.p*100)}%</i></button>`).join("") || `<span class="sub">None</span>`}</div>
       <div class="mov glass"><div class="lab">▼ Fallers · 30 days</div>${dn.map(z=>`<button data-rkjump="${esc(z.s.id)}"><span>${esc(z.s.name)} <small>${z.s.pos}</small></span><i class="tr dn">${Math.round(z.p*100)}%</i></button>`).join("") || `<span class="sub">None</span>`}</div></section>`;
@@ -8649,7 +8655,7 @@ function ccMovers(){
   if(!S.bp) return [];
   const seen = {}, out = [];
   for(const b of S.bp) for(const p of b.me.pl){ if(seen[p.id] || !p.trend || (p.mv || p.v) < 1200) continue; seen[p.id] = 1;
-    const base = Math.max(1, (p.mv || p.v) - p.trend); out.push({name:pname(p.id), pos:p.pos, p:p.trend/base}); }
+    const t = trendMove(p.mv || p.v, p.trend); if(!t.small) out.push({name:pname(p.id), pos:p.pos, p:t.p}); }
   const up = out.filter(x=>x.p > .02).sort((a,b)=>b.p - a.p).slice(0, 3), dn = out.filter(x=>x.p < -.02).sort((a,b)=>a.p - b.p).slice(0, 3);
   return up.concat(dn);
 }
@@ -12946,7 +12952,7 @@ function plLockHTML(){
 // Dec 23 (user: Value movers loads in late): it needs every league's values, which arrive after the entrance. A return shows the last
 // result right away and updates it in place; the very first time, the card holds its space so nothing below it jumps.
 const MOVERS = {bp: null, M: null, snap: undefined,
-  saved(){ if(this.snap === undefined) this.snap = store.get("moversSnap", null); const z = this.snap; return z && z.u === S.username && Date.now() - z.at < 7*864e5 ? z.M : null; }};
+  saved(){ if(this.snap === undefined) this.snap = store.get("moversSnap2", null); const z = this.snap; return z && z.u === S.username && Date.now() - z.at < 7*864e5 ? z.M : null; }};
 function plMovers(){
   if(!S.bp) return [];
   if(MOVERS.bp === S.bp) return MOVERS.M;   // once per build, not on every screen update
@@ -12954,12 +12960,12 @@ function plMovers(){
   for(const b of S.bp) for(const p of b.me.pl || []){
     const v = p.mv || p.v; if(!p.trend || v < 1200) continue;
     const m = by.get(p.id); if(m){ m.n++; continue; }
-    const base = Math.max(1, v - p.trend);
-    by.set(p.id, {id:p.id, name:pname(p.id), pos:p.pos, v, d:p.trend, p:p.trend / base, n:1});
+    const t = trendMove(v, p.trend);
+    by.set(p.id, {id:p.id, name:pname(p.id), pos:p.pos, v, d:p.trend, p:t.p, from:t.small ? t.from : null, n:1});
   }
   const all = [...by.values()];
-  MOVERS.bp = S.bp; MOVERS.M = {up:all.filter(x => x.p > .02).sort((a, c) => c.p - a.p).slice(0, 3), dn:all.filter(x => x.p < -.02).sort((a, c) => a.p - c.p).slice(0, 3)};
-  store.set("moversSnap", {u: S.username, at: Date.now(), M: MOVERS.M});
+  MOVERS.bp = S.bp; MOVERS.M = {up:all.filter(x => x.p > .02).sort((a, c) => c.p - a.p || c.d - a.d).slice(0, 3), dn:all.filter(x => x.p < -.02).sort((a, c) => a.p - c.p).slice(0, 3)};
+  store.set("moversSnap2", {u: S.username, at: Date.now(), M: MOVERS.M});
   return MOVERS.M;
 }
 function plMoversHTML(){
@@ -12971,7 +12977,7 @@ function plMoversHTML(){
   const nf = n => Math.round(n).toLocaleString();
   const row = m => `<button class="plmv ${m.p > 0 ? "up" : "dn"}" data-plpc="${esc(m.id)}" title="See every lineup ${esc(m.name)} is in">
       <span class="plmt"><b>${esc(m.name)}</b><small>${esc(m.pos)} · value ${nf(m.v)} · in ${m.n} league${m.n === 1 ? "" : "s"}</small></span>
-      <span class="plmc"><b>${m.p > 0 ? "▲" : "▼"} ${Math.abs(Math.round(m.p * 100))}%</b><small>${m.d > 0 ? "+" : "−"}${nf(Math.abs(m.d))}</small></span></button>`;
+      <span class="plmc">${m.from != null ? `<b>▲ +${nf(m.d)}</b><small>from ${nf(m.from)}</small>` : `<b>${m.p > 0 ? "▲" : "▼"} ${Math.abs(Math.round(m.p * 100))}%</b><small>${m.d > 0 ? "+" : "−"}${nf(Math.abs(m.d))}</small>`}</span></button>`;
   return `<section class="glass ccs plcard"><div class="plh"><h2>Value movers</h2><span class="plcd">30 days</span></div>
     <p class="plsub" style="margin:-4px 0 8px">Your players whose FFU dynasty value moved most. Sell into a rise, buy the dip.</p>
     ${M.up.length ? `<div class="plgrp">Rising</div>${M.up.map(row).join("")}` : ""}
