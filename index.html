@@ -3344,6 +3344,10 @@ body.ffuintro .hfly{visibility:hidden}body.ffuintro .top .mark::after,body.ffuin
 body.ffusoft #ccrail,body.ffusoft #ccside,body.ffusoft .top,body.ffusoft .dock,body.ffusoft #main > *{animation:ffuFade 1s ease .1s both!important}
 body.ffusoft .hh3 .ohorb canvas{animation:ffuFade 1.4s ease both}
 @media (prefers-reduced-motion:reduce){#ffuveil,.ffubloom{display:none}.cinecap.in,.ffulock{animation:none}.cinetrace > i{transition:none}body.ffuhyper *{opacity:1!important}}
+/* ---------- the cinematic open (Dec 23, src/cinema.js) ----------
+   The curtain lies over the sky and under the streaks (#ffuhs), so the first stars move on black while the sky comes up behind them. */
+#ffublack{position:fixed;inset:0;z-index:-2;background:#03050f;pointer-events:none;opacity:1;will-change:opacity}
+#ffublack.up{opacity:0;transition:opacity 2.4s cubic-bezier(.45,.05,.3,1)}
 /* ---------- Fantasy news (Dec 10) ---------- */
 .ffnews .plcd{display:inline-flex;align-items:center;gap:6px;font:600 9.5px/1 var(--mono,inherit);letter-spacing:.16em;text-transform:uppercase}
 .nwlive{width:6px;height:6px;border-radius:50%;background:#FF5C7A;box-shadow:0 0 8px #FF5C7A}
@@ -8296,7 +8300,7 @@ function skyInit(){
   const aniso = gl.getExtension("EXT_texture_filter_anisotropic") || gl.getExtension("WEBKIT_EXT_texture_filter_anisotropic");
   let level = 0;
   let drawn = null, drawnAt = 0;   // the sky drifts about 2 px a second: redraw only when it has visibly moved
-  const upload = (img, lv) => { if(lv < level) return; level = lv; drawn = null;
+  const upload = (img, lv) => { if(lv < level) return; level = lv; drawn = null; SKY.ready = true; if(SKY.onready) SKY.onready();
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -8306,7 +8310,7 @@ function skyInit(){
     const viaImg = () => { const im = new Image(); im.decoding = "async"; im.onload = () => done(im); im.src = src; };
     if(window.createImageBitmap && window.fetch) fetch(src).then(r => r.ok ? r.blob() : Promise.reject()).then(b => createImageBitmap(b)).then(done, viaImg); else viaImg(); };
   const big = gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 8192 && window.innerWidth > 700 && !(navigator.connection && navigator.connection.saveData);
-  load("sky-4k.jpg", 1, big ? () => load("sky-8k.jpg", 2) : null);
+  load("sky-4k.jpg", 1, big ? () => { const go = () => { if(!INTRO.later(go)) load("sky-8k.jpg", 2); }; setTimeout(go, 1500); } : null);   // the sharper copy waits for the arrival: unpacking it stalls the page
   let W = 0, H = 0, fov = 58, dim = 1; const look = {x:0, y:0, tx:0, ty:0};
   const baseFov = () => innerWidth/innerHeight < .9 ? 74 : 58;
   const resize = () => { const dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 700 ? 1.5 : 2); drawn = null; W = Math.round(innerWidth*dpr); H = Math.round(innerHeight*dpr); cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); };
@@ -15758,8 +15762,8 @@ const INTRO = {
   // it. The story reads in three beats: the jump (0.95 s, speeding up), the drop out (the streaks fly past and a soft flash
   // fades behind the ball), then the ball arrives and the page settles around it (~1.5 s). About 2.5 s from the page being ready.
   // Dec 20: the live streaks are back (HYPER below) and the ball comes out of the vanishing point at the screen's center into its seat,
-  // the way the sign-in docking does, so the whole jump reads around one fixed point. Jump 0.9 s once the page is built, arrival ~1.7 s.
-  quick: false, QJUMP: 900, QLEN: 1700, len(){ return this.quick ? this.QLEN : this.LEN; },
+  // the way the sign-in docking does, so the whole jump reads around one fixed point. Jump 1.3 s (0.9 until the fade from black, Dec 23) once the page is built, arrival ~1.7 s.
+  quick: false, QJUMP: 1300, QLEN: 1700, len(){ return this.quick ? this.QLEN : this.LEN; },
   busy(){ return performance.now() < this.until; },
   later(fn){ const w = this.until - performance.now(); if(w <= 0) return false; setTimeout(fn, w + 80); return true; },
   // Dec 11: hyperdrive, then the live ball glides in from the vanishing point and docks in its place; the deck assembles around it
@@ -15947,6 +15951,79 @@ viewLoading = function(){
   return `<section class="connect scan cine hyper" aria-label="Loading your leagues"><div class="cinefoot"><p class="cinecap in" id="cineCap" role="status">${CINE.caps[0]}</p><i class="cinetrace"><i id="cineP"></i></i></div></section>`;
 };
 { const _rs = renderStatus; renderStatus = function(){ const r = _rs.apply(this, arguments); const p = $("cineP"); if(p) p.style.transform = `scaleX(${(S.progress || 0).toFixed(3)})`; return r; }; }
+
+/* ---------- the cinematic open (Dec 23): out of black, with a low hum of deep space ----------
+   Elijah: "fade in from black and give the intro a more cinematic feel, a subtle buzz/space sound just ominous in the background".
+   A black screen on its own once read as a glitch to him, so the black is never still: the curtain sits between the sky and the streaks,
+   the first stars move on it right away, and the sky swells up behind them once its picture is really there (it used to pop in). */
+const CURTAIN = {el: null,
+  drop(){ if(!CC.on || !SKY.on || store.get("introFx", "on") === "off") return; const sp = $("space"); if(!sp) return;
+    const i = this.el = document.createElement("i"); i.id = "ffublack"; i.setAttribute("aria-hidden", "true"); sp.insertAdjacentElement("afterend", i);
+    // no picture after 4 s (a very slow line): the page goes on without the wait
+    const go = () => { clearTimeout(t); SKY.onready = null; requestAnimationFrame(() => requestAnimationFrame(() => this.lift())); }, t = setTimeout(go, 4000);
+    if(SKY.ready) go(); else SKY.onready = go; },
+  lift(){ const i = this.el; if(!i) return; this.el = null; i.classList.add("up"); setTimeout(() => i.remove(), 2600); }};
+CURTAIN.drop();
+
+/* The sound is made on the spot (Web Audio, nothing to download) and runs on the browser's audio thread, so it can't slow the picture.
+   A drone with two slightly detuned low voices (their beating is the buzz) and a breath of filtered noise. It swells into the jump, sinks as
+   the stars slow, and is silent once the page has settled. Browsers only allow sound after a tap: signing in always has one; a plain
+   reopen is silent unless the browser lets it play or the person taps during the jump. Never starts late, over the page.
+   Settings → Intro sound turns it off. */
+const HUM = {ctx: null, g: null, live: false, jumped: false, t: 0,
+  on(){ return store.get("introSnd", true) !== false; },
+  // the whole graph, for any audio context. jump(t): full speed, land(t, len): sink to silence over len seconds
+  graph(c, at){
+    const out = c.createGain(), low = c.createBiquadFilter(), air = c.createGain(), bp = c.createBiquadFilter(), lfo = c.createOscillator(), depth = c.createGain(), buzz = c.createGain(), main = c.createGain(); main.gain.value = .42; main.connect(c.destination);   // quiet: it sits under the room
+    out.gain.setValueAtTime(0, at); out.gain.linearRampToValueAtTime(.2, at + 1.6);
+    low.type = "lowpass"; low.Q.value = 1.2; low.frequency.setValueAtTime(120, at); low.frequency.linearRampToValueAtTime(260, at + 1.6);
+    const voices = [], v = (type, f, g, to) => { const o = c.createOscillator(), a = c.createGain(); o.type = type; o.frequency.value = f; a.gain.value = g; o.connect(a); a.connect(to); o.start(at); voices.push(o); };
+    v("sine", 49, .8, low); v("sine", 58.3, .3, low); v("triangle", 98, .35, low);   // a low G with a minor third under it: the ominous part
+    v("sawtooth", 98.6, .26, buzz); v("sawtooth", 97.7, .26, buzz); v("sawtooth", 147.4, .1, buzz); v("sawtooth", 196.6, .12, buzz);   // the upper two carry it on phone speakers
+    lfo.frequency.value = 5.2; depth.gain.value = .22; buzz.gain.value = .7; lfo.connect(depth); depth.connect(buzz.gain); lfo.start(at); voices.push(lfo); buzz.connect(low);
+    const n = c.createBuffer(1, c.sampleRate*2, c.sampleRate), d = n.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1;
+    const noise = c.createBufferSource(); noise.buffer = n; noise.loop = true; noise.start(at); voices.push(noise);
+    bp.type = "bandpass"; bp.Q.value = .7; bp.frequency.setValueAtTime(260, at); air.gain.setValueAtTime(.05, at);
+    noise.connect(bp); bp.connect(air); air.connect(out); low.connect(out); out.connect(main);
+    // take over from wherever a ramp has got to
+    const hold = (p, t) => { if(p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else { const x = p.value; p.cancelScheduledValues(t); p.setValueAtTime(x, t); } };
+    return {out,
+      jump(t){ hold(out.gain, t); out.gain.linearRampToValueAtTime(.34, t + 1); hold(low.frequency, t); low.frequency.linearRampToValueAtTime(520, t + 1.1);
+        bp.frequency.setValueAtTime(260, t); bp.frequency.exponentialRampToValueAtTime(1100, t + 1.2); air.gain.setValueAtTime(.05, t); air.gain.linearRampToValueAtTime(.2, t + 1.2); },
+      land(t, len){ hold(out.gain, t); out.gain.setTargetAtTime(0, t + .15, len/4); hold(low.frequency, t); low.frequency.setTargetAtTime(90, t, len/4);
+        hold(bp.frequency, t); bp.frequency.setTargetAtTime(160, t, len/5); hold(air.gain, t); air.gain.setTargetAtTime(0, t, len/5);
+        const s = c.createOscillator(), a = c.createGain(); s.frequency.setValueAtTime(82, t); s.frequency.exponentialRampToValueAtTime(38, t + len*.7);   // the drop out of the jump, felt more than heard
+        a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(.3, t + .12); a.gain.setTargetAtTime(0, t + .3, len/6); s.connect(a); a.connect(main); s.start(t); s.stop(t + len + .5);
+        for(const o of voices) o.stop(t + len + 1); }}; },
+  start(){
+    if(!this.on() || this.live || document.hidden) return; const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+    try{ if(navigator.audioSession) navigator.audioSession.type = "ambient"; }catch(_){ }   // iPhone: mixes with their music and obeys the silent switch
+    let c; try{ c = this.ctx = new AC(); }catch(_){ return; }
+    this.live = true; this.jumped = false;
+    const begin = () => { if(!this.live || this.g || this.ctx !== c || c.state !== "running") return; try{ this.g = this.graph(c, c.currentTime + .03); if(this.jumped) this.g.jump(c.currentTime + .4); }catch(_){ this.close(); } };
+    const wake = () => { if(this.live && !this.g) c.resume().then(begin, () => {}); };
+    this.wake = wake; for(const e of this.EV) addEventListener(e, wake, {capture: true, passive: true});
+    c.onstatechange = begin; begin(); wake();
+    this.t = setTimeout(() => this.land(1.5), 20000); },   // never drones on if an arrival goes wrong
+  EV: ["pointerup", "touchend", "click", "keydown"],
+  jump(){ this.jumped = true; if(this.g) this.g.jump(this.ctx.currentTime); },
+  land(len){ if(!this.live) return; clearTimeout(this.t); this.live = false; for(const e of this.EV) removeEventListener(e, this.wake, {capture: true});
+    const c = this.ctx, g = this.g; this.g = this.ctx = null;
+    try{ if(g) g.land(c.currentTime, len); }catch(_){ }
+    setTimeout(() => { try{ c.close(); }catch(_){ } }, g ? (len + 1.2)*1000 : 0); },
+  close(){ this.live = false; const c = this.ctx; this.g = this.ctx = null; clearTimeout(this.t); for(const e of this.EV) removeEventListener(e, this.wake, {capture: true}); try{ if(c) c.close(); }catch(_){ } }
+};
+document.addEventListener("visibilitychange", () => { if(document.hidden) HUM.close(); });
+// the cues: it starts with the stars, swells at full speed and sinks as the ball arrives
+{ const _st = startup; startup = function(){ const r = _st.apply(this, arguments); if(INTRO.pending && INTRO.quick) HUM.start(); return r; }; }
+{ const _w = warpIn; warpIn = function(){ const r = _w.apply(this, arguments); if(document.body.classList.contains("ffuhyper")){ HUM.start(); HUM.jump(); } return r; }; }
+{ const _s = HYPER.set; HYPER.set = function(target){ if(target === 1 && INTRO.quick && !HUM.jumped) HUM.jump(); return _s.apply(this, arguments); }; }
+{ const _p = INTRO.play; INTRO.play = function(){ HUM.land(this.quick ? 2.6 : 4);
+    if(!this.quick && $("markBtn")) $("markBtn").classList.remove("flick");   // or the title flickers again the moment the docking ends
+    return _p.apply(this, arguments); }; }
+// Settings → Intro sound
+{ const _rs = renderSettings; renderSettings = function(){ return _rs.apply(this, arguments).replace('<div class="srow"><label for="valSrc">', `<div class="srow"><label for="introSnd">Intro sound</label><input type="checkbox" id="introSnd" ${HUM.on() ? "checked" : ""}></div>` + '<div class="srow"><label for="valSrc">'); }; }
+document.addEventListener("change", e => { if(e.target.id === "introSnd") store.set("introSnd", e.target.checked); });
 
 /* =====================================================================
    Fantasy news + the game slate (Dec 10, 2026)
