@@ -901,7 +901,7 @@ const CB = {mode:"start", league:"all", a:[], b:[], qa:"", qb:"", answers:[], la
 const FOG_LINES = ["Consulting the spirits…","Reading the tea leaves…","Asking the football gods…","Shaking the ball…","Peering into Sunday…"];
 const erf = x => { const t = 1/(1+0.3275911*Math.abs(x)); const y = 1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x); return x>=0?y:-y; };
 const Phi = z => 0.5*(1+erf(z/Math.SQRT2));
-const cbLeagues = () => (S.raw||[]).filter(x=>!x.error && x.mine && lgLive(x.lg) && x.lg.roster_positions && (x.mine.players||[]).length);
+const cbLeagues = () => (S.raw||[]).filter(x=>!x.error && x.mine && (lgLive(x.lg) || offOpenLg(x)) && x.lg.roster_positions && (x.mine.players||[]).length);
 const cbLg = () => CB.league==="all" ? null : cbLeagues().find(x=>x.lg.league_id===CB.league) || null;
 function pname(pid){ const p = S.proj[pid] && S.proj[pid].player; if(p && p.first_name) return (p.first_name+" "+(p.last_name||"")).trim(); const d = S.dp && S.dp.players && S.dp.players[pid]; if(d && d[6]) return d[6]; return isNaN(+pid) ? pid+" D/ST" : "Player "+pid; }
 function pmeta(pid){ const p = S.proj[pid] && S.proj[pid].player || {}; return (p.position||"") + (p.team ? " · "+p.team : ""); }

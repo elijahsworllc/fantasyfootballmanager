@@ -32,3 +32,4 @@
 Tests (Playwright, all network mocked): serve the repo root on port 8765, then
 `node tools/run.js <shots dir>` (full app flow) and `node tools/auth.js <shots dir>` (accounts).
 `MOCK_LEAGUES=30 node tools/look.js <shots dir> 1440 900 tag` saves the home screen with 30 mocked leagues (HOVER, PRE, EVAL env options in the file).
+- `offseason.js` + `offseason.css`: Off Season (opens by itself after week 17; `?offseason` opens it early on one device): rookie pick board, positions of need, trade targets, dues and rookie draft dates. Entries saved per league as `off:<league id>` and `mny:<league id>`
