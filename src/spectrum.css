@@ -170,3 +170,20 @@ body.cc .lgpanel{background-size:auto,auto,140px 140px,180px 180px,120px 120px,a
 .ffmore{align-self:center;border:0;background:none;color:#B9C4FF;font:600 12px/1 var(--body,inherit);cursor:pointer;padding:4px 8px}
 @media (max-width:480px){.ffbig b{font-size:40px}.ffbig{padding-right:12px}.fftop{gap:12px}.ffp b{font-size:15px}.ffp>span{font-size:8px;letter-spacing:.02em}.ffpl{gap:10px}.fflab small{display:none}.fflist li{grid-template-columns:16px 22px minmax(0,1fr) 70px 24px;gap:8px}.fflist img{width:22px;height:22px}.fflist .fn small{display:none}}
 @media (max-width:480px){.fftop{grid-template-columns:1fr;gap:14px}.ffbig{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:end;padding:0;box-shadow:none}.ffbig b{grid-row:1 / span 2}.ffbig small{margin:0 0 4px}.ffbig em{margin:0 0 2px}.ffp>span{font-size:8.5px;letter-spacing:.08em}}
+/* Dec 23: bars rise from the base line (transform only), and the panel gets room to breathe */
+.spbar.pre .spt{transform:scaleY(0)}
+.spbar.rise .spt{transform-origin:bottom;animation:spRise 900ms cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms);will-change:transform}
+.spt{transform-origin:bottom}
+@keyframes spRise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.spbar.pre .spmk,.spbar.rise .spmk{opacity:0}
+@media (prefers-reduced-motion:reduce){.spbar.pre .spt{transform:none}.spbar.rise .spt{animation:none}}
+body.cc .lgpanel{padding:22px 24px 16px}
+.spx{margin-top:4px}
+.spends{margin-bottom:10px}
+.splanes{margin-top:10px}
+.spread{margin-top:10px}
+.spgo{padding:8px 14px 8px 14px;gap:14px}
+.spt2{gap:5px}
+.lgtools{margin-top:6px}
+@media (max-width:699px){body.cc .lgpanel{padding:18px 16px 14px}.spgo{padding:8px 10px 8px 12px;gap:12px}}
+@media (max-width:480px){.spff{gap:7px;font-size:9.5px}.spff i{width:6px;height:6px;margin-right:3px}.spgo{padding:8px 6px 8px 12px;gap:10px}.sprk.ffu b{font-size:22px}}

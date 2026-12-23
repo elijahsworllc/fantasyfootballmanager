@@ -161,15 +161,41 @@ function spxHTML(all, n){
   const ticks = rows.map((R, i) => { const fs = R.fs, h = fs ? fs.score : 18 + 82*Math.abs(R.sp.s);
     const base = SPX_BASE[R.lane] || SPX_BASE.middle, lead = R.lane === "middle" ? 4 : 2;
     const st = fs ? base.map((k, j) => fs.parts.find(p => p.k === k)).filter(Boolean).map((p, j) => `<b class="pp-${p.k} ${j < lead ? "sk1" : "sk2"}${j ? "" : " b0"}" style="flex:${Math.max(.01, p.pts).toFixed(2)}"></b>`).join("") : `<b class="pp-st sk1 b0" style="flex:1"></b>`;
-    return `<i class="spt l-${R.lane}${spxNear(i, si)}${R.x.alert === "crit" ? " fix" : ""}" style="--h:${h.toFixed(0)}%;--lc:${LANE[R.lane].col}" data-i="${i}"><span class="sps">${st}</span></i>`; }).join("");
+    return `<i class="spt l-${R.lane}${spxNear(i, si)}${R.x.alert === "crit" ? " fix" : ""}" style="--h:${h.toFixed(0)}%;--lc:${LANE[R.lane].col};--d:${spxDelay(i, rows.length)}ms" data-i="${i}"><span class="sps">${st}</span></i>`; }).join("");
   const lab = {contend: "Contending", middle: "Undecided", rebuild: "Rebuilding"};
   const segs = ["contend", "middle", "rebuild"].filter(k => n[k]).map(k => `<button class="spl k-${k}${LGP.filt === k ? " on" : ""}" data-lgf="${LGP.filt === k ? "all" : k}" style="--lc:${LANE[k].col};flex:${n[k]}" aria-pressed="${LGP.filt === k}" title="${LGP.filt === k ? "Show all leagues" : `Show only ${lab[k].toLowerCase()}`}"><b>${n[k]}</b><span>${lab[k]}</span></button>`).join("");
   return `<div class="spx" role="group" aria-label="Your teams from contending to rebuilding">
     <div class="spends" aria-hidden="true"><span>Win now <i>· production</i></span><em>Height · FFU team score</em><span><i>future value ·</i> Build for later</span></div>
-    <div class="spbar${rows.length > 120 ? " dense" : ""}${si >= 0 ? " sel" : ""}" id="spbar" data-spx tabindex="0" style="${si >= 0 ? spxPos(si, rows) : ""}" aria-label="Scale of ${rows.length} teams. Use the arrow keys to move, Enter to open a team.">${ticks}<i class="spmk"></i></div>
+    <div class="spbar${rows.length > 120 ? " dense" : ""}${si >= 0 ? " sel" : ""}${spxRiseCls()}" id="spbar" data-spx tabindex="0" style="${si >= 0 ? spxPos(si, rows) : ""}" aria-label="Scale of ${rows.length} teams. Use the arrow keys to move, Enter to open a team.">${ticks}<i class="spmk"></i></div>
     <div class="splanes">${segs}</div>
     <div class="spread" id="spread" aria-live="polite">${spxRead()}</div>
   </div>`;
+}
+/* Dec 23, from Elijah: the bars rise from the base line, super smooth and zero stutter, instead of popping in late.
+   They wait (flat on the line) until the scale is on screen, then grow left to right, transform only (on the compositor).
+   The start time is kept, so a re-render mid-rise picks each bar up where it was (negative delay) instead of restarting it. */
+const SPX_RISE = {t0: null, done: false, dur: 900, spread: 650};
+const spxRiseOK = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
+function spxRiseCls(){
+  if(SPX_RISE.done || !spxRiseOK()) return "";
+  if(SPX_RISE.t0 == null){ requestAnimationFrame(spxRiseWatch); return " pre"; }
+  if(performance.now() - SPX_RISE.t0 > SPX_RISE.dur + SPX_RISE.spread + 100){ SPX_RISE.done = true; return ""; }
+  return " rise";
+}
+const spxDelay = (i, n) => SPX_RISE.t0 == null || SPX_RISE.done ? 0 : Math.round(i/Math.max(1, n - 1)*SPX_RISE.spread - (performance.now() - SPX_RISE.t0));
+let SPX_IO = null;
+function spxRiseWatch(){
+  const bar = $("spbar"); if(!bar || SPX_RISE.t0 != null) return;
+  if(SPX_IO) SPX_IO.disconnect();
+  SPX_IO = new IntersectionObserver(es => { if(!es.some(e => e.isIntersecting) || SPX_RISE.t0 != null) return;
+    SPX_IO.disconnect(); SPX_IO = null;
+    const b = $("spbar"); if(!b) return;
+    // two frames: the flat state is painted before the rise starts, so the first frame never jumps
+    requestAnimationFrame(() => requestAnimationFrame(() => { SPX_RISE.t0 = performance.now(); const c = $("spbar"); if(!c) return;
+      const ts = c.querySelectorAll(".spt"); ts.forEach((t, i) => t.style.setProperty("--d", spxDelay(i, ts.length) + "ms"));
+      c.classList.remove("pre"); c.classList.add("rise");
+      setTimeout(() => { SPX_RISE.done = true; const d = $("spbar"); if(d) d.classList.remove("rise"); }, SPX_RISE.dur + SPX_RISE.spread + 120); })); }, {threshold: .35});
+  SPX_IO.observe(bar);
 }
 const spxNear = (i, si) => si < 0 ? "" : i === si ? " on" : Math.abs(i - si) === 1 ? " n1" : Math.abs(i - si) === 2 ? " n2" : "";
 const spxPos = (i, rows) => `--x:${((i + .5)/rows.length*100).toFixed(2)}%;--sc:${LANE[rows[i].lane].col}`;
