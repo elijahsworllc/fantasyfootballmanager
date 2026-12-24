@@ -91,8 +91,14 @@ function tiersFor(src){
   return out;
 }
 const tierName = t => (TIER_NAMES[RK.mode] || TIER_NAMES.dyn)[t-1] || `Tier ${t}`;
-const trendPct = r => r.trend && (r.dv || r.val) ? r.trend / Math.max(1, (r.dv || r.val) - r.trend) : 0;
-function trChip(r){ if(RK.mode === "week" || r.trend == null) return ""; const p = trendPct(r);
+// 30-day value change. A player who had almost no value a month ago gives a meaningless percent (0 to 1,264 read as
+// 126,400%), so one who more than doubled from under TR_MIN shows the value he gained instead
+const TR_MIN = 1000;
+function trendMove(v, d){ if(!d || !v) return {p:0, from:v || 0, small:false};
+  const from = Math.max(0, v - d), raw = d/Math.max(1, from), small = from < TR_MIN && raw > 1; return {p:small ? 1 : raw, from, small}; }
+const trendOf = r => trendMove(r.dv || r.val, r.trend), trendPct = r => trendOf(r).p;
+function trChip(r){ if(RK.mode === "week" || r.trend == null) return ""; const {p, small} = trendOf(r);
+  if(small) return `<i class="tr up" title="Value gained in 30 days">▲+${Math.round(r.trend).toLocaleString()}</i>`;
   return Math.abs(p) < .015 ? `<i class="tr flat">—</i>` : `<i class="tr ${p > 0 ? "up" : "dn"}" title="30-day value change">${p > 0 ? "▲" : "▼"}${Math.abs(Math.round(p*100))}%</i>`; }
 function ageNote(pos, age){
   if(!age) return null; const a = Math.floor(age);
@@ -135,8 +141,8 @@ function whyRank(r, ctx){
     if(f){ const dr = defRank(f); out.push(["Matchup", `${esc(oppText(f) || "—")}${dr ? ` · ${esc(dr.opp)} allows the <b>${ord(dr.rank)}-most</b> PPR to ${f.pos}s (${fmt(dr.per)}/g)` : ""}${f.team && kickoff(f.team) ? ` · ${esc(kickLabel(kickoff(f.team)))}` : ""}`, ""]);
       if(f.status) out.push(["Status", esc(f.status), "r"]); }
   } else if(r.trend != null){
-    const p = trendPct(r);
-    out.push(["Market", Math.abs(p) < .015 ? "Value steady over 30 days" : `${p > 0 ? "Up" : "Down"} <b>${Math.abs(Math.round(p*100))}%</b> in 30 days (${((r.dv||r.val) - r.trend).toLocaleString()} → ${(r.dv||r.val).toLocaleString()} dynasty): ${p > 0 ? "buyers are paying up" : "the market is selling"}${fcv.sd ? ` · price swings about ±${Math.round(fcv.sd)}%` : ""}`, p >= .015 ? "g" : p <= -.015 ? "r" : ""]);
+    const {p, small, from} = trendOf(r);
+    out.push(["Market", small ? `Up from ${Math.round(from).toLocaleString()} to <b>${Math.round(r.dv||r.val).toLocaleString()}</b> dynasty value in 30 days: buyers are paying up${fcv.sd ? ` · price swings about ±${Math.round(fcv.sd)}%` : ""}` : Math.abs(p) < .015 ? "Value steady over 30 days" : `${p > 0 ? "Up" : "Down"} <b>${Math.abs(Math.round(p*100))}%</b> in 30 days (${((r.dv||r.val) - r.trend).toLocaleString()} → ${(r.dv||r.val).toLocaleString()} dynasty): ${p > 0 ? "buyers are paying up" : "the market is selling"}${fcv.sd ? ` · price swings about ±${Math.round(fcv.sd)}%` : ""}`, p >= .015 ? "g" : p <= -.015 ? "r" : ""]);
   }
   if(ctx.owned[r.id]) out.push(["Your teams", `On <b>${ctx.owned[r.id]}</b> of your rosters`, ""]);
   return out;
@@ -168,7 +174,7 @@ function viewRankings(){
   const viewSrc = src.filter(s=>RK.pos === "ALL" || s.pos === RK.pos), tiers = tiersFor(viewSrc);
   // 30-day movers
   if(RK.mode !== "week"){
-    const pool = viewSrc.slice(0, RK.pos === "ALL" ? 160 : 60).filter(s=>s.trend != null && s.val >= 800).map(s=>({s, p:trendPct(s)}));
+    const pool = viewSrc.slice(0, RK.pos === "ALL" ? 160 : 60).filter(s=>s.trend != null && s.val >= 800 && !trendOf(s).small).map(s=>({s, p:trendPct(s)}));
     const up = pool.filter(z=>z.p > .02).sort((a,b)=>b.p - a.p).slice(0,4), dn = pool.filter(z=>z.p < -.02).sort((a,b)=>a.p - b.p).slice(0,4);
     if(up.length || dn.length) h += `<section class="movers"><div class="mov glass"><div class="lab">▲ Risers · 30 days</div>${up.map(z=>`<button data-rkjump="${esc(z.s.id)}"><span>${esc(z.s.name)} <small>${z.s.pos}</small></span><i class="tr up">+${Math.round(z.p*100)}%</i></button>`).join("") || `<span class="sub">None</span>`}</div>
       <div class="mov glass"><div class="lab">▼ Fallers · 30 days</div>${dn.map(z=>`<button data-rkjump="${esc(z.s.id)}"><span>${esc(z.s.name)} <small>${z.s.pos}</small></span><i class="tr dn">${Math.round(z.p*100)}%</i></button>`).join("") || `<span class="sub">None</span>`}</div></section>`;

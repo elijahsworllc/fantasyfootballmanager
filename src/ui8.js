@@ -151,7 +151,7 @@ function ccMovers(){
   if(!S.bp) return [];
   const seen = {}, out = [];
   for(const b of S.bp) for(const p of b.me.pl){ if(seen[p.id] || !p.trend || (p.mv || p.v) < 1200) continue; seen[p.id] = 1;
-    const base = Math.max(1, (p.mv || p.v) - p.trend); out.push({name:pname(p.id), pos:p.pos, p:p.trend/base}); }
+    const t = trendMove(p.mv || p.v, p.trend); if(!t.small) out.push({name:pname(p.id), pos:p.pos, p:t.p}); }
   const up = out.filter(x=>x.p > .02).sort((a,b)=>b.p - a.p).slice(0, 3), dn = out.filter(x=>x.p < -.02).sort((a,b)=>a.p - b.p).slice(0, 3);
   return up.concat(dn);
 }
