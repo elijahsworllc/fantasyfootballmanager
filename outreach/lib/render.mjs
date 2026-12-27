@@ -26,9 +26,9 @@ html,body{width:${W}px;height:${H}px;overflow:hidden;background:transparent}
 .sky{position:absolute;inset:0;background:url('${fileUrl(BRAND.background)}') center/cover;opacity:.9}
 .shade{position:absolute;inset:0;background:radial-gradient(120% 70% at 20% 0%,rgba(7,10,26,.15),rgba(7,10,26,.55) 60%,rgba(7,10,26,.92))}
 .top{position:absolute;left:64px;top:56px;display:flex;align-items:center;gap:20px}
-.top img{width:88px;height:88px;border-radius:22px;box-shadow:0 6px 30px rgba(70,230,245,.25)}
-.wm{font-family:'${F.headline}';font-style:italic;font-weight:800;font-size:34px;line-height:.98;letter-spacing:.5px;text-transform:uppercase}
-.wm b{display:block;font-weight:900;background:${BRAND.gradient};-webkit-background-clip:text;background-clip:text;color:transparent}
+.top img{width:84px;height:84px;border-radius:20px;box-shadow:0 6px 30px rgba(70,230,245,.25)}
+.wm{font-family:'${F.headline}';font-style:italic;font-weight:900;font-size:50px;line-height:1;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}
+.wm b{font-weight:900;background:${BRAND.gradient};-webkit-background-clip:text;background-clip:text;color:transparent}
 .hl{font-family:'${F.headline}';font-style:italic;font-weight:900;text-transform:uppercase;line-height:.9;letter-spacing:.5px}
 .hl .g{background:${BRAND.gradient};-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:12px}
 .sub{margin-top:26px;font-size:34px;line-height:1.3;color:${C.muted};font-weight:500}
@@ -50,11 +50,11 @@ const frame = (W, H, inner, { headline, sub, hlTop = 200, hlSize = 112, maxBotto
     document.fonts.ready.then(go);go();})()</script>` : "";
   return `<!doctype html><html><head><meta charset="utf-8"><style>${css(W, H)}</style></head><body><div class="cv">
 <div class="sky"></div><div class="shade"></div>
-<div class="top"><img src="${fileUrl(BRAND.logo)}"><div class="wm">Fantasy Football<b>Universe</b></div></div>
+<div class="top"><img src="${fileUrl(BRAND.logo)}"><div class="wm">Fantasy Football <b>Universe</b></div></div>
 ${inner}
 ${headline || sub ? `<div class="stack" style="position:absolute;left:64px;right:64px;top:${hlTop}px">${hl}${sub ? `<div class="sub">${esc(sub)}</div>` : ""}</div>` : ""}
 ${!foot && chip ? `<span class="chip" style="position:absolute;right:64px;top:84px">${esc(chip)}</span>` : ""}
-${foot ? `<div class="band"></div><div class="foot"><div><div class="site">${esc(BRAND.site)}</div><div class="cta">${esc(BRAND.cta)}</div></div>${chip ? `<span class="chip">${esc(chip)}</span>` : ""}</div>` : ""}
+${foot ? `<div class="band"></div><div class="foot"><div><div class="site">${esc(BRAND.site)}</div><div class="cta">${esc(BRAND.proof || BRAND.cta)}</div></div>${chip ? `<span class="chip">${esc(chip)}</span>` : ""}</div>` : ""}
 </div>${fit}</body></html>`;
 };
 
@@ -95,12 +95,19 @@ const KINDS = {
       ${d.points.map((t, i) => `<div style="display:flex;gap:22px;padding:18px 0;${i ? `border-top:1px solid ${C.line}` : ""}"><b style="font-family:'${F.headline}';font-style:italic;font-weight:900;font-size:52px;color:${C.cyan};width:44px">${i + 1}</b><span style="font-size:34px;line-height:1.32">${esc(t)}</span></div>`).join("")}</div>`,
     { headline: d.headline, sub: d.sub, hlTop: 190, hlSize: d.hlSize || 104, maxBottom: (d.top || 560) - 30 }),
   // banners for the profiles: d = { w, h, line }
-  banner: (W, H, d) => `<!doctype html><html><head><meta charset="utf-8"><style>${css(W, H)}</style></head><body><div class="cv">
-<div class="sky"></div><div class="shade" style="background:linear-gradient(90deg,rgba(7,10,26,.85),rgba(7,10,26,.25))"></div>
-<div style="position:absolute;left:${Math.round(W * .06)}px;top:50%;transform:translateY(-50%)">
-<div style="font-family:'${F.headline}';font-style:italic;font-weight:900;text-transform:uppercase;font-size:${Math.round(H * .2)}px;line-height:.92">Every Sleeper league.<br><span class="g" style="background:${BRAND.gradient};-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:10px">One screen.</span></div>
-<div style="font-size:${Math.round(H * .075)}px;color:${C.muted};margin-top:${Math.round(H * .05)}px">${esc(d.line || BRAND.cta)}</div></div>
-<img src="${fileUrl(BRAND.logo)}" style="position:absolute;right:${Math.round(W * .06)}px;top:50%;transform:translateY(-50%);height:${Math.round(H * .58)}px;border-radius:${Math.round(H * .12)}px"></div></body></html>`,
+  // d.safe = [w, h]: the part every device shows (YouTube 1546x423 in the middle of 2560x1440); text and logo stay inside it
+  banner: (W0, H0, d) => { const lines = String(d.headline || BRAND.tagline).split("|");
+    const [W, H] = d.safe || [W0, H0], ox = Math.round((W0 - W) / 2), oy = Math.round((H0 - H) / 2);
+    return `<!doctype html><html><head><meta charset="utf-8"><style>${css(W0, H0)}</style></head><body><div class="cv">
+<div class="sky"></div><div class="shade" style="background:linear-gradient(90deg,rgba(7,10,26,.88),rgba(7,10,26,.35))"></div>
+<div style="position:absolute;left:${ox}px;top:${oy}px;width:${W}px;height:${H}px">
+<div id="col" style="position:absolute;left:${Math.round(W * .055)}px;top:50%;transform:translateY(-50%);width:${Math.round(W * .66)}px">
+<div class="wm" style="font-size:${Math.round(H * .085)}px">Fantasy Football <b>Universe</b></div>
+<div class="hl" style="font-size:${Math.round(H * .13)}px;margin-top:${Math.round(H * .045)}px">${lines.map((l, i) => i === lines.length - 1 && lines.length > 1 ? `<span class="g">${esc(l)}</span>` : esc(l)).join("<br>")}</div>
+<div style="font-size:${Math.round(H * .062)}px;color:${C.muted};margin-top:${Math.round(H * .045)}px">${esc(d.line || BRAND.proof)}</div></div>
+<img src="${fileUrl(BRAND.logo)}" style="position:absolute;right:${Math.round(W * .05)}px;top:50%;transform:translateY(-50%);height:${Math.round(Math.min(H * .62, W * .2))}px;border-radius:${Math.round(H * .1)}px"></div></div>
+<script>(function(){const c=document.getElementById('col');let k=1;const els=[...c.children].map(e=>[e,parseFloat(e.style.fontSize)]);
+const fit=()=>{while((c.scrollHeight>${Math.round(H * .88)}||c.scrollWidth>c.clientWidth+1)&&k>.4){k-=.04;els.forEach(([e,f])=>e.style.fontSize=(f*k)+'px');}};document.fonts.ready.then(fit);fit();})()</script></body></html>`; },
 };
 
 async function shoot(html, out, W, H, { type = "jpeg", transparent = false } = {}) {

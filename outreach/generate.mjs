@@ -55,8 +55,8 @@ async function preview() {
   let meta = null; try { meta = await loadMeta(); } catch (e) { console.log("  live formats: no data here (" + e.message + ")"); }
   if (meta) for (const t of TEMPLATES.templates) { const r = LIVE[t.id](meta, 0, shortDate(NOW)); if (r.skip) { console.log("  skip", t.id, r.skip); continue; }
     await renderCard(r.card, r.data, path.join(OUTDIR, `${t.id}.jpg`)); console.log("  ok", t.id, "\n" + r.captions.default); }
-  for (const [n, w, h] of [["x", 1500, 500], ["youtube", 2560, 1440], ["facebook", 1640, 624], ["discord", 960, 540], ["linkedin", 1128, 191]])
-    await renderCard("banner", {}, path.join(OUTDIR, `banner-${n}.jpg`), [w, h]);
+  for (const [n, w, h, safe] of [["x", 1500, 500], ["youtube", 2560, 1440, [1546, 423]], ["facebook", 1640, 624, [1240, 624]], ["discord", 960, 540], ["linkedin", 1128, 191]])
+    await renderCard("banner", safe ? { safe } : {}, path.join(OUTDIR, `banner-${n}.jpg`), [w, h]);
 }
 
 async function main() {
