@@ -110,8 +110,9 @@ const act = async (body, msg) => { const r = await api(body); if(r){ toast(msg);
 // ---------- captions exactly as the publisher builds them (outreach/lib/util.mjs caption())
 function caption(post, p){
   const c = post.captions || {}, B = S.brand; let t = String(c[p] ?? c.default ?? "").trim();
-  const link = `${B.url}/?ref=${(B.ref||{})[p] || p}${post.key ? `&c=${encodeURIComponent(post.key.split(":")[0])}` : ""}`;
-  if(t.includes("{link}")) t = t.split("{link}").join(LINKED.has(p) ? link : "link in bio");
+  const camp = post.key ? `&c=${encodeURIComponent(post.key.split(":")[0])}` : "";
+  const mk = (path = "/") => `${B.url}${path}${path.includes("?") ? "&" : "?"}ref=${(B.ref||{})[p] || p}${camp}`, link = mk();
+  if(/\{link(?::[^}\s]+)?\}/.test(t)) t = t.replace(/\{link(?::([^}\s]+))?\}/g, (m, path) => LINKED.has(p) ? mk(path || "/") : "link in bio");
   else if(LINKED.has(p) && !/https?:\/\//.test(t)) t += `\n\n${link}`;
   else if(!LINKED.has(p) && !/link in bio/i.test(t)) t += "\n\nLink in bio.";
   const tags = ((B.hashtags||{})[p] || []).filter(h => !t.toLowerCase().includes(h.toLowerCase())); if(tags.length) t += `\n\n${tags.join(" ")}`;

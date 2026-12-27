@@ -35,23 +35,45 @@
     "facebook": "FFUniverseHQ"
   },
   "ref": {
-    "x": "x", "threads": "threads", "bluesky": "bsky", "instagram": "ig", "facebook": "fb",
-    "tiktok": "tt", "youtube": "yt", "discord": "discord", "reddit": "reddit"
+    "x": "x",
+    "threads": "threads",
+    "bluesky": "bsky",
+    "instagram": "ig",
+    "facebook": "fb",
+    "tiktok": "tt",
+    "youtube": "yt",
+    "discord": "discord",
+    "reddit": "reddit"
   },
   "cta": "Free. Just your Sleeper username.",
   "hashtags": {
     "x": [],
     "threads": [],
     "bluesky": [],
-    "instagram": ["#fantasyfootball", "#dynastyfootball", "#sleeperfantasy", "#fantasyfootballadvice"],
+    "instagram": [
+      "#fantasyfootball",
+      "#dynastyfootball",
+      "#sleeperfantasy",
+      "#fantasyfootballadvice"
+    ],
     "facebook": [],
-    "tiktok": ["#fantasyfootball", "#dynastyfootball", "#nfl", "#fantasyfootballtips"],
-    "youtube": ["#fantasyfootball", "#shorts"]
+    "tiktok": [
+      "#fantasyfootball",
+      "#dynastyfootball",
+      "#nfl",
+      "#fantasyfootballtips"
+    ],
+    "youtube": [
+      "#fantasyfootball",
+      "#shorts"
+    ]
   },
   "voice": [
-    "Plain, confident, specific. Numbers over adjectives.",
-    "Say FFU with the full name or the app, never FFUniverse alone (the podcast of the same name).",
-    "No promises of wins. No betting language.",
-    "Only real league data from sample leagues or the FFU database; never another person's league or username."
+    "Full guide: outreach/VOICE.md. The sharp leaguemate who runs the numbers: clear like Dynasty Domain, analytical like Fantasy Stock Exchange, fun like TheFantasyLand. Spice 4/10.",
+    "Clarity first: what FFU is and the edge it gives, especially to managers in several leagues.",
+    "Specific beats vague: counts, names, weeks, slates. Values talk like a market (risers, fallers, buy low, sell high).",
+    "Fun at the edges only; roast the situation, never the user. Wins get hype, losses empathy plus 'let's review the tape', errors plain words.",
+    "Emoji sparingly: at most one per post, as a marker (🚨 🏆 📈📉 🔥).",
+    "Say FFU with the full name, never FFUniverse alone. No betting language, no promised wins. Sample leagues only in visuals."
   ]
 }

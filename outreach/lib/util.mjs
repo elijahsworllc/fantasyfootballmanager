@@ -40,11 +40,13 @@ export async function upload(localFile, name) {
 // ---------- captions: one text per post, with per-platform overrides, a tagged link and the platform's limits
 export const LIMITS = { x: 280, threads: 500, bluesky: 300, instagram: 2200, facebook: 5000, tiktok: 2200, youtube: 5000, discord: 2000, reddit: 40000 };
 const LINKED = new Set(["x", "threads", "bluesky", "facebook", "youtube", "discord", "reddit"]);   // platforms where a link in the text is clickable
-export const refLink = (platform, campaign) => `${BRAND.url}/?ref=${BRAND.ref[platform] || platform}${campaign ? `&c=${encodeURIComponent(campaign)}` : ""}`;
+// {link} = the home page, {link:/database?tab=values} = another page; both carry the platform's ref tag
+export const refLink = (platform, campaign, p = "/") => `${BRAND.url}${p}${p.includes("?") ? "&" : "?"}ref=${BRAND.ref[platform] || platform}${campaign ? `&c=${encodeURIComponent(campaign)}` : ""}`;
+const LINK_RE = /\{link(?::([^}\s]+))?\}/g;
 export function caption(post, platform) {
   const c = post.captions || {}; let t = String(c[platform] ?? c.default ?? "").trim();
-  const link = refLink(platform, post.key && post.key.split(":")[0]);
-  if (t.includes("{link}")) t = t.replaceAll("{link}", LINKED.has(platform) ? link : "link in bio");
+  const campaign = post.key && post.key.split(":")[0], link = refLink(platform, campaign);
+  if (LINK_RE.test(t)) { LINK_RE.lastIndex = 0; t = t.replace(LINK_RE, (m, p) => LINKED.has(platform) ? refLink(platform, campaign, p || "/") : "link in bio"); }
   else if (LINKED.has(platform) && !/https?:\/\//.test(t)) t += `\n\n${link}`;
   else if (!LINKED.has(platform) && !/link in bio/i.test(t)) t += "\n\nLink in bio.";
   const tags = (BRAND.hashtags[platform] || []).filter(h => !t.toLowerCase().includes(h.toLowerCase()));

@@ -6,11 +6,12 @@
 //  5. tells the owner's phone when new posts are waiting for review
 // Run locally without the database to see every format: node outreach/generate.mjs --preview  (writes outreach/.preview/)
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { BRAND, DIR, LIBRARY, TEMPLATES, STUDIO_URL, sb, hasDB, getSetting, setSetting, patchPost, upload, nyTime, nyDow, weekKey, notify, captionProblems } from "./lib/util.mjs";
 import { renderCard, renderVideo, closeBrowser } from "./lib/render.mjs";
 import { scene, shot } from "./lib/capture.mjs";
-import { LIVE, loadMeta } from "./lib/live.mjs";
+import { LIVE, loadMeta, shortDate } from "./lib/live.mjs";
 
 const PREVIEW = process.argv.includes("--preview");
 const NOW = new Date();
@@ -52,7 +53,7 @@ async function preview() {
   console.log("preview: rendering every library post and live format into outreach/.preview/");
   for (const it of LIBRARY.items) { try { await makeMedia(it.id, it.media); console.log("  ok", it.id); } catch (e) { console.log("  FAILED", it.id, e.message); } }
   let meta = null; try { meta = await loadMeta(); } catch (e) { console.log("  live formats: no data here (" + e.message + ")"); }
-  if (meta) for (const t of TEMPLATES.templates) { const r = LIVE[t.id](meta, 0); if (r.skip) { console.log("  skip", t.id, r.skip); continue; }
+  if (meta) for (const t of TEMPLATES.templates) { const r = LIVE[t.id](meta, 0, shortDate(NOW)); if (r.skip) { console.log("  skip", t.id, r.skip); continue; }
     await renderCard(r.card, r.data, path.join(OUTDIR, `${t.id}.jpg`)); console.log("  ok", t.id, "\n" + r.captions.default); }
   for (const [n, w, h] of [["x", 1500, 500], ["youtube", 2560, 1440], ["facebook", 1640, 624], ["discord", 960, 540], ["linkedin", 1128, 191]])
     await renderCard("banner", {}, path.join(OUTDIR, `banner-${n}.jpg`), [w, h]);
@@ -70,11 +71,22 @@ async function main() {
     if (tplRows.some(r => r.id === t.id)) await sb(`/rest/v1/ffu_post_templates?id=eq.${t.id}`, { method: "PATCH", prefer: "return=minimal", body: { name: t.name, spec, updated_at: NOW.toISOString() } });
     else await sb("/rest/v1/ffu_post_templates", { method: "POST", prefer: "return=minimal", body: { id: t.id, name: t.name, kind: "live", spec } });
   }
-  const have = new Set((await sb("/rest/v1/ffu_posts?select=key&key=not.is.null&limit=5000")).map(r => r.key));
-  for (const it of LIBRARY.items) if (!have.has(it.id)) {
-    await sb("/rest/v1/ffu_posts", { method: "POST", prefer: "return=minimal", body: { key: it.id, kind: "library", status: "pending", title: it.title,
-      platforms: it.platforms, captions: it.captions, media: [], meta: { order: it.order, spec: it.media, youtube_title: it.youtube_title, why: it.why } } });
-    made.push(it.title);
+  const rows = await sb("/rest/v1/ffu_posts?select=id,key,status,meta&key=not.is.null&limit=5000");
+  const have = new Set(rows.map(r => r.key));
+  const hash = it => createHash("sha1").update(JSON.stringify(it)).digest("hex").slice(0, 12);
+  const libMeta = it => ({ order: it.order, spec: it.media, youtube_title: it.youtube_title, why: it.why, not_before: it.not_before, src: hash(it) });
+  for (const it of LIBRARY.items) {
+    const row = rows.find(r => r.key === it.id);
+    if (!row) {
+      await sb("/rest/v1/ffu_posts", { method: "POST", prefer: "return=minimal", body: { key: it.id, kind: "library", status: "pending", title: it.title,
+        platforms: it.platforms, captions: it.captions, media: [], meta: libMeta(it) } });
+      made.push(it.title);
+    } else if (row.status === "pending" && (row.meta || {}).src !== hash(it)) {
+      // library.json changed and the post is still waiting for review: take the new text (and new media if its spec changed)
+      const specChanged = JSON.stringify((row.meta || {}).spec) !== JSON.stringify(it.media);
+      await patchPost(row.id, { title: it.title, platforms: it.platforms, captions: it.captions, meta: libMeta(it), ...(specChanged ? { media: [] } : {}) });
+      console.log(`library: refreshed ${it.id}${specChanged ? " (new media)" : ""}`);
+    }
   }
 
   // 2. media for posts still without it (library posts and anything added in the Studio with a spec)
@@ -98,7 +110,7 @@ async function main() {
       slot = nyTime(NOW, t.time, nyTime(NOW, t.time) - NOW > 2 * 3600e3 ? 0 : 1); key = `${t.id}:${cur}`;
     } else { slot = nextSlot(t.day, t.time); if (!slot || slot - NOW > 36 * 3600e3) continue; key = `${t.id}:${weekKey(slot)}`; }
     if (have.has(key)) continue;
-    const r = LIVE[t.id](meta, last);
+    const r = LIVE[t.id](meta, last, shortDate(slot));
     if (r.skip) { console.log(`live ${t.id}: skipped (${r.skip})`); continue; }
     const tmp = path.join(OUTDIR, `${key.replace(/[^a-z0-9-]/gi, "-")}.jpg`); await renderCard(r.card, r.data, tmp);
     const media = await publishMedia(key, [{ type: "image", file: tmp, w: 1080, h: 1350, alt: r.title }]);
@@ -120,7 +132,11 @@ async function main() {
       .map(r => new Date(r.scheduled_at).toISOString().slice(0, 10)));
     let k = 0;
     for (const p of queue) {
-      let t; do { t = nyTime(NOW, cad.library.time, k++); } while (k < 120 && (t - NOW < 3600e3 || !cad.library.days.includes(nyDow(t)) || taken.has(t.toISOString().slice(0, 10))));
+      // in-season posts wait for their date (meta.not_before); they keep their place in line for later
+      const nb = (p.meta || {}).not_before ? Date.parse((p.meta || {}).not_before + "T12:00:00Z") : 0;
+      if (nb && nb - NOW > 120 * 864e5) { console.log(`held ${p.id} until ${(p.meta || {}).not_before}`); continue; }
+      let t, j = k; do { t = nyTime(NOW, cad.library.time, j++); } while (j < 130 && (t - NOW < 3600e3 || t < nb || !cad.library.days.includes(nyDow(t)) || taken.has(t.toISOString().slice(0, 10))));
+      if (!nb) k = j;
       taken.add(t.toISOString().slice(0, 10)); await patchPost(p.id, { scheduled_at: t.toISOString() });
       console.log(`scheduled ${p.id} for ${t.toISOString()}`);
     }
