@@ -4,35 +4,61 @@
     {
       "id": "value-movers",
       "name": "Value movers (weekly)",
-      "day": 2, "time": "10:00",
-      "platforms": ["x", "threads", "bluesky", "instagram", "facebook", "discord"],
+      "day": 2,
+      "time": "10:00",
+      "platforms": [
+        "x",
+        "threads",
+        "bluesky",
+        "instagram",
+        "facebook",
+        "discord"
+      ],
       "card": "movers",
       "captions": {
-        "default": "Biggest 30-day value moves in Superflex dynasty, from {trades} real trades in the FFU database:\n\nUp: {up}\nDown: {down}\n\nSee every trade behind them: {link}",
-        "instagram": "Biggest 30-day value moves in Superflex dynasty, priced from {trades} real fantasy trades (not opinions).\n\nUp: {up}\nDown: {down}\n\nCheck any player's trades and value in FFU. {link}"
+        "default": "📈📉 FFU Value Movers ({date})\n\nThe volatility continues. Rising: {up}. Sliding: {down}.\n\nGet ahead of the market before your leaguemates catch on: {link:/database?tab=values}",
+        "bluesky": "📈📉 FFU Value Movers ({date}). Rising: {up2}. Sliding: {down2}. Get ahead of the market: {link:/database?tab=values}",
+        "instagram": "📈📉 FFU Value Movers ({date})\n\nThe volatility continues: some big names keep sliding and new faces are emerging. Superflex dynasty, 30-day change, priced from real trades.\n\nRising: {up}\nSliding: {down}\n\nGet ahead of the market before your leaguemates catch on. {link}",
+        "x": "📈📉 FFU Value Movers ({date})\n\nRising: {up2}\nSliding: {down2}\n\nGet ahead of the market before your leaguemates catch on: {link:/database?tab=values}"
       },
       "rules": "Skip the week if the trade database is older than 3 days or fewer than 3 risers and 3 fallers qualify (value 1,500+)."
     },
     {
       "id": "most-traded",
       "name": "Most traded this week",
-      "day": 4, "time": "11:00",
-      "platforms": ["x", "threads", "bluesky", "instagram", "facebook", "discord"],
+      "day": 4,
+      "time": "11:00",
+      "platforms": [
+        "x",
+        "threads",
+        "bluesky",
+        "instagram",
+        "facebook",
+        "discord"
+      ],
       "card": "most-traded",
       "captions": {
-        "default": "The most traded players in dynasty this week ({d7} trades in the FFU database):\n\n{top}\n\nWhat each one is costing: {link}",
-        "instagram": "The most traded players in dynasty this week, from {d7} real trades in the FFU database.\n\n{top}\n\nSee what each one costs in real trades. {link}"
+        "default": "FFU Most Traded ({date}): the players managers can't stop moving, from {d7} real dynasty trades this week.\n\n{top3}\n\nWhat each one is costing: {link:/database}",
+        "instagram": "FFU Most Traded ({date}): the players dynasty managers can't stop moving, from {d7} real trades this week.\n\n{top}\n\nSee what each one is costing in real trades. {link}"
       },
       "rules": "Skip if fewer than 200 dynasty trades in the last 7 days."
     },
     {
       "id": "db-milestone",
       "name": "Trade database milestone",
-      "day": null, "time": "13:00",
-      "platforms": ["x", "threads", "bluesky", "instagram", "facebook", "discord"],
+      "day": null,
+      "time": "13:00",
+      "platforms": [
+        "x",
+        "threads",
+        "bluesky",
+        "instagram",
+        "facebook",
+        "discord"
+      ],
       "card": "milestone",
       "captions": {
-        "default": "The FFU trade database just passed {milestone} real fantasy trades. Every FFU value comes from trades like these, not from someone's rankings. Search them free: {link}"
+        "default": "The FFU Trade Database just passed {milestone} real fantasy trades. Every FFU value is priced from trades like these, not someone's rankings. Search them free: {link:/database}"
       },
       "rules": "Posts once each time the total passes a multiple of 50,000."
     }

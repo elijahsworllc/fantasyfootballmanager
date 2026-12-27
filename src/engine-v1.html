@@ -578,7 +578,7 @@ async function loadAll(week, opts={}){
   try{
     if(!S.userId){
       const u = await getJSON("/v1/user/" + encodeURIComponent(S.username.trim()));
-      if(!u || !u.user_id) throw new Error(`No Sleeper user named "${S.username}". Check the spelling.`);
+      if(!u || !u.user_id) throw new Error(`Couldn't find "${S.username}". Check the spelling: it's your Sleeper username, not your team name.`);
       S.userId = u.user_id; S.displayName = u.display_name || u.username;
     }
     const st = await getJSON("/v1/state/nfl");
@@ -610,7 +610,8 @@ async function loadAll(week, opts={}){
     S.loadedAt = FAST ? new Date(store.get("savedAt", Date.now())) : new Date();
     S.fromCache = FAST;
     if(!FAST) store.set("savedAt", Date.now());
-  }catch(e){ if(!quiet && !FAST) S.error = e.message || String(e); else if(FAST) S.cacheMiss = true; }
+  }catch(e){ const m = e.message || String(e);   // voice guide: plain words when Sleeper itself is down
+    if(!quiet && !FAST) S.error = /^Sleeper returned 5\d\d|Failed to fetch|NetworkError|Load failed/.test(m) ? "Sleeper is currently down. Please refresh and try again." : m; else if(FAST) S.cacheMiss = true; }
   const wasFast = FAST; FAST = false;
   S.loading = false; S.refreshing = false; render();
   return wasFast && !S.cacheMiss;
