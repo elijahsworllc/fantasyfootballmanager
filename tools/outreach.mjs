@@ -27,8 +27,11 @@ ok(U.weekKey(new Date("2026-12-18T15:00:00Z")) === "2026-W51", "week key");
 const meta = { built: Date.now(), counts: { all: 312480, d7: 4810 }, names: {}, movers: { sf: { up: [], down: [] } }, most: { sf: [] } };
 for (let i = 0; i < 8; i++) { meta.names[String(100 + i)] = [`Player ${i}`, "WR", "BUF", 24]; meta.movers.sf.up.push([String(100 + i), .2 - i * .02]); meta.movers.sf.down.push([String(100 + i), -.2 + i * .02]); meta.most.sf.push([String(100 + i), 120 - i * 10, 90]); }
 const L = await import("../outreach/lib/live.mjs");
-const mv = L.LIVE["value-movers"](meta); ok(!mv.skip && /Up: Player 0 \+20%/.test(mv.captions.default) && /312,480/.test(mv.captions.default), "value movers caption");
-const mt = L.LIVE["most-traded"](meta); ok(!mt.skip && /1\. Player 0 \(120\)/.test(mt.captions.default), "most traded caption");
+const mv = L.LIVE["value-movers"](meta, 0, "Jan 6"); ok(!mv.skip && /Rising: Player 0 \+20%/.test(mv.captions.default) && /\(Jan 6\)/.test(mv.captions.default), "value movers caption");
+const mt = L.LIVE["most-traded"](meta, 0, "Jan 6"); ok(!mt.skip && /1\. Player 0 \(120\)/.test(mt.captions.default) && /4,810/.test(mt.captions.default), "most traded caption");
+ok(!/\{\w+\}/.test(Object.values(mv.captions).join(" ").replace(/\{link[^}]*\}/g, "")), "no unfilled slots in live captions");
+ok(U.caption({ key: "value-movers:2027-W02", captions: { default: "See {link:/database?tab=values}" } }, "x") === "See https://fantasyfootballuniverse.com/database?tab=values&ref=x&c=value-movers", "{link:/page} keeps the ref tag");
+ok(U.caption({ key: "a", captions: { default: "See {link:/database}" } }, "instagram").startsWith("See link in bio"), "Instagram says 'link in bio'");
 ok(L.LIVE["db-milestone"](meta, 300000).skip, "no milestone twice"); ok(L.LIVE["db-milestone"](meta, 250000).milestone === 300000, "milestone at 300,000");
 ok(L.LIVE["value-movers"]({ ...meta, built: Date.now() - 5 * 864e5 }).skip, "stale data skips the week");
 for (const p of [mv, mt]) ok(U.captionProblems({ platforms: ["x", "threads", "bluesky", "instagram"], captions: p.captions, media: [{ type: "image" }] }).length === 0, `${p.title}: fits every platform`);
