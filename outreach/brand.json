@@ -1,10 +1,12 @@
 {
-  "_note": "Brand tokens for every rendered card and video. When the refined brand package is ready, change the values here (and the files they point to); nothing else needs editing. Run `node outreach/generate.mjs --preview` to see every format with the new look.",
+  "_note": "Brand tokens for every rendered card and video. When the refined brand package is ready, change the values here (and the files they point to); nothing else needs editing. Run `node outreach/generate.mjs --preview` to see every format with the new look. `tagline` ('|' starts the gradient line) and `proof` (Dec 27, owner's words) appear on banners, the launch video and every card footer; the full name always appears as the lockup above them.",
   "name": "Fantasy Football Universe",
   "short": "FFU",
   "display": "FFU · Fantasy Football Universe",
   "site": "fantasyfootballuniverse.com",
   "url": "https://fantasyfootballuniverse.com",
+  "tagline": "Take control of your|fantasy command center|and win more leagues.",
+  "proof": "A universe of fantasy tools and data at your disposal.",
   "colors": {
     "bg": "#070A1A",
     "ink": "#FFFFFF",

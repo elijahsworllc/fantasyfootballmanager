@@ -4,6 +4,13 @@ Calibrated with the owner on Dec 27, 2026. Use it for every post, caption, alert
 
 **FFU is the sharp leaguemate who runs the numbers.** Clear like Dynasty Domain, analytical like Fantasy Stock Exchange, fun and relatable like TheFantasyLand. Spice level 4 out of 10: wry and knowing, never mean.
 
+## Name, tagline and proof line (Dec 27, owner's words)
+
+- **Name:** FANTASY FOOTBALL UNIVERSE leads. Every banner, card and video carries the full-name lockup, and the first mention in a caption or bio is the full name. "FFU" is the short form after that.
+- **Tagline:** "Take control of your fantasy command center and win more leagues."
+- **Proof line:** "A universe of fantasy tools and data at your disposal."
+- Never sell what Sleeper already does (seeing every league in one place). Sell the edge: what to do in each league, what players cost in real trades, which deals both sides take.
+
 ## Principles
 
 1. **Clarity first.** Say what it is and what it does for the manager, especially managers in several leagues: an edge every week and better odds at a title. A hook is fine, but never in place of the point.
@@ -26,7 +33,7 @@ Calibrated with the owner on Dec 27, 2026. Use it for every post, caption, alert
 
 | Moment | Voice | Example |
 | --- | --- | --- |
-| Launch / what FFU is | Clear, benefit-led | "In 5+ leagues? FFU puts every Sleeper league on one screen…" |
+| Launch / what FFU is | Name first, benefit-led | "Fantasy Football Universe is here. Take control of your fantasy command center and win more leagues…" |
 | Values, markets | Analytical, market words, light hook | "The volatility continues: big names sliding, new faces rising. Get ahead of the market before your leaguemates catch on." |
 | Lineup alert | Branded caps, urgent, exact | "FFU LINEUP ALERT: 3 STARTERS OUT (1 in the 1:00pm slate)" |
 | Waivers | Titled, practical | "FFU Priority Waiver Adds: Week 17" |

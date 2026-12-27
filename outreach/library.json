@@ -4,7 +4,7 @@
     {
       "id": "launch-hello",
       "order": 1,
-      "title": "Launch: every Sleeper league, one screen",
+      "title": "Launch: Fantasy Football Universe",
       "platforms": [
         "x",
         "threads",
@@ -15,18 +15,18 @@
         "youtube",
         "discord"
       ],
-      "youtube_title": "Every Sleeper league on one screen (free) #fantasyfootball",
+      "youtube_title": "Fantasy Football Universe: win more leagues (free for Sleeper) #fantasyfootball",
       "media": {
         "video": "clip-connect",
-        "headline": "Every Sleeper league.|One screen.",
-        "sub": "Lineup alerts, title odds, real trade values. Free."
+        "headline": "Take control of your|fantasy command center|and win more leagues.",
+        "sub": "A universe of fantasy tools and data at your disposal."
       },
       "captions": {
-        "default": "In 5+ leagues? FFU puts every Sleeper league on one screen: lineup alerts, title odds, live scores and trade values priced from 1.8M+ real trades. Your edge, every week. Free with your Sleeper username. {link}",
-        "instagram": "Meet FFU (Fantasy Football Universe), the free command center for Sleeper managers.\n\nIn a bunch of leagues? You know the Sunday routine: app to app, league to league. FFU puts every league on one screen:\n\n• Lineup alerts before every lock\n• Title odds for every league you're alive in\n• Live scores and win chances on game day\n• Trade values priced from 1.8M+ real trades\n\nType your Sleeper username. That's the whole setup. {link}",
-        "facebook": "Meet FFU (Fantasy Football Universe), the free command center for Sleeper managers.\n\nIn a bunch of leagues? FFU puts every league on one screen:\n• Lineup alerts before every lock\n• Title odds for every league you're alive in\n• Live scores and win chances on game day\n• Trade values priced from 1.8M+ real trades\n\nType your Sleeper username. That's the whole setup. {link}",
-        "tiktok": "Every Sleeper league on one screen. Lineup alerts, title odds, live scores and real trade values. Free with your Sleeper username.",
-        "youtube": "FFU (Fantasy Football Universe) puts every Sleeper league on one screen: lineup alerts before every lock, title odds, live scores and trade values priced from 1.8M+ real trades. Free with your Sleeper username. {link}"
+        "default": "Fantasy Football Universe is here. Take control of your fantasy command center and win more leagues: lineup alerts, title odds, a trade finder and values priced from 1.8M+ real trades. Free for Sleeper. {link}",
+        "instagram": "Fantasy Football Universe is here.\n\nTake control of your fantasy command center and win more leagues. A universe of fantasy tools and data at your disposal:\n\n• Lineup alerts before every lock\n• Title odds for every league you're alive in\n• A trade finder that only suggests deals both sides should take\n• Trade values priced from 1.8M+ real trades\n\nFree for Sleeper leagues. Type your username and you're in. {link}",
+        "facebook": "Fantasy Football Universe is here.\n\nTake control of your fantasy command center and win more leagues. A universe of fantasy tools and data at your disposal:\n• Lineup alerts before every lock\n• Title odds for every league you're alive in\n• A trade finder that only suggests deals both sides should take\n• Trade values priced from 1.8M+ real trades\n\nFree for Sleeper leagues. Type your username and you're in. {link}",
+        "tiktok": "Fantasy Football Universe: take control of your fantasy command center and win more leagues. Free for Sleeper.",
+        "youtube": "Fantasy Football Universe (FFU): take control of your fantasy command center and win more leagues. Lineup alerts before every lock, title odds, a trade finder and trade values priced from 1.8M+ real trades. Free for Sleeper leagues. {link}"
       },
       "why": "Launch post: pin it on X, Threads and Bluesky."
     },
@@ -51,7 +51,7 @@
         "sub": "1.8M+ real Sleeper trades. Free to search."
       },
       "captions": {
-        "default": "Trade calculators guess. The FFU Trade Database shows what managers actually paid: 1.8M+ real Sleeper trades, searchable by player and league settings. Get ahead of the market. {link:/database}",
+        "default": "Trade calculators guess. The Fantasy Football Universe Trade Database shows what managers actually paid: 1.8M+ real Sleeper trades, searchable by player and settings. Get ahead of the market. {link:/database}",
         "tiktok": "Stop guessing trade value. Search what dynasty managers actually paid in 1.8M+ real trades. Free."
       }
     },
@@ -162,11 +162,11 @@
         "card": "feature",
         "scene": "home",
         "shot": "1",
-        "headline": "Every Sleeper league.|One screen.",
-        "sub": "Free tool for managers in a lot of leagues."
+        "headline": "Take control of your|fantasy command center",
+        "sub": "A universe of fantasy tools and data at your disposal."
       },
       "captions": {
-        "reddit": "Title: I built a free command center for managers in a lot of Sleeper leagues (feedback welcome)\n\nI'm in too many leagues, so I built FFU (Fantasy Football Universe): enter a Sleeper username and every league is on one screen. Lineup alerts first, playoff and title odds per league, live scores on game day, and trade values priced from real Sleeper trades instead of rankings. There's also a free trade database: 1.8M+ real trades you can search by player and league settings.\n\nNo login, no payment, nothing to install. Commissioners: what's missing? {link}"
+        "reddit": "Title: I built a free command center for managers in a lot of Sleeper leagues (feedback welcome)\n\nI'm in too many leagues, so I built Fantasy Football Universe (FFU): enter a Sleeper username and it tells you what to do in each league. Lineup alerts first, playoff and title odds per league, live scores on game day, and trade values priced from real Sleeper trades instead of rankings. There's also a free trade database: 1.8M+ real trades you can search by player and league settings.\n\nNo login, no payment, nothing to install. Commissioners: what's missing? {link}"
       },
       "why": "Reddit is never posted automatically. Check r/FFCommish's rules and use the Tools and Resources flair."
     },
