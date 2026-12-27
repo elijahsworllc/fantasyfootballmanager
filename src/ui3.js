@@ -174,7 +174,7 @@ function trAssets(team, fcIn){
   const ids = [...new Set([...(r.players || []), ...(r.reserve || []), ...(r.taxi || [])])];
   const lgBp = (S.bp || []).find(z=>z.teams.includes(team)) || trBp() || {teams:[]}, nm = {}; for(const t of lgBp.teams) nm[t.rid] = t.name;
   const pl = ids.map(id=>{ const v = (lgBp.lg ? adjPlayer(lgBp.lg, fc, id) : fc.players[id]) || {}, m = S.proj[id] && S.proj[id].player || {};
-    return {uid:id, id, name:pname(id), pos:m.position || v.pos || "?", age:v.age, v:v.v || 0, mv:v.mv, adj:v.adj, ffu:v.ffu, src:v.src, dp:v.dp, slot: tx.has(id) ? "Taxi" : ir.has(id) ? "IR" : "", inj:m.injury_status || ""}; });
+    return {uid:id, id, name:pname(id), pos:m.position || v.pos || "?", age:v.age, v:v.v || 0, mv:v.mv, adj:v.adj, ffu:v.ffu, call:v.call, src:v.src, dp:v.dp, slot: tx.has(id) ? "Taxi" : ir.has(id) ? "IR" : "", inj:m.injury_status || ""}; });
   const picks = team.picks.map(p=>{ const n = pickName(p, fc);
     return {uid:`PK:${p.season}-${p.round}-${p.orig}`, id:"PICK:"+(n||pickLabel(p)), name:pickLabel(p) + (p.mine ? "" : ` (from ${nm[p.orig] || "trade"})`), pos:"PICK", v:p.val, pk:true, season:p.season, round:p.round, p, origName:nm[p.orig]}; });
   const list = pl.concat(picks).sort((a,b)=>b.v-a.v || (a.pk ? 1 : 0) - (b.pk ? 1 : 0));
@@ -252,7 +252,7 @@ function compareHTML(){
   }
   const fc = S.fc["2|12|1"] && S.fc["2|12|1"].done;
   if(!fc){ fcValues("2|12|1").then(v=>{ S.fc["2|12|1"].done = v; renderCB(); }); return h + `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>Loading dynasty values…</div>`; }
-  const P = [A, B].map(o=>{ const v = fc.players[o.id] || {}, l = logSummary(o.id), f = weekInfo(o.id, null), own = cbLeagues().filter(y=>(y.mine.players||[]).includes(o.id)).length; return {o, v, l, f, own}; });
+  const P = [A, B].map(o=>{ const v = {...(fc.players[o.id] || {}), v:ffuValue(fc, o.id)}, l = logSummary(o.id), f = weekInfo(o.id, null), own = cbLeagues().filter(y=>(y.mine.players||[]).includes(o.id)).length; return {o, v, l, f, own}; });
   const row = (label, a, b, better) => `<div class="crow"><span class="l${better===0?" w":""}">${a}</span><span class="k">${label}</span><span class="r${better===1?" w":""}">${b}</span></div>`;
   const cmp = (a, b, hi=true) => a == null || b == null || a === b ? null : (a > b) === hi ? 0 : 1;
   const [a, b] = P, trend = z => z.v.trend ? ` <small class="${z.v.trend>0?"up":"dn"}">${z.v.trend>0?"+":""}${z.v.trend} 30d</small>` : "";

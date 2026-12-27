@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>FFU Rankings Desk</title>
+<link rel="icon" href="/favicon.ico?v=6" sizes="any">
+<link rel="stylesheet" href="/outreach/fonts/fonts.css">
+<link rel="stylesheet" href="/legal.css">
+<style>
+/* FFU Rankings Desk: where the owner sets the FFU rankings. Owner only (api/_lib/app/desk.js); rules in rankings-math.js. */
+:root{--up:#4BE3A0;--dn:#FF7A8E;--warn:#FFC46B}
+.wrap{max-width:1320px;padding-top:22px;padding-bottom:110px}
+h1{font-size:30px;margin:0}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.head img{width:42px;height:42px;border-radius:11px}
+.head .live{margin-left:auto;font-size:13px;color:var(--ink-3);text-align:right;line-height:1.4}.live b{color:var(--ink);font-weight:600}
+.tabs{display:flex;gap:4px;margin:18px 0 14px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--ink-3);font-weight:600;font-size:15px;padding:9px 12px;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-color:var(--cyan)}.tabs i{font-style:normal;font-size:12px;margin-left:6px;padding:1px 7px;border-radius:99px;background:rgba(160,175,255,.14);color:var(--ink-2)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--glass)}
+.seg button{background:none;border:0;color:var(--ink-2);font-weight:600;font-size:13.5px;padding:8px 12px}.seg button.on{background:rgba(70,230,245,.16);color:var(--ink)}
+.btn{font-weight:600;font-size:14px;border-radius:10px;padding:8px 14px;border:1px solid var(--line);background:var(--glass);color:var(--ink)}
+.btn:hover{border-color:rgba(160,175,255,.35)}.btn.go{background:var(--cyan);color:#03050F;border-color:transparent}.btn.on{border-color:var(--cyan);color:var(--cyan)}.btn.no{color:var(--dn)}.btn:disabled{opacity:.45;cursor:default}
+input,select,textarea{color:var(--ink);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px}
+select option{background:#0E132C}
+textarea{width:100%;min-height:74px;resize:vertical;line-height:1.45}
+.bar input[type=search]{flex:1;min-width:150px;max-width:280px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:16px;align-items:start}
+.list,.panel{background:rgba(10,14,32,.88);border:1px solid var(--line);border-radius:14px}
+.panel{position:sticky;top:12px;padding:16px;max-height:calc(100vh - 100px);overflow:auto}
+.row,.lh{display:grid;grid-template-columns:28px 38px minmax(150px,1fr) 72px 62px 78px 78px 104px 58px;gap:8px;align-items:center;padding:0 12px 0 4px}
+.lh{font-size:12px;color:var(--ink-3);height:36px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0A0E20;z-index:3;border-radius:14px 14px 0 0}
+.lh span:nth-child(n+4),.row .n{text-align:right;font-variant-numeric:tabular-nums}
+.row{min-height:46px;border-bottom:1px solid rgba(160,175,255,.07);font-size:14px;cursor:pointer;background:transparent;position:relative}
+.row:hover{background:rgba(160,175,255,.05)}.row.sel{background:rgba(70,230,245,.09)}.row.drag{opacity:.45}.row.drop{box-shadow:inset 0 2px 0 var(--cyan)}.row.dropb{box-shadow:inset 0 -2px 0 var(--cyan)}
+.grip{background:none;border:0;color:var(--ink-3);height:44px;padding:0;touch-action:none;cursor:grab;font-size:15px;letter-spacing:-2px}
+.rk{color:var(--ink-2);text-align:right;font-variant-numeric:tabular-nums}.rk small{display:block;font-size:11px;line-height:1}
+.nm{min-width:0}.nm b{font-weight:600;color:var(--ink);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nm small{color:var(--ink-3);font-size:12px}
+.v{font-weight:700;color:var(--ink)}.up{color:var(--up)}.dn{color:var(--dn)}.mut{color:var(--ink-3)}.wn{color:var(--warn)}
+.tier{display:flex;align-items:center;gap:10px;padding:7px 12px;font-size:12.5px;font-weight:600;color:var(--cyan);background:rgba(70,230,245,.06);border-bottom:1px solid var(--line)}.tier span{color:var(--ink-3);font-weight:400}
+.tier button,.cut{font-size:12px;font-weight:600}.tier button{margin-left:auto;background:none;border:0;color:var(--ink-3)}
+.cut{display:block;width:100%;border:0;border-bottom:1px dashed rgba(70,230,245,.35);background:rgba(70,230,245,.03);color:var(--ink-3);padding:3px}.cut:hover{color:var(--cyan);background:rgba(70,230,245,.1)}
+.panel h2{margin:0;font-size:20px}.panel h3{font-size:13px;color:var(--ink-3);font-weight:600;margin:16px 0 6px}
+.vals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.vals div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;color:var(--ink-3)}.vals b{display:block;font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
+.ev{display:grid;gap:5px;font-size:13.5px}.ev div{display:flex;gap:8px;align-items:baseline;color:var(--ink-2)}.ev span:nth-child(2){margin-left:auto;font-variant-numeric:tabular-nums}.ev .t{width:74px;text-align:right;font-size:12.5px}
+.move{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.move input[type=range]{width:100%;padding:0;accent-color:var(--cyan)}
+.move .pct{width:78px;text-align:right}
+.f{display:grid;gap:5px;margin-top:10px;font-size:13px;color:var(--ink-3)}.f select{width:100%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.two input{width:100%;min-width:0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.err{color:var(--dn);font-size:13px;margin-top:8px}.msg{font-size:13px;color:var(--warn);margin-top:8px}
+.items{display:grid;gap:0}.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:12px 14px;border-bottom:1px solid rgba(160,175,255,.09);align-items:center}.item:last-child{border:0}
+.item p{margin:0;font-size:13.5px;max-width:none}.item b{color:var(--ink)}.item .btns{margin:0}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;border-radius:6px;padding:1px 7px;margin-left:6px;border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
+.tag.due,.tag.against,.tag.fading,.tag.expired,.tag.gone{color:var(--warn);border-color:rgba(255,196,107,.4)}.tag.landed,.tag.right{color:var(--up);border-color:rgba(75,227,160,.4)}.tag.wrong{color:var(--dn);border-color:rgba(255,122,142,.4)}
+.sect{font-size:15px;font-weight:600;color:var(--ink);margin:20px 0 8px}
+.score{display:flex;gap:28px;flex-wrap:wrap;margin:4px 0 6px}.score div{font-size:13px;color:var(--ink-3)}.score b{display:block;font-size:24px;color:var(--ink);line-height:1.2}
+.empty{padding:26px 16px;color:var(--ink-3);margin:0}
+.pub{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0B1026;border-top:1px solid rgba(70,230,245,.35);padding:12px max(16px,env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom))}
+.pub>div{max-width:1288px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--ink-2)}.pub b{color:var(--ink)}.pub .sp{margin-left:auto}
+dialog{color:var(--ink);background:#0B1026;border:1px solid var(--line);border-radius:16px;padding:20px;width:min(680px,calc(100vw - 24px));max-height:86vh}dialog::backdrop{background:rgba(2,4,12,.72)}dialog h2{margin:0 0 8px}
+dialog .list{max-height:44vh;overflow:auto;margin:12px 0}
+.form{display:grid;gap:10px;max-width:380px}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#0E132C;border:1px solid var(--cyan);border-radius:12px;padding:10px 16px;font-size:14px;z-index:40;display:none;max-width:90vw}
+.x{display:none}
+@media(max-width:1080px){.cols{grid-template-columns:minmax(0,1fr)}.panel{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:30;max-height:82vh;border-radius:18px 18px 0 0;background:#0B1026;padding-bottom:calc(20px + env(safe-area-inset-bottom))}.panel.none{display:none}.x{display:inline-block;margin-left:auto}}
+@media(max-width:820px){.row,.lh{grid-template-columns:28px 32px minmax(0,1fr) 62px 54px;gap:6px}.opt{display:none!important}.head .live{margin-left:0;text-align:left;width:100%}.lh{position:static}.btn,.seg button{min-height:40px}.item{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><img src="/brand/app-icon-1024.png" alt=""><h1>Rankings Desk</h1><a href="/studio" style="font-size:14px">Studio</a><div class="live" id="live"></div></div>
+  <div id="app"><p class="empty">Loading…</p></div>
+</div>
+<div id="pub"></div><dialog id="dlg"></dialog><div class="toast" id="toast" role="status"></div>
+<script src="/rankings-math.js"></script>
+<script>
+"use strict";
+const R = RANKS, RU = R.RULES;
+const SB_URL = "https://uxqevvuqibqvypwpccjz.supabase.co", SB_KEY = "sb_publishable_wclXgOusrUUgopfTF_K-NQ_enryoOh8";
+const S = {tab:"review", sh:"sf", pos:"ALL", q:"", sel:null, tiers:false, more:false, d:null, D:null, B:null};
+const $ = id => document.getElementById(id), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const n0 = x => Math.round(x || 0).toLocaleString("en-US"), pct = f => { const p = Math.round((f - 1)*1000)/10; return `${p > 0 ? "+" : p < 0 ? "−" : ""}${Math.abs(p)}%`; }, dir = f => f > 1.001 ? "up" : f < .999 ? "dn" : "mut";
+const SHN = {sf:"Superflex", oneqb:"1QB"}, STATE = {live:"Live", catching:"Market catching up", against:"Market moved away", landed:"Market got there", fading:"Fading out", expired:"Expired", other:"Other format"};
+const toast = t => { const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = "none", 3200); };
+
+// ---------- sign-in: the same FFU account as the app and the Studio
+function session(){ for(const s of [localStorage, sessionStorage]){ try{ const v = s.getItem("cc:auth"); if(v) return JSON.parse(v); }catch(_){} } return null; }
+function saveSess(x){ try{ localStorage.setItem("cc:auth", JSON.stringify(x)); }catch(_){} }
+async function token(){
+  let s = session(); if(!s) return null;
+  if(s.expires_at && s.expires_at - 60 < Date.now()/1000 && s.refresh_token){
+    const r = await fetch(SB_URL + "/auth/v1/token?grant_type=refresh_token", {method:"POST", headers:{apikey:SB_KEY,"Content-Type":"application/json"}, body:JSON.stringify({refresh_token:s.refresh_token})});
+    if(!r.ok) return null; const j = await r.json(); s = {...s, access_token:j.access_token, refresh_token:j.refresh_token, expires_at:Math.floor(Date.now()/1000) + (j.expires_in||3600), user:j.user||s.user}; saveSess(s);
+  }
+  return s.access_token;
+}
+function signIn(msg){
+  $("app").innerHTML = `<div class="card"><h2>Sign in</h2><p>Use the FFU owner account.</p>${msg ? `<p class="err">${esc(msg)}</p>` : ""}<form class="form" id="si"><input type="email" id="em" placeholder="Email" aria-label="Email" autocomplete="username"><input type="password" id="pw" placeholder="Password" aria-label="Password" autocomplete="current-password"><button class="btn go">Sign in</button></form><p class="note" style="margin-top:14px">First time, or forgot the password? <a href="/?account=create">Create the owner account</a> or <a href="/?account=reset">reset the password</a>, then come back here.</p></div>`;
+  $("si").onsubmit = async e => { e.preventDefault();
+    const r = await fetch(SB_URL + "/auth/v1/token?grant_type=password", {method:"POST", headers:{apikey:SB_KEY,"Content-Type":"application/json"}, body:JSON.stringify({email:$("em").value.trim(), password:$("pw").value})}), j = await r.json();
+    if(!r.ok || !j.access_token) return signIn(j.error_description || j.msg || "That didn't work.");
+    saveSess({access_token:j.access_token, refresh_token:j.refresh_token, expires_at:Math.floor(Date.now()/1000)+(j.expires_in||3600), user:j.user}); load(); };
+}
+async function api(body){
+  const t = await token(); if(!t){ signIn(); return {ok:false, status:401, j:{error:"Sign in again."}}; }
+  try{ const r = await fetch("/api/app/desk", {method: body ? "POST" : "GET", headers:{Authorization:"Bearer " + t, ...(body ? {"Content-Type":"application/json"} : {})}, body: body ? JSON.stringify(body) : undefined});
+    return {ok:r.ok, status:r.status, j: await r.json().catch(() => ({}))}; }catch(e){ return {ok:false, status:0, j:{error:"No connection."}}; }
+}
+async function load(){
+  const {ok, status, j} = await api();
+  if(!ok){ if(status === 401) signIn(); else $("app").innerHTML = `<div class="card"><p>${esc(j.error || "Something went wrong.")}</p><button class="btn" onclick="location.reload()">Try again</button></div>`; return; }
+  S.d = j; S.B = j.board; S.D = j.draft; S.today = j.today; S.saved = JSON.stringify(S.D); render();
+}
+
+// ---------- draft: every change saves itself; nothing reaches users until Publish
+let saving = null, timer = null;
+function touch(){ clearTimeout(timer); timer = setTimeout(flush, 700); }
+function flush(){ clearTimeout(timer); timer = null; return saving = (saving || Promise.resolve()).then(async () => {
+  const now = JSON.stringify(S.D); if(now === S.saved) return true;
+  const {ok, status, j} = await api({op:"save", rev:S.D.rev, draft:S.D});
+  if(ok){ const same = JSON.stringify(S.D) === now; S.D.rev = j.rev; if(same) S.saved = JSON.stringify(S.D); else touch(); return true; }
+  toast(status === 409 ? "The draft changed in another tab. Reload to see it." : `Not saved: ${j.error || "try again"}`); return false; }); }
+addEventListener("beforeunload", e => { if(timer) e.preventDefault(); });
+
+const callOf = id => S.D.calls.find(c => c.id === id), liveOf = id => (S.d.live.calls || []).find(c => c.id === id);
+function setCall(id, patch){
+  let c = callOf(id); if(!c){ c = {id, f:1, scope:"all", why:"", basis:"", review:R.addDays(S.today, RU.reviewDays)}; S.D.calls.push(c); }
+  const f0 = c.f, s0 = c.scope; Object.assign(c, patch);
+  // a resized call is measured from today's values; back at its published size, it gets its published mark again
+  if(c.f !== f0 || c.scope !== s0 || !c.from || !Object.keys(c.from).length){ const L = liveOf(id);
+    if(L && Math.abs(L.f - c.f) < .0005 && L.scope === c.scope){ c.from = L.from; c.mid = L.mid; c.at = L.at; } else { c.from = {...S.B.rows[id].b}; c.mid = {...S.B.mid}; delete c.at; } }
+  if(Math.abs(c.f - 1) > RU.boldCall && R.daysBetween(S.today, c.review) > RU.boldReviewDays) c.review = R.addDays(S.today, RU.boldReviewDays);
+  touch(); return c;
+}
+function dropCall(id){ S.D.calls = S.D.calls.filter(c => c.id !== id); touch(); }
+function signOff(id){ S.D.reviewed[id] = {day:S.today, b:S.B.rows[id].b.sf || S.B.rows[id].b.oneqb}; touch(); }
+const sameCall = (a, b) => a && b && Math.abs(a.f - b.f) < .0005 && a.scope === b.scope && a.why === b.why && a.basis === b.basis && a.review === b.review;
+function changes(){   // draft vs live, in words
+  const out = [], live = S.d.live, A = {}, was = {}; R.SHAPES.forEach(sh => { A[sh] = R.rank(S.D, sh, S.B, S.today); was[sh] = Object.fromEntries(R.rank(live, sh, S.B, S.today).map(r => [r.id, r])); });
+  const line = id => { const sh = (callOf(id) || liveOf(id)).scope === "oneqb" ? "oneqb" : "sf", a = was[sh][id], b = A[sh].find(r => r.id === id); return a && b ? `${a.o.pos} ${a.pr} → ${b.pr} · value ${n0(a.v)} → ${n0(b.v)}` : ""; }, nm = id => (S.B.rows[id] || {name:id}).name;
+  for(const c of S.D.calls){ const o = liveOf(c.id); if(!o) out.push({id:c.id, t:`${nm(c.id)}: new call ${pct(c.f)}`, s:line(c.id)}); else if(!sameCall(o, c)) out.push({id:c.id, t:`${nm(c.id)}: ${Math.abs(o.f - c.f) < .0005 ? "call renewed or reworded" : `call ${pct(o.f)} → ${pct(c.f)}`}`, s:line(c.id)}); }
+  for(const o of live.calls || []) if(!callOf(o.id)) out.push({id:o.id, t:`${nm(o.id)}: call ${pct(o.f)} removed`, s:line(o.id)});
+  for(const sh of R.SHAPES){ const a = (live.dials || {})[sh] || {}, b = S.D.dials[sh]; for(const p of R.POS) if(JSON.stringify([a[p] && [a[p].f, a[p].why, a[p].basis, a[p].review]]) !== JSON.stringify([b[p] && [b[p].f, b[p].why, b[p].basis, b[p].review]])) out.push({dial:p, sh, t:`All ${p === "PICK" ? "pick" : p}s in ${SHN[sh]}: ${pct(a[p] ? a[p].f : 1)} → ${pct(b[p] ? b[p].f : 1)}`, s:""});
+    const ta = (live.tiers || {})[sh] || {}, tb = S.D.tiers[sh]; for(const p of ["ALL","QB","RB","WR","TE"]) if(JSON.stringify(ta[p] && ta[p].floors) !== JSON.stringify(tb[p] && tb[p].floors)) out.push({t:`${p === "ALL" ? "Overall" : p} tiers in ${SHN[sh]}: ${tb[p] ? `${tb[p].floors.length + 1} tiers set` : "back to automatic"}`, s:""}); }
+  return out;
+}
+
+// ---------- screens
+function render(){
+  if(!S.d) return; const L = S.d.live, q = R.queue(S.D, S.B, S.today), ago = L.at ? R.daysBetween(R.dayOf(L.at), S.today) : null;
+  $("live").innerHTML = `${L.v ? `<b>Version ${L.v} is live</b> · published ${ago ? `${ago} day${ago === 1 ? "" : "s"} ago` : "today"}` : "<b>Nothing published yet</b>"}<br>Base values from ${esc(S.B.day)}`;
+  const tabs = [["review","Review",q.length],["board","Board",""],["calls","Calls",S.D.calls.length],["history","History",""]];
+  const focus = document.activeElement && document.activeElement.id, caret = focus === "find" ? $("find").selectionStart : null;
+  $("app").innerHTML = `<div class="tabs" role="tablist">${tabs.map(([k,l,n]) => `<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}" class="${S.tab===k?"on":""}">${l}${n!==""?`<i>${n}</i>`:""}</button>`).join("")}</div>
+    <div class="${S.tab === "history" ? "" : "cols"}"><div id="main">${{review:() => vReview(q), board:vBoard, calls:vCalls, history:vHistory}[S.tab]()}</div>${S.tab === "history" ? "" : `<aside class="panel ${S.sel ? "" : "none"}" id="panel">${vPanel()}</aside>`}</div>`;
+  if(focus === "find" && $("find")){ $("find").focus(); $("find").setSelectionRange(caret, caret); }
+  pubBar();
+}
+function pubBar(){ const ch = changes(); $("pub").innerHTML = ch.length ? `<div class="pub"><div><b>${ch.length} change${ch.length===1?"":"s"} not live yet</b><button class="btn sp" data-act="discard">Discard all</button><button class="btn go" data-act="publish">Check and publish</button></div></div>` : ""; }
+const curList = () => { const all = R.rank(S.D, S.sh, S.B, S.today); return S.pos === "ALL" ? all : all.filter(r => r.o.pos === S.pos); };
+const tag = (k, t) => `<span class="tag ${k}">${esc(t)}</span>`;
+
+function vReview(q){
+  if(!q.length) return `<div class="list"><p class="empty">Nothing needs a decision. The queue refills when values move, trades disagree with a price or a call comes due.</p></div>`;
+  const NAME = {due:"Due", against:"Moved away", landed:"Closed gap", gone:"No value", look:"Look"}, dec = q.filter(x => x.k !== "look"), look = q.filter(x => x.k === "look");
+  const item = x => { const o = S.B.rows[x.id], c = callOf(x.id), v = o && (o.b.sf || o.b.oneqb);
+    const nm = x.dial ? `All ${x.id.split(":")[1] === "PICK" ? "pick" : x.id.split(":")[1]}s, ${SHN[x.id.split(":")[0]]}` : o ? o.name : x.id;
+    return `<div class="item"><div><p><b>${esc(nm)}</b> ${o ? `<span class="mut">${o.pos} · ${n0(v)}</span>` : ""}${c ? ` <span class="${dir(c.f)}">${pct(c.f)}</span>` : ""}${x.k !== "look" ? tag(x.k, NAME[x.k]) : ""}</p><p>${esc(x.msg)}</p></div>
+      <div class="btns">${x.dial ? `<button class="btn" data-dial="${x.id}">Open</button>` : x.k === "look" ? `<button class="btn" data-ok="${x.id}">Value is right</button><button class="btn" data-open="${x.id}">Adjust</button>` : `${x.k === "due" ? `<button class="btn" data-renew="${x.id}">Renew</button>` : ""}<button class="btn no" data-drop="${x.id}">${x.k === "landed" ? "Close" : "Remove"}</button>${o ? `<button class="btn" data-open="${x.id}">Open</button>` : ""}`}</div></div>`; };
+  return (dec.length ? `<div class="sect" style="margin-top:0">Your calls</div><div class="list items">${dec.map(item).join("")}</div>` : "") +
+    (look.length ? `<div class="sect" ${dec.length ? "" : 'style="margin-top:0"'}>Values worth a look</div><div class="list items">${look.map(item).join("")}</div>` : "");
+}
+function vBoard(){
+  const all = curList(), q = S.q.trim().toLowerCase(), cap = S.more ? 600 : S.pos === "ALL" ? 150 : 80, list = q ? all.filter(r => r.o.name.toLowerCase().includes(q) || (r.o.team||"").toLowerCase() === q) : all;
+  const key = S.pos, canTier = S.pos !== "PICK", set = canTier && R.tierFloors(S.D, S.sh, key, S.B), floors = canTier ? set || R.autoFloors(all.filter(r => r.o.pos !== "PICK").map(r => r.v)) : [];
+  let h = `<div class="bar"><div class="seg">${R.SHAPES.map(s => `<button data-sh="${s}" class="${S.sh===s?"on":""}">${SHN[s]}</button>`).join("")}</div>
+    <div class="seg">${["ALL",...R.POS].map(p => `<button data-pos="${p}" class="${S.pos===p?"on":""}">${p==="ALL"?"All":p==="PICK"?"Picks":p}</button>`).join("")}</div>
+    <input type="search" id="find" placeholder="Find a player" aria-label="Find a player" value="${esc(S.q)}">
+    ${canTier ? `<button class="btn ${S.tiers?"on":""}" data-act="tiers">Edit tiers</button>` : ""}
+    ${S.pos !== "ALL" ? `<button class="btn" data-dial="${S.sh}:${S.pos}">All ${S.pos==="PICK"?"picks":S.pos+"s"} ${S.D.dials[S.sh][S.pos] ? `<span class="${dir(S.D.dials[S.sh][S.pos].f)}">${pct(S.D.dials[S.sh][S.pos].f)}</span>` : "±"}</button>` : ""}
+    <button class="btn" data-act="import">Paste my rankings</button></div>`;
+  if(S.tiers && canTier) h += `<div class="bar" style="font-size:13.5px;color:var(--ink-2)">${set ? "These tiers are yours. They hold as values, so players move between them on their own." : "Automatic tiers. Add or remove a line to make them yours."}${set ? ` <button class="btn" data-act="autotier">Back to automatic</button>` : ""}</div>`;
+  let last = 0; const drag = !q;
+  h += `<div class="list" id="rows"><div class="lh"><span></span><span>#</span><span>Player</span><span>FFU value</span><span>Call</span><span class="opt">Base</span><span class="opt">Index</span><span class="opt">Trades paid</span><span class="opt">30 days</span></div>` +
+    (list.slice(0, cap).map((r, i) => { const e = (r.o.ev||{})[S.sh] || {}, t = canTier && r.o.pos !== "PICK" ? R.tierOf(r.v, floors) : 0, rk = S.pos === "ALL" ? r.r : r.pr, br = S.pos === "ALL" ? r.br : r.bpr; let pre = "";
+      if(!q && t && t !== last){ pre = `<div class="tier">Tier ${t}<span>${floors[t-1] ? `${n0(floors[t-1])}+` : ""}</span>${S.tiers && last ? `<button data-untier="${t-2}">Remove line</button>` : ""}</div>`; }
+      else if(S.tiers && !q && t && i) pre = `<button class="cut" data-tier="${(list[i-1].v + r.v)/2}">Add tier line</button>`;
+      if(t) last = t;
+      const d = br - rk;
+      return pre + `<div class="row ${S.sel===r.id?"sel":""}" data-row="${r.id}"><button class="grip" ${drag?"":"disabled"} data-grip="${r.id}" aria-label="Move ${esc(r.o.name)}. Up and down arrows also work.">⋮⋮</button><span class="rk">${rk}${d ? `<small class="${d>0?"up":"dn"}">${d>0?"▲":"▼"}${Math.abs(d)}</small>` : ""}</span>
+        <span class="nm"><b>${esc(r.o.name)}</b><small>${[S.pos==="ALL" ? r.o.pos+" "+r.pr : r.o.pos, r.o.team, r.o.age ? Math.floor(r.o.age) : null].filter(Boolean).join(" · ")}</small></span>
+        <span class="n v">${n0(r.v)}</span><span class="n ${dir(r.f)}">${Math.abs(r.f-1) >= .002 ? pct(r.f) : ""}</span><span class="n mut opt">${n0(r.base)}</span><span class="n opt">${e.idx ? n0(e.idx) : "–"}</span><span class="n opt">${e.comps != null && e.compsN >= 4 ? `${Math.round(e.comps*100)}% <small class="mut">(${e.compsN})</small>` : "–"}</span><span class="n opt ${e.trend>.015?"up":e.trend<-.015?"dn":"mut"}">${e.trend != null ? pct(1+Math.round(e.trend*100)/100) : "–"}</span></div>`; }).join("") || `<p class="empty">No players match.</p>`) +
+    (list.length > cap ? `<button class="cut" data-act="more" style="padding:12px">Show ${list.length - cap} more</button>` : "") + `</div>`;
+  return h;
+}
+function vCalls(){
+  const D = []; for(const sh of R.SHAPES) for(const [p, x] of Object.entries(S.D.dials[sh])) D.push([sh, p, x]);
+  if(!S.D.calls.length && !D.length) return `<div class="list"><p class="empty">No calls yet. Open the Board and drag a player to where you'd rank him.</p></div>`;
+  const row = c => { const sh = c.scope === "oneqb" ? "oneqb" : "sf", o = S.B.rows[c.id], e = R.callEffect(c, sh, S.B, S.today), g = c.at && R.grade(c, S.B, S.today, sh), left = R.daysBetween(S.today, c.review), L = liveOf(c.id);
+    return `<div class="item"><div><p><b>${esc(o ? o.name : c.id)}</b> <span class="${dir(c.f)}">${pct(c.f)}</span>${c.scope !== "all" ? tag("", SHN[c.scope]+" only") : ""}${tag(L ? e.state : "", L ? STATE[e.state] : "Not live")}${g && g.result !== "early" && g.result !== "flat" ? tag(g.result, g.result === "right" ? `Right so far, +${Math.round(g.move*100)}%` : `Wrong so far, −${Math.round(-g.move*100)}%`) : ""}</p>
+      <p>${esc(c.why || "No reason written yet")}</p><p class="mut">${esc(R.BASIS[c.basis] || "No basis")} · ${Math.abs(e.f - c.f) >= .005 ? `now worth ${pct(e.f)} · ` : ""}${left > 0 ? `review in ${left} day${left===1?"":"s"}` : "past review"}</p></div><div class="btns"><button class="btn" data-open="${c.id}">Open</button></div></div>`; };
+  return (D.length ? `<div class="sect" style="margin-top:0">Whole positions</div><div class="list items">${D.map(([sh, p, x]) => `<div class="item"><div><p><b>All ${p==="PICK"?"pick":p}s, ${SHN[sh]}</b> <span class="${dir(x.f)}">${pct(x.f)}</span></p><p>${esc(x.why || "No reason written yet")}</p></div><div class="btns"><button class="btn" data-dial="${sh}:${p}">Open</button></div></div>`).join("")}</div>` : "") +
+    (S.D.calls.length ? `<div class="sect" ${D.length?"":'style="margin-top:0"'}>Players and picks</div><div class="list items">${S.D.calls.slice().sort((a,b) => ((S.B.rows[b.id]||{b:{}}).b.sf||0) - ((S.B.rows[a.id]||{b:{}}).b.sf||0)).map(row).join("")}</div>` : "");
+}
+function vHistory(){
+  const s = S.d.score, L = S.d.log;
+  return `<div class="sect" style="margin-top:0">Track record</div>${s.graded ? `<div class="score"><div><b>${s.hit == null ? "–" : Math.round(s.hit*100)+"%"}</b>right of ${s.right + s.wrong} decided</div><div><b>${s.right}</b>market moved to you</div><div><b>${s.wrong}</b>market moved away</div><div><b>${s.flat}</b>no real move</div></div>` : ""}
+    <p class="note">A call is graded after ${RU.gradeDays} days: right if the trade-built base moved at least ${RU.gradeMove*100}% toward it, after taking out the move of the whole board.${s.graded ? "" : " No call is that old yet."}</p>
+    <div class="sect">Versions</div><div class="list items">${(L.versions||[]).map(v => `<div class="item"><div><p><b>Version ${v.v}</b> <span class="mut">${new Date(v.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</span>${v.v === S.d.live.v ? tag("right","Live") : ""}</p><p>${v.note ? esc(v.note)+" · " : ""}${v.calls} calls: ${v.added} new, ${v.changed} resized, ${v.removed} removed</p></div><div class="btns">${v.v !== S.d.live.v ? `<button class="btn" data-revert="${v.v}">Load into draft</button>` : ""}</div></div>`).join("") || `<p class="empty">Each publish is kept here, and any of them can be brought back.</p>`}</div>
+    ${(L.closed||[]).length ? `<div class="sect">Closed calls</div><div class="list items">${L.closed.slice(0,100).map(c => `<div class="item"><div><p><b>${esc(c.name)}</b> <span class="${dir(c.f)}">${pct(c.f)}</span>${c.grade && c.grade.result !== "early" ? tag(c.grade.result, {right:"Right",wrong:"Wrong",flat:"No move"}[c.grade.result]) : tag("","Closed early")}</p><p>${esc(c.why)}</p></div><span class="mut">${esc(c.at)} to ${esc(c.closed)}</span></div>`).join("")}</div>` : ""}`;
+}
+
+// ---------- the panel: one player (or a whole position), the evidence and the call
+const DAYS = [7,14,21,28,45,60];
+function reviewSel(x, bold){ const left = R.daysBetween(S.today, x.review), opts = DAYS.filter(d => !bold || d <= RU.boldReviewDays); return `<label class="f">Review<select data-f="review">${opts.includes(left) ? "" : `<option value="${esc(x.review)}" selected>${left > 0 ? `In ${left} days` : "Past due"}</option>`}${opts.map(d => `<option value="${R.addDays(S.today,d)}" ${d===left?"selected":""}>In ${d} days</option>`).join("")}</select></label>`; }
+const basisSel = x => `<label class="f">Based on<select data-f="basis"><option value="">Choose</option>${Object.entries(R.BASIS).map(([k,l]) => `<option value="${k}" ${x.basis===k?"selected":""}>${esc(l)}</option>`).join("")}</select></label>`;
+function vPanel(){
+  if(!S.sel) return `<p class="empty" style="padding:8px 0">Pick a player to see the evidence and set his value.</p>`;
+  if(S.sel.startsWith("dial:")){ const [, sh, p] = S.sel.split(":"), x = S.D.dials[sh][p] || {f:1, why:"", basis:"", review:R.addDays(S.today, RU.reviewDays)}, on = !!S.D.dials[sh][p];
+    return `<div class="head"><h2>All ${p==="PICK"?"pick":p}s, ${SHN[sh]}</h2><button class="btn x" data-act="close">Done</button></div><h3>Move every ${p==="PICK"?"pick":p} at once (up to ${RU.maxDial*100}%)</h3>
+      <div class="move"><input type="range" id="sl" min="${-RU.maxDial*100}" max="${RU.maxDial*100}" step="0.5" value="${Math.round((x.f-1)*1000)/10}" aria-label="Percent"><input class="pct" id="pc" type="number" step="0.5" value="${Math.round((x.f-1)*1000)/10}" aria-label="Percent"></div>
+      ${on ? `<div class="two">${basisSel(x)}${reviewSel(x)}</div><label class="f">Why (users see this)<textarea data-f="why" maxlength="${RU.maxWhy}">${esc(x.why)}</textarea></label><div class="btns"><button class="btn no" data-act="dropdial">Remove</button></div>` : ""}`; }
+  const id = S.sel, o = S.B.rows[id]; if(!o) return `<p>This player no longer has a value.</p>`;
+  const c = callOf(id), f = c ? c.f : 1, sh = c && c.scope !== "all" ? c.scope : o.b[S.sh] ? S.sh : S.sh === "sf" ? "oneqb" : "sf", rk = {}; R.SHAPES.forEach(s => rk[s] = R.rank(S.D, s, S.B, S.today).find(r => r.id === id));
+  const ev = R.evidence(o, sh, f), withN = ev.filter(e => e.side > 0).length, agN = ev.filter(e => e.side < 0).length, probs = c ? R.problems({calls:[c]}, S.today) : [], r = rk[sh];
+  return `<div class="head"><div><h2>${esc(o.name)}</h2><span class="mut" style="font-size:13.5px">${[o.pos,o.team,o.age?`age ${Math.floor(o.age)}`:null].filter(Boolean).join(" · ")}</span></div><button class="btn x" data-act="close">Done</button></div>
+    <div class="vals">${R.SHAPES.map(s => rk[s] ? `<div>${SHN[s]}<b>${n0(rk[s].v)}</b>${o.pos} ${rk[s].pr}${rk[s].pr !== rk[s].bpr ? `, from ${rk[s].bpr}` : ""}</div>` : "").join("")}</div>
+    <h3>Your call on the trade-built base of ${n0(o.b[sh])}</h3>
+    <div class="move"><input type="range" id="sl" min="${-RU.maxCall*100}" max="${RU.maxCall*100}" step="0.5" value="${Math.round((f-1)*1000)/10}" aria-label="Percent above or below the base"><input class="pct" id="pc" type="number" step="0.5" min="${-RU.maxCall*100}" max="${RU.maxCall*100}" value="${Math.round((f-1)*1000)/10}" aria-label="Percent"></div>
+    <div class="two"><label class="f">Rank him ${o.pos}<input type="number" id="spot" min="1" value="${r ? r.pr : ""}"></label><label class="f">Or set the value<input type="number" id="val" min="1" value="${r ? r.v : ""}"></label></div>
+    <h3>Evidence${c ? ` · ${withN} for, ${agN} against` : ""}</h3><div class="ev">${ev.map(e => `<div><span>${esc(e.k)}</span><span>${esc(e.txt)}</span><span class="t ${!c ? "mut" : e.side > 0 ? "up" : e.side < 0 ? "dn" : "mut"}">${c ? (e.side > 0 ? "for" : e.side < 0 ? "against" : "neutral") : e.k === "30-day trend" ? "" : pct(1 + Math.round(e.move*100)/100)}</span></div>`).join("") || `<div>Too few trades to say much.</div>`}</div>
+    ${c ? `<div class="two">${basisSel(c)}${reviewSel(c, Math.abs(f-1) > RU.boldCall)}</div><label class="f">Why (users see this)<textarea data-f="why" maxlength="${RU.maxWhy}" placeholder="One or two sentences you'd stand behind in public">${esc(c.why)}</textarea></label>
+      <label class="f">Applies to<select data-f="scope"><option value="all" ${c.scope==="all"?"selected":""}>Both formats</option>${R.SHAPES.map(s => `<option value="${s}" ${c.scope===s?"selected":""}>${SHN[s]} only</option>`).join("")}</select></label>
+      ${agN && !withN ? `<p class="msg">All the evidence points the other way. Say why it's wrong.</p>` : ""}<p class="err" id="perr">${esc(probs.map(p => p.msg).join(" · "))}</p><div class="btns"><button class="btn no" data-drop="${id}">Remove call</button></div>`
+      : `<div class="btns"><button class="btn" data-ok="${id}">Value is right</button></div>`}`;
+}
+function setF(f, keep){   // from the slider, the percent box, a rank or a value
+  if(S.sel.startsWith("dial:")){ const [, sh, p] = S.sel.split(":"); f = R.clamp(f, 1 - RU.maxDial, 1 + RU.maxDial); const x = S.D.dials[sh][p]; if(Math.abs(f - 1) < .002 && !(x && x.why)) delete S.D.dials[sh][p]; else S.D.dials[sh][p] = {...(x || {why:"", basis:"", review:R.addDays(S.today, RU.reviewDays)}), f:Math.round(f*1000)/1000}; touch(); }
+  else { const g = R.clamp(f, 1 - RU.maxCall, 1 + RU.maxCall), c = callOf(S.sel); if(Math.abs(f - g) > .002) toast(`Stopped at the ${RU.maxCall*100}% limit.`); if(Math.abs(g - 1) < .002 && !(c && c.why)) dropCall(S.sel); else setCall(S.sel, {f:Math.round(g*1000)/1000}); }
+  render(); if(keep && $(keep)) $(keep).focus();
+}
+function placeAt(id, spot, list){ const r = R.factorForSpot(list, id, spot); if(!r) return; S.sel = id;
+  if(r.capped) toast(`Stopped at the ${RU.maxCall*100}% limit, short of that spot.`);
+  // stored at full size: the part the market has already covered is measured from today again
+  if(Math.abs(r.f - 1) < .002 && !(callOf(id) || {}).why) dropCall(id); else setCall(id, {f:r.f}); render(); }
+
+// ---------- dialogs
+function openPublish(){ const ch = changes(), bad = R.problems(S.D, S.today), nm = id => id.includes(":") ? `All ${id.split(":")[1]}s` : (S.B.rows[id]||{name:id}).name, d = $("dlg");
+  const against = S.D.calls.filter(c => !sameCall(liveOf(c.id), c) && S.B.rows[c.id]).filter(c => { const e = R.evidence(S.B.rows[c.id], c.scope === "oneqb" ? "oneqb" : "sf", c.f); return e.some(x => x.side < 0) && !e.some(x => x.side > 0); });
+  d.innerHTML = `<h2>${bad.length ? "Fix these first" : "Publish to the app"}</h2>${bad.length ? `<div class="list items">${bad.map(b => `<div class="item"><p><b>${esc(nm(b.id))}</b> ${esc(b.msg)}</p><button class="btn" data-fix="${esc(b.id)}">Open</button></div>`).join("")}</div>`
+    : `<p>Rankings and every trade tool switch to these values within about five minutes.</p><div class="list items">${ch.map(c => `<div class="item"><p><b>${esc(c.t)}</b><br><span class="mut">${esc(c.s)}</span></p></div>`).join("")}</div>${against.length ? `<p class="msg">No evidence backs ${against.length === 1 ? esc(nm(against[0].id)) : `${against.length} of these calls`} yet: ${against.length === 1 ? "that one rests" : "they rest"} on your reason alone.</p>` : ""}<label class="f">Note for the history (optional)<input id="pnote" maxlength="240"></label>`}
+    <div class="btns"><button class="btn" data-act="dlgclose">Back</button>${bad.length ? "" : `<button class="btn go" data-act="dopublish">Publish</button>`}</div>`; d.showModal(); }
+async function doPublish(btn){ btn.disabled = true; const note = $("pnote").value; if(!(await flush())){ btn.disabled = false; return; }
+  const {ok, j} = await api({op:"publish", rev:S.D.rev, note}); if(!ok){ btn.disabled = false; toast(j.error || "Not published."); return; }
+  Object.assign(S.d, {live:j.live, log:j.log, score:j.score}); S.D = j.draft; S.saved = JSON.stringify(S.D); $("dlg").close(); render(); toast(`Version ${j.v} is live.`); }
+const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['’.]/g, "").replace(/[^a-z0-9]+/g, " ").replace(/\b(jr|sr|ii|iii|iv|v)\b/g, "").replace(/\s+/g, " ").trim();
+function matchNames(text){ const pool = curList().filter(r => r.o.pos !== "PICK").map(r => [norm(r.o.name), r.id]), ids = [], miss = [];   // best value first, so a shared name goes to the bigger player
+  for(const l of text.split("\n")){ const t = norm(l.replace(/^\s*\d+[.):\s-]*/, "")); if(!t) continue; const hit = pool.find(p => p[0] === t) || pool.filter(p => ` ${t} `.includes(` ${p[0]} `)).sort((a,b) => b[0].length - a[0].length)[0]; if(hit){ if(!ids.includes(hit[1])) ids.push(hit[1]); } else miss.push(l.trim()); }
+  return {ids, miss}; }
+function openImport(){ const d = $("dlg"); d.innerHTML = `<h2>Paste my ${S.pos === "ALL" ? "overall" : S.pos === "PICK" ? "overall" : S.pos} rankings</h2><p>${SHN[S.sh]}, one name per line, best first. A partial list is fine: the values those players hold today are handed out in your order.</p><textarea id="imp" style="min-height:210px" aria-label="Rankings, one name per line"></textarea>
+    <div class="two">${basisSel({basis:"film"})}<label class="f">Shared reason (users see this)<input id="iwhy" maxlength="240" placeholder="Edit any player's afterwards"></label></div><p class="msg" id="imsg"></p><div class="btns"><button class="btn" data-act="dlgclose">Cancel</button><button class="btn go" data-act="doimport">Turn into calls</button></div>`; d.showModal(); }
+function doImport(){ const {ids, miss} = matchNames($("imp").value), why = $("iwhy").value.trim(), basis = $("dlg").querySelector("[data-f=basis]").value; if(ids.length < 2){ $("imsg").textContent = "Need at least two names that match players on this board."; return; }
+  const list = curList().map(r => ({...r})), F = R.factorsForOrder(list, ids); let made = 0, capped = 0;
+  for(const x of F){ const c = callOf(x.id); if(Math.abs(x.f - 1) < .03){ if(c) dropCall(x.id); continue; } made++; if(x.capped) capped++; setCall(x.id, {f:x.f, ...(c && c.why ? {} : {why, basis})}); }
+  $("dlg").close(); render(); toast(`${ids.length} matched, ${made} call${made===1?"":"s"} drafted${capped ? `, ${capped} at the limit` : ""}${miss.length ? `. Not found: ${miss.slice(0,3).join(", ")}${miss.length > 3 ? ` and ${miss.length-3} more` : ""}` : ""}.`); }
+
+// ---------- events
+const A = { tiers(){ S.tiers = !S.tiers; render(); }, more(){ S.more = true; render(); }, close(){ S.sel = null; render(); }, import:openImport, doimport:doImport, publish:openPublish, dopublish:doPublish, dlgclose(){ $("dlg").close(); },
+  autotier(){ delete S.D.tiers[S.sh][S.pos]; touch(); render(); }, dropdial(){ const [, sh, p] = S.sel.split(":"); delete S.D.dials[sh][p]; S.sel = null; touch(); render(); },
+  discard(){ if(!confirm("Drop every change that isn't live?")) return; const L = JSON.parse(JSON.stringify(S.d.live)); S.D = {rev:S.D.rev, calls:L.calls || [], dials:{sf:{}, oneqb:{}, ...L.dials}, tiers:{sf:{}, oneqb:{}, ...L.tiers}, reviewed:S.D.reviewed}; S.sel = null; touch(); render(); } };
+function floorsNow(){ const all = curList().filter(r => r.o.pos !== "PICK").map(r => r.v); return R.tierFloors(S.D, S.sh, S.pos, S.B) || R.autoFloors(all); }
+function saveFloors(f){ if(f.length > RU.tierMax - 1) return toast(`${RU.tierMax} tiers is the most.`); f = f.map(Math.round).sort((a,b) => b - a); if(f.length) S.D.tiers[S.sh][S.pos] = {floors:f, mid:S.B.mid[S.sh]}; else delete S.D.tiers[S.sh][S.pos]; touch(); render(); }
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button,[data-row]"); if(!b || !S.d) return; const d = b.dataset;
+  if(d.act) return A[d.act] && A[d.act](b);
+  if(d.tab){ S.tab = d.tab; S.sel = null; return render(); }
+  if(d.sh){ S.sh = d.sh; return render(); } if(d.pos){ S.pos = d.pos; S.more = false; return render(); }
+  if(d.dial){ S.sel = "dial:" + d.dial; return render(); }
+  if(d.open){ S.sel = d.open; return render(); }
+  if(d.fix){ $("dlg").close(); S.tab = "calls"; S.sel = d.fix.includes(":") ? "dial:" + d.fix : d.fix; return render(); }
+  if(d.ok){ signOff(d.ok); if(S.sel === d.ok) S.sel = null; toast("Signed off for two weeks, unless his value moves."); return render(); }
+  if(d.renew){ setCall(d.renew, {review:R.addDays(S.today, RU.reviewDays)}); return render(); }
+  if(d.drop){ dropCall(d.drop); if(S.sel === d.drop) S.sel = null; return render(); }
+  if(d.tier) return saveFloors(floorsNow().concat(+d.tier)); if(d.untier != null) return saveFloors(floorsNow().filter((_, i) => i !== +d.untier));
+  if(d.revert){ if(!(await flush())) return; const {ok, j} = await api({op:"revert", v:+d.revert}); if(!ok) return toast(j.error); S.D = j.draft; S.saved = JSON.stringify(S.D); toast(`Version ${d.revert} is in the draft. Publish to make it live.`); return render(); }
+  if(d.row && !b.closest(".drag") && !e.target.closest("[data-grip]")){ S.sel = d.row; render(); }
+});
+document.addEventListener("input", e => { const t = e.target;
+  if(t.id === "find"){ S.q = t.value; return render(); }
+  if(t.id === "sl"){ $("pc").value = t.value; return; }
+  if(t.dataset.f === "why" && S.sel && !$("dlg").open){ target().why = t.value; touch(); const p = $("perr"); if(p) p.textContent = R.problems({calls:[callOf(S.sel)]}, S.today).map(x => x.msg).join(" · "); pubBar(); } });
+const target = () => S.sel.startsWith("dial:") ? S.D.dials[S.sel.split(":")[1]][S.sel.split(":")[2]] : callOf(S.sel);
+document.addEventListener("change", e => { const t = e.target; if(!S.sel || $("dlg").open) return;
+  if(t.id === "sl" || t.id === "pc") return setF(1 + (+t.value || 0)/100, t.id);
+  if(t.id === "val" && +t.value > 0){ const sh = S.B.rows[S.sel].b[S.sh] ? S.sh : "sf", r = R.rank(S.D, sh, S.B, S.today).find(x => x.id === S.sel); return setF(+t.value/(r.base*r.dial)); }
+  if(t.id === "spot" && +t.value > 0) return placeAt(S.sel, +t.value, R.rank(S.D, S.sh, S.B, S.today).filter(r => r.o.pos === S.B.rows[S.sel].pos));
+  if(["basis","review","scope"].includes(t.dataset.f)){ if(S.sel.startsWith("dial:")){ target()[t.dataset.f] = t.value; touch(); } else setCall(S.sel, {[t.dataset.f]:t.value}); render(); } });
+// drag a row by its handle; arrow keys do the same one spot at a time
+let G = null;
+document.addEventListener("pointerdown", e => { const g = e.target.closest("[data-grip]"); if(!g || g.disabled) return; e.preventDefault(); G = {id:g.dataset.grip, el:g.closest(".row"), over:null, after:false}; G.el.classList.add("drag"); try{ g.setPointerCapture(e.pointerId); }catch(_){} });
+document.addEventListener("pointermove", e => { if(!G) return; if(e.clientY < 70) scrollBy(0, -14); else if(e.clientY > innerHeight - 90) scrollBy(0, 14);
+  const el = document.elementFromPoint(innerWidth > 1080 ? $("rows").getBoundingClientRect().left + 80 : e.clientX, e.clientY), row = el && el.closest(".row"); document.querySelectorAll(".drop,.dropb").forEach(x => x.classList.remove("drop","dropb")); G.over = null; if(!row || row === G.el) return;
+  const b = row.getBoundingClientRect(); G.over = row.dataset.row; G.after = e.clientY > b.top + b.height/2; row.classList.add(G.after ? "dropb" : "drop"); });
+const endDrag = () => { if(!G) return; const g = G; G = null; g.el.classList.remove("drag"); if(!g.over) return render(); const list = curList().filter(r => r.id !== g.id); placeAt(g.id, list.findIndex(r => r.id === g.over) + 1 + (g.after ? 1 : 0), curList()); };
+document.addEventListener("pointerup", endDrag); document.addEventListener("pointercancel", () => { if(G){ G.el.classList.remove("drag"); G = null; render(); } });
+document.addEventListener("keydown", e => { const g = e.target.closest && e.target.closest("[data-grip]"); if(!g || g.disabled || !["ArrowUp","ArrowDown"].includes(e.key)) return; e.preventDefault(); const id = g.dataset.grip, l = curList(), i = l.findIndex(r => r.id === id) + 1; placeAt(id, i + (e.key === "ArrowUp" ? -1 : 1), l); const n = document.querySelector(`[data-grip="${id}"]`); if(n) n.focus(); });
+load();
+</script>
+</body>
+</html>

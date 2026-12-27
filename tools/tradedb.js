@@ -39,6 +39,7 @@ console.log(execFileSync("node", [path.join(__dirname, "../backend/tradedb.mjs")
 // team names in meta (dp has no team): add them so the search list shows teams
 const meta = JSON.parse(fs.readFileSync(path.join(DIR, "tradedb/meta.json"), "utf8")); ids.forEach((id, i) => { if (meta.names[id]) meta.names[id][2] = NAMES[i][2]; });
 const values = JSON.parse(fs.readFileSync(path.join(DIR, "tradedb/values.json"), "utf8"));
+{ const { withCalls } = require("../rankings-math.js"), feed = { sf: { p: { 4000: [1.2, "Target share is up", ""] }, pos: {} } }; values.sf = withCalls(values.sf, "sf", feed, () => null); }   // Puka Nacua: FFU call +20%
 const shard = a => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(DIR, "tradedb/s", String(shardOf(a)).padStart(2, "0") + ".json.gz"))).toString());
 function api(url) {
   if (new URL(url).searchParams.get("f") === "values") return values;
@@ -107,6 +108,7 @@ async function run(browser, W, H, tag) {
   await page.screenshot({ path: `${OUT}/${tag}-5-values.png`, fullPage: false });
   await page.click('[data-vpos="all"]'); await page.click('[data-vf="tep"][data-v="0"]');
   await page.click(".vt tbody tr:nth-child(3) .addb"); await page.click(".vt tbody tr:nth-child(5) .addb");
+  { const x = await page.evaluate(() => { const r = T.vmap.sf.get("4000"), t = [0, 2, 2, 12, 1, 0]; return { v: vOf("4000"), at: vAt("4000", t), pill: [...document.querySelectorAll(".vt tbody tr")].map(q => q.querySelector(".pl").innerText).find(q => q.includes("Puka")), raw: r[6] }; }); console.log(tag, "FFU call:", JSON.stringify(x)); if (x.v !== Math.round(x.raw * 1.2) || x.at !== x.raw || !/FFU \+20%/.test(x.pill)) { errs.push("FFU call not applied as expected"); } }
   // Trade check tab
   await page.click('[data-go-tab="check"]'); await page.fill("#qA", "puka"); await page.waitForSelector("#dropA li"); await page.keyboard.press("Enter");
   await page.waitForSelector(".verdict .big"); await page.waitForTimeout(600);

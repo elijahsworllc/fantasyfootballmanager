@@ -675,10 +675,27 @@ function dpScale(players, dp, j){
     const t = (d - xs[lo-1]) / ((xs[lo] - xs[lo-1]) || 1); return ys[lo-1] + t * (ys[lo] - ys[lo-1]); };
 }
 function ffuFactor(kind, key){ if(!ffuOn()) return null; const e = (kind === "pick" ? S.inhouse.picks : S.inhouse.players)[key]; return e || null; }
+/* FFU calls (Dec 27, 2026): the FFU rankings' own view on a player, pick or position, set and dated on the Rankings Desk
+   (/admin, rules in rankings-math.js) and sent as a factor with its reason. Dynasty values only. They sit on top of the
+   trade-built value; the "Market values only" setting leaves them out. Missing or unreachable file = no calls. */
+const RANKS_URL = FFU_API + "/api/app/ranks";
+let RANKS_P = null;
+function loadRanks(){ return RANKS_P ||= fetch(RANKS_URL).then(r=>r.ok ? r.json() : null).catch(()=>null).then(x=>{ S.ranks = x; return x; }); }
+function ffuCall(meta, id, pos){   // {f, why} or null
+  if(!S.ranks || !meta || !meta.dyn || store.get("valSrc", "ffu") !== "ffu") return null;
+  const b = S.ranks[meta.q === 2 ? "sf" : "oneqb"]; if(!b) return null;
+  const c = b.p && b.p[id], d = b.pos && b.pos[pos];
+  const f = c ? c[0] : d ? d[0] : 1; return f > 0 && Math.abs(f - 1) >= .002 ? {f, why:c ? c[1] : d[1], since:c ? c[2] : null, all:!c} : null;
+}
+// one player's FFU value in a value table: market price × in-house factor × FFU call. Every screen that shows or compares
+// "FFU value" reads this (or adjPlayer, which adds the league's own scoring), so a player has one value everywhere.
+function ffuValue(fc, id){ const v = fc && fc.players && fc.players[id]; if(!v) return 0;
+  const ih = fc.meta && fc.meta.dyn && v.src !== "dp" ? ffuFactor("player", id) : null, c = ffuCall(fc.meta, id, v.pos);
+  return Math.round((v.v || 0)*(ih ? ih.f : 1)*(c ? c.f : 1)); }
 function fcValues(key){
   if(S.fc[key]) return S.fc[key];
   const [q,t,p,d] = key.split("|"), dyn = d !== "0";
-  S.fc[key] = Promise.all([getJSON(`${FC_API}?isDynasty=${dyn}&numQbs=${q}&numTeams=${t}&ppr=${p}`), loadInhouse(), loadDp()]).then(([arr])=>{
+  S.fc[key] = Promise.all([getJSON(`${FC_API}?isDynasty=${dyn}&numQbs=${q}&numTeams=${t}&ppr=${p}`), loadInhouse(), loadDp(), loadRanks()]).then(([arr])=>{
     const players = {}, picks = {};
     for(const x of arr){ const pl = x.player;
       if(pl.position==="PICK") picks[pl.name] = x.value;
@@ -776,8 +793,8 @@ function scoringAdj(lg, fc){
       return {mult: on ? clamp(1 + alpha*(rel - 1)) : 1, prod: clamp(rel), rel, src: x ? "player" : "position", L:x && x.L, B:x && x.B, priced:on}; }};
 }
 function adjPlayer(lg, fc, id){ const v = fc.players[id]; if(!v) return null; const a = scoringAdj(lg, fc).of(id, v.pos);
-  const ih = fc.meta && fc.meta.dyn && v.src !== "dp" ? ffuFactor("player", id) : null, hf = ih ? ih.f : 1;
-  return {...v, v:v.v*a.mult*hf, r:(v.r||0)*a.prod, mv:v.v, mr:v.r||0, adj:a, ffu:ih}; }
+  const ih = fc.meta && fc.meta.dyn && v.src !== "dp" ? ffuFactor("player", id) : null, hf = ih ? ih.f : 1, call = ffuCall(fc.meta, id, v.pos);
+  return {...v, v:v.v*a.mult*hf*(call ? call.f : 1), r:(v.r||0)*a.prod, mv:v.v, mr:v.r||0, adj:a, ffu:ih, call}; }
 function pickLabel(p){ return `${p.season} ${["1st","2nd","3rd","4th","5th","6th"][p.round-1]||("R"+p.round)}${p.tier?` (${p.tier})`:""}`; }
 function rankOf(arr, key, id){ const s = arr.slice().sort((a,b)=>b[key]-a[key]); return s.findIndex(x=>x.rid===id)+1; }
 const grade = (r, n) => { const q = n>1 ? (r-1)/(n-1) : 0; return q<=0.15?"A":q<=0.4?"B":q<=0.65?"C":q<=0.85?"D":"F"; };
@@ -814,6 +831,7 @@ function buildBlueprint(x, users, traded, fc){
     else if(fc.picks[kY]){ base = fc.picks[kY]*0.9; src = {how:"prev", key:kY, note:`No market price for a ${kP} yet. Estimated at 90% of a ${kY}.`}; }
     else { base = 0; src = {how:"none", note:"No market price found for this pick."}; }
     const ihp = fc.meta && fc.meta.dyn ? ffuFactor("pick", `${s}-${rd}`) : null; if(ihp && base){ base *= ihp.f; src.ffu = ihp; }
+    const pc = ffuCall(fc.meta, `${s}-${rd}`, "PICK"); if(pc && base){ base *= pc.f; src.call = pc; }
     const nowRank = nowSorted.findIndex(t=>t.rid===+orig) + 1;
     if(own[ownerRid]) own[ownerRid].push({season:+s, round:+rd, orig:+orig, tier, val:Math.round(base), mine:+orig===ownerRid, src, origNowRank:nowRank, N});
   }
@@ -1039,7 +1057,7 @@ function startFlip(r){
 async function answerCompare(){
   const x = cbLg(); const key = x ? fcKey(x.lg) : "2|12|1"; const fc = await fcValues(key);
   const [A, B] = [CB.a[0], CB.b[0]];
-  const info = o => { const v = fc.players[o.id] || {}; const f = weekInfo(o.id, x); const own = cbLeagues().filter(y=>(y.mine.players||[]).includes(o.id)).length; return {o, v, f, own}; };
+  const info = o => { const v = {...(fc.players[o.id] || {}), v:ffuValue(fc, o.id)}; const f = weekInfo(o.id, x); const own = cbLeagues().filter(y=>(y.mine.players||[]).includes(o.id)).length; return {o, v, f, own}; };
   const a = info(A), b = info(B);
   const dynW = (a.v.v||0) >= (b.v.v||0) ? a : b, wkW = a.f.eff >= b.f.eff ? a : b;
   const gap = Math.abs((a.v.v||0)-(b.v.v||0)) / Math.max(a.v.v||1, b.v.v||1);
@@ -1170,7 +1188,7 @@ async function buildWaivers(){
       for(const t of tx.byLeague[x.lg.league_id]||[]){
         if(t.type !== "waiver" || t.status !== "complete" || !t.bid) continue;
         const pid = Object.keys(t.adds)[0]; if(!pid) continue;
-        const v = (fc.players[pid]||{}).v || 0;
+        const v = ffuValue(fc, pid);
         const row = {lid:x.lg.league_id, pct:t.bid/budget, bid:t.bid, pid, tier:valTier(v), ts:t.ts};
         bids.push(row); (perLeague[x.lg.league_id] ||= []).push(row);
       }
@@ -1189,7 +1207,7 @@ async function buildWaivers(){
       const rostered = new Set(x.rosters.flatMap(r=>(r.players||[]).concat(r.taxi||[], r.reserve||[])));
       const allowed = new Set(res.slots.flatMap(s=>SLOT_ELIG[s]||[]));
       const info = pid => (res._c[pid] ||= pinfo(pid, lg));
-      const fas = cands.filter(id=>!rostered.has(id) && allowed.has((S.proj[id].player||{}).position)).map(id=>({id, f:info(id), v:(fc.players[id]||{}).v||0}));
+      const fas = cands.filter(id=>!rostered.has(id) && allowed.has((S.proj[id].player||{}).position)).map(id=>({id, f:info(id), v:ffuValue(fc, id)}));
       const set = lg.settings||{}, faab = set.waiver_type===2 && set.waiver_budget;
       const used = (x.mine.settings||{}).waiver_budget_used || 0, remaining = faab ? set.waiver_budget - used : 0;
       const lb = perLeague[lid]||[], lgMed = lb.length >= 6 ? median(lb.map(b=>b.pct)) : null;
@@ -1208,7 +1226,7 @@ async function buildWaivers(){
       });
       // 2. dynasty value adds better than your weakest bench piece
       const starters = new Set(res.opt.filter(Boolean)), keep = new Set((x.mine.taxi||[]).concat(x.mine.reserve||[]));
-      const bench = (x.mine.players||[]).filter(id=>!starters.has(id) && !keep.has(id)).map(id=>({id, f:info(id), v:(fc.players[id]||{}).v||0}))
+      const bench = (x.mine.players||[]).filter(id=>!starters.has(id) && !keep.has(id)).map(id=>({id, f:info(id), v:ffuValue(fc, id)}))
         .sort((a,b)=>a.v-b.v || a.f.raw-b.f.raw);
       const open = lg.roster_positions.length - (x.mine.players||[]).filter(id=>!keep.has(id)).length;
       const dropFloor = open > 0 ? 0 : (bench[0] ? bench[0].v : 0);

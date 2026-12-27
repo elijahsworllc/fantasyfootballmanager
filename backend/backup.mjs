@@ -8,7 +8,7 @@
 import fs from "node:fs";
 import zlib from "node:zlib";
 import { rest, dbOn, SB_URL } from "./db.mjs";
-import { putObj, BUCKET } from "./store.mjs";
+import { getObj, putObj, BUCKET } from "./store.mjs";
 
 const TABLES = ["user_state", "push_subs", "push_config", "api_keys", "api_usage"];
 const KEEP = 8;
@@ -26,6 +26,9 @@ async function all(table) {
 if (!dbOn) { console.error("backup: SUPABASE_SECRET_KEY is not set"); process.exit(1); }
 const day = new Date().toISOString().slice(0, 10), dump = { day, tables: {} }, counts = [];
 for (const t of TABLES) { const rows = await all(t); if (rows) { dump.tables[t] = rows; counts.push(`${t} ${rows.length}`); } }
+// the Rankings Desk's files (published calls, draft, change log): the owner's own work, kept only in the store
+dump.rankings = {}; for (const f of ["live.json", "draft.json", "log.json"]) { const b = await getObj(`rankings/${f}`); if (b) dump.rankings[f] = JSON.parse(b.toString("utf8")); }
+counts.push(`rankings ${Object.keys(dump.rankings).length}`);
 const gz = zlib.gzipSync(Buffer.from(JSON.stringify(dump)));
 if (process.env.OUT_FILE) fs.writeFileSync(process.env.OUT_FILE, gz);
 await putObj(`backups/${day}.json.gz`, gz);

@@ -16,8 +16,9 @@ function rkSource(){
   }
   const key = `${RK.qb}|12|1`, fc = S.fc[key] && S.fc[key].done;
   if(!fc){ fcValues(key).then(v=>{ S.fc[key].done = v; if(S.view === "rankings") render(); }); return null; }
+  // dynasty = the FFU value (market × in-house factor × FFU call), the same number the trade tools use
   return Object.entries(fc.players).filter(([,v])=>["QB","RB","WR","TE"].includes(v.pos) && (RK.mode === "ros" ? v.r > 0 : v.v > 0))
-    .map(([id,v])=>({id, name:v.name, pos:v.pos, team:(S.proj[id] && S.proj[id].player || {}).team || "", val: RK.mode === "ros" ? v.r : v.v, label:(RK.mode === "ros" ? v.r : v.v).toLocaleString(), age:v.age, trend:v.trend}))
+    .map(([id,v])=>{ const val = RK.mode === "ros" ? v.r : ffuValue(fc, id); return {id, name:v.name, pos:v.pos, team:(S.proj[id] && S.proj[id].player || {}).team || "", val, label:val.toLocaleString(), age:v.age, trend:v.trend, call: RK.mode === "ros" ? null : ffuCall(fc.meta, id, v.pos)}; })
     .sort((a,b)=>b.val-a.val).slice(0, 400);
 }
 function rkOrder(src){
@@ -83,6 +84,9 @@ const TIER_NAMES = {dyn:["Elite","Cornerstones","Difference makers","Strong star
   week:["Locked in","Strong starts","Solid starts","Flex plays","Matchup dependent","Deep plays","Bench"]};
 function tiersFor(src){
   const out = {}; let tier = 1, size = 0, start = 0;
+  // tier lines set on the Rankings Desk: value floors, so a player changes tier when his value does
+  const set = RK.mode === "dyn" && S.ranks && store.get("valSrc", "ffu") === "ffu" && ((S.ranks[RK.qb === 2 ? "sf" : "oneqb"] || {}).tiers || {})[RK.pos];
+  if(set && set.length){ let last = 0, n = 0; src.forEach(s=>{ let t = 0; while(t < set.length && s.val < set[t]) t++; if(t !== last || !n){ n++; last = t; } out[s.id] = n; }); return out; }   // empty tiers are skipped
   const gaps = []; for(let i=1;i<Math.min(src.length, 80);i++) gaps.push(RK.mode === "week" ? src[i-1].val - src[i].val : (src[i-1].val - src[i].val)/Math.max(src[i-1].val, 1));
   const med = gaps.length ? gaps.slice().sort((a,b)=>a-b)[gaps.length>>1] : 0, cut = Math.max(RK.mode === "week" ? .9 : .045, med*3.2);
   src.forEach((s,i)=>{ if(i){ const g = RK.mode === "week" ? src[i-1].val - s.val : (src[i-1].val - s.val)/Math.max(src[i-1].val, 1);
@@ -125,8 +129,9 @@ function whyRank(r, ctx){
   } else {
     const spread = mates.length > 1 ? (mates[0].val - lastMate.val)/mates[0].val : 0, cliff = next ? (lastMate.val - next.val)/lastMate.val : null;
     out.push(["Tier", `<b>${esc(tierName(ctx.tiers[r.id]))}</b> · ${mates.length} player${mates.length>1?"s":""} within ${Math.round(spread*100)}% of each other${cliff != null ? ` · <b>${Math.round(cliff*100)}%</b> value drop to the next tier` : ""}`, ""]);
-    out.push(["Value", `<b>${r.val.toLocaleString()}</b> FFU ${RK.mode === "ros" ? "redraft" : "dynasty"} value · market rank #${r.srcRank}${r.pos !== "PICK" ? ` (${r.pos}${r.posSrcRank})` : ""}`, ""]);
+    out.push(["Value", `<b>${r.val.toLocaleString()}</b> FFU ${RK.mode === "ros" ? "redraft" : "dynasty"} value · FFU rank #${r.srcRank}${r.pos !== "PICK" ? ` (${r.pos}${r.posSrcRank})` : ""}`, ""]);
   }
+  if(r.call) out.push(["FFU call", `<b>${r.call.f > 1 ? "+" : "−"}${Math.abs(Math.round((r.call.f - 1)*100))}%</b> on what trades pay${r.call.all ? ` (all ${esc(r.pos)}s)` : ""}: ${esc(r.call.why || "")}`, r.call.f > 1 ? "g" : "r"]);
   const d = (RK.pos === "ALL" ? r.srcRank - r.rank : r.posSrcRank - r.posRank);
   if(d) out.push(["Your call", `You have him <b>${Math.abs(d)} spot${Math.abs(d)>1?"s":""} ${d > 0 ? "higher" : "lower"}</b> than the source`, d > 0 ? "g" : "r"]);
   const an = ageNote(r.pos, r.age || fcv.age); if(an && RK.mode !== "week") out.push(["Age", esc(an.text) + (fcv.yoe != null ? ` · year ${fcv.yoe + 1} in the NFL` : ""), an.tone]);
@@ -142,7 +147,7 @@ function whyRank(r, ctx){
       if(f.status) out.push(["Status", esc(f.status), "r"]); }
   } else if(r.trend != null){
     const {p, small, from} = trendOf(r);
-    out.push(["Market", small ? `Up from ${Math.round(from).toLocaleString()} to <b>${Math.round(r.dv||r.val).toLocaleString()}</b> dynasty value in 30 days: buyers are paying up${fcv.sd ? ` · price swings about ±${Math.round(fcv.sd)}%` : ""}` : Math.abs(p) < .015 ? "Value steady over 30 days" : `${p > 0 ? "Up" : "Down"} <b>${Math.abs(Math.round(p*100))}%</b> in 30 days (${((r.dv||r.val) - r.trend).toLocaleString()} → ${(r.dv||r.val).toLocaleString()} dynasty): ${p > 0 ? "buyers are paying up" : "the market is selling"}${fcv.sd ? ` · price swings about ±${Math.round(fcv.sd)}%` : ""}`, p >= .015 ? "g" : p <= -.015 ? "r" : ""]);
+    out.push(["Market", small ? `Up from ${Math.round(from).toLocaleString()} to <b>${Math.round(r.dv||r.val).toLocaleString()}</b> market price in 30 days: buyers are paying up${fcv.sd ? ` · price swings about ±${Math.round(fcv.sd)}%` : ""}` : Math.abs(p) < .015 ? "Value steady over 30 days" : `${p > 0 ? "Up" : "Down"} <b>${Math.abs(Math.round(p*100))}%</b> in 30 days (${((r.dv||r.val) - r.trend).toLocaleString()} → ${(r.dv||r.val).toLocaleString()} market price): ${p > 0 ? "buyers are paying up" : "the market is selling"}${fcv.sd ? ` · price swings about ±${Math.round(fcv.sd)}%` : ""}`, p >= .015 ? "g" : p <= -.015 ? "r" : ""]);
   }
   if(ctx.owned[r.id]) out.push(["Your teams", `On <b>${ctx.owned[r.id]}</b> of your rosters`, ""]);
   return out;

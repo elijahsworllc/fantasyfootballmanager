@@ -91,7 +91,7 @@ a{color:var(--cyan)}
   <h2>How values are made</h2>
   <div class="card wide"><table>
     <tr><th>Field</th><th>Meaning</th></tr>
-    <tr><td><code>ffu</code></td><td>The FFU value: the market price adjusted by what real trades in the FFU database pay.</td></tr>
+    <tr><td><code>ffu</code></td><td>The FFU value: the market price adjusted by what real trades in the FFU database pay, then by FFU's own ranking calls on individual players and positions.</td></tr>
     <tr><td><code>market</code></td><td>That day's market price for the league shape. Partner keys only.</td></tr>
     <tr><td><code>factor</code></td><td>Partner keys only. What real trades in the FFU database pay against the market price, fit nightly with a pull toward 1.00 where trades are few. Checked every night on trades the fit never saw.</td></tr>
     <tr><td><code>n</code></td><td>Trades behind the factor.</td></tr>
