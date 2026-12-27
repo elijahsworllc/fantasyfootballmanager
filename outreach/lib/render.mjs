@@ -89,7 +89,7 @@ const KINDS = {
   milestone: (W, H, d) => frame(W, H, `<div style="position:absolute;left:64px;right:64px;top:430px">
       <div style="font-family:'${F.headline}';font-style:italic;font-weight:900;font-size:230px;line-height:.9;background:${BRAND.gradient};-webkit-background-clip:text;background-clip:text;color:transparent">${fmt(d.n)}</div>
       <div style="font-family:'${F.headline}';font-style:italic;font-weight:900;font-size:96px;text-transform:uppercase;line-height:.95;margin-top:18px">Real fantasy<br>trades</div>
-      <div style="font-size:36px;color:${C.muted};margin-top:36px;line-height:1.35">${esc(d.line || "Every FFU value is priced from trades like these. Not opinions.")}</div></div>`, {}),
+      <div style="font-size:36px;color:${C.muted};margin-top:36px;line-height:1.35">${esc(d.line || "Every FFU value is built on trades like these, then sharpened by FFU rankings.")}</div></div>`, {}),
   // text: a headline with a few short lines (tips, explainers): d = { headline, points:[...] }
   text: (W, H, d) => frame(W, H, `<div class="panel" style="top:${d.top || 560}px;padding:30px 40px">
       ${d.points.map((t, i) => `<div style="display:flex;gap:22px;padding:18px 0;${i ? `border-top:1px solid ${C.line}` : ""}"><b style="font-family:'${F.headline}';font-style:italic;font-weight:900;font-size:52px;color:${C.cyan};width:44px">${i + 1}</b><span style="font-size:34px;line-height:1.32">${esc(t)}</span></div>`).join("")}</div>`,
