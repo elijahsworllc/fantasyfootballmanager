@@ -588,3 +588,12 @@ One dashboard for dynasty and keeper teams between seasons (`src/offseason.js`).
 - **Fix:** Rankings, Compare, waivers, Playoff Prep waivers and Data Center drops showed the raw market price; they now use the same FFU value as the trade calculator (`ffuValue()` in the engine).
 - **Everywhere (owner decision, Dec 27):** the Trade Database's Values and Trade check add the calls when read, and the data API's daily `ffu` value includes them from the next nightly run. Past trades keep market prices for their grades, so a call never looks like a market move.
 - Test: `node tools/admin.js <shots dir>`.
+
+## One calibrated value, trades saving again (Dec 27, 2026)
+- **`backend/calibrate.mjs`** (nightly) writes the one FFU value used by the app, the Trade Optimizer, the Trade Database and the data API: market price, moved half-way toward what recent trades say, never more than 15%. It replaces the free-running in-house factors (elite players had drifted to ×0.56 of market) and the raw Index on the Trade Database. On 36,460 real trades the edge shown to the side sending more pieces went from +16.8% to 0.0%.
+- **No price, no value:** retired and barely traded players and defenders are out of Values; players with no price and under 5 trades in 90 days are out of search.
+- **Fairness check** (`calibration.json`, every crawl and night): edge to the side with more pieces, spread, drift of the top 24, age of the newest trade. Shown on `/admin`; problems lead the Tuesday alert.
+- **Trade crawl fixed:** saving `trades-db.json` failed from Dec 19 (over Node's string limit). It now saves in parts, and `backend/archive.mjs` moves trades older than 180 days to `archive/trades/` in the private store.
+- `store.mjs pull` waits for another job's save instead of failing on a checksum.
+- The data API's values rest on FantasyCalc prices again: get permission or go back to `FFU_VALUES_SOURCE=index` before selling a license.
+- Tests: `node tools/calibrate.mjs`, `node tools/tradedb.js`.

@@ -4,6 +4,9 @@
 // clean test (trades after Nov 25, which never influenced its settings) for 14+ days and 1,000+ trades and passes the
 // walk-forward gate; once switched it only switches back if the Index falls a full point behind, so it can't flip nightly.
 export function decideSource(idx, prev, day, mode = "auto") {
+  // Dec 27, 2026: auto stays on market × the calibrated factor (calibrate.mjs). The clean test below compares mean |gap|,
+  // which squashed values win without being better, so it no longer decides anything; FFU_VALUES_SOURCE=index still can.
+  if (mode === "auto") return { use: "anchored", reason: "calibrated values (backend/calibrate.mjs)" };
   if (mode === "anchored" || mode === "index") return { use: mode === "index" && idx ? "index" : "anchored", reason: `set by FFU_VALUES_SOURCE=${mode}` };
   const c = idx && idx.scorecard && idx.scorecard.cleanSinceSettings, was = !!(prev && prev.source && prev.source.use === "index");
   if (!c) return { use: "anchored", reason: "the clean test needs 300+ trades first" };

@@ -47,7 +47,7 @@ module.exports = async (req, res) => {
     const today = R.dayOf(Date.now());
     const [B, live, log, draft0] = await Promise.all([board(), file("live.json", { v: 0, ...EMPTY }), file("log.json", { closed: [], versions: [] }), file("draft.json", null)]);
     const draft = draft0 || { rev: 0, ...EMPTY, calls: live.calls, dials: live.dials, tiers: live.tiers };
-    if (req.method === "GET") return out(200, { me, today, board: B, draft, live, log, score: R.scorecard(live, log.closed, B, today) });
+    if (req.method === "GET") return out(200, { me, today, board: B, draft, live, log, score: R.scorecard(live, log.closed, B, today), calibration: await storeJSON("calibration.json", 10 * 60e3).catch(() => null) });
 
     const b = await readBody(req);
     if (b.op === "revert") {

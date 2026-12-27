@@ -42,7 +42,7 @@
       for (const [id, r] of Object.entries(V)) {
         if (/^20\d\d-\d-/.test(id)) continue;                              // tiered picks follow their round
         const pick = isPick(id), market = r[1], ih = ((pick ? inhouse.picks : inhouse.players) || {})[id];
-        const base = market > 0 ? market * (ih ? ih.f : 1) : r[4] === "experts" ? r[0] : 0; if (!(base > 0)) continue;   // the app's own price: see fcValues / adjPlayer
+        const base = market > 0 ? market * (ih ? (sh === "oneqb" ? ih.f1 ?? ih.f : ih.f) : 1) : r[4] === "experts" ? r[0] : 0; if (!(base > 0)) continue;   // the app's own price: see fcValues / adjPlayer
         const e = exp[id] || [], n = nm[id] || [], pos = pick ? "PICK" : n[1] || e[5];
         if (!POS.includes(pos)) continue;
         const o = rows[id] ||= { id, name: pick ? `${id.slice(0, 4)} ${["1st", "2nd", "3rd", "4th", "5th"][+id.slice(5) - 1] || "R" + id.slice(5)}` : n[0] || e[6] || `Player ${id}`, pos, team: n[2] || null, age: num(e[7]) ? e[7] : n[3] || null, b: {}, mk: {}, src: market > 0 ? "market" : "experts" };

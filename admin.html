@@ -154,7 +154,7 @@ function changes(){   // draft vs live, in words
 // ---------- screens
 function render(){
   if(!S.d) return; const L = S.d.live, q = R.queue(S.D, S.B, S.today), ago = L.at ? R.daysBetween(R.dayOf(L.at), S.today) : null;
-  $("live").innerHTML = `${L.v ? `<b>Version ${L.v} is live</b> · published ${ago ? `${ago} day${ago === 1 ? "" : "s"} ago` : "today"}` : "<b>Nothing published yet</b>"}<br>Base values from ${esc(S.B.day)}`;
+  $("live").innerHTML = `${L.v ? `<b>Version ${L.v} is live</b> · published ${ago ? `${ago} day${ago === 1 ? "" : "s"} ago` : "today"}` : "<b>Nothing published yet</b>"}<br>${S.d.calibration ? (S.d.calibration.problems.length ? `<span class="wn">${esc(S.d.calibration.problems[0])}</span>` : `<span class="up">Values check passed</span> on ${n0(S.d.calibration.trades)} trades`) + " · " : ""}Base values from ${esc(S.B.day)}`;
   const tabs = [["review","Review",q.length],["board","Board",""],["calls","Calls",S.D.calls.length],["history","History",""]];
   const focus = document.activeElement && document.activeElement.id, caret = focus === "find" ? $("find").selectionStart : null;
   $("app").innerHTML = `<div class="tabs" role="tablist">${tabs.map(([k,l,n]) => `<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}" class="${S.tab===k?"on":""}">${l}${n!==""?`<i>${n}</i>`:""}</button>`).join("")}</div>
