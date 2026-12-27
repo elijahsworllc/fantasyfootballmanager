@@ -4,9 +4,9 @@ const crypto = require("node:crypto");
 const SB_URL = process.env.SUPABASE_URL || "https://uxqevvuqibqvypwpccjz.supabase.co";
 const KEY = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_KEY || "";
 const VERSION = "1.0";
-const ATTR = "FFU values: market price × FFU in-house factor from real trades. Market prices: FantasyCalc. Not for resale without an FFU data license.";
+const ATTR = "FFU values: market price × FFU in-house factor from real trades, with FFU's own ranking calls. Market prices: FantasyCalc. Not for resale without an FFU data license.";
 // after the cutover to the FFU Index (backend/values-source.mjs): values fitted only on real trades in the FFU database
-const ATTR_INDEX = "FFU values: the FFU Index, fitted only on real trades in the FFU database. Assets it doesn't price yet use market price × FFU in-house factor (src \"market\"/\"trades\"; market prices: FantasyCalc). Not for resale without an FFU data license.";
+const ATTR_INDEX = "FFU values: the FFU Index, fitted only on real trades in the FFU database, with FFU's own ranking calls. Assets it doesn't price yet use market price × FFU in-house factor (src \"market\"/\"trades\"; market prices: FantasyCalc). Not for resale without an FFU data license.";
 
 function sbHeaders(extra) { const h = { apikey: KEY, "Content-Type": "application/json", ...extra }; if (!KEY.startsWith("sb_secret_")) h.Authorization = `Bearer ${KEY}`; return h; }
 async function sb(pathAndQuery, { method = "GET", body, range, prefer } = {}) {
@@ -53,16 +53,25 @@ const BUCKET = process.env.STORE_BUCKET || "ffu-data";
 const zlib = require("node:zlib");
 const memo = new Map();   // per warm function instance: file -> { at, data }
 const inflight = new Map();   // file -> the download in progress, so a burst of requests shares one read
-async function storeJSON(name, ttlMs = 20 * 60e3) {
-  const hit = memo.get(name); if (hit && Date.now() - hit.at < ttlMs) return hit.data;
-  if (inflight.has(name)) return inflight.get(name);
+// strict: never fall back to an older copy or share a read already under way (the Rankings Desk reads before it writes)
+async function storeJSON(name, ttlMs = 20 * 60e3, { strict = false } = {}) {
+  const hit = strict ? null : memo.get(name); if (hit && Date.now() - hit.at < ttlMs) return hit.data;
+  if (!strict && inflight.has(name)) return inflight.get(name);
   const p = (async () => {
     const r = await fetch(`${SB_URL}/storage/v1/object/authenticated/${BUCKET}/${name}`, { headers: sbHeaders() });
     if (!r.ok) { if (hit) return hit.data; throw Object.assign(new Error(`store ${r.status}`), { status: r.status === 400 || r.status === 404 ? 404 : 502 }); }
     const buf = Buffer.from(await r.arrayBuffer()), data = JSON.parse((name.endsWith(".gz") ? zlib.gunzipSync(buf) : buf).toString("utf8"));
     memo.set(name, { at: Date.now(), data }); return data;
-  })().catch(e => { if (hit) return hit.data; throw e; }).finally(() => inflight.delete(name));
-  inflight.set(name, p); return p;
+  })();
+  if (strict) return p;
+  const q = p.catch(e => { if (hit) return hit.data; throw e; }).finally(() => inflight.delete(name));
+  inflight.set(name, q); return q;
+}
+// write one JSON file to the private store (the Rankings Desk's files, which are outside the jobs' manifest)
+async function storePut(name, data) {
+  const r = await fetch(`${SB_URL}/storage/v1/object/${BUCKET}/${name}`, { method: "POST", headers: sbHeaders({ "x-upsert": "true", "cache-control": "no-cache" }), body: JSON.stringify(data) });
+  if (!r.ok) throw Object.assign(new Error(`store write ${r.status}`), { status: 502 });
+  memo.set(name, { at: Date.now(), data });
 }
 const SITE = /^https:\/\/((www\.)?fantasyfootballuniverse\.com|[a-z0-9-]+-elijah-00f2\.vercel\.app|fantasyfootballuniverse\.vercel\.app|elijahsworllc\.github\.io)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 function appEndpoint(fn, { methods = ["GET"] } = {}) {
@@ -84,4 +93,4 @@ async function readBody(req) {
 // link in the owner's phone alert opens it. Shared by backend/audit.mjs (makes the link) and /api/app/report.
 const ownerToken = day => crypto.createHmac("sha256", process.env.AUDIT_SECRET || KEY).update("ffu-audit:" + day).digest("hex").slice(0, 40);
 const idList = (v, max) => [...new Set(String(v || "").split(",").map(s => s.trim()).filter(okId))].slice(0, max);
-module.exports = { fieldsFor, sb, sbAll, send, endpoint, shapeOf, okId, VERSION, ATTR, ATTR_INDEX, configured: () => !!KEY, storeJSON, appEndpoint, readBody, idList, ownerToken };
+module.exports = { fieldsFor, sb, sbAll, send, endpoint, shapeOf, okId, VERSION, ATTR, ATTR_INDEX, configured: () => !!KEY, storeJSON, storePut, appEndpoint, readBody, idList, ownerToken };

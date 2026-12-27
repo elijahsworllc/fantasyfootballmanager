@@ -87,3 +87,4 @@ module.exports = async (req, res) => {
     return out(400, { error: "Unknown op." });
   } catch (e) { return out(e.status || 500, { error: e.status ? e.message : "Something went wrong.", detail: e.detail }); }
 };
+module.exports.who = who;   // the same owner check for the Rankings Desk (desk.js)

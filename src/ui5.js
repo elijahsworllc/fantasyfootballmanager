@@ -238,8 +238,11 @@ async function accInit(){
     return;
   }
   if(hash.get("error_description")){ history.replaceState(null, "", location.pathname + location.search); toast(hash.get("error_description").replace(/\+/g," ")); }
+  // /?account=create|signin|reset opens that account screen (the owner's /admin sign-in links here)
+  const want = new URLSearchParams(location.search).get("account");
   const saved = authLoad();
   if(saved && saved.access_token){ ACC.session = saved; await sbRefresh(); if(ACC.session){ try{ await pullState(); }catch(_){} } render(); }
+  if(["create","signin","reset"].includes(want)){ history.replaceState(null, "", location.pathname); openAccount(want === "reset" || !ACC.session ? want : "account"); }
 }
 
 /* settings: Sleeper handle + account */

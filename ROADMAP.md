@@ -581,3 +581,10 @@ they rest on data the app already trusts. Everything checked and cut is listed u
 
 ## Off Season (Dec 23, 2026)
 One dashboard for dynasty and keeper teams between seasons (`src/offseason.js`). Opens when Sleeper passes week 17, closes when the next season kicks off. Doesn't use the season sims, which have nothing to play once Sleeper marks leagues complete. Draft order: the commissioner's once set in Sleeper, otherwise fewest max points for teams that missed the playoffs, then playoff teams in reverse order of finish. Follows leagues renewed for the new season through `previous_league_id`. Trade targets must pass Trade Check's own math from both seats. While it's open, `cbLeagues` also lists dynasty leagues marked complete, so the trade tools keep working.
+
+## Rankings Desk (Dec 27, 2026)
+- **`/admin`** (owner only, same accounts as the Studio): set FFU's own rankings and tiers on top of the trade-built values. FFU value = market × in-house factor × FFU call. Rules in `rankings-math.js`, API `api/_lib/app/desk.js`, public feed `/api/app/ranks`, nightly upkeep `backend/ranks.mjs`, weekly reminder in `backend/audit.mjs`. Files in the private store under `rankings/`.
+- Every call has a reason, a basis and a review date; limits 30% a player, 10% a position. Calls shrink as the market catches up and fade out in 7 days when a review is missed. They never feed the in-house fit, the Index, or any trade evidence.
+- **Fix:** Rankings, Compare, waivers, Playoff Prep waivers and Data Center drops showed the raw market price; they now use the same FFU value as the trade calculator (`ffuValue()` in the engine).
+- **Everywhere (owner decision, Dec 27):** the Trade Database's Values and Trade check add the calls when read, and the data API's daily `ffu` value includes them from the next nightly run. Past trades keep market prices for their grades, so a call never looks like a market move.
+- Test: `node tools/admin.js <shots dir>`.

@@ -13,6 +13,7 @@ import fs from "node:fs";
 import crypto from "node:crypto";
 import path from "node:path";
 import { SB_URL, dbOn, readJSON } from "./db.mjs";
+import { getObj } from "./store.mjs";
 
 const DIR = process.env.DATA_DIR || process.argv[2] || "data-branch";
 const TOPIC = process.env.NTFY_TOPIC || "", APP_URL = process.env.APP_URL || "https://fantasyfootballuniverse.com/";
@@ -61,6 +62,10 @@ if (repeat.length) q.push(`Flagged in several leagues: ${repeat.slice(0, 5).map(
 if (O && O.valueVsMarket.length >= 10) q.push(`${O.valueVsMarket.length} players are 30%+ apart between the Index and the market. Spot-check the top five against recent trades.`);
 if (O && O.lopsidedTrades.count >= 20) q.push(`${O.lopsidedTrades.count} trades in the last week had a 50–75% gap at Index prices. Look for accounts to add to the exclusion rules.`);
 if (G) for (const s of G.suggestions || []) q.push(s);
+// the Rankings Desk's weekly review (backend/ranks.mjs counts it every night)
+let desk = null; if (dbOn) { try { const b = await getObj("rankings/status.json"); desk = b ? JSON.parse(b.toString("utf8")) : null; } catch (e) { console.log("rankings status unavailable:", e.message); } }
+if (desk) { const old = desk.at ? Math.floor((now - Date.parse(desk.at)) / DAY) : null;
+  q.unshift(`Rankings review: ${desk.due} call${desk.due === 1 ? "" : "s"} due, ${desk.against} moved against you, ${desk.look} player${desk.look === 1 ? "" : "s"} to look at${old == null ? "; nothing published yet" : `; last published ${old} day${old === 1 ? "" : "s"} ago`}. Open /admin.`); }
 if (!q.length) q.push("Nothing stands out this week.");
 
 // ---- markdown version (readable in the app and in the store)
@@ -103,7 +108,7 @@ if (TOPIC) {
     const link = `${APP_URL.replace(/\/$/, "")}/api/app/report?d=${day}&t=${tok}`;
     const r = await fetch("https://ntfy.sh/", { method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ topic: TOPIC, title: "FFU weekly audit", message: body, priority: 3, tags: ["mag"], click: link,
-        actions: [{ action: "view", label: "Open the report", url: link }, { action: "view", label: "Excluded accounts", url: link.replace("/api/app/report?", "/api/app/report?k=excluded&") }] }) });
+        actions: [{ action: "view", label: "Open the report", url: link }, { action: "view", label: "Rankings Desk", url: `${APP_URL.replace(/\/$/, "")}/admin` }, { action: "view", label: "Excluded accounts", url: link.replace("/api/app/report?", "/api/app/report?k=excluded&") }] }) });
     console.log("ntfy:", r.status);
   } catch (e) { console.log("ntfy failed:", e.message); }
 }

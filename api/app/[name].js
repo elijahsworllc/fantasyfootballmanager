@@ -15,6 +15,8 @@ const H = {
   report: require("../_lib/app/report.js"),    // GET  the weekly audit as a page (owner link from the phone alert)
   waitlist: require("../_lib/app/waitlist.js"),// POST join the launch waitlist
   studio: require("../_lib/app/studio.js"),    // GET/POST the outreach Studio (owner only)
+  desk: require("../_lib/app/desk.js"),        // GET/POST the Rankings Desk (owner only)
+  ranks: require("../_lib/app/ranks.js"),      // GET  the FFU calls and tier floors in force
   go: require("../_lib/app/go.js"),            // GET  /discord invite and the Bluesky domain-handle DID
   ref: require("../_lib/app/ref.js")           // POST count a visit from a tagged social link
 };

@@ -4153,10 +4153,27 @@ function dpScale(players, dp, j){
     const t = (d - xs[lo-1]) / ((xs[lo] - xs[lo-1]) || 1); return ys[lo-1] + t * (ys[lo] - ys[lo-1]); };
 }
 function ffuFactor(kind, key){ if(!ffuOn()) return null; const e = (kind === "pick" ? S.inhouse.picks : S.inhouse.players)[key]; return e || null; }
+/* FFU calls (Dec 27, 2026): the FFU rankings' own view on a player, pick or position, set and dated on the Rankings Desk
+   (/admin, rules in rankings-math.js) and sent as a factor with its reason. Dynasty values only. They sit on top of the
+   trade-built value; the "Market values only" setting leaves them out. Missing or unreachable file = no calls. */
+const RANKS_URL = FFU_API + "/api/app/ranks";
+let RANKS_P = null;
+function loadRanks(){ return RANKS_P ||= fetch(RANKS_URL).then(r=>r.ok ? r.json() : null).catch(()=>null).then(x=>{ S.ranks = x; return x; }); }
+function ffuCall(meta, id, pos){   // {f, why} or null
+  if(!S.ranks || !meta || !meta.dyn || store.get("valSrc", "ffu") !== "ffu") return null;
+  const b = S.ranks[meta.q === 2 ? "sf" : "oneqb"]; if(!b) return null;
+  const c = b.p && b.p[id], d = b.pos && b.pos[pos];
+  const f = c ? c[0] : d ? d[0] : 1; return f > 0 && Math.abs(f - 1) >= .002 ? {f, why:c ? c[1] : d[1], since:c ? c[2] : null, all:!c} : null;
+}
+// one player's FFU value in a value table: market price × in-house factor × FFU call. Every screen that shows or compares
+// "FFU value" reads this (or adjPlayer, which adds the league's own scoring), so a player has one value everywhere.
+function ffuValue(fc, id){ const v = fc && fc.players && fc.players[id]; if(!v) return 0;
+  const ih = fc.meta && fc.meta.dyn && v.src !== "dp" ? ffuFactor("player", id) : null, c = ffuCall(fc.meta, id, v.pos);
+  return Math.round((v.v || 0)*(ih ? ih.f : 1)*(c ? c.f : 1)); }
 function fcValues(key){
   if(S.fc[key]) return S.fc[key];
   const [q,t,p,d] = key.split("|"), dyn = d !== "0";
-  S.fc[key] = Promise.all([getJSON(`${FC_API}?isDynasty=${dyn}&numQbs=${q}&numTeams=${t}&ppr=${p}`), loadInhouse(), loadDp()]).then(([arr])=>{
+  S.fc[key] = Promise.all([getJSON(`${FC_API}?isDynasty=${dyn}&numQbs=${q}&numTeams=${t}&ppr=${p}`), loadInhouse(), loadDp(), loadRanks()]).then(([arr])=>{
     const players = {}, picks = {};
     for(const x of arr){ const pl = x.player;
       if(pl.position==="PICK") picks[pl.name] = x.value;
@@ -4254,8 +4271,8 @@ function scoringAdj(lg, fc){
       return {mult: on ? clamp(1 + alpha*(rel - 1)) : 1, prod: clamp(rel), rel, src: x ? "player" : "position", L:x && x.L, B:x && x.B, priced:on}; }};
 }
 function adjPlayer(lg, fc, id){ const v = fc.players[id]; if(!v) return null; const a = scoringAdj(lg, fc).of(id, v.pos);
-  const ih = fc.meta && fc.meta.dyn && v.src !== "dp" ? ffuFactor("player", id) : null, hf = ih ? ih.f : 1;
-  return {...v, v:v.v*a.mult*hf, r:(v.r||0)*a.prod, mv:v.v, mr:v.r||0, adj:a, ffu:ih}; }
+  const ih = fc.meta && fc.meta.dyn && v.src !== "dp" ? ffuFactor("player", id) : null, hf = ih ? ih.f : 1, call = ffuCall(fc.meta, id, v.pos);
+  return {...v, v:v.v*a.mult*hf*(call ? call.f : 1), r:(v.r||0)*a.prod, mv:v.v, mr:v.r||0, adj:a, ffu:ih, call}; }
 function pickLabel(p){ return `${p.season} ${["1st","2nd","3rd","4th","5th","6th"][p.round-1]||("R"+p.round)}${p.tier?` (${p.tier})`:""}`; }
 function rankOf(arr, key, id){ const s = arr.slice().sort((a,b)=>b[key]-a[key]); return s.findIndex(x=>x.rid===id)+1; }
 const grade = (r, n) => { const q = n>1 ? (r-1)/(n-1) : 0; return q<=0.15?"A":q<=0.4?"B":q<=0.65?"C":q<=0.85?"D":"F"; };
@@ -4292,6 +4309,7 @@ function buildBlueprint(x, users, traded, fc){
     else if(fc.picks[kY]){ base = fc.picks[kY]*0.9; src = {how:"prev", key:kY, note:`No market price for a ${kP} yet. Estimated at 90% of a ${kY}.`}; }
     else { base = 0; src = {how:"none", note:"No market price found for this pick."}; }
     const ihp = fc.meta && fc.meta.dyn ? ffuFactor("pick", `${s}-${rd}`) : null; if(ihp && base){ base *= ihp.f; src.ffu = ihp; }
+    const pc = ffuCall(fc.meta, `${s}-${rd}`, "PICK"); if(pc && base){ base *= pc.f; src.call = pc; }
     const nowRank = nowSorted.findIndex(t=>t.rid===+orig) + 1;
     if(own[ownerRid]) own[ownerRid].push({season:+s, round:+rd, orig:+orig, tier, val:Math.round(base), mine:+orig===ownerRid, src, origNowRank:nowRank, N});
   }
@@ -4517,7 +4535,7 @@ function startFlip(r){
 async function answerCompare(){
   const x = cbLg(); const key = x ? fcKey(x.lg) : "2|12|1"; const fc = await fcValues(key);
   const [A, B] = [CB.a[0], CB.b[0]];
-  const info = o => { const v = fc.players[o.id] || {}; const f = weekInfo(o.id, x); const own = cbLeagues().filter(y=>(y.mine.players||[]).includes(o.id)).length; return {o, v, f, own}; };
+  const info = o => { const v = {...(fc.players[o.id] || {}), v:ffuValue(fc, o.id)}; const f = weekInfo(o.id, x); const own = cbLeagues().filter(y=>(y.mine.players||[]).includes(o.id)).length; return {o, v, f, own}; };
   const a = info(A), b = info(B);
   const dynW = (a.v.v||0) >= (b.v.v||0) ? a : b, wkW = a.f.eff >= b.f.eff ? a : b;
   const gap = Math.abs((a.v.v||0)-(b.v.v||0)) / Math.max(a.v.v||1, b.v.v||1);
@@ -4648,7 +4666,7 @@ async function buildWaivers(){
       for(const t of tx.byLeague[x.lg.league_id]||[]){
         if(t.type !== "waiver" || t.status !== "complete" || !t.bid) continue;
         const pid = Object.keys(t.adds)[0]; if(!pid) continue;
-        const v = (fc.players[pid]||{}).v || 0;
+        const v = ffuValue(fc, pid);
         const row = {lid:x.lg.league_id, pct:t.bid/budget, bid:t.bid, pid, tier:valTier(v), ts:t.ts};
         bids.push(row); (perLeague[x.lg.league_id] ||= []).push(row);
       }
@@ -4667,7 +4685,7 @@ async function buildWaivers(){
       const rostered = new Set(x.rosters.flatMap(r=>(r.players||[]).concat(r.taxi||[], r.reserve||[])));
       const allowed = new Set(res.slots.flatMap(s=>SLOT_ELIG[s]||[]));
       const info = pid => (res._c[pid] ||= pinfo(pid, lg));
-      const fas = cands.filter(id=>!rostered.has(id) && allowed.has((S.proj[id].player||{}).position)).map(id=>({id, f:info(id), v:(fc.players[id]||{}).v||0}));
+      const fas = cands.filter(id=>!rostered.has(id) && allowed.has((S.proj[id].player||{}).position)).map(id=>({id, f:info(id), v:ffuValue(fc, id)}));
       const set = lg.settings||{}, faab = set.waiver_type===2 && set.waiver_budget;
       const used = (x.mine.settings||{}).waiver_budget_used || 0, remaining = faab ? set.waiver_budget - used : 0;
       const lb = perLeague[lid]||[], lgMed = lb.length >= 6 ? median(lb.map(b=>b.pct)) : null;
@@ -4686,7 +4704,7 @@ async function buildWaivers(){
       });
       // 2. dynasty value adds better than your weakest bench piece
       const starters = new Set(res.opt.filter(Boolean)), keep = new Set((x.mine.taxi||[]).concat(x.mine.reserve||[]));
-      const bench = (x.mine.players||[]).filter(id=>!starters.has(id) && !keep.has(id)).map(id=>({id, f:info(id), v:(fc.players[id]||{}).v||0}))
+      const bench = (x.mine.players||[]).filter(id=>!starters.has(id) && !keep.has(id)).map(id=>({id, f:info(id), v:ffuValue(fc, id)}))
         .sort((a,b)=>a.v-b.v || a.f.raw-b.f.raw);
       const open = lg.roster_positions.length - (x.mine.players||[]).filter(id=>!keep.has(id)).length;
       const dropFloor = open > 0 ? 0 : (bench[0] ? bench[0].v : 0);
@@ -6619,7 +6637,7 @@ function trAssets(team, fcIn){
   const ids = [...new Set([...(r.players || []), ...(r.reserve || []), ...(r.taxi || [])])];
   const lgBp = (S.bp || []).find(z=>z.teams.includes(team)) || trBp() || {teams:[]}, nm = {}; for(const t of lgBp.teams) nm[t.rid] = t.name;
   const pl = ids.map(id=>{ const v = (lgBp.lg ? adjPlayer(lgBp.lg, fc, id) : fc.players[id]) || {}, m = S.proj[id] && S.proj[id].player || {};
-    return {uid:id, id, name:pname(id), pos:m.position || v.pos || "?", age:v.age, v:v.v || 0, mv:v.mv, adj:v.adj, ffu:v.ffu, src:v.src, dp:v.dp, slot: tx.has(id) ? "Taxi" : ir.has(id) ? "IR" : "", inj:m.injury_status || ""}; });
+    return {uid:id, id, name:pname(id), pos:m.position || v.pos || "?", age:v.age, v:v.v || 0, mv:v.mv, adj:v.adj, ffu:v.ffu, call:v.call, src:v.src, dp:v.dp, slot: tx.has(id) ? "Taxi" : ir.has(id) ? "IR" : "", inj:m.injury_status || ""}; });
   const picks = team.picks.map(p=>{ const n = pickName(p, fc);
     return {uid:`PK:${p.season}-${p.round}-${p.orig}`, id:"PICK:"+(n||pickLabel(p)), name:pickLabel(p) + (p.mine ? "" : ` (from ${nm[p.orig] || "trade"})`), pos:"PICK", v:p.val, pk:true, season:p.season, round:p.round, p, origName:nm[p.orig]}; });
   const list = pl.concat(picks).sort((a,b)=>b.v-a.v || (a.pk ? 1 : 0) - (b.pk ? 1 : 0));
@@ -6697,7 +6715,7 @@ function compareHTML(){
   }
   const fc = S.fc["2|12|1"] && S.fc["2|12|1"].done;
   if(!fc){ fcValues("2|12|1").then(v=>{ S.fc["2|12|1"].done = v; renderCB(); }); return h + `<div class="statusline"><span class="livedot" style="background:var(--violet)"></span>Loading dynasty values…</div>`; }
-  const P = [A, B].map(o=>{ const v = fc.players[o.id] || {}, l = logSummary(o.id), f = weekInfo(o.id, null), own = cbLeagues().filter(y=>(y.mine.players||[]).includes(o.id)).length; return {o, v, l, f, own}; });
+  const P = [A, B].map(o=>{ const v = {...(fc.players[o.id] || {}), v:ffuValue(fc, o.id)}, l = logSummary(o.id), f = weekInfo(o.id, null), own = cbLeagues().filter(y=>(y.mine.players||[]).includes(o.id)).length; return {o, v, l, f, own}; });
   const row = (label, a, b, better) => `<div class="crow"><span class="l${better===0?" w":""}">${a}</span><span class="k">${label}</span><span class="r${better===1?" w":""}">${b}</span></div>`;
   const cmp = (a, b, hi=true) => a == null || b == null || a === b ? null : (a > b) === hi ? 0 : 1;
   const [a, b] = P, trend = z => z.v.trend ? ` <small class="${z.v.trend>0?"up":"dn"}">${z.v.trend>0?"+":""}${z.v.trend} 30d</small>` : "";
@@ -6817,8 +6835,9 @@ function rkSource(){
   }
   const key = `${RK.qb}|12|1`, fc = S.fc[key] && S.fc[key].done;
   if(!fc){ fcValues(key).then(v=>{ S.fc[key].done = v; if(S.view === "rankings") render(); }); return null; }
+  // dynasty = the FFU value (market × in-house factor × FFU call), the same number the trade tools use
   return Object.entries(fc.players).filter(([,v])=>["QB","RB","WR","TE"].includes(v.pos) && (RK.mode === "ros" ? v.r > 0 : v.v > 0))
-    .map(([id,v])=>({id, name:v.name, pos:v.pos, team:(S.proj[id] && S.proj[id].player || {}).team || "", val: RK.mode === "ros" ? v.r : v.v, label:(RK.mode === "ros" ? v.r : v.v).toLocaleString(), age:v.age, trend:v.trend}))
+    .map(([id,v])=>{ const val = RK.mode === "ros" ? v.r : ffuValue(fc, id); return {id, name:v.name, pos:v.pos, team:(S.proj[id] && S.proj[id].player || {}).team || "", val, label:val.toLocaleString(), age:v.age, trend:v.trend, call: RK.mode === "ros" ? null : ffuCall(fc.meta, id, v.pos)}; })
     .sort((a,b)=>b.val-a.val).slice(0, 400);
 }
 function rkOrder(src){
@@ -6884,6 +6903,9 @@ const TIER_NAMES = {dyn:["Elite","Cornerstones","Difference makers","Strong star
   week:["Locked in","Strong starts","Solid starts","Flex plays","Matchup dependent","Deep plays","Bench"]};
 function tiersFor(src){
   const out = {}; let tier = 1, size = 0, start = 0;
+  // tier lines set on the Rankings Desk: value floors, so a player changes tier when his value does
+  const set = RK.mode === "dyn" && S.ranks && store.get("valSrc", "ffu") === "ffu" && ((S.ranks[RK.qb === 2 ? "sf" : "oneqb"] || {}).tiers || {})[RK.pos];
+  if(set && set.length){ let last = 0, n = 0; src.forEach(s=>{ let t = 0; while(t < set.length && s.val < set[t]) t++; if(t !== last || !n){ n++; last = t; } out[s.id] = n; }); return out; }   // empty tiers are skipped
   const gaps = []; for(let i=1;i<Math.min(src.length, 80);i++) gaps.push(RK.mode === "week" ? src[i-1].val - src[i].val : (src[i-1].val - src[i].val)/Math.max(src[i-1].val, 1));
   const med = gaps.length ? gaps.slice().sort((a,b)=>a-b)[gaps.length>>1] : 0, cut = Math.max(RK.mode === "week" ? .9 : .045, med*3.2);
   src.forEach((s,i)=>{ if(i){ const g = RK.mode === "week" ? src[i-1].val - s.val : (src[i-1].val - s.val)/Math.max(src[i-1].val, 1);
@@ -6926,8 +6948,9 @@ function whyRank(r, ctx){
   } else {
     const spread = mates.length > 1 ? (mates[0].val - lastMate.val)/mates[0].val : 0, cliff = next ? (lastMate.val - next.val)/lastMate.val : null;
     out.push(["Tier", `<b>${esc(tierName(ctx.tiers[r.id]))}</b> · ${mates.length} player${mates.length>1?"s":""} within ${Math.round(spread*100)}% of each other${cliff != null ? ` · <b>${Math.round(cliff*100)}%</b> value drop to the next tier` : ""}`, ""]);
-    out.push(["Value", `<b>${r.val.toLocaleString()}</b> FFU ${RK.mode === "ros" ? "redraft" : "dynasty"} value · market rank #${r.srcRank}${r.pos !== "PICK" ? ` (${r.pos}${r.posSrcRank})` : ""}`, ""]);
+    out.push(["Value", `<b>${r.val.toLocaleString()}</b> FFU ${RK.mode === "ros" ? "redraft" : "dynasty"} value · FFU rank #${r.srcRank}${r.pos !== "PICK" ? ` (${r.pos}${r.posSrcRank})` : ""}`, ""]);
   }
+  if(r.call) out.push(["FFU call", `<b>${r.call.f > 1 ? "+" : "−"}${Math.abs(Math.round((r.call.f - 1)*100))}%</b> on what trades pay${r.call.all ? ` (all ${esc(r.pos)}s)` : ""}: ${esc(r.call.why || "")}`, r.call.f > 1 ? "g" : "r"]);
   const d = (RK.pos === "ALL" ? r.srcRank - r.rank : r.posSrcRank - r.posRank);
   if(d) out.push(["Your call", `You have him <b>${Math.abs(d)} spot${Math.abs(d)>1?"s":""} ${d > 0 ? "higher" : "lower"}</b> than the source`, d > 0 ? "g" : "r"]);
   const an = ageNote(r.pos, r.age || fcv.age); if(an && RK.mode !== "week") out.push(["Age", esc(an.text) + (fcv.yoe != null ? ` · year ${fcv.yoe + 1} in the NFL` : ""), an.tone]);
@@ -6943,7 +6966,7 @@ function whyRank(r, ctx){
       if(f.status) out.push(["Status", esc(f.status), "r"]); }
   } else if(r.trend != null){
     const {p, small, from} = trendOf(r);
-    out.push(["Market", small ? `Up from ${Math.round(from).toLocaleString()} to <b>${Math.round(r.dv||r.val).toLocaleString()}</b> dynasty value in 30 days: buyers are paying up${fcv.sd ? ` · price swings about ±${Math.round(fcv.sd)}%` : ""}` : Math.abs(p) < .015 ? "Value steady over 30 days" : `${p > 0 ? "Up" : "Down"} <b>${Math.abs(Math.round(p*100))}%</b> in 30 days (${((r.dv||r.val) - r.trend).toLocaleString()} → ${(r.dv||r.val).toLocaleString()} dynasty): ${p > 0 ? "buyers are paying up" : "the market is selling"}${fcv.sd ? ` · price swings about ±${Math.round(fcv.sd)}%` : ""}`, p >= .015 ? "g" : p <= -.015 ? "r" : ""]);
+    out.push(["Market", small ? `Up from ${Math.round(from).toLocaleString()} to <b>${Math.round(r.dv||r.val).toLocaleString()}</b> market price in 30 days: buyers are paying up${fcv.sd ? ` · price swings about ±${Math.round(fcv.sd)}%` : ""}` : Math.abs(p) < .015 ? "Value steady over 30 days" : `${p > 0 ? "Up" : "Down"} <b>${Math.abs(Math.round(p*100))}%</b> in 30 days (${((r.dv||r.val) - r.trend).toLocaleString()} → ${(r.dv||r.val).toLocaleString()} market price): ${p > 0 ? "buyers are paying up" : "the market is selling"}${fcv.sd ? ` · price swings about ±${Math.round(fcv.sd)}%` : ""}`, p >= .015 ? "g" : p <= -.015 ? "r" : ""]);
   }
   if(ctx.owned[r.id]) out.push(["Your teams", `On <b>${ctx.owned[r.id]}</b> of your rosters`, ""]);
   return out;
@@ -7403,8 +7426,11 @@ async function accInit(){
     return;
   }
   if(hash.get("error_description")){ history.replaceState(null, "", location.pathname + location.search); toast(hash.get("error_description").replace(/\+/g," ")); }
+  // /?account=create|signin|reset opens that account screen (the owner's /admin sign-in links here)
+  const want = new URLSearchParams(location.search).get("account");
   const saved = authLoad();
   if(saved && saved.access_token){ ACC.session = saved; await sbRefresh(); if(ACC.session){ try{ await pullState(); }catch(_){} } render(); }
+  if(["create","signin","reset"].includes(want)){ history.replaceState(null, "", location.pathname); openAccount(want === "reset" || !ACC.session ? want : "account"); }
 }
 
 /* settings: Sleeper handle + account */
@@ -8433,6 +8459,7 @@ function whyPlayer(a, b){
       {k:"Expert value", v:n0(dpx.v), n:`Expert consensus value ${n0(dpx.raw)}${dpDate}, converted to this league's market scale by rank: an expert value maps to the market value of the player at the same spot in the overlap.${ecrTxt(dpx)}`}];
     const wk0 = ppw(a.id, lg, {}); rows.push({k:"In this league", v: wk0 ? `${fmt(wk0)} pts/wk` : "–", n:"Rest-of-season points per week with this league's scoring, counting expected weeks out for injuries. Not part of the trade value."});
     if(a.slot) rows.push({k:"Roster spot", v:a.slot, n: a.slot === "Taxi" ? "On a taxi squad: full value in the trade." : "On injured reserve: full value in the trade."});
+    if(a.call) rows.push({k:"FFU call", v:`×${a.call.f.toFixed(2)}`, n:esc(a.call.why || "")});
     rows.push({k:"Used in the calculator", v:n0(a.v), total:true, n:"The expert value, until the market prices him. No in-house adjustment: that needs a market price to adjust."});
     return rows;
   }
@@ -8456,7 +8483,8 @@ function whyPlayer(a, b){
   const ih = a.ffu, H = S.inhouse;
   if(ih) rows.push({k:"FFU in-house", v:`×${ih.f.toFixed(2)}`, n:`Seen in ${ih.n} trade${ih.n === 1 ? "" : "s"} in the FFU database (${H.fit.trades.toLocaleString()} trades from ${H.fit.leagues.toLocaleString()} leagues). Those trades priced him ${ih.f >= 1 ? "+" : ""}${Math.round((ih.f - 1)*100)}% against the market value on the day. The fewer trades, the more the estimate is held near the market price.`});
   else if(ffuOn()) rows.push({k:"FFU in-house", v:"×1.00", n:`Not enough trades in the FFU database (${H.fit.trades.toLocaleString()} so far) to move him off the market price.`});
-  const parts = [ad && ad.priced && Math.abs(ad.mult - 1) >= 0.005 ? `× ${ad.mult.toFixed(2)} league scoring` : "", ih ? `× ${ih.f.toFixed(2)} FFU in-house` : ""].filter(Boolean);
+  if(a.call) rows.push({k:"FFU call", v:`×${a.call.f.toFixed(2)}`, n:`FFU's own rankings have ${a.call.all ? `${f.pos}s` : "him"} ${a.call.f > 1 ? "above" : "below"} what trades pay today: ${esc(a.call.why || "")}`});
+  const parts = [ad && ad.priced && Math.abs(ad.mult - 1) >= 0.005 ? `× ${ad.mult.toFixed(2)} league scoring` : "", ih ? `× ${ih.f.toFixed(2)} FFU in-house` : "", a.call ? `× ${a.call.f.toFixed(2)} FFU call` : ""].filter(Boolean);
   rows.push({k:"Used in the calculator", v:n0(a.v), total:true, n: parts.length ? `Market value ${n0(f.v)} ${parts.join(" ")}.` : "The market value, unchanged."});
   return rows;
 }
@@ -8466,8 +8494,10 @@ function whyPick(a, b){
   if(p.tier) rows.push({k:"Where it may land", v:p.tier, n:`${p.season} picks are slotted by how strong ${esc(nm)} is today: ${ord(p.origNowRank)} of ${p.N} in win-now lineup value. Bottom third = Early, middle = Mid, top third = Late.`});
   else rows.push({k:"Where it may land", v:"Unknown", n:`Too far out to slot. Priced as an average ${["1st","2nd","3rd","4th","5th","6th"][p.round-1] || "R"+p.round}.`});
   const how = {tier:`Market price for "${src.key}"`, plain:`Market price for "${src.key}" (no tiered price available)`, prev:src.note, deep:src.note, none:src.note}[src.how] || "Market pick price";
-  if(src.ffu){ const base = p.val / src.ffu.f; rows.push({k:"Market value", v:n0(base), n:how}); rows.push({k:"FFU in-house", v:`×${src.ffu.f.toFixed(2)}`, n:`${p.season} ${["1st","2nd","3rd","4th"][p.round-1]}s were traded ${src.ffu.n} times in the FFU database, at ${src.ffu.f >= 1 ? "+" : ""}${Math.round((src.ffu.f - 1)*100)}% against the market price.`}); }
-  else rows.push({k:"Market value", v:n0(p.val), n:how});
+  const cf = src.call ? src.call.f : 1, callRow = src.call ? [{k:"FFU call", v:`×${cf.toFixed(2)}`, n:`FFU's own rankings have ${src.call.all ? "picks" : "this pick"} ${cf > 1 ? "above" : "below"} what trades pay today: ${esc(src.call.why || "")}`}] : [];
+  if(src.ffu){ const base = p.val / src.ffu.f / cf; rows.push({k:"Market value", v:n0(base), n:how}); rows.push({k:"FFU in-house", v:`×${src.ffu.f.toFixed(2)}`, n:`${p.season} ${["1st","2nd","3rd","4th"][p.round-1]}s were traded ${src.ffu.n} times in the FFU database, at ${src.ffu.f >= 1 ? "+" : ""}${Math.round((src.ffu.f - 1)*100)}% against the market price.`}); }
+  else rows.push({k:"Market value", v:n0(p.val / cf), n:how});
+  rows.push(...callRow);
   rows.push({k:"Used in the calculator", v:n0(a.v), total:true, n:"The same number in the bar and in the full trade check."});
   return rows;
 }
@@ -9589,6 +9619,7 @@ function optPrice(L, a){
   if(a.pos === "PICK"){
     const e = m && m.ix[a.key];
     let v = e ? e[0] : m ? Math.exp(m.c + m.b*Math.log(Math.max(a.v, 50))) : a.v;
+    const pc = e && ffuCall(L.fc.meta, a.key, "PICK"); if(pc) v *= pc.f;   // without an Index price a.v already carries the call
     if(e && a.tier) v *= a.tier === "Early" ? 1.3 : a.tier === "Mid" ? 1.04 : .9;   // the Index prices a generic pick; next year's slot is known
     Object.assign(out, {now:v, fwd:v*(a.soon && a.round <= 2 ? 1.06 : 1), base:v, n:e ? e[1] : 0, idx:e ? e[0] : null, tr:0, dec:0, hold:0, prod:0, ctx:0, injD:1, ppg:0, l3:0, lg1:0, gp:0, ros:0, inj:null});
     return a._p = out;
@@ -9597,6 +9628,7 @@ function optPrice(L, a){
   let base, c = 0;
   if(iv && mapped){ c = Math.min(.85, iv[1]/(iv[1] + 40)); base = Math.exp(c*Math.log(iv[0]) + (1 - c)*Math.log(mapped)); }
   else if(iv){ c = 1; base = iv[0]; } else base = mapped || fv || 300;
+  const call = ffuCall(L.fc.meta, a.id, a.pos); if(call && f.v) base *= call.f;   // the FFU rankings' own call on him (a value without a market row already has it)
   const trend = f.trend != null ? f.trend : (a.trend || 0);
   const tr = fv - trend > 50 ? oclamp(trend/(fv - trend), -.6, 1.5) : 0;
   let now = base*Math.exp(B*c*.5*Math.log(1 + tr));   // the index lags: add half the consensus trend on its share
@@ -10038,7 +10070,7 @@ function viewOptimizer(){
       }
     }
   }
-  m += `<details class="glass ccnote optdet"><summary><b>How offers are priced and picked</b></summary><span>Every player and pick starts from the FFU Index, fitted only on real trades in the FFU database with recent trades weighted most, leaning toward market consensus where a player has few trades. Packages add the way the Index was fitted, so three mid pieces don't add up to a star. Today's price moves with the 30-day trend, recent production, the rest-of-season outlook (his projected rank this year, which carries his real team's role and schedule) and injuries. Later value applies an age curve: productive vets lose value every offseason, young studs hold theirs. A season sim on each league's real schedule sets every team's direction. You're judged on your goal; the partner on today's market and theirs. Offers lean your way, up to about 12% over fair, and each board spreads play types, partners, sizes and players.</span></details>`;
+  m += `<details class="glass ccnote optdet"><summary><b>How offers are priced and picked</b></summary><span>Every player and pick starts from the FFU Index (plus FFU's own ranking calls, where there is one), fitted only on real trades in the FFU database with recent trades weighted most, leaning toward market consensus where a player has few trades. Packages add the way the Index was fitted, so three mid pieces don't add up to a star. Today's price moves with the 30-day trend, recent production, the rest-of-season outlook (his projected rank this year, which carries his real team's role and schedule) and injuries. Later value applies an age curve: productive vets lose value every offseason, young studs hold theirs. A season sim on each league's real schedule sets every team's direction. You're judged on your goal; the partner on today's market and theirs. Offers lean your way, up to about 12% over fair, and each board spreads play types, partners, sizes and players.</span></details>`;
   return h + `<div class="optshell"><div class="optmain">${m}</div>${optSideHTML("wide")}</div>`;
 }
 
@@ -14485,7 +14517,7 @@ async function powBuild(D){
   const kMe = powK(wMe), ro = x.mine, keep = new Set((ro.taxi || []).concat(ro.reserve || []));
   const mine = (ro.players || []).filter(p => !keep.has(p)), base = powPts(L, mine, wMe, C);
   let fc = {players: {}}; try{ fc = await fcValues(fcKey(lg)); }catch(e){}
-  const dyn = ((set.type || 0) !== 0), val = id => ((fc.players || {})[id] || {}).v || 0;
+  const dyn = ((set.type || 0) !== 0), val = id => ffuValue(fc, id);
   // the bench player you'd miss least: his playoff-week points lost, plus (dynasty) his value
   const open = (lg.roster_positions || []).length - mine.length;
   let drop = null;
@@ -15526,7 +15558,7 @@ function dcDrop(x, r, info, keep){
   if(!pool.length) return {none: true};
   if(!dyn){ pool.sort((a, b) => a.f.raw - b.f.raw); return {id: pool[0].id, f: pool[0].f, v: null, dyn}; }
   const fc = dcVals(lg); if(!fc) return {wait: true};
-  pool.forEach(z => { z.v = fc.players && fc.players[z.id] ? fc.players[z.id].v || 0 : 0; });
+  pool.forEach(z => { z.v = ffuValue(fc, z.id); });
   pool.sort((a, b) => a.v - b.v || a.f.raw - b.f.raw);
   const d = pool[0];
   return d.v >= DC_DROP_MAX ? {costly: true, f: d.f, v: d.v, dyn} : {id: d.id, f: d.f, v: d.v, dyn};

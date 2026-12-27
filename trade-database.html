@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Fantasy Football Trade Database · Fantasy Football Universe</title>
-<meta name="description" content="Search real fantasy football trades by player or pick, see market values built from hundreds of thousands of recent trades, and check any trade at market value. Superflex, 1QB, TE premium and league size.">
+<meta name="description" content="Search real fantasy football trades by player or pick, see FFU player values built from hundreds of thousands of recent trades, and check any trade. Superflex, 1QB, TE premium and league size.">
 <meta property="og:title" content="FFU Trade Database">
 <meta property="og:description" content="What the market actually pays: real trades from real leagues, searchable by player or pick.">
 <meta property="og:image" content="https://fantasyfootballuniverse.com/brand/app-icon-1024.png">
@@ -423,14 +423,14 @@ body::before{background:linear-gradient(rgba(7,10,26,.72),rgba(7,10,26,.72)),url
     <div class="eyebrow">Fantasy Football Universe</div>
     <h1>Trade Database</h1>
     <p class="lede">What dynasty managers are <b>actually paying</b>. Built from <b id="heroCount">hundreds of thousands of</b> real trades in real leagues, refreshed every two hours.</p>
-    <ul class="props"><li><i style="background:#46E6F5"></i>Search every trade for any player or pick</li><li><i style="background:#9B7BFF"></i>Values set by real trades, not opinions</li><li><i style="background:#F472D0"></i>Check any deal before you send it</li></ul>
+    <ul class="props"><li><i style="background:#46E6F5"></i>Search every trade for any player or pick</li><li><i style="background:#9B7BFF"></i>Values built on real trades, sharpened by FFU rankings</li><li><i style="background:#F472D0"></i>Check any deal before you send it</li></ul>
   </div>
   <div class="stats" id="stats"><div class="stat"><b class="skel" style="width:80px;height:22px"></b><span>loading</span></div></div>
 </header>
 
 <nav class="tabs" role="tablist" aria-label="Trade database tools">
   <button role="tab" id="tab-trades" data-go-tab="trades" aria-selected="true" aria-controls="pane-trades"><span class="ti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-4-4M17 17H4l4 4"/></svg></span><span class="tt"><b>Trades</b><small>Search real trades</small></span></button>
-  <button role="tab" id="tab-values" data-go-tab="values" aria-selected="false" aria-controls="pane-values"><span class="ti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span><span class="tt"><b>Values<span class="new">NEW</span></b><small>Market consensus</small></span></button>
+  <button role="tab" id="tab-values" data-go-tab="values" aria-selected="false" aria-controls="pane-values"><span class="ti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span><span class="tt"><b>Values<span class="new">NEW</span></b><small>FFU rankings</small></span></button>
   <button role="tab" id="tab-check" data-go-tab="check" aria-selected="false" aria-controls="pane-check"><span class="ti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 7h14M5 7l-3 7a3.5 3.5 0 0 0 6 0zM19 7l-3 7a3.5 3.5 0 0 0 6 0z"/></svg></span><span class="tt"><b>Trade check<span class="new">NEW</span></b><small>Weigh any deal</small></span></button>
 </nav>
 <div data-tab="trades" id="pane-trades" role="tabpanel" aria-labelledby="tab-trades" style="display:flex;flex-direction:column;gap:18px">
@@ -455,7 +455,7 @@ body::before{background:linear-gradient(rgba(7,10,26,.72),rgba(7,10,26,.72)),url
     <div class="filters" id="vFilters"></div>
     <div class="filters"><label class="sr" for="vq">Filter players</label><input id="vq" class="vsearch" placeholder="Filter by name" autocomplete="off"><div id="vPos"></div></div>
   </section>
-  <section class="card list" aria-live="polite"><div class="lh"><h2>Market values<span class="n" id="vCount"></span></h2><span class="set" id="vAsOf"></span></div><div id="vTable"></div></section>
+  <section class="card list" aria-live="polite"><div class="lh"><h2>FFU values<span class="n" id="vCount"></span></h2><span class="set" id="vAsOf"></span></div><div id="vTable"></div></section>
 </div>
 
 <div data-tab="check" id="pane-check" role="tabpanel" aria-labelledby="tab-check" hidden style="display:flex;flex-direction:column;gap:18px">
@@ -596,7 +596,7 @@ function settingsText(r){
 }
 function vAt(k, r){   // an asset's market value today in this trade's format (QBs, TE premium, league size)
   if(!T.vmap || !r[1] || k[0] === "F") return null; const row = T.vmap[r[2] === 2 ? "sf" : "oneqb"].get(baseKey(k)); if(!row) return null;
-  let v = row[1]; const o = T.vals.offsets, c = catOf(k);
+  let v = row[6] ?? row[1]; const o = T.vals.offsets, c = catOf(k);   // past trades stay at market prices: FFU's own call isn't something that happened to the trade
   if(o){ if(r[5] > 0 && o.tep && o.tep[c]) v *= Math.pow(o.tep[c], r[5]); if(r[3] && o.teams && o.teams[c]) v *= Math.pow(o.teams[c], (r[3] - 12) / 2); }
   return Math.round(v);
 }
@@ -618,7 +618,7 @@ function sideStats(L, val, row){
   const dep = items.filter(x => x.r).map(x => x.r[4]), depth = dep.length ? Math.min(...dep) : null;
   const faab = L.filter(k => k[0] === "F").reduce((t, k) => t + (+k.slice(1) || 0), 0);
   let line = null;   // side value over the last 90 days in this format (each asset's spark scaled to its value here)
-  for(const x of items){ if(!x.r || !x.v || !x.r[5]) continue; const sp = x.r[5].slice(), f = x.v / (x.r[1] || x.v);
+  for(const x of items){ if(!x.r || !x.v || !x.r[5]) continue; const sp = x.r[5].slice(), f = x.v / (x.r[6] || x.r[1] || x.v);
     for(let i = sp.length - 2; i >= 0; i--) if(!sp[i]) sp[i] = sp[i + 1];
     line = line || sp.map(() => 0); sp.forEach((y, i) => line[i] += Math.pow((y || 0) * f, P_POW)); }
   if(line) line = line.map(x => x ? Math.pow(x, 1 / P_POW) : 0);
@@ -735,13 +735,14 @@ function marketCard(){
   const s = d.s && (d.s[shape()] || d.s.sf || d.s.oneqb), n = T.meta && T.meta.names[k];
   const most = (T.meta.most[T.f.type === "r" ? "redraft" : shape()] || []), rank = most.findIndex(x => x[0] === k);
   if(!s) return `<section class="card mc"><div class="who"><div class="meta">${esc(n ? [n[1], n[2], n[3] ? "age " + n[3] : ""].filter(Boolean).join(" · ") : "")}</div><div class="nm">${esc(nameOf(k))}</div><div class="meta" style="margin-top:6px">No FFU value yet for this player.</div></div></section>`;
+  const cr = T.vmap && T.vmap[d.s[shape()] ? shape() : d.s.sf ? "sf" : "oneqb"].get(k);
   const typ = s.typ != null && d.t[s.typ] ? d.t[s.typ] : null;
   let typText = "Not enough trades yet";
   if(typ){ const mine = typ[7].map(baseKey).includes(k), other = mine ? typ[8] : typ[7], rest = (mine ? typ[7] : typ[8]).filter(x => baseKey(x) !== k);
     typText = `${[k].concat(rest).map(nameOf).join(" + ")} for ${other.map(nameOf).join(" + ")}`; }
   const tr = s.t30 == null ? "" : `<span class="tr ${s.t30 >= 0 ? "up" : "dn"}">${s.t30 >= 0 ? "▲" : "▼"} ${Math.abs(Math.round(s.t30 * 1000) / 10)}% · 30d</span>`;
   return `<section class="card mc" aria-label="${esc(nameOf(k))} market summary"><div class="who"><div class="meta">${esc(n ? [n[1], n[2], n[3] ? "age " + n[3] : ""].filter(Boolean).join(" · ") : "")} · ${shape() === "sf" ? "Superflex" : "1QB"}</div><div class="nm">${esc(nameOf(k))}</div>
-    <div class="val"><b>${s.v.toLocaleString()}</b>${tr}</div><div class="meta">FFU value</div></div>${spark(s.spark)}
+    <div class="val"><b>${(cr && cr[6] ? Math.round(s.v * cr[1] / cr[6]) : s.v).toLocaleString()}</b>${tr}</div><div class="meta">FFU value${callPill(cr)}</div></div>${spark(s.spark)}
     <div class="facts"><div class="fact"><small>Trades · 30 days</small><b>${s.n30.toLocaleString()}</b></div><div class="fact"><small>Most-traded rank</small><b>${rank >= 0 ? "#" + (rank + 1) : "–"}</b></div>
     <div class="fact"><small>Clears at</small><b>${s.paid ? Math.round(s.paid * 100) + "% of value" : "–"}</b></div><div class="fact"><small>Price checks</small><b>${s.comps}</b></div>
     <div class="fact wide"><small>Typical deal</small><b>${esc(typText)}</b></div>${volBars(s.vol, "Trades a week · last 12 weeks")}</div></section>`;
@@ -884,7 +885,9 @@ function readURL(){
 }
 
 
-/* ---------- Values and Trade check (FFU Index: consensus values from these trades) ---------- */
+/* ---------- Values and Trade check (the FFU Index, fitted on these trades, with the FFU rankings' own calls on top) ---------- */
+// "FFU +8%": where FFU ranks an asset above or below what trades pay; the reason is in the tooltip
+const callPill = r => { if(!r || !(r[6] > 0)) return ""; const p = Math.round((r[1] / r[6] - 1) * 100); return p ? ` <span class="pill2" title="${esc(r[7] || "")}" style="color:${p > 0 ? "#4BE3A0" : "#FFA24C"}">FFU ${p > 0 ? "+" : "−"}${Math.abs(p)}%</span>` : ""; };
 const P_POW = 1.45;   // the power mean the Index is fitted with: two sides trade evenly when their power sums match
 const VF0 = {qb: "2", tep: "0", teams: "12", p6: "0"};
 const VOPTS = {qb: [["1", "1QB"], ["2", "SF"]], tep: [["0", "Off"], ["0.5", "TE+"], ["1", "TE++"], ["1.5", "TE+++"]], teams: [["10", "10"], ["12", "12"], ["14", "14"], ["16", "16"]], p6: [["0", "4-pt"], ["1", "6-pt"]]};
@@ -895,13 +898,13 @@ function loadValues(){
   if(T.vals || valuesP) return valuesP;
   try{ const c = JSON.parse(localStorage.getItem("tdb:vals") || "null"); if(c && c.built && Date.now() - c.built < 3 * 864e5) setVals(c); }catch(e){}
   return valuesP = getJSON(`${API}?f=values`).then(v => { if(v){ setVals(v); T.verr = null; try{ localStorage.setItem("tdb:vals", JSON.stringify(v)); }catch(e){} }
-      else if(!T.vals){ T.verr = "Market values arrive with the next database update (every 2 hours). Check back shortly."; valuesP = null; } })
+      else if(!T.vals){ T.verr = "FFU values arrive with the next database update (every 2 hours). Check back shortly."; valuesP = null; } })
     .catch(e => { if(!T.vals) T.verr = e.message; }).finally(() => { renderValues(); renderCheck(); if(T.tab === "trades") render(); });
 }
 function setVals(v){ T.vals = v; T.vmap = {sf: new Map(v.sf.map(r => [r[0], r])), oneqb: new Map(v.oneqb.map(r => [r[0], r]))}; }
 const vshape = () => T.vf.qb === "1" ? "oneqb" : "sf";
 const catOf = k => k[0] === "K" ? "PK" : posOf(k);
-function vOf(k){   // consensus value in the chosen format, with the Index's own offsets for TE premium, size and 6-pt TDs
+function vOf(k){   // FFU value in the chosen format, with the Index's own offsets for TE premium, size and 6-pt TDs
   if(!T.vmap) return null; const r = T.vmap[vshape()].get(baseKey(k)); if(!r) return null;
   let v = r[1]; const o = T.vals.offsets, c = catOf(k);
   if(o){ const tep = +T.vf.tep, tm = (+T.vf.teams - 12) / 2;
@@ -922,7 +925,7 @@ function valueRows(){
   for(const r of T.vals[vshape()]){ const k = r[0], c = catOf(k);
     if(T.vpos !== "all" && (T.vpos === "PK" ? c !== "PK" : c !== T.vpos)) continue;
     if(!["QB", "RB", "WR", "TE", "PK"].includes(c)) continue;
-    rows.push({k, c, v: vOf(k), t: r[2], n: r[3], n30: r[4], sp: r[5]}); }
+    rows.push({k, c, v: vOf(k), t: r[2], n: r[3], n30: r[4], sp: r[5], row: r}); }
   rows.sort((a, b) => b.v - a.v);
   const pr = {}; rows.forEach((x, i) => { x.rank = i + 1; pr[x.c] = (pr[x.c] || 0) + 1; x.prk = pr[x.c]; });
   return q ? rows.filter(x => nameOf(x.k).toLowerCase().includes(q)) : rows;
@@ -936,11 +939,11 @@ function renderValues(){
   $("vCount").textContent = ` ${rows.length.toLocaleString()} ${T.vpos === "PK" ? "picks" : "assets"}`;
   $("vAsOf").textContent = `${T.vf.qb === "2" ? "Superflex" : "1QB"} · updated ${ago(T.vals.idxBuilt / 1000)}`;
   $("vTable").innerHTML = rows.length ? `<table class="vt"><thead><tr><th class="rk">#</th><th>Player</th><th class="num">Value</th><th class="num">30 days</th><th class="num hide-s">Trades · 30d</th><th class="sp">90 days</th><th><span class="sr">Add to Trade check</span></th></tr></thead><tbody>${sh.map(x =>
-    `<tr class="vr" data-k="${esc(x.k)}"><td class="rk">${x.rank}</td><td class="pl"><b>${esc(nameOf(x.k))}</b> ${tag(x.k)}<small>${x.c === "PK" ? "Draft pick" : `${x.c}${x.prk}`}${meta(x.k) && x.c !== "PK" ? " · " + esc(meta(x.k)) : ""}</small></td><td class="num val">${x.v.toLocaleString()}</td><td class="num">${trendTxt(x.t)}</td><td class="num hide-s">${x.n30.toLocaleString()}</td><td class="sp">${miniSpark(x.sp)}</td><td><button type="button" class="addb" data-vadd="${esc(x.k)}" aria-label="Add ${esc(nameOf(x.k))} to Trade check">+</button></td></tr>`).join("")}</tbody></table>${rows.length > T.vshown ? `<div class="more"><button type="button" id="vMore">Show more (${(rows.length - T.vshown).toLocaleString()} left)</button></div>` : ""}`
+    `<tr class="vr" data-k="${esc(x.k)}"><td class="rk">${x.rank}</td><td class="pl"><b>${esc(nameOf(x.k))}</b> ${tag(x.k)}${callPill(x.row)}<small>${x.c === "PK" ? "Draft pick" : `${x.c}${x.prk}`}${meta(x.k) && x.c !== "PK" ? " · " + esc(meta(x.k)) : ""}</small></td><td class="num val">${x.v.toLocaleString()}</td><td class="num">${trendTxt(x.t)}</td><td class="num hide-s">${x.n30.toLocaleString()}</td><td class="sp">${miniSpark(x.sp)}</td><td><button type="button" class="addb" data-vadd="${esc(x.k)}" aria-label="Add ${esc(nameOf(x.k))} to Trade check">+</button></td></tr>`).join("")}</tbody></table>${rows.length > T.vshown ? `<div class="more"><button type="button" id="vMore">Show more (${(rows.length - T.vshown).toLocaleString()} left)</button></div>` : ""}`
     : `<div class="empty">No players match.</div>`;
 }
 function itemHTML(k, w){ const v = vOf(k), r = T.vmap && T.vmap[vshape()].get(baseKey(k));
-  return `<div class="tci">${tag(k)}<div class="nm">${esc(nameOf(k))}<small>${v ? `<span class="${r[4] < 5 ? "thin" : ""}">${r[4]} trades/30d</span> · ${trendTxt(r[2])}` : "No value yet"}</small></div><span class="v">${v ? v.toLocaleString() : "–"}</span><button type="button" class="x" data-rm="${w}:${esc(k)}" aria-label="Remove ${esc(nameOf(k))}">×</button></div>`; }
+  return `<div class="tci">${tag(k)}<div class="nm">${esc(nameOf(k))}<small>${v ? `<span class="${r[4] < 5 ? "thin" : ""}">${r[4]} trades/30d</span> · ${trendTxt(r[2])}${callPill(r)}` : "No value yet"}</small></div><span class="v">${v ? v.toLocaleString() : "–"}</span><button type="button" class="x" data-rm="${w}:${esc(k)}" aria-label="Remove ${esc(nameOf(k))}">×</button></div>`; }
 async function renderCheck(){
   if(T.tab !== "check") return;
   $("cFilters").innerHTML = vfHTML(["qb", "tep", "teams", "p6"]);
@@ -949,7 +952,7 @@ async function renderCheck(){
   if(!T.vals){ $("cResult").innerHTML = T.verr ? `<div class="err">${esc(T.verr)}</div>` : ""; return; }
   if(!T.CA.length || !T.CB.length){ $("cResult").innerHTML = `<section class="card verdict"><div class="big">Add players or picks to both sides</div></section>`; $("cComps").innerHTML = ""; return; }
   const g = (A - B) / Math.max(A, B), pct = Math.round(Math.abs(g) * 100), w = Math.round(A / (A + B) * 100);
-  const big = pct < 5 ? `Fair trade: within ${Math.max(pct, 1)}% at market value` : g > 0 ? `You give ${pct}% more than you get` : `You get ${pct}% more than you give`;
+  const big = pct < 5 ? `Fair trade: within ${Math.max(pct, 1)}% at FFU values` : g > 0 ? `You give ${pct}% more than you get` : `You get ${pct}% more than you give`;
   const short = g > 0 ? "B" : "A", need = Math.pow(Math.abs(Math.pow(A, P_POW) - Math.pow(B, P_POW)), 1 / P_POW);
   let sugg = "";
   if(pct >= 5){ const inTrade = new Set(T.CA.concat(T.CB).map(baseKey));

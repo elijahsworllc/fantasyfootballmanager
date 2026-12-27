@@ -9,7 +9,7 @@ on:
         default: false
   push:
     branches: [main]
-    paths: ["backend/market.mjs", "backend/sleeper.mjs", "backend/inhouse.mjs", "backend/dp.mjs", "backend/managers.mjs", "backend/ffu-values.mjs", "backend/values-source.mjs", "backend/ffu-index.mjs", "backend/market-signals.mjs", "backend/tradedb.mjs", "backend/engine-outcomes.mjs", "backend/db.mjs", "backend/clean.mjs", "backend/store.mjs", ".github/workflows/market.yml"]
+    paths: ["backend/market.mjs", "backend/sleeper.mjs", "backend/inhouse.mjs", "backend/dp.mjs", "backend/managers.mjs", "backend/ffu-values.mjs", "backend/ranks.mjs", "rankings-math.js", "backend/values-source.mjs", "backend/ffu-index.mjs", "backend/market-signals.mjs", "backend/tradedb.mjs", "backend/engine-outcomes.mjs", "backend/db.mjs", "backend/clean.mjs", "backend/store.mjs", ".github/workflows/market.yml"]
 permissions:
   contents: read
 concurrency:
@@ -60,6 +60,9 @@ jobs:
         env:
           FFU_VALUES_SOURCE: ${{ vars.FFU_VALUES_SOURCE || 'auto' }}   # auto | index | anchored (repo Settings → Variables)
         run: node backend/ffu-values.mjs data-branch
+      - name: Rankings Desk upkeep (published calls re-measured against tonight's values)
+        continue-on-error: true
+        run: node backend/ranks.mjs data-branch
       - name: Manager profiles (trade-day values)
         run: node backend/managers.mjs data-branch
       - name: Save data to the private FFU store

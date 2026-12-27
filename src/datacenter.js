@@ -58,7 +58,7 @@ function dcDrop(x, r, info, keep){
   if(!pool.length) return {none: true};
   if(!dyn){ pool.sort((a, b) => a.f.raw - b.f.raw); return {id: pool[0].id, f: pool[0].f, v: null, dyn}; }
   const fc = dcVals(lg); if(!fc) return {wait: true};
-  pool.forEach(z => { z.v = fc.players && fc.players[z.id] ? fc.players[z.id].v || 0 : 0; });
+  pool.forEach(z => { z.v = ffuValue(fc, z.id); });
   pool.sort((a, b) => a.v - b.v || a.f.raw - b.f.raw);
   const d = pool[0];
   return d.v >= DC_DROP_MAX ? {costly: true, f: d.f, v: d.v, dyn} : {id: d.id, f: d.f, v: d.v, dyn};

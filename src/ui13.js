@@ -122,6 +122,7 @@ function optPrice(L, a){
   if(a.pos === "PICK"){
     const e = m && m.ix[a.key];
     let v = e ? e[0] : m ? Math.exp(m.c + m.b*Math.log(Math.max(a.v, 50))) : a.v;
+    const pc = e && ffuCall(L.fc.meta, a.key, "PICK"); if(pc) v *= pc.f;   // without an Index price a.v already carries the call
     if(e && a.tier) v *= a.tier === "Early" ? 1.3 : a.tier === "Mid" ? 1.04 : .9;   // the Index prices a generic pick; next year's slot is known
     Object.assign(out, {now:v, fwd:v*(a.soon && a.round <= 2 ? 1.06 : 1), base:v, n:e ? e[1] : 0, idx:e ? e[0] : null, tr:0, dec:0, hold:0, prod:0, ctx:0, injD:1, ppg:0, l3:0, lg1:0, gp:0, ros:0, inj:null});
     return a._p = out;
@@ -130,6 +131,7 @@ function optPrice(L, a){
   let base, c = 0;
   if(iv && mapped){ c = Math.min(.85, iv[1]/(iv[1] + 40)); base = Math.exp(c*Math.log(iv[0]) + (1 - c)*Math.log(mapped)); }
   else if(iv){ c = 1; base = iv[0]; } else base = mapped || fv || 300;
+  const call = ffuCall(L.fc.meta, a.id, a.pos); if(call && f.v) base *= call.f;   // the FFU rankings' own call on him (a value without a market row already has it)
   const trend = f.trend != null ? f.trend : (a.trend || 0);
   const tr = fv - trend > 50 ? oclamp(trend/(fv - trend), -.6, 1.5) : 0;
   let now = base*Math.exp(B*c*.5*Math.log(1 + tr));   // the index lags: add half the consensus trend on its share
@@ -571,7 +573,7 @@ function viewOptimizer(){
       }
     }
   }
-  m += `<details class="glass ccnote optdet"><summary><b>How offers are priced and picked</b></summary><span>Every player and pick starts from the FFU Index, fitted only on real trades in the FFU database with recent trades weighted most, leaning toward market consensus where a player has few trades. Packages add the way the Index was fitted, so three mid pieces don't add up to a star. Today's price moves with the 30-day trend, recent production, the rest-of-season outlook (his projected rank this year, which carries his real team's role and schedule) and injuries. Later value applies an age curve: productive vets lose value every offseason, young studs hold theirs. A season sim on each league's real schedule sets every team's direction. You're judged on your goal; the partner on today's market and theirs. Offers lean your way, up to about 12% over fair, and each board spreads play types, partners, sizes and players.</span></details>`;
+  m += `<details class="glass ccnote optdet"><summary><b>How offers are priced and picked</b></summary><span>Every player and pick starts from the FFU Index (plus FFU's own ranking calls, where there is one), fitted only on real trades in the FFU database with recent trades weighted most, leaning toward market consensus where a player has few trades. Packages add the way the Index was fitted, so three mid pieces don't add up to a star. Today's price moves with the 30-day trend, recent production, the rest-of-season outlook (his projected rank this year, which carries his real team's role and schedule) and injuries. Later value applies an age curve: productive vets lose value every offseason, young studs hold theirs. A season sim on each league's real schedule sets every team's direction. You're judged on your goal; the partner on today's market and theirs. Offers lean your way, up to about 12% over fair, and each board spreads play types, partners, sizes and players.</span></details>`;
   return h + `<div class="optshell"><div class="optmain">${m}</div>${optSideHTML("wide")}</div>`;
 }
 

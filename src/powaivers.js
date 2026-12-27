@@ -42,7 +42,7 @@ async function powBuild(D){
   const kMe = powK(wMe), ro = x.mine, keep = new Set((ro.taxi || []).concat(ro.reserve || []));
   const mine = (ro.players || []).filter(p => !keep.has(p)), base = powPts(L, mine, wMe, C);
   let fc = {players: {}}; try{ fc = await fcValues(fcKey(lg)); }catch(e){}
-  const dyn = ((set.type || 0) !== 0), val = id => ((fc.players || {})[id] || {}).v || 0;
+  const dyn = ((set.type || 0) !== 0), val = id => ffuValue(fc, id);
   // the bench player you'd miss least: his playoff-week points lost, plus (dynasty) his value
   const open = (lg.roster_positions || []).length - mine.length;
   let drop = null;
