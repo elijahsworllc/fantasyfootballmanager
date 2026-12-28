@@ -32,4 +32,5 @@
 Tests (Playwright, all network mocked): serve the repo root on port 8765, then
 `node tools/run.js <shots dir>` (full app flow) and `node tools/auth.js <shots dir>` (accounts).
 `MOCK_LEAGUES=30 node tools/look.js <shots dir> 1440 900 tag` saves the home screen with 30 mocked leagues (HOVER, PRE, EVAL env options in the file).
-- `offseason.js` + `offseason.css`: Off Season (opens by itself after week 17; `?offseason` opens it early on one device): rookie pick board, positions of need, trade targets, dues and rookie draft dates. Entries saved per league as `off:<league id>` and `mny:<league id>`
+- `offseason.js` + `offseason.css`: Off Season (each dynasty team moves in when its season ends; `?offseason` opens it early on one device): rookie pick board, every team's assets, direction, picks and targets, league dates. Entries saved per league as `off:<league id>` and `mny:<league id>`
+- `rookies.js` + `rookies.css`: the next rookie class inside Off Season: rankings, player data, mock drafts of your own leagues, news. Data from `backend/rookies.mjs` nightly (`/api/app/rookies`, falls back to `/rookies-<year>.json`); edit `backend/rookies-board.json` to move or remove a prospect

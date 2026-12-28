@@ -9,7 +9,7 @@ on:
         default: false
   push:
     branches: [main]
-    paths: ["backend/market.mjs", "backend/sleeper.mjs", "backend/inhouse.mjs", "backend/dp.mjs", "backend/managers.mjs", "backend/ffu-values.mjs", "backend/ranks.mjs", "rankings-math.js", "backend/values-source.mjs", "backend/ffu-index.mjs", "backend/market-signals.mjs", "backend/tradedb.mjs", "backend/engine-outcomes.mjs", "backend/db.mjs", "backend/clean.mjs", "backend/store.mjs", ".github/workflows/market.yml"]
+    paths: ["backend/market.mjs", "backend/sleeper.mjs", "backend/inhouse.mjs", "backend/dp.mjs", "backend/managers.mjs", "backend/ffu-values.mjs", "backend/ranks.mjs", "rankings-math.js", "backend/values-source.mjs", "backend/ffu-index.mjs", "backend/market-signals.mjs", "backend/tradedb.mjs", "backend/engine-outcomes.mjs", "backend/db.mjs", "backend/clean.mjs", "backend/store.mjs", "backend/rookies.mjs", "backend/rookies-board.json", ".github/workflows/market.yml"]
 permissions:
   contents: read
 concurrency:
@@ -65,6 +65,9 @@ jobs:
         run: node backend/ranks.mjs data-branch
       - name: Manager profiles (trade-day values)
         run: node backend/managers.mjs data-branch
+      - name: Next rookie class (college numbers, draft decisions, news)
+        continue-on-error: true
+        run: node backend/rookies.mjs data-branch/rookies.json
       - name: Save data to the private FFU store
         if: ${{ !cancelled() }}   # keep what earlier steps produced (market prices, values) even if a later step failed
         run: node backend/store.mjs push data-branch

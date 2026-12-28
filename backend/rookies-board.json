@@ -1,0 +1,13 @@
+{"year": 2027, "asOf": "2026-12-28",
+ "note": "Where the scouting market has each prospect for superflex rookie drafts, averaged from public December 2026 boards. sf is that average; st is the draft decision so far: in = declared, back = returning to school, null = not announced.",
+ "events": [{"d": "2027-04-29", "t": "NFL Draft, round 1"}, {"d": "2027-04-30", "t": "NFL Draft, rounds 2 and 3"}],
+ "p": [
+ ["Jeremiah Smith","WR","Ohio State",1,null],["Drew Mestemaker","QB","Oklahoma State",3,"in"],["Charlie Becker","WR","Indiana",3.3,"in"],["Jadan Baugh","RB","Florida",4,null],
+ ["CJ Carr","QB","Notre Dame",5.6,null],["Darian Mensah","QB","Miami",6,null],["Nick Marsh","WR","Indiana",6.2,"in"],["Arch Manning","QB","Texas",8,null],["Cam Coleman","WR","Texas",9,null],
+ ["KJ Duff","WR","Rutgers",10,null],["Nate Frazier","RB","Georgia",11,null],["Kewan Lacy","RB","Ole Miss",12,null],["Jackson Harris","WR","LSU",12.5,null],["Austin Simmons","QB","Missouri",13,"in"],
+ ["Dante Moore","QB","Oregon",13.5,null],["Jamal Roberts","RB","Missouri",14.5,null],["Ryan Coleman-Williams","WR","Alabama",14.8,"in"],["Trey'Dez Green","TE","LSU",17,"in"],["Jamari Johnson","TE","Oregon",17.2,null],
+ ["Julian Sayin","QB","Ohio State",18,null],["Trinidad Chambliss","QB","Ole Miss",19,null],["Ahmad Hardy","RB","Missouri",19.5,null],["Wayshawn Parker","RB","Utah",21,null],["Justice Haynes","RB","Georgia Tech",21.5,null],
+ ["LJ Martin","RB","BYU",22,null],["Jayden Maiava","QB","USC",23,null],["Ryan Wingo","WR","Texas",24,null],["Jahiem White","RB","North Texas",25,null],["Mark Fletcher Jr.","RB","Miami",27,null],
+ ["Isaac Brown","RB","Louisville",28,null],["Cam Cook","RB","West Virginia",31,"in"],["Luke Reynolds","TE","Virginia Tech",32,null],["Darius Taylor","RB","Minnesota",33,null],["Reed Harris","WR","Arizona State",34,"in"],
+ ["Collin Dixon","WR","Illinois",35,"in"],["Lawson Luckie","TE","Georgia",37,null],["Junior Sherrill","WR","Vanderbilt",38,"in"],["Makhi Hughes","RB","",40,null],["Tre Richardson","WR","Louisville",41,"in"],
+ ["Terrance Carter Jr.","TE","Texas Tech",42,null],["Caleb Odom","TE","Ole Miss",43,null],["DJ Vonnahme","TE","Iowa",45,null],["Peter Clarke","TE","Temple",46,null],["Andrew Rappleyea","TE","Penn State",48,"in"]]}

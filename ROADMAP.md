@@ -588,3 +588,9 @@ One dashboard for dynasty and keeper teams between seasons (`src/offseason.js`).
 - **Fix:** Rankings, Compare, waivers, Playoff Prep waivers and Data Center drops showed the raw market price; they now use the same FFU value as the trade calculator (`ffuValue()` in the engine).
 - **Everywhere (owner decision, Dec 27):** the Trade Database's Values and Trade check add the calls when read, and the data API's daily `ffu` value includes them from the next nightly run. Past trades keep market prices for their grades, so a call never looks like a market move.
 - Test: `node tools/admin.js <shots dir>`.
+
+## Off Season round 2 and the rookie class (Dec 28, 2026)
+- A dynasty team moves into Off Season the moment its season ends (missed the playoffs, lost a title game, league finished), so the section opens during the playoffs. `offEnd()` decides; consolation games don't count.
+- Per team: direction (shared `dir:<league>` setting), assets with values, Keep / Shop per pick, saved targets, notes. League dates: rookie draft, dues, trading reopens, own dates. All in `off:<league id>`.
+- 2027 rookies: rankings (superflex and 1QB), college numbers as percentiles, mock drafts of your own leagues, news. Built nightly by `backend/rookies.mjs`; hand-edit `backend/rookies-board.json` (scouting ranks, declared / returning).
+- To do: refresh the board after the declaration deadline, the combine and the NFL Draft; swap in NFL team and draft capital after April 29.
