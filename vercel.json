@@ -84,6 +84,10 @@
       "destination": "/trade-database.html"
     },
     {
+      "source": "/overlay",
+      "destination": "/overlay.html"
+    },
+    {
       "source": "/rules/:id",
       "destination": "/rules.html"
     },

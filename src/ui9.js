@@ -59,7 +59,7 @@ async function liveRefresh(manual){
     LIVE.data = {week, season, rows, games, noClock, at:Date.now()}; LIVE.anyLive = games.any; LIVE.at = Date.now();
     const ws = rows.filter(r => r.win != null);
     SKY.mood(ws.length && (games.any || ws.some(r => r.left)) ? ws.reduce((s, r) => s + r.win, 0)/ws.length : null);
-    if(jumps.length){ const big = jumps.sort((a, b) => b.d - a.d)[0];
+    if(jumps.length && !ovlHush()){ const big = jumps.sort((a, b) => b.d - a.d)[0];
       toast(jumps.length === 1 ? `+${big.d.toFixed(1)} in ${big.r.name}` : `+${big.d.toFixed(1)} in ${big.r.name}, and ${jumps.length - 1} more league${jumps.length > 2 ? "s" : ""} scoring`);
       SKY.pulse(big.d >= 12); if(navigator.vibrate && !reduceMotion()) try{ navigator.vibrate([10, 40, 14]); }catch(_){} }
   }catch(e){ LIVE.err = e.message || String(e); }
@@ -83,7 +83,8 @@ function liveCard(r, i){
     <div class="lvsc"><div><small>You</small><b class="num">${A.pts.toFixed(1)}</b><span class="num">${r.left ? "→ " + A.fin.toFixed(1) : "final"}</span></div>
       ${B ? `<div class="r"><small>${esc(B.name)}</small><b class="num">${B.pts.toFixed(1)}</b><span class="num">${r.left ? "→ " + B.fin.toFixed(1) : "final"}</span></div>` : `<div class="r"><small>No opponent this week</small></div>`}</div>
     ${pc != null ? `<div class="lvbar" role="img" aria-label="${pc}% chance to win"><i style="width:${pc}%"></i></div>` : ""}
-    <div class="lvfoot"><span>${status(A)}</span><span>${who(A)}</span></div></article>`;
+    <div class="lvfoot"><span>${status(A)}</span><span>${who(A)}</span></div>
+    <button class="lvpop" data-ovl="${r.lid}">${ovlPip() ? "Pop out" : "Scoreboard"}</button></article>`;
 }
 function viewLive(){
   if(!LIVE.data && !LIVE.busy && !LIVE.err) setTimeout(()=>liveRefresh(), 0);
@@ -103,7 +104,7 @@ function viewLive(){
   // the matchups that need watching first: closest to a coin flip, then the rest by margin
   const order = d.rows.slice().sort((a, b) => (a.win == null) - (b.win == null) || (b.left > 0) - (a.left > 0) || Math.abs((a.win ?? .5) - .5) - Math.abs((b.win ?? .5) - .5));
   if(!order.length) h += `<div class="glass ccempty">No matchups this week in your in-season leagues.</div>`;
-  else h += `<div class="lvgrid">${order.map(liveCard).join("")}</div>`;
+  else h += ovlCard(order[0]) + `<div class="lvgrid">${order.map(liveCard).join("")}</div>`;
   h += `<p class="src">Win chance treats each starter's remaining points as able to miss his projection by about 70%, so a 10-point lead with one player left is far from safe. Leagues without head-to-head matchups show your score only.</p>`;
   return h;
 }

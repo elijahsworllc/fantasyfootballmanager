@@ -1019,6 +1019,11 @@ body.cc .lab{font-family:var(--display);font-weight:700;letter-spacing:.1em}
 .lvbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#3FD3A0,#4BE3A0);transition:width .8s cubic-bezier(.2,.8,.2,1)}
 .lvfoot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-3)}
 .lvfoot span:last-child{color:var(--ink-2)}
+.lvcard .lvpop{justify-self:start;background:none;border:0;padding:6px 0;margin:-4px 0;color:var(--cyan,#46E6F5);font-weight:600;font-size:13px}
+.lvpop:hover{text-decoration:underline}
+.ovlcard{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 18px;margin:0 0 12px}
+.ovlcard .t{flex:1 1 320px;min-width:0}.ovlcard .t b{display:block;font-size:16px}.ovlcard .t small{color:var(--ink-3);font-size:13px}
+.ovlcard .b{display:flex;flex-wrap:wrap;gap:8px}
 .lvdot{display:inline-block;width:6px;height:6px;margin-left:4px;border-radius:50%;background:#FF4D6D;vertical-align:middle}
 /* Polish sweep (Nov 25): compact dropdowns instead of bubble rows; no clipped words on phones */
 .cselrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
@@ -8997,7 +9002,7 @@ async function liveRefresh(manual){
     LIVE.data = {week, season, rows, games, noClock, at:Date.now()}; LIVE.anyLive = games.any; LIVE.at = Date.now();
     const ws = rows.filter(r => r.win != null);
     SKY.mood(ws.length && (games.any || ws.some(r => r.left)) ? ws.reduce((s, r) => s + r.win, 0)/ws.length : null);
-    if(jumps.length){ const big = jumps.sort((a, b) => b.d - a.d)[0];
+    if(jumps.length && !ovlHush()){ const big = jumps.sort((a, b) => b.d - a.d)[0];
       toast(jumps.length === 1 ? `+${big.d.toFixed(1)} in ${big.r.name}` : `+${big.d.toFixed(1)} in ${big.r.name}, and ${jumps.length - 1} more league${jumps.length > 2 ? "s" : ""} scoring`);
       SKY.pulse(big.d >= 12); if(navigator.vibrate && !reduceMotion()) try{ navigator.vibrate([10, 40, 14]); }catch(_){} }
   }catch(e){ LIVE.err = e.message || String(e); }
@@ -9021,7 +9026,8 @@ function liveCard(r, i){
     <div class="lvsc"><div><small>You</small><b class="num">${A.pts.toFixed(1)}</b><span class="num">${r.left ? "→ " + A.fin.toFixed(1) : "final"}</span></div>
       ${B ? `<div class="r"><small>${esc(B.name)}</small><b class="num">${B.pts.toFixed(1)}</b><span class="num">${r.left ? "→ " + B.fin.toFixed(1) : "final"}</span></div>` : `<div class="r"><small>No opponent this week</small></div>`}</div>
     ${pc != null ? `<div class="lvbar" role="img" aria-label="${pc}% chance to win"><i style="width:${pc}%"></i></div>` : ""}
-    <div class="lvfoot"><span>${status(A)}</span><span>${who(A)}</span></div></article>`;
+    <div class="lvfoot"><span>${status(A)}</span><span>${who(A)}</span></div>
+    <button class="lvpop" data-ovl="${r.lid}">${ovlPip() ? "Pop out" : "Scoreboard"}</button></article>`;
 }
 function viewLive(){
   if(!LIVE.data && !LIVE.busy && !LIVE.err) setTimeout(()=>liveRefresh(), 0);
@@ -9041,7 +9047,7 @@ function viewLive(){
   // the matchups that need watching first: closest to a coin flip, then the rest by margin
   const order = d.rows.slice().sort((a, b) => (a.win == null) - (b.win == null) || (b.left > 0) - (a.left > 0) || Math.abs((a.win ?? .5) - .5) - Math.abs((b.win ?? .5) - .5));
   if(!order.length) h += `<div class="glass ccempty">No matchups this week in your in-season leagues.</div>`;
-  else h += `<div class="lvgrid">${order.map(liveCard).join("")}</div>`;
+  else h += ovlCard(order[0]) + `<div class="lvgrid">${order.map(liveCard).join("")}</div>`;
   h += `<p class="src">Win chance treats each starter's remaining points as able to miss his projection by about 70%, so a 10-point lead with one player left is far from safe. Leagues without head-to-head matchups show your score only.</p>`;
   return h;
 }
@@ -9053,6 +9059,32 @@ function liveSideHTML(){
 document.addEventListener("click", e => { const t = e.target.closest("[data-liverefresh]"); if(!t) return; liveRefresh(true); });
 // on game days, check once after load so the rail badge, side panel and sky know games are on
 setTimeout(()=>{ const d = new Date().getDay(); if([0, 1, 4].includes(d) && S.raw && S.raw.length && !LIVE.data) liveRefresh(); }, 6000);
+
+/* =====================================================================
+   Game-day scoreboard (Dec 29, 2026): one matchup beside the game. overlay.html does the work; this opens it.
+   Chrome, Edge and Firefox on a computer: a small window that stays on top of everything (Document Picture-in-Picture).
+   It lives as long as this tab does. Elsewhere: a normal window or tab.
+   ===================================================================== */
+const OVL = {win:null};
+const ovlPip = () => "documentPictureInPicture" in window;
+const ovlURL = (lid, pop) => new URL(`overlay.html?u=${encodeURIComponent(S.userId || S.username || "")}${lid ? "&l=" + encodeURIComponent(lid) : ""}${pop ? "&pop=1" : ""}`, location.href.split(/[?#]/)[0]).href;
+async function ovlOpen(lid){
+  if(ovlPip()) try{
+    const w = await documentPictureInPicture.requestWindow({width:380, height:580}), d = w.document, f = d.createElement("iframe");
+    d.title = "FFU scoreboard"; d.body.style.cssText = "margin:0;background:#070A1A;overflow:hidden"; d.documentElement.style.height = d.body.style.height = "100%";
+    f.title = "Game-day scoreboard"; f.style.cssText = "border:0;width:100%;height:100%;display:block"; f.src = ovlURL(lid, true); d.body.append(f);
+    OVL.win = w; w.addEventListener("pagehide", () => { if(OVL.win === w) OVL.win = null; }); return;
+  }catch(_){}
+  const w = window.open(ovlURL(lid, true), "ffuscore", "popup,width=380,height=620"); OVL.win = w; if(!w) location.href = ovlURL(lid);
+}
+// while the scoreboard is open with a delay, the app keeps its scoring pop-ups quiet: they'd give the play away
+function ovlHush(){ if(!OVL.win || OVL.win.closed) return false; try{ return (JSON.parse(localStorage.getItem("ffu-overlay")) || {}).d > 0; }catch(_){ return false; } }
+function ovlCard(r){
+  return `<section class="glass ovlcard"><div class="t"><b>Watch with your scoreboard</b><small>${ovlPip() ? "A small window that stays on top of the game while this tab is open." : "Your matchup on its own page, beside the game."} Set the delay to match your stream so scores never spoil a play. On a TV browser, go to ${esc(location.host.replace(/^www\./, ""))}/overlay.</small></div>
+    <div class="b"><button class="cbtn sm" data-ovl="${r.lid}">${ovlPip() ? "Pop out scoreboard" : "Open scoreboard"}</button><button class="ghost sm" data-ovltv="${r.lid}">Big-screen view</button></div></section>`;
+}
+document.addEventListener("click", e => { const t = e.target.closest("[data-ovl],[data-ovltv]"); if(!t) return;
+  if(t.dataset.ovl) ovlOpen(t.dataset.ovl); else window.open(ovlURL(t.dataset.ovltv), "_blank"); });
 
 /* =====================================================================
    Polish sweep (Nov 25, 2026)
@@ -11162,6 +11194,7 @@ if(typeof RELATED !== "undefined"){ RELATED.injuries = ["fix", "run", "live"]; }
 
 // ask bar tuning (Nov 29), from a test of 35 differently worded questions
 JUMPS.push(
+  {k:"overlay", icon:"live", label:"Game-day scoreboard", detail:"Your matchup beside the game", words:"overlay pop out popout tv scoreboard stream watch widget float", run:() => ovlOpen()},
   {k:"live", icon:"live", label:"Live scores", detail:"Every matchup you're in, live", words:"live scores score scoring now winning losing", run:() => go("live")},
   {k:"matchups", icon:"diagnose", label:"Matchup preview", detail:"Your chance to win each matchup this week", words:"matchup matchups win odds chance opponent projected", run:() => go("matchups")},
   {k:"weather", icon:"weather", label:"Weather Watch", detail:"Wind, rain and snow for your starters' games", words:"weather wind rain snow cold forecast", run:() => go("weather")});
