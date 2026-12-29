@@ -23,6 +23,7 @@ const DIR = process.env.DATA_DIR || process.argv[2] || "data-branch";
 const P = 1.45, DAY = 864e5, NOW = Date.now(), WIN = 30 * DAY;
 const idx = readJSON(DIR, "ffu-index.json", null);
 if (!idx || !idx.sf) { console.log("no ffu-index.json yet: skipping market signals"); process.exit(0); }
+const cal = readJSON(DIR, "ffu-cal.json", null);   // the values users see: comparable trades and gaps are measured on them
 const market = readJSON(DIR, "market.json", { leagues: {}, tx: [] }), crawled = readJSON(DIR, "trades-db.json", { leagues: {}, trades: [] });
 const dp = readJSON(DIR, "dp.json", { players: {} }).players || {};
 const shapes = { ...crawled.leagues, ...market.leagues };
@@ -43,7 +44,7 @@ const today = load(snapFiles[snapFiles.length - 1]);
 const monthAgo = load(snapFiles.slice().reverse().find(f => Date.parse(f.slice(0, 10)) <= NOW - 29 * DAY));
 
 // ---- comparable trades in the last 30 days, priced at Index values
-const val = (shape, key) => { const r = idx[shape] && idx[shape][key]; return r ? r[0] : null; };
+const val = (shape, key) => { const C = cal || idx, r = C[shape] && C[shape][key]; return r ? r[0] : null; };
 const CL = tradeFilter(DIR), comps = { sf: {}, oneqb: {} }, n30 = { sf: {}, oneqb: {} }, lop = [];
 const seen = new Set();
 for (const t of market.tx.concat(crawled.trades)) {

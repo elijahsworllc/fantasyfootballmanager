@@ -4242,7 +4242,7 @@ function dpScale(players, dp, j){
     if(lo <= 0) return ys[0] * d / xs[0]; if(lo >= xs.length) return ys[ys.length-1] * d / xs[xs.length-1];
     const t = (d - xs[lo-1]) / ((xs[lo] - xs[lo-1]) || 1); return ys[lo-1] + t * (ys[lo] - ys[lo-1]); };
 }
-function ffuFactor(kind, key){ if(!ffuOn()) return null; const e = (kind === "pick" ? S.inhouse.picks : S.inhouse.players)[key]; return e || null; }
+function ffuFactor(kind, key, q){ if(!ffuOn()) return null; const e = (kind === "pick" ? S.inhouse.picks : S.inhouse.players)[key]; return e ? (q === 1 && e.f1 ? {...e, f:e.f1} : e) : null; }   // q: 1 = 1QB leagues
 /* FFU calls (Dec 27, 2026): the FFU rankings' own view on a player, pick or position, set and dated on the Rankings Desk
    (/admin, rules in rankings-math.js) and sent as a factor with its reason. Dynasty values only. They sit on top of the
    trade-built value; the "Market values only" setting leaves them out. Missing or unreachable file = no calls. */
@@ -4258,7 +4258,7 @@ function ffuCall(meta, id, pos){   // {f, why} or null
 // one player's FFU value in a value table: market price × in-house factor × FFU call. Every screen that shows or compares
 // "FFU value" reads this (or adjPlayer, which adds the league's own scoring), so a player has one value everywhere.
 function ffuValue(fc, id){ const v = fc && fc.players && fc.players[id]; if(!v) return 0;
-  const ih = fc.meta && fc.meta.dyn && v.src !== "dp" ? ffuFactor("player", id) : null, c = ffuCall(fc.meta, id, v.pos);
+  const ih = fc.meta && fc.meta.dyn && v.src !== "dp" ? ffuFactor("player", id, fc.meta.q) : null, c = ffuCall(fc.meta, id, v.pos);
   return Math.round((v.v || 0)*(ih ? ih.f : 1)*(c ? c.f : 1)); }
 function fcValues(key){
   if(S.fc[key]) return S.fc[key];
@@ -4361,7 +4361,7 @@ function scoringAdj(lg, fc){
       return {mult: on ? clamp(1 + alpha*(rel - 1)) : 1, prod: clamp(rel), rel, src: x ? "player" : "position", L:x && x.L, B:x && x.B, priced:on}; }};
 }
 function adjPlayer(lg, fc, id){ const v = fc.players[id]; if(!v) return null; const a = scoringAdj(lg, fc).of(id, v.pos);
-  const ih = fc.meta && fc.meta.dyn && v.src !== "dp" ? ffuFactor("player", id) : null, hf = ih ? ih.f : 1, call = ffuCall(fc.meta, id, v.pos);
+  const ih = fc.meta && fc.meta.dyn && v.src !== "dp" ? ffuFactor("player", id, fc.meta.q) : null, hf = ih ? ih.f : 1, call = ffuCall(fc.meta, id, v.pos);
   return {...v, v:v.v*a.mult*hf*(call ? call.f : 1), r:(v.r||0)*a.prod, mv:v.v, mr:v.r||0, adj:a, ffu:ih, call}; }
 function pickLabel(p){ return `${p.season} ${["1st","2nd","3rd","4th","5th","6th"][p.round-1]||("R"+p.round)}${p.tier?` (${p.tier})`:""}`; }
 function rankOf(arr, key, id){ const s = arr.slice().sort((a,b)=>b[key]-a[key]); return s.findIndex(x=>x.rid===id)+1; }
@@ -4398,7 +4398,7 @@ function buildBlueprint(x, users, traded, fc){
     else if(fc.picks[kP]){ base = fc.picks[kP]; src = {how:"plain", key:kP}; }
     else if(fc.picks[kY]){ base = fc.picks[kY]*0.9; src = {how:"prev", key:kY, note:`No market price for a ${kP} yet. Estimated at 90% of a ${kY}.`}; }
     else { base = 0; src = {how:"none", note:"No market price found for this pick."}; }
-    const ihp = fc.meta && fc.meta.dyn ? ffuFactor("pick", `${s}-${rd}`) : null; if(ihp && base){ base *= ihp.f; src.ffu = ihp; }
+    const ihp = fc.meta && fc.meta.dyn ? ffuFactor("pick", `${s}-${rd}`, fc.meta.q) : null; if(ihp && base){ base *= ihp.f; src.ffu = ihp; }
     const pc = ffuCall(fc.meta, `${s}-${rd}`, "PICK"); if(pc && base){ base *= pc.f; src.call = pc; }
     const nowRank = nowSorted.findIndex(t=>t.rid===+orig) + 1;
     if(own[ownerRid]) own[ownerRid].push({season:+s, round:+rd, orig:+orig, tier, val:Math.round(base), mine:+orig===ownerRid, src, origNowRank:nowRank, N});
@@ -8571,7 +8571,7 @@ function whyPlayer(a, b){
   if(dpx){ const d = Math.round((f.v / dpx.v - 1)*100);
     rows.push({k:"Experts' value", v:n0(dpx.v), n:`Second opinion: expert consensus value ${n0(dpx.raw)}${dpDate}, converted to this scale by rank.${ecrTxt(dpx)} ${Math.abs(d) < 10 ? "The market and the experts roughly agree." : `The market prices him ${Math.abs(d)}% ${d > 0 ? "above" : "below"} the experts.`} Not used in the price: on ${DPCAL.n.toLocaleString()} dynasty trades in the FFU database (${DPCAL.built}), mixing in even 25% expert value made real trades look less fair (median gap ${(DPCAL.market*100).toFixed(1)}% → ${(DPCAL.blend25*100).toFixed(1)}%), and gaps like this one didn't predict where his market price went next.`}); }
   const ih = a.ffu, H = S.inhouse;
-  if(ih) rows.push({k:"FFU in-house", v:`×${ih.f.toFixed(2)}`, n:`Seen in ${ih.n} trade${ih.n === 1 ? "" : "s"} in the FFU database (${H.fit.trades.toLocaleString()} trades from ${H.fit.leagues.toLocaleString()} leagues). Those trades priced him ${ih.f >= 1 ? "+" : ""}${Math.round((ih.f - 1)*100)}% against the market value on the day. The fewer trades, the more the estimate is held near the market price.`});
+  if(ih) rows.push({k:"FFU in-house", v:`×${ih.f.toFixed(2)}`, n:`Seen in ${ih.n.toLocaleString()} trade${ih.n === 1 ? "" : "s"} in the FFU database. Recent trades put him ${Math.round(Math.abs(ih.f - 1)*100)}% ${ih.f >= 1 ? "above" : "below"} the market price. Never more than ${Math.round((H.cal ? H.cal.cap : .15)*100)}%, and less when few trades back it.`});
   else if(ffuOn()) rows.push({k:"FFU in-house", v:"×1.00", n:`Not enough trades in the FFU database (${H.fit.trades.toLocaleString()} so far) to move him off the market price.`});
   if(a.call) rows.push({k:"FFU call", v:`×${a.call.f.toFixed(2)}`, n:`FFU's own rankings have ${a.call.all ? `${f.pos}s` : "him"} ${a.call.f > 1 ? "above" : "below"} what trades pay today: ${esc(a.call.why || "")}`});
   const parts = [ad && ad.priced && Math.abs(ad.mult - 1) >= 0.005 ? `× ${ad.mult.toFixed(2)} league scoring` : "", ih ? `× ${ih.f.toFixed(2)} FFU in-house` : "", a.call ? `× ${a.call.f.toFixed(2)} FFU call` : ""].filter(Boolean);
@@ -8585,7 +8585,7 @@ function whyPick(a, b){
   else rows.push({k:"Where it may land", v:"Unknown", n:`Too far out to slot. Priced as an average ${["1st","2nd","3rd","4th","5th","6th"][p.round-1] || "R"+p.round}.`});
   const how = {tier:`Market price for "${src.key}"`, plain:`Market price for "${src.key}" (no tiered price available)`, prev:src.note, deep:src.note, none:src.note}[src.how] || "Market pick price";
   const cf = src.call ? src.call.f : 1, callRow = src.call ? [{k:"FFU call", v:`×${cf.toFixed(2)}`, n:`FFU's own rankings have ${src.call.all ? "picks" : "this pick"} ${cf > 1 ? "above" : "below"} what trades pay today: ${esc(src.call.why || "")}`}] : [];
-  if(src.ffu){ const base = p.val / src.ffu.f / cf; rows.push({k:"Market value", v:n0(base), n:how}); rows.push({k:"FFU in-house", v:`×${src.ffu.f.toFixed(2)}`, n:`${p.season} ${["1st","2nd","3rd","4th"][p.round-1]}s were traded ${src.ffu.n} times in the FFU database, at ${src.ffu.f >= 1 ? "+" : ""}${Math.round((src.ffu.f - 1)*100)}% against the market price.`}); }
+  if(src.ffu){ const base = p.val / src.ffu.f / cf; rows.push({k:"Market value", v:n0(base), n:how}); rows.push({k:"FFU in-house", v:`×${src.ffu.f.toFixed(2)}`, n:`${p.season} ${["1st","2nd","3rd","4th"][p.round-1]}s were traded ${src.ffu.n.toLocaleString()} times in the FFU database. Recent trades put them ${Math.round(Math.abs(src.ffu.f - 1)*100)}% ${src.ffu.f >= 1 ? "above" : "below"} the market price.`}); }
   else rows.push({k:"Market value", v:n0(p.val / cf), n:how});
   rows.push(...callRow);
   rows.push({k:"Used in the calculator", v:n0(a.v), total:true, n:"The same number in the bar and in the full trade check."});
@@ -8597,7 +8597,7 @@ function whyPackage(){
   const side = (lab, list) => `<div class="lab">${lab}</div>` + whyRows(list.map(a=>({k:esc(a.name), v:n0(a.v)})).concat([{k:"Added up", v:n0(raw(list))}, {k:"After the stud premium", v:n0(pm(list)), total:true}]));
   return side("You send", TR.give) + side("You get", TR.get) +
     `<div class="lab">How the stud premium works</div><p class="whyp">Each value is raised to the ${STUD_P} power, the results are added, then the ${STUD_P}th root is taken. One great player keeps his full value; several good ones lose some, because a roster spot and a starting slot are worth something. Example: two 3,000 players add up to 6,000 but count as ${n0(pm([{v:3000},{v:3000}]))}; one 6,000 player counts as 6,000. The ${STUD_P} was fit to ${CAL.n} real trades in your leagues (${CAL.built}): it's the setting where the side giving more pieces neither wins nor loses on average.</p>
-    ${S.inhouse && ffuOn() ? `<div class="lab">FFU in-house values</div><p class="whyp">Values are the market price adjusted by what ${S.inhouse.fit.trades.toLocaleString()} real trades in the FFU database say each player is worth (fit nightly; recent trades count more). On ${S.inhouse.holdout.trades} recent trades the model never saw, in-house values made the average gap ${(S.inhouse.holdout.marketMean*100).toFixed(1)}% → ${(S.inhouse.holdout.inhouseMean*100).toFixed(1)}%.</p>` : ""}
+    ${S.inhouse && ffuOn() ? `<div class="lab">FFU in-house values</div><p class="whyp">Values are the market price adjusted by what ${S.inhouse.fit.trades.toLocaleString()} real trades in the FFU database say each player is worth. Recalibrated every night; recent trades count more, and no player moves more than ${Math.round((S.inhouse.cal ? S.inhouse.cal.cap : .15)*100)}% from the market. FFU's own ranking calls go on top.</p>` : ""}
     <div class="lab">The gap</div>${whyRows([{k:"You get − you send", v:n0(gv - sv)}, {k:"As a share of the bigger side", v:`${diff >= 0 ? "+" : ""}${Math.round(diff*100)}%`, total:true, n:`Within ±5% reads as even. For context, the median trade in your leagues this season had a ${Math.round(CAL.q[10]*100)}% gap; this one is closer to even than ${Math.round(fairerThan(Math.abs(diff))*100)}% of them.`}])}
     <div class="lab">What the full check adds</div><p class="whyp">The verdict is half this value gap and half plan fit: how the trade moves your win-now lineup (redraft values) and future value (young players and picks), weighted by your team's lane (contenders 70/30 now/future, rebuilders 20/80, everyone else 50/50).</p>`;
 }

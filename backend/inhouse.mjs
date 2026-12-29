@@ -1,3 +1,4 @@
+// No longer part of the nightly job (Dec 27, 2026): its factors squashed elite values once the trade store grew. See calibrate.mjs.
 // In-house market values (FFU): what players are worth according to the trades people actually make.
 //
 // Model. Every asset i (player, or a pick class like "2027 1st") gets a factor a_i, a log-multiplier on

@@ -11,6 +11,7 @@ import { getJSON, pool } from "./sleeper.mjs";
 import { upsert, remove, safely, dbOn, readJSON, writeGz, rest } from "./db.mjs";
 import { decide } from "./clean.mjs";
 import { trim, tradeCutoff } from "./db-trim.mjs";
+import { recycle, KEEP_DAYS } from "./archive.mjs";
 
 const OUT = process.env.OUT_DIR || "out";
 const SEEDS = (process.env.SEED_USERS || process.env.SLEEPER_USERNAME || "jahswor").split(",").map(s => s.trim()).filter(Boolean);
@@ -69,7 +70,7 @@ await pool(needMates, 8, async ([lid, l]) => {
 // (half) re-reads the current and last week of scanned leagues, stalest first, with leagues that traded in the last
 // 21 days counting as 3× as stale and redraft leagues as ¼; the rest discovers and backfills new leagues (dynasty, then
 // keeper, then redraft). Either side's spare room goes to the other.
-const jobs = [], foundBy = {}, readBy = {};
+const jobs = [], foundBy = {}, readBy = {}, OLDEST = Date.now() - KEEP_DAYS * 864e5;   // trades older than the working file keeps aren't collected again
 const REFRESH_SHARE = +(process.env.CRAWL_REFRESH_SHARE ?? 0.5), NOW = Date.now();
 const scanned = l => Object.keys(l.weeks).length > 0;
 const stale = l => (NOW - (l.ref || 0)) * (l.lastTrade > NOW - 21 * 864e5 ? 3 : 1) * (((l.shape || {}).type || 0) ? 1 : 0.25);
@@ -91,6 +92,7 @@ await pool(jobs, 10, async j => {
   for (const t of arr || []) {
     if (t.type === "trade" && t.status === "complete") { const ts = t.status_updated || t.created || 0; if (ts > (state.leagues[j.lid].lastTrade || 0)) state.leagues[j.lid].lastTrade = ts; }
     if (t.type !== "trade" || t.status !== "complete" || seen.has(t.transaction_id)) continue;
+    if ((t.status_updated || t.created || Date.now()) < OLDEST) continue;
     seen.add(t.transaction_id); newIds.add(t.transaction_id);
     const ty = (state.leagues[j.lid].shape || {}).type || 0; foundBy[ty] = (foundBy[ty] || 0) + 1;
     db.trades.push({ lid: j.lid, id: t.transaction_id, type: "trade", ts: t.status_updated || t.created || Date.now(), rids: t.roster_ids || [], adds: t.adds || {},
@@ -140,6 +142,7 @@ const isOut = t => (t.rids || []).some(r => ex.users[((db.owners[t.lid] || {})[r
 const before = db.trades.length; db.trades = db.trades.filter(t => !isOut(t));
 const newlyOut = Object.keys(ex.users).filter(u => !(prevEx.users || {})[u]);
 console.log(`cleaning: ${ex.stats.excluded} accounts excluded (rule v2: ${ex.rule.maxTrades}+ trades, ${ex.rule.perLeague}+ per league, or ${ex.rule.samePartner}+ with one partner; ${newlyOut.length} new, ${ex.stats.released} back in), ${ex.stats.optedOut} opted out, ${before - db.trades.length} of their trades removed; ${ex.stats.capped} accounts capped at ${ex.cap} trades; would catch: ${JSON.stringify(ex.stats.dist)}`);
+if (dbOn) { try { console.log("archive:", (await recycle(db)).note); } catch (e) { console.log("archive: FAILED, every trade kept:", e.message); } }
 db.built = Date.now();
 writeGz(OUT, "trades-db.json", db);
 writeGz(OUT, "crawl-state.json", state);
