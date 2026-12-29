@@ -196,5 +196,14 @@ const out = { built: Date.now(), trades: trades.length, leagues: Object.keys(sha
   scorecard, independent, gate, sfOffset: Object.fromEntries(CATS.map((c, i) => [c, +Math.exp(final.o[i]).toFixed(3)])), formatOffsets: final.fmtOffsets(),
   formatNote: "multiply a value by the offset raised to the setting: tep per point of TE premium, teams per 2 teams above 12, pass6 for 6-point passing TDs" };
 for (const [shape, sf] of [["sf", 1], ["oneqb", 0]]) { const res = {}; for (const [a, v] of raw(sf)) res[a.key.slice(2)] = [Math.round(v * k), a.n, +(Math.exp(final.sl[a.i]) - 1).toFixed(3), a.n30 || 0]; out[shape] = res; }
+// ---- the value curve, tuned on FFU trades alone. The fit above orders assets well but squashes them together (that alone
+// makes gaps smaller), which overpays quantity. So values are (index − CUT)^g, with g the power at which, in real uneven
+// trades of the last 60 days, the side sending more pieces neither wins nor loses. calibrate.mjs puts it on the 24-asset scale.
+{ const CUT = 1000, V = out.sf, S = trades.filter(t => t.ts >= NOW0 - 60 * 864e5 && t.A.length !== t.B.length && t.sf && t.A.concat(t.B).every(x => V[x.a.key.slice(2)] && (x.a.key.startsWith("K:") || CATS.includes((attr[x.a.key.slice(2)] || {}).pos))));
+  const edge = g => { const L = side => Math.log(side.reduce((s, x) => s + Math.pow(Math.max(60, V[x.a.key.slice(2)][0] - CUT), g * P), 0)) / P; const d = S.map(t => (t.A.length > t.B.length ? 1 : -1) * (L(t.A) - L(t.B))).sort((a, b) => a - b); return d[d.length >> 1]; };
+  let lo = 0.9, hi = 2, g = 1.25; if (S.length >= 1000) { for (let i = 0; i < 18; i++) { g = (lo + hi) / 2; if (edge(g) > 0) lo = g; else hi = g; } }
+  out.curve = { cut: CUT, g: +g.toFixed(4), trades: S.length, edge: S.length >= 1000 ? +(Math.exp(edge(g)) - 1).toFixed(4) : null };
+  out.newestTrade = trades.reduce((m, t) => Math.max(m, t.ts), 0);
+  console.log(`curve: power ${out.curve.g} on ${S.length} uneven trades (edge ${out.curve.edge}); newest trade ${new Date(out.newestTrade).toISOString().slice(0, 10)}`); }
 fs.writeFileSync(path.join(DIR, "ffu-index.json"), JSON.stringify(out));
 console.log(`ffu-index.json: ${Object.keys(out.sf).length} assets; Superflex QB offset ×${out.sfOffset.QB}`);

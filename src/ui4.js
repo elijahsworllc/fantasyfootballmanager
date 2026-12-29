@@ -131,7 +131,7 @@ function whyRank(r, ctx){
     out.push(["Tier", `<b>${esc(tierName(ctx.tiers[r.id]))}</b> · ${mates.length} player${mates.length>1?"s":""} within ${Math.round(spread*100)}% of each other${cliff != null ? ` · <b>${Math.round(cliff*100)}%</b> value drop to the next tier` : ""}`, ""]);
     out.push(["Value", `<b>${r.val.toLocaleString()}</b> FFU ${RK.mode === "ros" ? "redraft" : "dynasty"} value · FFU rank #${r.srcRank}${r.pos !== "PICK" ? ` (${r.pos}${r.posSrcRank})` : ""}`, ""]);
   }
-  if(r.call) out.push(["FFU call", `<b>${r.call.f > 1 ? "+" : "−"}${Math.abs(Math.round((r.call.f - 1)*100))}%</b> on what trades pay${r.call.all ? ` (all ${esc(r.pos)}s)` : ""}: ${esc(r.call.why || "")}`, r.call.f > 1 ? "g" : "r"]);
+  if(r.call && Math.abs(r.call.f - 1) >= .01) out.push(["FFU call", `<b>${r.call.f > 1 ? "+" : "−"}${Math.abs(Math.round((r.call.f - 1)*100))}%</b> on what trades pay${r.call.all ? ` (all ${esc(r.pos)}s)` : ""}: ${esc(r.call.why || "")}`, r.call.f > 1 ? "g" : "r"]);
   const d = (RK.pos === "ALL" ? r.srcRank - r.rank : r.posSrcRank - r.posRank);
   if(d) out.push(["Your call", `You have him <b>${Math.abs(d)} spot${Math.abs(d)>1?"s":""} ${d > 0 ? "higher" : "lower"}</b> than the source`, d > 0 ? "g" : "r"]);
   const an = ageNote(r.pos, r.age || fcv.age); if(an && RK.mode !== "week") out.push(["Age", esc(an.text) + (fcv.yoe != null ? ` · year ${fcv.yoe + 1} in the NFL` : ""), an.tone]);

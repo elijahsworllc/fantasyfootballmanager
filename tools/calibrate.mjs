@@ -1,20 +1,24 @@
 // Calibration and recycling test: node tools/calibrate.mjs   (made-up data, no network)
 import fs from "node:fs"; import path from "node:path"; import zlib from "node:zlib"; import assert from "node:assert/strict"; import { execFileSync } from "node:child_process";
-import { factors, run, CAP } from "../backend/calibrate.mjs"; import { recycle, KEEP_DAYS } from "../backend/archive.mjs"; import { readJSON, writeGz } from "../backend/db.mjs";
+import { factors, run, CAP, SAFE } from "../backend/calibrate.mjs"; import { recycle, KEEP_DAYS } from "../backend/archive.mjs"; import { readJSON, writeGz } from "../backend/db.mjs";
 let bad = 0; const ok = async (n, f) => { try { await f(); console.log("  ok  ", n); } catch (e) { bad++; console.log("  FAIL", n, "\n   ", String(e.message).split("\n").slice(0, 5).join("\n    ")); } };
 const D = 864e5, NOW = Date.now(), day = k => new Date(NOW - k * D).toISOString().slice(0, 10), DIR = fs.mkdtempSync("/tmp/calib-");
 const N = 400, mk = {}, ix = {}; for (let i = 0; i < N; i++) { mk[1000 + i] = Math.round(11000 * Math.exp(-i / 70)) + 5; ix[1000 + i] = [Math.round(2000 + 10000 * Math.exp(-i / 60)), 5000, 0.01, 400]; }   // an Index squashed at the bottom
 ix["9001"] = [6334, 22, 0, 0];   // retired: in the Index, no market price
 mk.FP_2027_1 = 2912; mk.FP_2027_early_0 = 5252; ix["2027-1"] = [5219, 9000, 0, 900];
-console.log("calibration");
+const MK = mk; console.log("calibration");
 await ok("a squashed Index in the same order changes nothing", () => { const { f } = factors(mk, ix); for (let i = 0; i < 300; i++) assert.ok(Math.abs(f[1000 + i] - 1) < .02, `${i}: ${f[1000 + i]}`); });
-await ok("trades that rate a player higher lift him, within the limit", () => { const x = { ...ix, 1100: [ix[1080][0], 5000, 0, 400], 1200: [ix[1010][0], 5000, 0, 400] }, { f } = factors(mk, x); assert.ok(f[1100] > 1.05 && f[1100] <= 1 + CAP + 1e-9); assert.ok(Math.abs(f[1200] - 1 - CAP) < 1e-6); });
+await ok("trades that rate a player higher lift him, within the limit", () => { const x = { ...ix, 1100: [ix[1080][0], 5000, 0, 400], 1200: [ix[1010][0], 5000, 0, 400] }, { f } = factors(mk, x); assert.ok(f[1100] > 1.05 && f[1100] <= 1 + SAFE.cap + 1e-9); assert.ok(Math.abs(f[1200] - 1 - SAFE.cap) < 1e-6); });
 await ok("few recent trades count for little, none for nothing", () => { const at = n => factors(mk, { ...ix, 1100: [ix[1090][0], 5000, 0, n] }).f[1100]; assert.ok(at(400) > at(20) && at(20) > at(3)); assert.ok(Math.abs(at(0) - 1) < 1e-9); });
 await ok("retired players get no value; tiered picks follow their round", () => { const { f, mk: m } = factors(mk, ix); assert.ok(!("9001" in f)); assert.ok("2027-1" in f && !Object.keys(m).some(k => k.startsWith("FP"))); });
+const CV = { cut: 1000, g: 1.25, edge: 0 };
+await ok("FFU's own values: doubling every market price moves nothing but the guard", () => { const mk = {}, m0 = { ...MK }; for (const k in m0) mk[k] = m0[k] * .76; const own = {}; for (const k in ix) own[k] = [Math.round(1000 + Math.pow((mk[k] || 50) * 10, .8)), 5000, 0, 100000]; const a = factors(mk, own, CV), hi = factors(Object.fromEntries(Object.entries(mk).map(([k, v]) => [k, v * 1.1])), own, CV); for (const k of [1000, 1050, 1150]) { const x = mk[k] * a.f[k], y = mk[k] * 1.1 * hi.f[k]; assert.ok(Math.abs(x / y - 1) < .01, `${k}: ${x} ${y}`); } });
+await ok("own values: the guard holds at 35%", () => { const { f } = factors(mk, { ...ix, 1200: [12000, 5000, 0, 4000] }, CV); assert.ok(Math.abs(f[1200] - 1 - CAP) < 1e-6); });
 await ok("no Index: market prices, unchanged", () => assert.ok(Object.values(factors(mk, {}).f).every(x => x === 1)));
 fs.mkdirSync(DIR + "/values"); for (const k of [0, 1, 40, 170]) fs.writeFileSync(`${DIR}/values/${day(k)}.json`, JSON.stringify({ sf: mk, oneqb: mk }));
 fs.writeFileSync(DIR + "/ffu-index.json", JSON.stringify({ sf: { ...ix, 1100: [ix[1080][0], 5000, 0, 400] }, oneqb: ix, trades: 9, leagues: 3, formatOffsets: { tep: { TE: 1.1 } } }));
 await ok("writes one set of values for every reader", () => { run(DIR, NOW); const h = readJSON(DIR, "inhouse.json"), c = readJSON(DIR, "ffu-cal.json"); assert.ok(h.players[1100].f > 1.05 && Math.abs(h.players[1100].f1 - 1) < .02); assert.equal(c.sf[1100][0], Math.round(mk[1100] * h.players[1100].f)); assert.equal(h.fit.trades, 9); assert.ok(h.holdout && h.picks["2027-1"]); assert.deepEqual(fs.readdirSync(DIR + "/ffu-history").sort(), [day(40), day(1), day(0)].map(d => d + ".json")); });
+await ok("fresh trades: FFU's own base; stale trades: the backup", () => { const j = readJSON(DIR, "ffu-index.json"), w = x => fs.writeFileSync(DIR + "/ffu-index.json", JSON.stringify({ ...j, curve: CV, newestTrade: x })); w(NOW - D); run(DIR, NOW); assert.equal(readJSON(DIR, "ffu-cal.json").base, "ffu"); w(NOW - 9 * D); run(DIR, NOW); assert.equal(readJSON(DIR, "ffu-cal.json").base, "blend"); });
 await ok("a broken market snapshot keeps last night's values", () => { const b = fs.readFileSync(DIR + "/inhouse.json", "utf8"), f = `${DIR}/values/${day(0)}.json`, s = fs.readFileSync(f); fs.writeFileSync(f, '{"sf":{"1":5}}'); assert.throws(() => run(DIR, NOW), /incomplete/); assert.equal(fs.readFileSync(DIR + "/inhouse.json", "utf8"), b); fs.writeFileSync(f, s); });
 console.log("recycling old trades");
 const T = k => ({ lid: "L", id: "t" + k, type: "trade", ts: NOW - k * D, rids: [1, 2], adds: {}, picks: [] });

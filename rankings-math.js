@@ -16,9 +16,11 @@
 "use strict";
 (function (root, make) { const m = make(); if (typeof module === "object" && module.exports) module.exports = m; else root.RANKS = m; })(typeof self !== "undefined" ? self : this, function () {
   const DAY = 864e5, SHAPES = ["sf", "oneqb"], POS = ["QB", "RB", "WR", "TE", "PICK"];
-  const RULES = { maxCall: 0.30, boldCall: 0.15, maxDial: 0.10, maxTotal: 0.35, minWhy: 12, maxWhy: 240, reviewDays: 21, maxReviewDays: 60, boldReviewDays: 28, fadeDays: 7,
+  const RULES = { maxCall: 0.40, maxDial: 0.10, maxTotal: 0.45, minWhy: 12, maxWhy: 240, reviewDays: 30, maxReviewDays: 60, fadeDays: 7,
     gradeDays: 14, gradeMove: 0.03, quietDays: 14, tierMax: 14 };
-  const BASIS = { role: "Role or usage change", production: "Production vs price", injury: "Injury or return", situation: "Team, QB or coaching change", age: "Age curve or contract", trades: "Trades disagree with price", film: "Talent evaluation", market: "Market overreaction" };
+  const DEFAULT_WHY = "FFU ranking: where our team values him right now.", TIERS = "SABCDEFGHIJKLM";   // tier 1 = S, 2 = A ...
+  const tierName = t => TIERS[t - 1] || String(t);
+  const BASIS = { ranking: "FFU ranking", role: "Role or usage change", production: "Production vs price", injury: "Injury or return", situation: "Team, QB or coaching change", age: "Age curve or contract", trades: "Trades disagree with price", film: "Talent evaluation", market: "Market overreaction" };
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), num = x => typeof x === "number" && isFinite(x);
   const dayOf = t => new Date(t).toISOString().slice(0, 10), addDays = (day, n) => dayOf(Date.parse(day) + n * DAY), daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);
   const median = a => { const s = a.filter(num).sort((x, y) => x - y), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : null; };
@@ -34,7 +36,7 @@
   }
   // ---------- the board: every asset with its base value and the evidence around it
   // files: the store's own JSON (market-only values, in-house factors, signals, experts, names)
-  function buildBoard({ values, inhouse, signals, dp, names }) {
+  function buildBoard({ values, inhouse, signals, dp, names, news }) {
     values = values || {}; inhouse = inhouse || { players: {}, picks: {} }; signals = signals || {}; const exp = (dp && dp.players) || {}, nm = (names && names.p) || {};
     const rows = {}, mid = {};
     for (const sh of SHAPES) {
@@ -45,7 +47,7 @@
         const base = market > 0 ? market * (ih ? (sh === "oneqb" ? ih.f1 ?? ih.f : ih.f) : 1) : r[4] === "experts" ? r[0] : 0; if (!(base > 0)) continue;   // the app's own price: see fcValues / adjPlayer
         const e = exp[id] || [], n = nm[id] || [], pos = pick ? "PICK" : n[1] || e[5];
         if (!POS.includes(pos)) continue;
-        const o = rows[id] ||= { id, name: pick ? `${id.slice(0, 4)} ${["1st", "2nd", "3rd", "4th", "5th"][+id.slice(5) - 1] || "R" + id.slice(5)}` : n[0] || e[6] || `Player ${id}`, pos, team: n[2] || null, age: num(e[7]) ? e[7] : n[3] || null, b: {}, mk: {}, src: market > 0 ? "market" : "experts" };
+        const o = rows[id] ||= { id, name: pick ? `${id.slice(0, 4)} ${["1st", "2nd", "3rd", "4th", "5th"][+id.slice(5) - 1] || "R" + id.slice(5)}` : n[0] || e[6] || `Player ${id}`, pos, team: n[2] || null, age: num(e[7]) ? e[7] : n[3] || null, b: {}, mk: {}, ...(news && news.p && news.p[id] ? { news: news.p[id] } : {}), src: market > 0 ? "market" : "experts" };
         o.b[sh] = Math.round(base); o.mk[sh] = market || null;
       }
       const top = Object.values(rows).map(o => o.b[sh]).filter(num).sort((a, b) => b - a).slice(0, 150);
@@ -71,7 +73,8 @@
     if (call.scope && call.scope !== "all" && call.scope !== sh) return { f: 1, state: "other" };
     const f0 = clamp(call.f, 1 - RULES.maxCall, 1 + RULES.maxCall), rel = relMove(call, sh, board);
     let f = f0 >= 1 ? Math.min(f0, Math.max(1, f0 / rel)) : Math.max(f0, Math.min(1, f0 / rel));
-    const landed = Math.abs(f - 1) < 0.01, fade = fadeAt(call.review, today);
+    const landed = Math.abs(f - 1) < Math.min(.01, Math.abs(f0 - 1) * .1),   // the market covered 90% of it (a small change isn't "landed" from the start)
+      fade = fadeAt(call.review, today);
     const state = landed ? "landed" : fade === 0 ? "expired" : fade < 1 ? "fading" : Math.abs(f - 1) < Math.abs(f0 - 1) - 0.005 ? "catching" : (f0 >= 1 ? rel <= 0.95 : rel >= 1.05) ? "against" : "live";
     f = landed ? 1 : Math.exp(Math.log(f) * fade);
     return { f, state, rel };
@@ -106,13 +109,13 @@
     const k = clamp(spot, 1, rest.length + 1), up = rest[k - 2], dn = rest[k - 1];
     const want = up && dn ? (up.v + dn.v) / 2 : up ? up.v * 0.99 : dn.v * 1.01;
     const raw = want / (me.base * me.dial), f = clamp(raw, 1 - RULES.maxCall, 1 + RULES.maxCall);
-    return { f: Math.round(f * 1000) / 1000, capped: Math.abs(raw - f) > 0.002 };
+    return { f: Math.round(f * 1e4) / 1e4, capped: Math.abs(raw - f) > 0.002 };
   }
   // a full list in the owner's order: the same values, handed out in that order (a rank map), so the scale stays the market's
   function factorsForOrder(list, ids) {
     const by = {}; for (const r of list) by[r.id] = r;
     const have = ids.filter(id => by[id]), vals = have.map(id => by[id].base * by[id].dial).sort((a, b) => b - a);
-    return have.map((id, i) => { const raw = vals[i] / (by[id].base * by[id].dial), f = clamp(raw, 1 - RULES.maxCall, 1 + RULES.maxCall); return { id, f: Math.round(f * 1000) / 1000, capped: Math.abs(raw - f) > 0.002 }; });
+    return have.map((id, i) => { const raw = vals[i] / (by[id].base * by[id].dial), f = clamp(raw, 1 - RULES.maxCall, 1 + RULES.maxCall); return { id, f: Math.round(f * 1e4) / 1e4, capped: Math.abs(raw - f) > 0.002 }; });
   }
 
   // ---------- checks before anything goes out
@@ -121,7 +124,7 @@
     const text = (x, id) => { const w = String(x.why || "").trim(); if (w.length < RULES.minWhy) bad(id, "Needs a reason"); if (!BASIS[x.basis]) bad(id, "Needs a basis"); };
     for (const c of state.calls || []) { text(c, c.id);
       if (!num(c.f) || Math.abs(c.f - 1) > RULES.maxCall + 1e-6) bad(c.id, `Over the ${RULES.maxCall * 100}% limit`);
-      if (!isDay(c.review)) bad(c.id, "Needs a review date"); else { const d = daysBetween(today, c.review), max = Math.abs(c.f - 1) > RULES.boldCall + 1e-6 ? RULES.boldReviewDays : RULES.maxReviewDays;
+      if (!isDay(c.review)) bad(c.id, "Needs a review date"); else { const d = daysBetween(today, c.review), max = RULES.maxReviewDays;
         if (d < 1) bad(c.id, "Review date has passed: renew it or remove the call"); else if (d > max) bad(c.id, `Review within ${max} days`); } }
     for (const sh of SHAPES) for (const [pos, d] of Object.entries((state.dials || {})[sh] || {})) { const id = `${sh}:${pos}`; text(d, id);
       if (!num(d.f) || Math.abs(d.f - 1) > RULES.maxDial + 1e-6) bad(id, `Over the ${RULES.maxDial * 100}% limit`);
@@ -139,26 +142,41 @@
     return out;
   }
 
+  // what changed for him lately, in plain words, newest facts only (backend/news.mjs). weight = how much it matters
+  function newsOf(o, today) {
+    const n = o.news, out = []; if (!n) return out; const ago = k => n.since && n.since[k] ? daysBetween(n.since[k], today) : 99, add = (w, day, msg) => out.push({ w, day, msg });
+    if (ago("team") <= 14) add(.5, n.since.team, `New team: ${n.was.team || "free agent"} to ${n.team || "free agent"}`);
+    if (ago("inj") <= 7) add(["Out", "IR", "PUP", "Sus", "Doubtful"].includes(n.inj) ? .35 : .12, n.since.inj, n.inj ? `Injury status is now ${n.inj}` : "Off the injury report");
+    if (ago("dc") <= 7 && n.dc && n.was.dc && Math.min(n.dc, n.was.dc) <= 2) add(.25, n.since.dc, `Depth chart: No. ${n.was.dc} to No. ${n.dc}`);
+    if (n.last3 != null && n.ppg > 0 && Math.abs(n.last3 - n.ppg) >= 5 && Math.abs(n.last3 / n.ppg - 1) >= .35) add(.2, null, `Last 3 games: ${n.last3} points a game, season ${n.ppg}`);
+    if (n.snap3 != null && Math.abs(n.snap3 - n.snap) >= 18) add(.2, null, `Snaps: ${n.snap3}% in his last 3 games, season ${n.snap}%`);
+    return out;
+  }
+  // a suggested change, only where enough recent trades disagree with the value: half the gap, less when trades are few
+  function suggest(o, sh) { const e = (o.ev || {})[sh] || {}; if (e.comps == null || e.compsN < 8 || Math.abs(e.comps - 1) < .1) return null; const f = 1 + clamp((e.comps - 1) * .5 * e.compsN / (e.compsN + 10), -.1, .1); return Math.abs(f - 1) >= .02 ? Math.round(f * 200) / 200 : null; }
+
   // ---------- the review queue: what needs a decision, most important first
   function queue(state, board, today, sh = "sf") {
     const out = [], reviewed = state.reviewed || {}, byId = {}; for (const c of state.calls || []) byId[c.id] = c;
     const list = rank(state, sh, board, today);
     for (const c of state.calls || []) { const o = board.rows[c.id], s2 = c.scope === "oneqb" ? "oneqb" : sh, e = callEffect(c, s2, board, today), left = daysBetween(today, c.review), v = o ? o.b[s2] || 0 : 0;
-      if (!o || !v) { out.push({ id: c.id, k: "gone", score: 5000, msg: "No longer has a value: remove the call" }); continue; }
-      if (e.state === "landed") out.push({ id: c.id, k: "landed", score: 3000 + v / 10, msg: "The market reached your value: close the call" });
-      else if (left <= 0) out.push({ id: c.id, k: "due", score: 9000 + v / 10, msg: left <= -RULES.fadeDays ? "Expired: renew or remove" : "Past review: fading out until renewed" });
-      else if (left <= 3) out.push({ id: c.id, k: "due", score: 8000 + v / 10, msg: `Review due in ${left} day${left === 1 ? "" : "s"}` });
-      else if (e.state === "against" && Math.abs(e.rel - 1) >= .08) out.push({ id: c.id, k: "against", score: 7000 + v / 10, msg: `Market moved ${Math.round(Math.abs(e.rel - 1) * 100)}% the other way since your call` }); }
+      if (!o || !v) { out.push({ id: c.id, k: "gone", score: 5000, msg: "No longer traded. Remove the change" }); continue; }
+      if (e.state === "landed") out.push({ id: c.id, k: "landed", score: 3000 + v / 10, msg: "The market caught up to you. Nothing left to adjust" });
+      else if (left <= 0) out.push({ id: c.id, k: "due", score: 9000 + v / 10, msg: left <= -RULES.fadeDays ? "Your change has expired" : "Your change is fading out. Keep it?" });
+      else if (left <= 3) out.push({ id: c.id, k: "due", score: 8000 + v / 10, msg: `Your change expires in ${left} day${left === 1 ? "" : "s"}` });
+      else if (e.state === "against" && Math.abs(e.rel - 1) >= .08) out.push({ id: c.id, k: "against", score: 7000 + v / 10, msg: `Trades moved ${Math.round(Math.abs(e.rel - 1) * 100)}% the other way since your change` }); }
     for (const D of SHAPES) for (const [pos, d] of Object.entries((state.dials || {})[D] || {})) { const left = daysBetween(today, d.review); if (left <= 3) out.push({ id: `${D}:${pos}`, k: "due", dial: true, score: 9500, msg: left <= 0 ? "Position dial past review: fading out" : `Position dial due in ${left} day${left === 1 ? "" : "s"}` }); }
-    for (const r of list) { if (r.r > 200 || r.call || r.o.pos === "PICK") continue;
+    for (const r of list) { if (r.r > 200 || r.o.pos === "PICK") continue;
       const e = (r.o.ev || {})[sh] || {}, w = r.base / 10, rv = reviewed[r.id];
-      if (rv && daysBetween(rv.day, today) < RULES.quietDays && Math.abs(r.base / (rv.b || r.base) - 1) < .1) continue;   // signed off, and nothing has moved since
-      const why = [];
-      if (e.idx && e.n30 >= 10 && Math.abs(e.idx / r.base - 1) >= .18) why.push([Math.abs(e.idx / r.base - 1), `Trades-only Index says ${e.idx.toLocaleString("en-US")}`]);
-      if (e.comps != null && e.compsN >= 8 && Math.abs(e.comps - 1) >= .15) why.push([Math.abs(e.comps - 1), `Recent trades paid ${Math.round(e.comps * 100)}% of Index (${e.compsN})`]);
+      const quiet = !!rv && daysBetween(rv.day, today) < RULES.quietDays && Math.abs(r.base / (rv.b || r.base) - 1) < .1;
+      if (quiet && !newsOf(r.o, today).some(x => x.day && x.day > rv.day)) continue;   // signed off, and nothing has changed since
+      const why = newsOf(r.o, today).filter(x => !rv || !x.day || x.day > rv.day || quiet === false).map(x => [x.w, x.msg]);
+      if (r.call) { if (why.length && !(rv && quiet)) out.push({ id: r.id, k: "look", score: w * (1 + 3 * why[0][0]), msg: why.map(x => x[1]).join(" · ") }); continue; }
+      if (e.idx && e.n30 >= 10 && Math.abs(e.idx / r.base - 1) >= .18) why.push([Math.abs(e.idx / r.base - 1), `Trades alone say ${e.idx.toLocaleString("en-US")}`]);
+      if (e.comps != null && e.compsN >= 8 && Math.abs(e.comps - 1) >= .15) why.push([Math.abs(e.comps - 1), `${e.compsN} recent trades paid ${Math.round(Math.abs(e.comps - 1) * 100)}% ${e.comps > 1 ? "more" : "less"}`]);
       if (e.trend != null && Math.abs(e.trend) >= .2) why.push([Math.abs(e.trend), `${e.trend > 0 ? "Up" : "Down"} ${Math.round(Math.abs(e.trend) * 100)}% in 30 days`]);
       if (e.exp && Math.abs(e.exp / r.base - 1) >= .4) why.push([Math.abs(e.exp / r.base - 1) / 3, `Experts say ${e.exp.toLocaleString("en-US")}`]);
-      if (why.length) out.push({ id: r.id, k: "look", score: w * (1 + 3 * Math.max(...why.map(x => x[0])) + .5 * (why.length - 1)), msg: why.sort((a, b) => b[0] - a[0]).map(x => x[1]).join(" · ") }); }
+      if (why.length) out.push({ id: r.id, k: "look", score: w * (1 + 3 * Math.max(...why.map(x => x[0])) + .5 * (why.length - 1)), fix: suggest(r.o, sh), msg: why.sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]).join(" · ") }); }
     const looks = out.filter(x => x.k === "look").sort((a, b) => b.score - a.score).slice(0, 20);
     return out.filter(x => x.k !== "look").sort((a, b) => b.score - a.score).concat(looks);
   }
@@ -178,10 +196,10 @@
 
   // ---------- what the app downloads: only factors in force, the reason shown to users and any tier floors
   function publicFeed(live, board, today) {
-    const out = { v: live.v || 0, at: live.at || null, asOf: today }, r3 = x => Math.round(x * 1000) / 1000;
+    const out = { v: live.v || 0, at: live.at || null, asOf: today }, r3 = x => Math.round(x * 1e4) / 1e4;
     for (const sh of SHAPES) { const p = {}, pos = {}, D = (live.dials || {})[sh] || {};
       for (const [k, d] of Object.entries(D)) { const f = dialEffect(d, today); if (Math.abs(f - 1) >= .002) pos[k] = [r3(f), d.why]; }
-      for (const c of live.calls || []) { const o = board.rows[c.id]; if (!o) continue; const e = callEffect(c, sh, board, today); if (Math.abs(e.f - 1) < .002) continue;
+      for (const c of live.calls || []) { const o = board.rows[c.id]; if (!o) continue; const e = callEffect(c, sh, board, today); if (Math.abs(e.f - 1) < .0002) continue;
         const total = clamp(e.f * dialEffect(D[o.pos], today), 1 - RULES.maxTotal, 1 + RULES.maxTotal); p[c.id] = [r3(total), c.why, c.at]; }
       const tiers = {}; for (const k of Object.keys((live.tiers || {})[sh] || {})) { const f = tierFloors(live, sh, k, board); if (f) tiers[k] = f.map(Math.round); }
       out[sh] = { p, pos, tiers }; }
@@ -196,5 +214,5 @@
       return c ? [r[0], Math.round(r[1] * c[0]), r[2], r[3], r[4], r[5], r[1], c[1]] : r; });
   }
 
-  return { feedFactor, withCalls, RULES, BASIS, SHAPES, POS, DAY, clamp, median, isPick, isDay, dayOf, addDays, daysBetween, buildBoard, callEffect, dialEffect, relMove, rank, autoFloors, tierFloors, tierOf, factorForSpot, factorsForOrder, problems, evidence, queue, grade, scorecard, publicFeed };
+  return { DEFAULT_WHY, tierName, newsOf, suggest, feedFactor, withCalls, RULES, BASIS, SHAPES, POS, DAY, clamp, median, isPick, isDay, dayOf, addDays, daysBetween, buildBoard, callEffect, dialEffect, relMove, rank, autoFloors, tierFloors, tierOf, factorForSpot, factorsForOrder, problems, evidence, queue, grade, scorecard, publicFeed };
 });
