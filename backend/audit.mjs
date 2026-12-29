@@ -66,6 +66,8 @@ if (G) for (const s of G.suggestions || []) q.push(s);
 let desk = null; if (dbOn) { try { const b = await getObj("rankings/status.json"); desk = b ? JSON.parse(b.toString("utf8")) : null; } catch (e) { console.log("rankings status unavailable:", e.message); } }
 if (desk) { const old = desk.at ? Math.floor((now - Date.parse(desk.at)) / DAY) : null;
   q.unshift(`Rankings review: ${desk.due} call${desk.due === 1 ? "" : "s"} due, ${desk.against} moved against you, ${desk.look} player${desk.look === 1 ? "" : "s"} to look at${old == null ? "; nothing published yet" : `; last published ${old} day${old === 1 ? "" : "s"} ago`}. Open /admin.`); }
+const calib = readJSON(DIR, "calibration.json", null);
+if (calib) { if (calib.problems.length) q.unshift(`VALUES NEED ATTENTION: ${calib.problems.join("; ")}.`); else q.push(`Values check passed on ${calib.trades.toLocaleString("en-US")} recent trades: the side sending more pieces shows a ${Math.round(calib.edge * 100)}% edge (0 is perfect).`); }
 if (!q.length) q.push("Nothing stands out this week.");
 
 // ---- markdown version (readable in the app and in the store)

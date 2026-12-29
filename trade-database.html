@@ -500,7 +500,8 @@ function tag(k){ const p = posOf(k); return `<span class="pos" style="color:var(
 function searchList(){
   if(T._list) return T._list;
   const out = [], y = new Date().getUTCFullYear(), first = new Date().getUTCMonth() >= 5 ? y + 1 : y;
-  for(const [k, n] of Object.entries(T.meta ? T.meta.names : {})) out.push({k, n: n[0], s: n[0].toLowerCase(), sub: [n[1], n[2], n[3] ? "age " + n[3] : ""].filter(Boolean).join(" · ")});
+  const gone = new Set((T.meta && T.meta.gone) || []);   // retired or untraded: not offered in search
+  for(const [k, n] of Object.entries(T.meta ? T.meta.names : {})) if(!gone.has(k)) out.push({k, n: n[0], s: n[0].toLowerCase(), sub: [n[1], n[2], n[3] ? "age " + n[3] : ""].filter(Boolean).join(" · ")});
   for(let yy = first; yy < first + 3; yy++) for(let r = 1; r <= 4; r++) out.push({k: `K${yy}-${r}`, n: `${yy} ${ROUND[r]}`, s: `${yy} ${ROUND[r]} round pick`, sub: "Draft pick"});
   const pop = new Map(); if(T.meta) for(const sh of ["sf","oneqb","redraft"]) for(const [k, n] of T.meta.most[sh] || []) pop.set(k, (pop.get(k) || 0) + n);
   out.forEach(o => o.pop = pop.get(o.k) || 0);

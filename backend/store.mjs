@@ -83,10 +83,16 @@ export async function pull(dir, { only = null, skip = [] } = {}) {
     // a file already on disk with the manifest's checksum (e.g. restored from a job's cache) is not downloaded again
     const f0 = path.join(dir, p);
     if (fs.existsSync(f0) && sha(fs.readFileSync(f0)) === m.files[p].sha) { pulled[p] = m.files[p].sha; kept++; return; }
-    const b = await getObj(p); if (!b) throw new Error(`${p} is in the manifest but missing from the store`);
-    if (sha(b) !== m.files[p].sha) throw new Error(`${p}: checksum mismatch`);
+    // another job can be saving at this moment (Dec 27: the audit and the nightly started together, and the nightly
+    // stopped on a file newer than its manifest): wait for that save to finish and compare with the new manifest
+    let b, want1 = m.files[p].sha;
+    for (let i = 0; ; i++) {
+      b = await getObj(p); if (b && sha(b) === want1) break;
+      if (i >= 5) throw new Error(b ? `${p}: checksum mismatch` : `${p} is in the manifest but missing from the store`);
+      await new Promise(s => setTimeout(s, +(process.env.STORE_RETRY_MS || 5000))); const n = await manifest(); if (n && n.files[p]) want1 = n.files[p].sha;
+    }
     const f = path.join(dir, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, b);
-    pulled[p] = m.files[p].sha; bytes += b.length;
+    pulled[p] = want1; bytes += b.length;
   });
   fs.writeFileSync(path.join(dir, LOCAL), JSON.stringify({ pulled }));
   return `pulled ${want.length - kept} files (${(bytes / 1e6).toFixed(1)} MB)${kept ? `, ${kept} already up to date` : ""}`;
