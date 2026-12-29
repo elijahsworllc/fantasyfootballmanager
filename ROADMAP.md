@@ -595,3 +595,13 @@ One dashboard for dynasty and keeper teams between seasons (`src/offseason.js`).
 - **Fix:** Rankings, Compare, waivers, Playoff Prep waivers and Data Center drops showed the raw market price; they now use the same FFU value as the trade calculator (`ffuValue()` in the engine).
 - **Everywhere (owner decision, Dec 27):** the Trade Database's Values and Trade check add the calls when read, and the data API's daily `ffu` value includes them from the next nightly run. Past trades keep market prices for their grades, so a call never looks like a market move.
 - Test: `node tools/admin.js <shots dir>`.
+
+## Game-day scoreboard (Dec 29, 2026)
+Your matchup beside the game: `/overlay` (`overlay.html`, standalone and light, no sign-in, only a Sleeper username).
+- **Pop out:** on a computer in Chrome, Edge or Firefox, Live opens it as a small window that stays on top (Document Picture-in-Picture). It closes with the FFU tab. Other browsers get a normal window.
+- **Big screen:** from 820 px wide both lineups sit side by side, sized to the screen height, no scrolling. Meant for a TV browser or spare screen.
+- **Delay:** 0 to 180 seconds, per device. Scores are held back that long, and nothing shows until a copy old enough exists. While a delay is set and the scoreboard is open, the app's own scoring pop-ups stay quiet.
+- Refreshes every 20 seconds during games. Projected finals and win chance use the same math as Live; the test compares them.
+- **Game clocks come from one switch** (`CLOCK` in `overlay.html`). "espn" is exact but not licensed for paid use. "own" needs only kickoff times (`kickoffs.json`, from `tools/kickoffs.py`) and pre / playing / final: 1.8 game minutes off on average over 285 games in 2025 (`tools/clockfit.py`). It takes over by itself when ESPN is down.
+- Still on ESPN elsewhere: Live, kickoff and lock times (`ui2.js`), the optimizer's schedule (`ui13.js`), the slate and news (`slate.js`), alerts (`api/push.js`).
+- Test: `node tools/overlay.js <shots dir>`.

@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Game-day scoreboard · Fantasy Football Universe</title>
+<meta name="description" content="Your fantasy matchup, live, beside the game. Enter your Sleeper username, pick a league and match the delay to your stream.">
+<meta name="theme-color" content="#070A1A">
+<link rel="canonical" href="https://fantasyfootballuniverse.com/overlay">
+<link rel="icon" href="/favicon.ico?v=6" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=6"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6">
+<link rel="preconnect" href="https://api.sleeper.app">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Game-day scoreboard (Dec 29, 2026). One page, three uses: the pop-out window, a TV or spare screen, a phone.
+   Layout follows the size of the window only. --n = lineup rows, so a whole lineup fits a TV without scrolling. */
+:root{--bg:#070A1A;--well:#0D1230;--line:#1E2550;--ink:#EEF1FF;--ink2:#C9D0F0;--ink3:#9AA3C7;--cyan:#46E6F5;--ok:#4BE3A0;--bad:#FF8A8A;--live:#FF4D6D;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 13px/1.3 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+[hidden]{display:none!important}
+#app{height:100%;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);flex:none}
+.bar select{flex:1;min-width:0;background:var(--well);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-weight:600;text-overflow:ellipsis}
+.tag{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.92em;color:var(--ink3);white-space:nowrap}
+.tag.on{color:#FF9DB0}.tag.on::before{content:"";width:.6em;height:.6em;border-radius:50%;background:var(--live)}
+.ib{background:var(--well);border:1px solid var(--line);border-radius:8px;min-width:32px;height:32px;padding:0 9px;font-weight:600}
+.ib:hover{border-color:var(--cyan)}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:4px 10px;padding:10px 12px 8px;flex:none}
+.score .t{min-width:0}.score .t.o{text-align:right}
+.score small{display:block;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.score b{display:block;font:700 34px/1.05 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+.score .f{color:var(--ink2);font-size:.92em}
+.win{text-align:center;padding-bottom:4px}.win b{font-size:20px;color:var(--ok)}.win.dn b{color:var(--bad)}
+.meter{grid-column:1/-1;height:5px;border-radius:3px;background:rgba(255,138,138,.32);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.tabs{display:flex;gap:6px;padding:0 10px 6px;flex:none}
+.tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:5px 4px;color:var(--ink3);font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--cyan)}
+.lines{flex:1;min-height:0;overflow:auto;padding:0 10px 6px}
+.side h2{display:none}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;padding:5px 2px;border-top:1px solid rgba(30,37,80,.7)}
+.side .r:first-of-type{border-top:0}
+.r .n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r .g{color:var(--ink3);font-size:.88em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r .p{text-align:right;font:700 1.3em/1.1 "Space Grotesk",Inter,sans-serif;position:relative}
+.r .x{text-align:right;color:var(--ink3);font-size:.88em}
+.r.in .g{color:#FF9DB0}.r.pre .p{color:var(--ink3)}
+.r.up{animation:up 6s ease-out}
+@keyframes up{0%,55%{background:rgba(75,227,160,.2)}100%{background:transparent}}
+.d{position:absolute;right:100%;margin-right:8px;color:var(--ok);font-size:.78em;line-height:1.6;white-space:nowrap}
+.foot{display:flex;align-items:center;gap:6px;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);color:var(--ink3);font-size:12px;flex:none}
+.foot .sp{flex:1}
+.foot .dl{color:var(--ink2);font-weight:600;min-width:92px;text-align:center}
+.msg{margin:auto;padding:20px;text-align:center;max-width:34em;color:var(--ink2)}
+.msg h1{font:700 22px/1.2 "Space Grotesk",Inter,sans-serif;color:var(--ink);margin:0 0 6px}
+.msg p{margin:0 0 14px}
+.msg form{display:flex;gap:8px}
+.msg input{flex:1;min-width:0;background:var(--well);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px}
+.msg form button{background:var(--cyan);color:#04101A;border:0;border-radius:10px;padding:0 16px;font-weight:700}
+.cred{font-size:11px;color:var(--ink3)}
+.wide{display:none}
+/* very short pop-out: the score alone */
+@media (max-height:230px){.tabs,.lines,.foot{display:none}}
+/* TV and spare screen: both lineups side by side, sized from the screen height */
+@media (min-width:820px) and (min-height:440px){
+  body{font-size:clamp(13px,1.9vh,34px)}
+  .bar{padding:1.2vh 2vw}.bar select{flex:0 1 26em;padding:.45em .6em}.bar::after{content:"";flex:1;order:1}.bar .tag{order:2}.bar .ib{order:3;height:2.4em;padding:0 .9em}
+  .wide{display:inline-block}.tabs{display:none}
+  .score{padding:1.6vh 2.4vw 1.2vh;gap:.8vh 2vw}
+  .score small{font-size:1.25em;font-weight:600;color:var(--ink2)}.score b{font-size:8.6vh}.score .f{font-size:1.1em}
+  .win b{font-size:5vh}.meter{height:.9vh;border-radius:1vh}
+  .lines{display:grid;grid-template-columns:1fr 1fr;gap:0 3.4vw;padding:0 2.4vw;overflow:hidden}
+  .side,.side[hidden]{display:block!important;min-width:0}
+  .r{height:calc(56vh/var(--n,10));padding:0 .3em;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 5em 4.2em;gap:0 1em}
+  .r .n{font-size:min(1.35em,calc(56vh/var(--n,10)*.46))}.r .p{grid-column:3;font-size:min(1.9em,calc(56vh/var(--n,10)*.62))}.r .g{grid-row:1;grid-column:2;font-size:1em}.r .x{grid-row:1;grid-column:4;font-size:1em}
+  .foot{padding:1vh 2.4vw;font-size:.86em}.foot .dl{min-width:7.5em}
+}
+@media (prefers-reduced-motion:reduce){.r.up{animation:none;background:rgba(75,227,160,.12)}.meter i{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"><div class="msg">Loading your matchup…</div></div>
+<script>
+"use strict";
+/* ---------- settings: the link wins, then what this device used last ---------- */
+const API = "https://api.sleeper.app", $ = id => document.getElementById(id), app = $("app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const QS = new URLSearchParams(location.search), KEY = "ffu-overlay";
+const CFG = Object.assign({u:"", l:"", d:0}, (() => { try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(_){ return {}; } })());
+if(QS.get("u")){ if(QS.get("u") !== CFG.u) CFG.l = ""; CFG.u = QS.get("u"); } if(QS.get("l")) CFG.l = QS.get("l"); if(QS.has("d")) CFG.d = Math.max(0, Math.min(180, +QS.get("d") || 0));
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(CFG)); }catch(_){} };
+const POP = QS.has("pop"), STEP = 5, MAXD = 180;
+
+/* ---------- game clocks: the one place they come from ----------
+   "espn": ESPN's public scoreboard (exact, not licensed for paid use).
+   "own":  FFU's clock: Sleeper says pre / playing / final, kickoff times are ours, and OWN turns minutes since kickoff
+           into game minutes left. Fitted on 2024, tested on 2025: 1.8 game minutes off on average (tools/clockfit.py).
+   Change CLOCK to "own" to stop using ESPN here. "own" also takes over by itself when ESPN doesn't answer. ?clock=own tries it. */
+const CLOCK = QS.get("clock") === "own" ? "own" : "espn";
+const OWN = [60,56,51.8,47.7,44.5,40.6,36.6,32.9,30.9,30.1,29.9,26,21.9,18.2,14.9,11.5,7.4,3.9,2.2,1.7,1.1,1];   // every 10 minutes from kickoff
+const ownLeft = min => { const k = Math.max(0, min)/10, i = Math.floor(k); return i >= OWN.length - 1 ? 1 : OWN[i] + (OWN[i + 1] - OWN[i])*(k - i); };
+const FIX = {WSH:"WAS", JAC:"JAX", LA:"LAR"};
+const kickTxt = ts => new Date(ts).toLocaleString([], {weekday:"short", hour:"numeric", minute:"2-digit"});
+async function espnClock(season, week){
+  const j = await get(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=${season}&seasontype=2&week=${week}`), by = {}; let any = false, next = null;
+  for(const ev of j.events || []){ const c = (ev.competitions || [])[0]; if(!c) continue;
+    const st = c.status || ev.status || {}, state = (st.type || {}).state || "pre", per = st.period || 0, clk = st.clock || 0, ts = Date.parse(ev.date);
+    const left = state === "post" ? 0 : state === "pre" ? 1 : Math.max(0, Math.min(1, ((4 - Math.min(4, per))*900 + (per <= 4 ? clk : 0))/3600));
+    if(state === "in") any = true; if(state === "pre" && (!next || ts < next)) next = ts;
+    for(const t of c.competitors || []){ const a = t.team && t.team.abbreviation; if(a) by[FIX[a] || a] = {state, left, txt: state === "pre" ? kickTxt(ts) : state === "post" ? "Final" : (st.type || {}).shortDetail || "Playing"}; } }
+  if(!Object.keys(by).length) throw new Error("no games"); return {by, any, next, src:"espn"};
+}
+let KO = null;
+async function ownClock(season, week){
+  KO = KO || await get("kickoffs.json").catch(() => ({weeks:{}}));
+  const all = await get(`${API}/schedule/nfl/regular/${season}`), times = {}, by = {}, now = Date.now(); let any = false, next = null;
+  if(KO.season === String(season)) for(const [h, a, ts] of KO.weeks[week] || []) times[h] = times[a] = ts;
+  for(const g of all) if(g.week === week) for(const t of [g.home, g.away]){ const ts = times[t], state = g.status === "in_game" ? "in" : g.status === "complete" ? "post" : "pre";
+    const left = state === "post" ? 0 : state === "pre" ? 1 : ts ? ownLeft((now - ts)/6e4)/60 : .5;
+    if(state === "in") any = true; if(state === "pre" && ts && ts > now && (!next || ts < next)) next = ts;
+    by[t] = {state, left, txt: state === "post" ? "Final" : state === "pre" ? (ts ? kickTxt(ts) : "To play") : left > .5 ? "First half" : left > .47 ? "Halftime" : "Second half"}; }
+  return {by, any, next, src:"own"};
+}
+async function clocks(season, week){
+  if(CLOCK === "espn") try{ return await espnClock(season, week); }catch(_){}
+  try{ return await ownClock(season, week); }catch(_){ return {by:{}, any:false, next:null, src:null}; }
+}
+
+/* ---------- scoring: same math as the app (leagueScore in engine-v1.html, side() in ui9.js); tools/overlay.js checks they agree ---------- */
+const FACTOR = {Out:0, IR:0, PUP:0, Sus:0, NA:0, DNR:0, COV:0, Doubtful:.2, Questionable:.85};
+const SKIP = /^(adp_|pos_adp_|pts_std$|pts_ppr$|pts_half_ppr$|gp$|cmp_pct$|rec_tgt$)/;
+function leagueScore(stats, sc, pos){
+  let t = 0; for(const k in stats){ if(SKIP.test(k)) continue; const w = sc[k]; if(w) t += w*stats[k]; }
+  if(stats.fgm_50p && sc.fgm_50p == null && sc.fgm_50_59) t += sc.fgm_50_59*stats.fgm_50p;
+  const rec = stats.rec || 0, b = {TE:"bonus_rec_te", WR:"bonus_rec_wr", RB:"bonus_rec_rb"}[pos];
+  if(rec && b && sc[b] && stats[b] == null) t += sc[b]*rec;
+  return t;
+}
+const nCdf = z => { const t = 1/(1 + .2316419*Math.abs(z)), d = .3989423*Math.exp(-z*z/2), p = d*t*(.3193815 + t*(-.3565638 + t*(1.781478 + t*(-1.821256 + t*1.330274)))); return z > 0 ? 1 - p : p; };
+function side(m, sc, games){
+  if(!m) return null; let rem = 0, v = 0; const noClock = !games.src, rows = [];
+  (m.starters || []).forEach((pid, i) => {
+    if(!pid || pid === "0"){ rows.push({pid:"slot" + i, name:"Empty slot", pts:0, st:"post", txt:"", proj:0}); return; }
+    const e = D.proj[pid], pl = (e && e.player) || {}, team = pl.team, pts0 = (m.players_points || {})[pid] ?? (m.starters_points || [])[i] ?? 0;
+    const g = team ? games.by[team] || (noClock && !pts0 ? {state:"pre", left:1, txt:"To play"} : null) : null;
+    const full = e && e.stats ? leagueScore(e.stats, sc, pl.position)*(FACTOR[pl.injury_status] ?? 1) : 0, f = g ? g.left : 0, r = Math.max(0, full*f);
+    rem += r; v += f > 0 ? Math.pow(.7*full + 1.5, 2)*f : 0;
+    const def = pl.position === "DEF" || isNaN(+pid);
+    rows.push({pid, pts:pts0, st:g ? g.state : "post", proj:pts0 + r, name: def ? `${pid} D/ST` : pl.first_name ? `${pl.first_name[0]}. ${pl.last_name || ""}`.trim() : `Player ${pid}`,
+      txt: [def ? "" : [pl.position, team].filter(Boolean).join(" "), g ? g.txt : "No game"].filter(Boolean).join(" · ")}); });
+  const pts = m.points != null ? m.points : rows.reduce((s, r) => s + r.pts, 0);
+  return {pts, fin:pts + rem, v, rows, left:rows.filter(r => r.st !== "post").length};
+}
+
+/* ---------- data ---------- */
+const D = {lgs:[], proj:{}, week:0, season:"", uid:"", buf:[], shown:null, prev:{}, up:{}, tab:"me", err:null, timer:null};
+async function get(url){ const r = await fetch(url, url.endsWith("kickoffs.json") ? {} : {cache:"no-cache"}); if(r.status === 404 && url.includes("/v1/user/")) return null; if(!r.ok) throw new Error(url.includes("sleeper") ? "Sleeper isn't answering right now." : "Not available"); return r.json(); }
+const lg = () => D.lgs.find(x => x.league_id === CFG.l);
+async function start(){
+  D.err = null; if(!CFG.u) return ask();
+  app.innerHTML = `<div class="msg">Loading your matchup…</div>`;
+  try{
+    const [st, user] = await Promise.all([get(API + "/v1/state/nfl"), /^\d{12,}$/.test(CFG.u) ? {user_id:CFG.u} : get(`${API}/v1/user/${encodeURIComponent(CFG.u.trim().replace(/^@/, ""))}`)]);
+    if(!user || !user.user_id) return ask(`Sleeper has no user called “${CFG.u}”.`);
+    Object.assign(D, {uid:user.user_id, season:st.season, week:st.week});
+    const pos = ["QB","RB","WR","TE","K","DEF","DL","LB","DB"].map(p => "position%5B%5D=" + p).join("&");
+    const [lgs, proj] = await Promise.all([get(`${API}/v1/user/${D.uid}/leagues/nfl/${D.season}`), get(`${API}/projections/nfl/${D.season}/${D.week}?season_type=regular&${pos}`).catch(() => [])]);
+    D.lgs = (lgs || []).filter(x => x.status === "in_season" || x.status === "post_season"); D.proj = {}; for(const e of proj) D.proj[e.player_id] = e;
+    if(!D.lgs.length) return say("No leagues in season", "This account has no Sleeper leagues playing this week.", true);
+    if(!lg()) CFG.l = D.lgs[0].league_id;
+    save(); await pick(CFG.l);
+  }catch(e){ say("Couldn't load your matchup", /fetch|network/i.test(e.message) ? "Check your connection. FFU keeps trying every 20 seconds." : e.message, true); clearTimeout(D.timer); D.timer = setTimeout(start, 20e3); }
+}
+async function pick(id){ CFG.l = id; save(); D.buf = []; D.shown = null; D.prev = {}; D.up = {}; D.names = null; D.tab = "me"; paint(); await poll(); }
+async function poll(){
+  clearTimeout(D.timer); const id = CFG.l;
+  try{
+    if(!D.names){ const [ro, us] = await Promise.all([get(`${API}/v1/league/${id}/rosters`), get(`${API}/v1/league/${id}/users`).catch(() => [])]); if(id !== CFG.l) return;
+      const mine = (ro || []).find(r => r.owner_id === D.uid || (r.co_owners || []).includes(D.uid)); D.names = {mine: mine && mine.roster_id, of:Object.fromEntries((ro || []).map(r => { const u = us.find(u => u.user_id === r.owner_id); return [r.roster_id, (u && ((u.metadata || {}).team_name || u.display_name)) || `Team ${r.roster_id}`]; }))}; }
+    const [mu, games] = await Promise.all([get(`${API}/v1/league/${id}/matchups/${D.week}`), clocks(D.season, D.week)]); if(id !== CFG.l) return;
+    D.buf.push({at:Date.now(), mu, games}); D.err = null;
+    while(D.buf.length > 2 && D.buf[1].at < Date.now() - (MAXD + 30)*1e3) D.buf.shift();
+  }catch(e){ if(id !== CFG.l) return; D.err = e.message; }
+  tick(true);
+  const last = D.buf[D.buf.length - 1], g = last && last.games, near = g && g.next && g.next - Date.now() < 15*6e4;
+  D.timer = setTimeout(poll, D.err || (g && g.any) ? 20e3 : near ? 30e3 : 120e3);
+}
+/* the delay: show the newest copy that is at least CFG.d seconds old. With games on and no copy that old yet, wait
+   instead of showing a score that would give away a play. */
+function due(){
+  const last = D.buf[D.buf.length - 1]; if(!last) return {};
+  if(!CFG.d || !last.games.any && !D.buf.some(b => b.games.any)) return {b:last};
+  const cut = Date.now() - CFG.d*1e3, ok = D.buf.filter(b => b.at <= cut); return ok.length ? {b:ok[ok.length - 1]} : {wait:Math.ceil((D.buf[0].at - cut)/1e3)};
+}
+function tick(force){
+  const {b, wait} = due();
+  if(b && b !== D.shown){ D.shown = b; build(b); paint(); }
+  else if(wait || force){ D.up = {}; paint(wait); }
+}
+setInterval(() => { if(D.buf.length) tick(); }, 1000);
+function build(b){
+  const L = lg(), me = b.mu.find(m => m.roster_id === D.names.mine), op = me && me.matchup_id != null ? b.mu.find(m => m.matchup_id === me.matchup_id && m.roster_id !== me.roster_id) : null, sc = L.scoring_settings || {};
+  const A = side(me, sc, b.games), B = side(op, sc, b.games); let win = null;
+  if(A && B){ const sd = Math.sqrt(A.v + B.v), d = A.fin - B.fin; win = sd > .5 ? nCdf(d/sd) : d > 0 ? 1 : d < 0 ? 0 : .5; }
+  D.up = {}; for(const s of [A, B]) if(s) for(const r of s.rows){ const p = D.prev[r.pid]; if(p != null && r.pts - p >= .5) D.up[r.pid] = r.pts - p; D.prev[r.pid] = r.pts; }
+  D.view = {A, B, win, an:D.names.of[D.names.mine], bn:op && D.names.of[op.roster_id], games:b.games};
+}
+
+/* ---------- drawing ---------- */
+function say(h, p, again){ app.innerHTML = `<div class="msg"><h1>${esc(h)}</h1><p>${esc(p)}</p>${again ? `<button class="ib" data-user="1">Use another username</button>` : ""}</div>`; }
+function ask(err){
+  clearTimeout(D.timer);
+  app.innerHTML = `<div class="msg"><h1>Your matchup, beside the game</h1><p>${esc(err || "Enter your Sleeper username. No password needed.")}</p><form id="uf"><input id="un" aria-label="Sleeper username" placeholder="Sleeper username" autocapitalize="off" autocomplete="off" spellcheck="false"><button>Show scores</button></form></div>`;
+  $("un").focus();
+}
+const f1 = x => x.toFixed(1);
+function lineup(s, hide){ return s.rows.map(r => `<div class="r ${r.st}${D.up[r.pid] ? " up" : ""}"><div class="n">${esc(r.name)}</div><div class="p">${D.up[r.pid] ? `<span class="d">+${f1(D.up[r.pid])}</span>` : ""}${hide ? "–" : f1(r.pts)}</div><div class="g">${esc(r.txt)}</div><div class="x">${r.st === "post" || hide ? "" : "→ " + f1(r.proj)}</div></div>`).join(""); }
+function dlTxt(){ return CFG.d ? `${CFG.d}s delay` : "No delay"; }
+function paint(wait){
+  const L = lg(), v = D.shown && D.view; if(!L) return;
+  if(wait) { const w = $("syncn"); if(w){ w.textContent = wait; return; } }
+  const live = v && v.games.any, g = v && v.games, focus = document.activeElement && document.activeElement.id;
+  const tag = wait ? `<span class="tag">Syncing</span>` : !v ? "" : live ? `<span class="tag on">Live</span>` : (v.A && v.A.left) || (v.B && v.B.left) ? `<span class="tag">${g.next ? esc(kickTxt(g.next)) : "Not started"}</span>` : `<span class="tag">Final</span>`;
+  let body;
+  if(wait) body = `<div class="msg"><h1>Matching your stream</h1><p>Scores appear in <b id="syncn">${wait}</b> seconds, so nothing gets spoiled.</p></div>`;
+  else if(!v) body = `<div class="msg">${D.err ? esc(D.err) + " Trying again…" : "Loading your matchup…"}</div>`;
+  else if(!v.A) body = `<div class="msg"><h1>No team here</h1><p>You don't have a team in this league. Pick another one above.</p></div>`;
+  else{
+    const {A, B, win} = v, left = A.left + (B ? B.left : 0), pc = win == null ? null : left ? Math.max(1, Math.min(99, Math.round(win*100))) : Math.round(win*100), n = Math.max(A.rows.length, B ? B.rows.length : 0, 8);
+    body = `<section class="score"><div class="t"><small>${esc(v.an)}</small><b id="mypts">${f1(A.pts)}</b><span class="f">${left ? "→ " + f1(A.fin) : "final"}</span></div>
+      <div class="win ${win != null && win < .5 ? "dn" : ""}">${pc == null ? "" : left ? `<b id="winpc">${pc}%</b><span class="f">to win</span>` : `<b id="winpc">${win === .5 ? "Tied" : win > .5 ? "Won" : "Lost"}</b>`}</div>
+      <div class="t o"><small>${B ? esc(v.bn) : "No opponent this week"}</small>${B ? `<b>${f1(B.pts)}</b><span class="f">${left ? "→ " + f1(B.fin) : "final"}</span>` : ""}</div>
+      ${pc == null ? "" : `<div class="meter" role="img" aria-label="${pc}% chance to win"><i style="width:${pc}%"></i></div>`}</section>
+      ${B ? `<div class="tabs"><button data-tab="me" aria-pressed="${D.tab === "me"}">${esc(v.an)}</button><button data-tab="opp" aria-pressed="${D.tab === "opp"}">${esc(v.bn)}</button></div>` : ""}
+      <div class="lines" style="--n:${n}"><div class="side" ${D.tab === "me" || !B ? "" : "hidden"}>${lineup(A)}</div>${B ? `<div class="side" ${D.tab === "opp" ? "" : "hidden"}>${lineup(B)}</div>` : ""}</div>`;
+  }
+  const sc = app.querySelector(".lines"), y = sc ? sc.scrollTop : 0;
+  app.innerHTML = `<header class="bar"><select id="lgsel" aria-label="League">${D.lgs.map(x => `<option value="${x.league_id}"${x.league_id === CFG.l ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select>${tag}${POP || !document.fullscreenEnabled ? "" : `<button class="ib wide" data-full="1">${document.fullscreenElement ? "Exit full screen" : "Full screen"}</button>`}</header>${body}
+    <footer class="foot"><button class="ib" data-d="-1" id="dm" aria-label="Less delay"${CFG.d <= 0 ? " disabled" : ""}>−</button><span class="dl" id="dl" title="Raise this until scores change just after you see the play">${dlTxt()}</span><button class="ib" data-d="1" id="dp" aria-label="More delay"${CFG.d >= MAXD ? " disabled" : ""}>+</button><span class="sp"></span><span class="cred">${D.err && v ? "Reconnecting…" : g && g.src === "own" ? "Game time estimated · nflverse" : "Scores: Sleeper"}</span></footer>`;
+  const s2 = app.querySelector(".lines"); if(s2) s2.scrollTop = y; if(focus && $(focus)) $(focus).focus({preventScroll:true});
+}
+document.addEventListener("change", e => { if(e.target.id === "lgsel") pick(e.target.value); });
+document.addEventListener("submit", e => { e.preventDefault(); const v = $("un").value.trim(); if(v){ CFG.u = v; CFG.l = ""; start(); } });
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-d],[data-tab],[data-full],[data-user]"); if(!t) return;
+  if(t.dataset.user){ CFG.u = ""; CFG.l = ""; save(); ask(); }
+  else if(t.dataset.tab){ D.tab = t.dataset.tab; D.up = {}; paint(); }
+  else if(t.dataset.full){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }
+  else{ CFG.d = Math.max(0, Math.min(MAXD, CFG.d + STEP*t.dataset.d)); save(); D.up = {}; const {b} = due(); if(b !== D.shown){ D.prev = {}; D.shown = null; } const w = $("syncn"); if(w) w.id = ""; const r = due(); if(r.b && r.b !== D.shown){ D.shown = r.b; build(r.b); } paint(r.wait); }
+});
+document.addEventListener("fullscreenchange", () => paint(due().wait));
+// a spare screen shouldn't go to sleep mid-game
+const awake = async () => { if(!POP && document.visibilityState === "visible" && navigator.wakeLock) try{ await navigator.wakeLock.request("screen"); }catch(_){} };
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible"){ awake(); if(D.names && Date.now() - ((D.buf[D.buf.length - 1] || {}).at || 0) > 25e3) poll(); } }); awake();
+start();
+</script>
+</body>
+</html>

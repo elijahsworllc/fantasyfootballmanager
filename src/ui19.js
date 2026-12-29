@@ -142,6 +142,7 @@ if(typeof RELATED !== "undefined"){ RELATED.injuries = ["fix", "run", "live"]; }
 
 // ask bar tuning (Nov 29), from a test of 35 differently worded questions
 JUMPS.push(
+  {k:"overlay", icon:"live", label:"Game-day scoreboard", detail:"Your matchup beside the game", words:"overlay pop out popout tv scoreboard stream watch widget float", run:() => ovlOpen()},
   {k:"live", icon:"live", label:"Live scores", detail:"Every matchup you're in, live", words:"live scores score scoring now winning losing", run:() => go("live")},
   {k:"matchups", icon:"diagnose", label:"Matchup preview", detail:"Your chance to win each matchup this week", words:"matchup matchups win odds chance opponent projected", run:() => go("matchups")},
   {k:"weather", icon:"weather", label:"Weather Watch", detail:"Wind, rain and snow for your starters' games", words:"weather wind rain snow cold forecast", run:() => go("weather")});
