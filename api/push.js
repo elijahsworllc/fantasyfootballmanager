@@ -3,10 +3,12 @@
 //   subscribe    POST  {sub, user_id, username}  save this device (a re-subscribe updates it)
 //   unsubscribe  POST  {endpoint}                forget this device
 //   test         POST  {endpoint}                send a test notification to this device
+//   commish      POST  {endpoint, items}         this device's commissioner send days (src/commish.js): [{d: "2027-04-01", t: title, n: league}]
 //   run          POST  (Supabase pg_cron, every 3 minutes, x-cron-secret)  check and send
 // What "run" sends, only inside game windows (from 4 hours before a kickoff until it starts):
 //   - a starter newly ruled Out / Doubtful / IR (or similar) whose game hasn't started: right away;
 //   - about 2 hours before each kickoff slot: one heads-up listing that slot's questionable or out starters.
+// And once a day between 9 and 10 AM New York time, any day of the year: the commissioner messages due that day.
 // Each device's first check only records the current tags, so turning alerts on never floods anyone.
 // Stored per device (private table push_subs, service key only): the browser subscription, the Sleeper user
 // id and username, the last tags seen, what was sent, and a short-lived copy of the user's starters.
@@ -34,7 +36,7 @@ const validSub = s => s && typeof s.endpoint === "string" && /^https:\/\//.test(
 const nyTime = ts => new Date(ts).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
 const nyDay = ts => new Date(ts).toLocaleDateString("en-US", { timeZone: "America/New_York", weekday: "short" });
 
-module.exports = async (req, res) => {
+module.exports = async (req, res) => {   // commishMsg is attached below for tools/commish.js
   const origin = req.headers.origin || "";
   const op = String((req.query && req.query.op) || new URL(req.url, "http://x").searchParams.get("op") || "");
   if (req.method === "OPTIONS") return send(res, 204, {}, origin);
@@ -53,6 +55,16 @@ module.exports = async (req, res) => {
       await sb("push_subs", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal",
         body: { endpoint: b.sub.endpoint, sub: { endpoint: b.sub.endpoint, keys: { p256dh: b.sub.keys.p256dh, auth: b.sub.keys.auth } }, sleeper_user_id: String(b.user_id), username: String(b.username || "").slice(0, 40), last: null, rosters: null, rosters_at: null, fails: 0, updated_at: new Date().toISOString() } });
       return send(res, 200, { ok: true }, origin);
+    }
+    if (op === "commish") {
+      if (typeof b.endpoint !== "string" || !Array.isArray(b.items)) return send(res, 400, { error: "Missing device or dates." }, origin);
+      const at = `push_subs?endpoint=eq.${encodeURIComponent(b.endpoint)}`, rows = await sb(`${at}&select=sent`);
+      if (!rows || !rows[0]) return send(res, 404, { error: "This device isn't signed up for alerts yet." }, origin);
+      const txt = (v, n) => String(v || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n), sent = { ...(rows[0].sent || {}) };
+      const i = b.items.slice(0, 200).map(z => ({ d: String((z || {}).d || ""), t: txt((z || {}).t, 60), n: txt((z || {}).n, 40) })).filter(z => /^\d{4}-\d\d-\d\d$/.test(z.d) && z.t && z.n);
+      if (i.length) sent.cm = { on: (sent.cm || {}).on || null, i }; else delete sent.cm;
+      await sb(at, { method: "PATCH", body: { sent, updated_at: new Date().toISOString() }, prefer: "return=minimal" });
+      return send(res, 200, { ok: true, n: i.length }, origin);
     }
     if (op === "unsubscribe") { if (typeof b.endpoint !== "string") return send(res, 400, { error: "Missing endpoint." }, origin); await sb(`push_subs?endpoint=eq.${encodeURIComponent(b.endpoint)}`, { method: "DELETE", prefer: "return=minimal" }); return send(res, 200, { ok: true }, origin); }
     if (op === "test") {
@@ -83,7 +95,31 @@ async function starters(userId, st, get = getJSON) {
   });
   return { week: st.week, season: st.season, leagues: out.filter(Boolean) };
 }
+// commissioner messages due today, one notification per device however many there are. cm.on remembers the day it went out,
+// so the other runs of the hour skip it. A device that failed is tried again on the next run.
+function commishMsg(cm, day) {
+  const due = ((cm && cm.i) || []).filter(z => z.d === day); if (!due.length || cm.on === day) return null;
+  const kinds = [...new Set(due.map(z => z.t))], lgs = [...new Set(due.map(z => z.n))], names = lgs.length > 3 ? `${lgs.slice(0, 2).join(", ")} and ${lgs.length - 2} more leagues` : lgs.join(", ");
+  return { title: kinds.length === 1 ? `Send today: ${kinds[0]}` : `${due.length} league messages to send today`, body: `${kinds.length === 1 ? "" : kinds.slice(0, 3).join(", ") + ". "}${names}. Ready to paste into Sleeper.`, url: "/?go=commish", tag: `ffu-cm-${day}` };
+}
+async function commishRun(now) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date(now)).map(x => [x.type, x.value]));
+  if (p.hour !== "09") return 0;
+  const day = `${p.year}-${p.month}-${p.day}`, subs = (await sb("push_subs?select=endpoint,sub,sent,fails&sent->cm=not.is.null")) || []; let n = 0;
+  await pool(subs, 6, async s => {
+    const cm = (s.sent || {}).cm, m = commishMsg(cm, day); if (!m) return;
+    const code = await sendPush(s.sub, m, { ttl: 12 * 3600 }).catch(() => 0), at = `push_subs?endpoint=eq.${encodeURIComponent(s.endpoint)}`;
+    if (code === 404 || code === 410) return sb(at, { method: "DELETE", prefer: "return=minimal" });
+    if (code < 200 || code >= 300) return;
+    n++; await sb(at, { method: "PATCH", body: { sent: { ...s.sent, cm: { on: day, i: cm.i.filter(z => z.d >= day) } } }, prefer: "return=minimal" });
+  });
+  return n;
+}
 async function run() {
+  const commish = await commishRun(Date.now()).catch(() => 0), r = await gameRun();
+  return { ...r, commish };
+}
+async function gameRun() {
   const now = Date.now(), byTeam = await kickoffs();
   const ahead = Object.values(byTeam).filter(ts => ts > now && ts - now < 4 * 36e5);
   if (!ahead.length) return { ok: true, window: false };
@@ -140,3 +176,4 @@ async function run() {
   });
   return { ok: true, window: true, subs: subs.length, sent, gone, refreshed, sleeperCalls: calls };
 }
+module.exports.commishMsg = commishMsg;

@@ -31,6 +31,15 @@
       ]
     },
     {
+      "source": "/rules/:id",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
       "source": "/admin",
       "headers": [
         {
@@ -73,6 +82,10 @@
     {
       "source": "/database",
       "destination": "/trade-database.html"
+    },
+    {
+      "source": "/rules/:id",
+      "destination": "/rules.html"
     },
     {
       "source": "/studio",
