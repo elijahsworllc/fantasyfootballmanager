@@ -686,7 +686,7 @@ function ffuCall(meta, id, pos){   // {f, why} or null
   if(!S.ranks || !meta || !meta.dyn || store.get("valSrc", "ffu") !== "ffu") return null;
   const b = S.ranks[meta.q === 2 ? "sf" : "oneqb"]; if(!b) return null;
   const c = b.p && b.p[id], d = b.pos && b.pos[pos];
-  const f = c ? c[0] : d ? d[0] : 1; return f > 0 && Math.abs(f - 1) >= .002 ? {f, why:c ? c[1] : d[1], since:c ? c[2] : null, all:!c} : null;
+  const f = c ? c[0] : d ? d[0] : 1; return f > 0 && Math.abs(f - 1) >= .0002 ? {f, why:c ? c[1] : d[1], since:c ? c[2] : null, all:!c} : null;
 }
 // one player's FFU value in a value table: market price × in-house factor × FFU call. Every screen that shows or compares
 // "FFU value" reads this (or adjPlayer, which adds the league's own scoring), so a player has one value everywhere.

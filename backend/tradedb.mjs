@@ -198,7 +198,7 @@ function main() {
     const n30 = { sf: new Map(), oneqb: new Map() };
     for (const x of rows) { if (!x.type || x.ts < W30) continue; const m = n30[x.sh]; for (const a of new Set(x.A.concat(x.B).filter(a => a[0] !== "F").map(baseKey))) m.set(a, (m.get(a) || 0) + 1); }
     const vals = { built: NOW, idxBuilt: idx.built, offsets: idx.offsets || idx.formatOffsets || null, scale: cal ? "market" : "top 24 Superflex assets average 9,000",
-      method: "FFU values: the market price adjusted nightly by what recent trades in this database pay (at most 15%). TE premium, league size and 6-pt passing TDs apply offsets learned from the same trades." };
+      method: "FFU values: built nightly from real trades in this database. TE premium, league size and 6-pt passing TDs apply offsets learned from the same trades." };
     for (const sh of ["sf", "oneqb"]) {
       vals[sh] = Object.entries(idx[sh] || {}).map(([k, r]) => { const key = /^\d{4}-\d$/.test(k) ? "K" + k : k;
         return [key, r[0], r[2], r[1], n30[sh].get(key) || 0, sparkDays.map(ts => { const v = valOn(sh, k, ts); return v > 0 ? Math.round(v) : 0; })]; })
@@ -215,8 +215,8 @@ function main() {
     let use = pick(14), win = 14; if (use.length < 500) { use = pick(30); win = 30; }
     const L = use.map(x => [Math.log(x.r[11]), Math.log(x.r[12])]), un = []; use.forEach((x, i) => { const a = x.A.filter(k => k[0] !== "F").length, b = x.B.filter(k => k[0] !== "F").length; if (a !== b) un.push(a > b ? L[i][0] - L[i][1] : L[i][1] - L[i][0]); });
     const off = use.length > 1 ? (use.length >> 1) | 1 : 0; let act = 0, rnd = 0; L.forEach(([a, b], i) => { act += Math.abs(a - b); rnd += Math.abs(a - L[(i + off) % L.length][1]); });
-    const newest = rows.length ? rows[0].ts : null, C = { built: NOW, day: cal.day, trades: use.length, window: win, newestTrade: newest, edge: un.length ? +(Math.exp(median(un)) - 1).toFixed(4) : null, spread: rnd ? +(act / rnd).toFixed(3) : null, align: cal.align };
-    C.problems = [...(newest && NOW - newest > 2 * DAY ? [`No new trades saved for ${Math.floor((NOW - newest) / DAY)} days`] : []), ...(use.length < 200 ? ["Too few recent trades to check"] : [...(Math.abs(C.edge || 0) > .06 ? [`Values favor the side sending ${C.edge > 0 ? "more" : "fewer"} pieces by ${Math.round(Math.abs(C.edge) * 100)}%`] : []), ...(C.spread > .4 ? ["Values explain real trades worse than usual"] : [])]), ...(Math.abs(cal.align.sf.top24 - 1) > .1 ? ["Top players have drifted from the market"] : [])];
+    const newest = rows.length ? rows[0].ts : null, C = { built: NOW, day: cal.day, trades: use.length, window: win, newestTrade: newest, edge: un.length ? +(Math.exp(median(un)) - 1).toFixed(4) : null, spread: rnd ? +(act / rnd).toFixed(3) : null, align: cal.align, base: cal.base || null };
+    C.problems = [...(newest && NOW - newest > 2 * DAY ? [`No new trades saved for ${Math.floor((NOW - newest) / DAY)} days`] : []), ...(use.length < 200 ? ["Too few recent trades to check"] : [...(Math.abs(C.edge || 0) > .06 ? [`Values favor the side sending ${C.edge > 0 ? "more" : "fewer"} pieces by ${Math.round(Math.abs(C.edge) * 100)}%`] : []), ...(C.spread > .4 ? ["Values explain real trades worse than usual"] : [])]), ...(cal.base === "blend" ? ["Using the backup values until new trades arrive"] : []), ...(Math.abs(cal.align.sf.top24 - 1) > .15 ? ["Top players have drifted from the market"] : [])];
     fs.writeFileSync(path.join(DIR, "calibration.json"), JSON.stringify(C));
     console.log(`tradedb: fairness on ${use.length} trades in ${win} days: edge to more pieces ${(C.edge * 100).toFixed(1)}%, spread ${C.spread}; ${C.problems.length ? "PROBLEMS: " + C.problems.join("; ") : "ok"}`); }
   const sz = fs.readdirSync(sDir).reduce((s, f) => s + fs.statSync(path.join(sDir, f)).size, 0);

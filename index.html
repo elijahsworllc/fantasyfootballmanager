@@ -4248,7 +4248,7 @@ function ffuCall(meta, id, pos){   // {f, why} or null
   if(!S.ranks || !meta || !meta.dyn || store.get("valSrc", "ffu") !== "ffu") return null;
   const b = S.ranks[meta.q === 2 ? "sf" : "oneqb"]; if(!b) return null;
   const c = b.p && b.p[id], d = b.pos && b.pos[pos];
-  const f = c ? c[0] : d ? d[0] : 1; return f > 0 && Math.abs(f - 1) >= .002 ? {f, why:c ? c[1] : d[1], since:c ? c[2] : null, all:!c} : null;
+  const f = c ? c[0] : d ? d[0] : 1; return f > 0 && Math.abs(f - 1) >= .0002 ? {f, why:c ? c[1] : d[1], since:c ? c[2] : null, all:!c} : null;
 }
 // one player's FFU value in a value table: market price × in-house factor × FFU call. Every screen that shows or compares
 // "FFU value" reads this (or adjPlayer, which adds the league's own scoring), so a player has one value everywhere.
@@ -7035,7 +7035,7 @@ function whyRank(r, ctx){
     out.push(["Tier", `<b>${esc(tierName(ctx.tiers[r.id]))}</b> · ${mates.length} player${mates.length>1?"s":""} within ${Math.round(spread*100)}% of each other${cliff != null ? ` · <b>${Math.round(cliff*100)}%</b> value drop to the next tier` : ""}`, ""]);
     out.push(["Value", `<b>${r.val.toLocaleString()}</b> FFU ${RK.mode === "ros" ? "redraft" : "dynasty"} value · FFU rank #${r.srcRank}${r.pos !== "PICK" ? ` (${r.pos}${r.posSrcRank})` : ""}`, ""]);
   }
-  if(r.call) out.push(["FFU call", `<b>${r.call.f > 1 ? "+" : "−"}${Math.abs(Math.round((r.call.f - 1)*100))}%</b> on what trades pay${r.call.all ? ` (all ${esc(r.pos)}s)` : ""}: ${esc(r.call.why || "")}`, r.call.f > 1 ? "g" : "r"]);
+  if(r.call && Math.abs(r.call.f - 1) >= .01) out.push(["FFU call", `<b>${r.call.f > 1 ? "+" : "−"}${Math.abs(Math.round((r.call.f - 1)*100))}%</b> on what trades pay${r.call.all ? ` (all ${esc(r.pos)}s)` : ""}: ${esc(r.call.why || "")}`, r.call.f > 1 ? "g" : "r"]);
   const d = (RK.pos === "ALL" ? r.srcRank - r.rank : r.posSrcRank - r.posRank);
   if(d) out.push(["Your call", `You have him <b>${Math.abs(d)} spot${Math.abs(d)>1?"s":""} ${d > 0 ? "higher" : "lower"}</b> than the source`, d > 0 ? "g" : "r"]);
   const an = ageNote(r.pos, r.age || fcv.age); if(an && RK.mode !== "week") out.push(["Age", esc(an.text) + (fcv.yoe != null ? ` · year ${fcv.yoe + 1} in the NFL` : ""), an.tone]);
@@ -8544,7 +8544,7 @@ function whyPlayer(a, b){
       {k:"Expert value", v:n0(dpx.v), n:`Expert consensus value ${n0(dpx.raw)}${dpDate}, converted to this league's market scale by rank: an expert value maps to the market value of the player at the same spot in the overlap.${ecrTxt(dpx)}`}];
     const wk0 = ppw(a.id, lg, {}); rows.push({k:"In this league", v: wk0 ? `${fmt(wk0)} pts/wk` : "–", n:"Rest-of-season points per week with this league's scoring, counting expected weeks out for injuries. Not part of the trade value."});
     if(a.slot) rows.push({k:"Roster spot", v:a.slot, n: a.slot === "Taxi" ? "On a taxi squad: full value in the trade." : "On injured reserve: full value in the trade."});
-    if(a.call) rows.push({k:"FFU call", v:`×${a.call.f.toFixed(2)}`, n:esc(a.call.why || "")});
+    if(a.call && Math.abs(a.call.f - 1) >= .005) rows.push({k:"FFU call", v:`×${a.call.f.toFixed(2)}`, n:esc(a.call.why || "")});
     rows.push({k:"Used in the calculator", v:n0(a.v), total:true, n:"The expert value, until the market prices him. No in-house adjustment: that needs a market price to adjust."});
     return rows;
   }
@@ -8566,9 +8566,9 @@ function whyPlayer(a, b){
   if(dpx){ const d = Math.round((f.v / dpx.v - 1)*100);
     rows.push({k:"Experts' value", v:n0(dpx.v), n:`Second opinion: expert consensus value ${n0(dpx.raw)}${dpDate}, converted to this scale by rank.${ecrTxt(dpx)} ${Math.abs(d) < 10 ? "The market and the experts roughly agree." : `The market prices him ${Math.abs(d)}% ${d > 0 ? "above" : "below"} the experts.`} Not used in the price: on ${DPCAL.n.toLocaleString()} dynasty trades in the FFU database (${DPCAL.built}), mixing in even 25% expert value made real trades look less fair (median gap ${(DPCAL.market*100).toFixed(1)}% → ${(DPCAL.blend25*100).toFixed(1)}%), and gaps like this one didn't predict where his market price went next.`}); }
   const ih = a.ffu, H = S.inhouse;
-  if(ih) rows.push({k:"FFU in-house", v:`×${ih.f.toFixed(2)}`, n:`Seen in ${ih.n.toLocaleString()} trade${ih.n === 1 ? "" : "s"} in the FFU database. Recent trades put him ${Math.round(Math.abs(ih.f - 1)*100)}% ${ih.f >= 1 ? "above" : "below"} the market price. Never more than ${Math.round((H.cal ? H.cal.cap : .15)*100)}%, and less when few trades back it.`});
+  if(ih) rows.push({k:"FFU in-house", v:`×${ih.f.toFixed(2)}`, n:`Seen in ${ih.n.toLocaleString()} trade${ih.n === 1 ? "" : "s"} in the FFU database. Those trades put him ${Math.round(Math.abs(ih.f - 1)*100)}% ${ih.f >= 1 ? "above" : "below"} the going market price.`});
   else if(ffuOn()) rows.push({k:"FFU in-house", v:"×1.00", n:`Not enough trades in the FFU database (${H.fit.trades.toLocaleString()} so far) to move him off the market price.`});
-  if(a.call) rows.push({k:"FFU call", v:`×${a.call.f.toFixed(2)}`, n:`FFU's own rankings have ${a.call.all ? `${f.pos}s` : "him"} ${a.call.f > 1 ? "above" : "below"} what trades pay today: ${esc(a.call.why || "")}`});
+  if(a.call && Math.abs(a.call.f - 1) >= .005) rows.push({k:"FFU call", v:`×${a.call.f.toFixed(2)}`, n:`FFU's own rankings have ${a.call.all ? `${f.pos}s` : "him"} ${a.call.f > 1 ? "above" : "below"} what trades pay today: ${esc(a.call.why || "")}`});
   const parts = [ad && ad.priced && Math.abs(ad.mult - 1) >= 0.005 ? `× ${ad.mult.toFixed(2)} league scoring` : "", ih ? `× ${ih.f.toFixed(2)} FFU in-house` : "", a.call ? `× ${a.call.f.toFixed(2)} FFU call` : ""].filter(Boolean);
   rows.push({k:"Used in the calculator", v:n0(a.v), total:true, n: parts.length ? `Market value ${n0(f.v)} ${parts.join(" ")}.` : "The market value, unchanged."});
   return rows;
@@ -8592,7 +8592,7 @@ function whyPackage(){
   const side = (lab, list) => `<div class="lab">${lab}</div>` + whyRows(list.map(a=>({k:esc(a.name), v:n0(a.v)})).concat([{k:"Added up", v:n0(raw(list))}, {k:"After the stud premium", v:n0(pm(list)), total:true}]));
   return side("You send", TR.give) + side("You get", TR.get) +
     `<div class="lab">How the stud premium works</div><p class="whyp">Each value is raised to the ${STUD_P} power, the results are added, then the ${STUD_P}th root is taken. One great player keeps his full value; several good ones lose some, because a roster spot and a starting slot are worth something. Example: two 3,000 players add up to 6,000 but count as ${n0(pm([{v:3000},{v:3000}]))}; one 6,000 player counts as 6,000. The ${STUD_P} was fit to ${CAL.n} real trades in your leagues (${CAL.built}): it's the setting where the side giving more pieces neither wins nor loses on average.</p>
-    ${S.inhouse && ffuOn() ? `<div class="lab">FFU in-house values</div><p class="whyp">Values are the market price adjusted by what ${S.inhouse.fit.trades.toLocaleString()} real trades in the FFU database say each player is worth. Recalibrated every night; recent trades count more, and no player moves more than ${Math.round((S.inhouse.cal ? S.inhouse.cal.cap : .15)*100)}% from the market. FFU's own ranking calls go on top.</p>` : ""}
+    ${S.inhouse && ffuOn() ? `<div class="lab">FFU in-house values</div><p class="whyp">FFU values come from ${S.inhouse.fit.trades.toLocaleString()} real trades in the FFU database, rebuilt every night with recent trades counting more. Players with few trades lean on the wider market price. FFU's own ranking calls go on top.</p>` : ""}
     <div class="lab">The gap</div>${whyRows([{k:"You get − you send", v:n0(gv - sv)}, {k:"As a share of the bigger side", v:`${diff >= 0 ? "+" : ""}${Math.round(diff*100)}%`, total:true, n:`Within ±5% reads as even. For context, the median trade in your leagues this season had a ${Math.round(CAL.q[10]*100)}% gap; this one is closer to even than ${Math.round(fairerThan(Math.abs(diff))*100)}% of them.`}])}
     <div class="lab">What the full check adds</div><p class="whyp">The verdict is half this value gap and half plan fit: how the trade moves your win-now lineup (redraft values) and future value (young players and picks), weighted by your team's lane (contenders 70/30 now/future, rebuilders 20/80, everyone else 50/50).</p>`;
 }

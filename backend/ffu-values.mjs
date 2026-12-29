@@ -24,7 +24,7 @@ const source = decideSource(idx, prev, day, MODE);
 const out = { day, built: Date.now(), source,
   method: source.use === "index"
     ? "FFU Index: values fitted only on real trades in the FFU database, rescaled to the familiar value scale; assets the Index doesn't price yet keep market price × FFU in-house factor (src \"market\"/\"trades\"), expert value rank-mapped for players the market doesn't price"
-    : "market price × FFU factor (what recent trades say, at most 15% from market; calibrate.mjs); expert value rank-mapped for players the market doesn't price", stats: {} };
+    : "FFU values built from trades in the FFU database, leaning on the market price where trades are few (calibrate.mjs); expert value rank-mapped for players the market doesn't price", stats: {} };
 
 function pickAsset(k) {                   // FP_2027_1 → 2027-1 ; FP_2027_early_0 → 2027-1-early (tier keys count rounds from 0)
   let m = k.match(/^FP_(\d{4})_(\d)$/); if (m) return { asset: `${m[1]}-${m[2]}`, base: `${m[1]}-${m[2]}` };
