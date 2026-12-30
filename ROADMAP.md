@@ -596,13 +596,6 @@ One dashboard for dynasty and keeper teams between seasons (`src/offseason.js`).
 - **Everywhere (owner decision, Dec 27):** the Trade Database's Values and Trade check add the calls when read, and the data API's daily `ffu` value includes them from the next nightly run. Past trades keep market prices for their grades, so a call never looks like a market move.
 - Test: `node tools/admin.js <shots dir>`.
 
-<<<<<<< HEAD
-## Off Season round 2 and the rookie class (Dec 28, 2026)
-- The section launches after the championship, once Sleeper moves past week 17 (Elijah, Dec 30). In an early look (`?offseason`) a team is in once its season ends (missed the playoffs, lost a title game, league finished). `offEnd()` decides; consolation games don't count.
-- Per team: direction (shared `dir:<league>` setting), assets with values, Keep / Shop per pick, saved targets, notes. League dates: rookie draft, dues, trading reopens, own dates. All in `off:<league id>`.
-- 2027 rookies: rankings (superflex and 1QB), college numbers as percentiles, mock drafts of your own leagues, news. Built nightly by `backend/rookies.mjs`; hand-edit `backend/rookies-board.json` (scouting ranks, declared / returning).
-- To do: refresh the board after the declaration deadline, the combine and the NFL Draft; swap in NFL team and draft capital after April 29.
-=======
 ## One calibrated value, trades saving again (Dec 27, 2026)
 - **`backend/calibrate.mjs`** (nightly) writes the one FFU value used by the app, the Trade Optimizer, the Trade Database and the data API: market price, moved half-way toward what recent trades say, never more than 15%. It replaces the free-running in-house factors (elite players had drifted to ×0.56 of market) and the raw Index on the Trade Database. On 36,460 real trades the edge shown to the side sending more pieces went from +16.8% to 0.0%.
 - **No price, no value:** retired and barely traded players and defenders are out of Values; players with no price and under 5 trades in 90 days are out of search.
@@ -611,4 +604,9 @@ One dashboard for dynasty and keeper teams between seasons (`src/offseason.js`).
 - `store.mjs pull` waits for another job's save instead of failing on a checksum.
 - The data API's values rest on FantasyCalc prices again: get permission or go back to `FFU_VALUES_SOURCE=index` before selling a license.
 - Tests: `node tools/calibrate.mjs`, `node tools/tradedb.js`.
->>>>>>> origin/main
+
+## Off Season round 2 and the rookie class (Dec 28, 2026)
+- The section launches after the championship, once Sleeper moves past week 17 (Elijah, Dec 30). In an early look (`?offseason`) a team is in once its season ends (missed the playoffs, lost a title game, league finished). `offEnd()` decides; consolation games don't count.
+- Per team: direction (shared `dir:<league>` setting), assets with values, Keep / Shop per pick, saved targets, notes. League dates: rookie draft, dues, trading reopens, own dates. All in `off:<league id>`.
+- 2027 rookies: rankings (superflex and 1QB), college numbers as percentiles, mock drafts of your own leagues, news. Built nightly by `backend/rookies.mjs`; hand-edit `backend/rookies-board.json` (scouting ranks, declared / returning).
+- To do: refresh the board after the declaration deadline, the combine and the NFL Draft; swap in NFL team and draft capital after April 29.
