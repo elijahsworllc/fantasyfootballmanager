@@ -7562,7 +7562,7 @@ async function accInit(){
   const want = new URLSearchParams(location.search).get("account");
   const saved = authLoad();
   if(saved && saved.access_token){ ACC.session = saved; await sbRefresh(); if(ACC.session){ try{ await pullState(); }catch(_){} } render(); }
-  if(["create","signin","reset"].includes(want)){ history.replaceState(null, "", location.pathname); openAccount(want);   // also while another account is signed in }
+  if(["create","signin","reset"].includes(want)){ history.replaceState(null, "", location.pathname); openAccount(want); }
 }
 
 /* settings: Sleeper handle + account */
