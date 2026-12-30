@@ -117,7 +117,7 @@ async function api(body){
 }
 async function load(){
   const {ok, status, j} = await api();
-  if(!ok){ if(status === 401) signIn(); else $("app").innerHTML = `<div class="card"><p>${esc(j.error || "Something went wrong.")}</p><button class="btn" onclick="location.reload()">Try again</button></div>`; return; }
+  if(!ok){ if(status === 401) signIn(); else if(status === 403) signIn(`${(((session()||{}).user||{}).email) || "This account"} can't open the Rankings Desk. Sign in with the owner account instead.`); else $("app").innerHTML = `<div class="card"><p>${esc(j.error || "Something went wrong.")}</p><div class="btns"><button class="btn go" onclick="location.reload()">Try again</button><button class="btn" onclick="signIn()">Use another account</button></div></div>`; return; }
   S.d = j; S.B = j.board; S.D = j.draft; S.today = j.today; S.saved = JSON.stringify(S.D); render();
 }
 
