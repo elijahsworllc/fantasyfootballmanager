@@ -2607,6 +2607,53 @@ main:has(> .ofshell){max-width:1180px}
 /* the way in from Home */
 .ofhome{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;padding:10px 18px;border:0;border-radius:18px;color:var(--ink);text-align:left;background:linear-gradient(90deg,rgba(143,211,255,.17),rgba(8,11,26,.74) 62%);box-shadow:inset 0 1px 0 rgba(170,190,255,.12)}
 .ofhome>svg{flex:none;color:var(--of)}.ofhome>span{flex:1;min-width:0;display:flex;flex-direction:column}.ofhome b{font:700 19px/1.2 var(--display)}.ofhome small{font-size:13px;color:var(--ink-2)}
+/* round 2: moving in, direction, pick plans, calendar */
+.ofsw{display:inline-flex;flex:none;border-radius:10px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--hair-2)}
+.ofsw button{min-height:34px;padding:0 12px;border:0;border-radius:10px;background:none;font-size:13px;font-weight:600;color:var(--ink-2);white-space:nowrap}.ofsw button[aria-pressed="true"]{background:color-mix(in srgb,var(--of) 24%,#0C1430);color:var(--ink)}
+.oftag{flex:none;font-style:normal;font-size:12px;font-weight:600;color:var(--of)}.oftag.keep{color:var(--ink-3)}
+.ofwait{padding:0 2px}.ofwait>button{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 14px;width:100%;padding:4px 0;border:0;background:none;color:var(--ink);font-size:15px;text-align:left}.ofwait>button b{font:700 22px/1 var(--display)}.ofwait small{font-size:13px;color:var(--ink-2)}
+.ofwait>button i{flex-basis:100%;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--of) calc(var(--p)*100%),var(--hair-2) 0)}
+.ofwait p{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--ink-2)}.ofwait p .linkbtn{padding:0 8px 0 2px;font-size:13px}
+.ofwait ul,.ofed ul{list-style:none;margin:6px 0 0;padding:0}.ofwait li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--hair);font-size:13.5px}.ofwait li b{min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ofwait li small{flex:none}
+.ofdir{align-self:flex-start;margin:10px 0 2px}
+.ofpr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 11px;min-height:54px;padding:7px 2px;border-bottom:1px solid var(--hair)}.ofpr .sl{flex:none;width:42px;font:700 19px/1 var(--display);font-variant-numeric:tabular-nums}.ofpr .sl.hot{color:var(--of)}.ofpr.gone .sl,.ofpr.gone .t b{color:var(--ink-3)}
+.ofpr .t b{font-size:13.5px;font-weight:600}.ofpr .t small{font-size:12.5px;color:var(--ink-2)}.ofpr .ofsw button{padding:0 10px}.ofpr .linkbtn{font-size:13px}.ofpr .go{flex-basis:100%;text-align:left;padding:2px 0 4px 53px}
+.ofxr .ofsh:not(:first-child){padding-top:16px}
+.ofnt{display:flex;flex-direction:column;gap:5px;padding-top:12px;font-size:12.5px;color:var(--ink-2)}.ofnt textarea{width:100%;padding:10px;border:0;border-radius:10px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--hair-2);font:400 16px/1.4 var(--body);color:var(--ink);resize:vertical}
+.ofev{border-bottom:1px solid var(--hair)}.ofev>button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 2px;border:0;background:none;color:var(--ink);text-align:left;opacity:1}
+.ofev .w{flex:none;width:92px;display:flex;flex-direction:column}.ofev .w b{font:700 17px/1.2 var(--display)}.ofev small{font-size:12.5px;color:var(--ink-2)}.ofev .t b{font-size:14px;font-weight:600}.ofev p{margin:0;padding:0 2px 10px 106px;font-size:13px;line-height:1.6;color:var(--ink-2)}
+.ofmr{display:flex;gap:18px}.ofdt>.ofsh{padding-top:12px}
+.ofadd{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:4px 2px 14px}.ofadd label{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:12.5px;color:var(--ink-2)}.ofadd .w{grid-column:1/-1}.ofaa{display:flex;gap:16px;align-items:center}
+.ofed ul,.ofed>.linkbtn{grid-column:1/-1;justify-self:start}.ofed ul{justify-self:stretch}.ofed li{display:flex;gap:8px;align-items:center;font-size:13.5px}.ofed li .linkbtn{margin-left:auto}
+@media (max-width:480px){.ofdir button{padding:0 10px}.rk .ofh .ofsw{width:100%}.rk .ofh .ofsw button{flex:1}}
+.ofnp p em,.ofed em{font-style:normal;color:var(--ink-2)}
+.ofact{flex-wrap:wrap;gap:0 16px}
+@media (min-width:860px){.ofwait ul{columns:2;column-gap:36px}.ofwait li{break-inside:avoid}}
+/* ---------- the rookie class in Off Season (src/rookies.js) ---------- */
+.rk{scroll-margin-top:90px}.rk .p-QB,.rk .p-RB,.rk .p-WR,.rk .p-TE{font-style:normal;font-weight:600}
+.rkbar{display:flex;flex-wrap:wrap;gap:8px 18px;padding-bottom:12px}
+.rkcls{display:flex;gap:2px;height:8px;margin-bottom:8px}.rkcls i{flex:1;border-radius:2px}.b-QB{background:var(--p-QB)}.b-RB{background:var(--p-RB)}.b-WR{background:var(--p-WR)}.b-TE{background:var(--p-TE)}
+.rkr{border-bottom:1px solid var(--hair)}
+.rkr>button{display:flex;align-items:center;gap:11px;width:100%;min-height:58px;padding:7px 2px;border:0;background:none;color:var(--ink);text-align:left}
+.rkr .n{flex:none;width:26px;font:700 20px/1 var(--display);font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.rkav{position:relative;flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;overflow:hidden;background:#16203F;font-size:12px;font-weight:600;color:var(--ink-2)}
+.rkav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.rkav img.ok{background:#16203F}
+.rk .t>b{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rk .t>small{font-size:12.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rkr .g{flex:none;width:36px;display:flex;flex-direction:column;align-items:flex-end;font:700 20px/1.1 var(--display);font-variant-numeric:tabular-nums}.rkr .g small{font:400 11.5px var(--body);color:var(--ink-3)}
+.rkx{display:grid;gap:14px;padding:4px 2px 18px}.rkx>div{min-width:0}.rkx .rd{margin:0 0 10px;font-size:14px;line-height:1.5}.rkx .ofsh{padding-top:8px}
+.rkb{display:grid;grid-template-columns:minmax(0,1fr) 52px 84px 24px;gap:10px;align-items:center;min-height:32px;font-size:13px;color:var(--ink-2)}.rkb b{color:var(--ink);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.rkb i{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--of) var(--w),var(--hair-2) 0)}.rkb em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.rktb{overflow-x:auto}.rktb table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.rktb th,.rktb td{padding:6px 5px;text-align:right;font-weight:400;border-bottom:1px solid var(--hair);white-space:nowrap}.rktb thead th{color:var(--ink-3);font-size:12px}.rktb thead tr:first-child th{border:0;padding-bottom:0}.rktb th:first-child{text-align:left;padding-left:2px}
+.rkn{display:flex;flex-direction:column;gap:3px;padding:11px 2px;border-bottom:1px solid var(--hair);color:var(--ink);text-decoration:none}.rkn b{font-size:14px;font-weight:600;line-height:1.4}.rkn small{font-size:12.5px;color:var(--ink-3)}
+.rksel{display:flex;flex-direction:column;gap:5px;max-width:460px;margin-bottom:12px;font-size:12.5px;color:var(--ink-2)}
+.rksel select,.ofadd select,.ofadd input{width:100%;min-width:0;height:42px;padding:0 10px;border:0;border-radius:10px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--hair-2);font-size:16px;color:var(--ink);color-scheme:dark}
+.rkclk{display:flex;flex-direction:column;gap:3px;padding:8px 2px 10px;border-bottom:1px solid var(--hair-2)}.rkclk small{font-size:13px;color:var(--of)}.rkclk b{font:700 22px/1.1 var(--display)}
+.rkc,.rkp{display:flex;align-items:center;gap:11px;min-height:54px;padding:6px 2px;border-bottom:1px solid var(--hair)}.rkc .sm{flex:none;min-height:36px;height:36px;padding:0 14px;border-radius:18px;font-size:13px}
+.rkp{min-height:46px}.rkp>b{flex:none;width:44px;font:700 17px/1 var(--display);font-variant-numeric:tabular-nums;color:var(--ink-2)}.rkp.me>b,.rkp.me .t small{color:var(--of)}
+.rk .ofact{padding-bottom:8px}
+@media (hover:hover){.rkr>button:hover .t b,.rkn:hover b{color:var(--of)}}
+@media (max-width:859px){.rkr .sz{display:none}}
+@media (min-width:860px){.rkx{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;padding-left:38px}.rkps{columns:2;column-gap:36px}.rkp{break-inside:avoid}}
 /* ---------- Commissioner (src/commish.js) ---------- */
 :root{--cm:#5FE3FF;--cm-w:#FFC15C;--cm-ok:#4BE3A0}
 .cmwrap{container:cm/inline-size;min-width:0}
@@ -16919,19 +16966,20 @@ addEventListener("click", e => {
    Off Season (Dec 23, 2026), from Elijah: a mostly passive dashboard that opens after week 17 and holds what a
    dynasty manager needs for the offseason in one place: a rookie pick tracker, trade targets for each team,
    dues and rookie draft dates, and every team's positions of need.
-   - It opens by itself when Sleeper moves past week 17 and closes when the next season kicks off.
+   - It opens by itself when Sleeper moves past week 17, after the championship, and closes when the next season kicks off.
+     Teams are in once their season ends; in an early look, teams still alive wait at the top of the page.
      "?offseason" in the address opens it early (on this device, for a look before then).
    - Nothing here uses the season sims: once Sleeper marks a league complete they have nothing to play out.
    - Draft order: the order Sleeper has once a commissioner sets it. Until then, teams that missed the playoffs
      by max points for (fewest first), then playoff teams in reverse order of finish.
    - A league renewed for the new season is followed to its new Sleeper league (rosters, trades, draft).
-   - Your entries are saved per league under last season's league id: "off:<id>" (rookie draft date) and
+   - Your entries are saved per league under last season's league id: "off:<id>" (dates, notes, picks, saved targets) and
      "mny:<id>" (buy-in and paid), the same record the Money section uses. Both sync with your account.
    ===================================================================== */
 VIEWS.add("offseason");
 NI.offseason = `<path d="M12 3.2v17.6M4.4 7.6l15.2 8.8M19.6 7.6L4.4 16.4"/><path d="M9.6 4.6L12 7l2.4-2.4M9.6 19.4L12 17l2.4 2.4"/>`;
 const OFF_HUE = "#8FD3FF", OFF_POS = ["QB", "RB", "WR", "TE"], OFF_RD = ["", "1st", "2nd", "3rd", "4th", "5th", "6th"];
-const OFF = {M: null, p: null, busy: false, done: 0, n: 0, err: null, cell: null, all: {}, open: null, sort: store.get("offSort", "need"), tab: null, st: undefined, home: null};
+const OFF = {M: null, p: null, busy: false, done: 0, n: 0, err: null, cell: null, all: {}, open: null, add: null, tsel: "best", sort: store.get("offSort", "need"), tab: null, st: undefined, home: null};
 try{ if(/[?&]offseason\b/.test(location.search)) store.set("offPreview", true); }catch(_){}
 
 /* ---------- when it's open ---------- */
@@ -16939,6 +16987,7 @@ try{ if(/[?&]offseason\b/.test(location.search)) store.set("offPreview", true); 
 const offYear = () => { const d = new Date(); return d.getFullYear() + (d.getMonth() >= 8 ? 1 : 0); };
 // Sleeper's own calendar: past week 17, the NFL playoffs, the offseason and the preseason. Never during weeks 1-17.
 function offLive(){ const t = OFF.st; if(!t) return false; return t.season_type !== "regular" || +t.week > 17; }
+// Elijah, Dec 30: the section launches for everyone after the championship (week 17), not while title games are left.
 const offOn = () => offLive() || !!store.get("offPreview", false);
 { const base = loadAll; loadAll = async function(){ const r = await base.apply(this, arguments);
     if(!S.error) try{ OFF.st = await getJSON("/v1/state/nfl"); }catch(_){}
@@ -16969,12 +17018,43 @@ async function offBuild(){
   for(const B of next) if(dyn(B) && offHasPrev(B.lg) && !jobs.some(j => j.B === B)) jobs.push({A: null, B});
   OFF.n = jobs.length;
   const out = await pool(jobs, 8, async j => { const m = await offLeague(j, Y); OFF.done++; offTick(); await uiIdle(); return m; });
-  return {Y, L: out.filter(m => m && !m.error)};
+  const L = out.filter(m => m && !m.error && !m.alive), was = store.get("offIn", null), now = L.map(m => m.id);
+  // teams that moved in since you last had the page open; the first time, everything is new, so nothing is marked
+  if(was && was.u === S.userId){ for(const m of L) m.fresh = !was.ids.includes(m.id) || Date.now() - (was.at[m.id] || 0) < 2*864e5; }
+  const at = {}; for(const id of now) at[id] = was && was.u === S.userId ? was.ids.includes(id) ? was.at[id] || 0 : Date.now() : 0;
+  store.set("offIn", {u: S.userId, ids: now, at});
+  return {Y, L, P: out.filter(m => m && m.alive).sort((a, c) => a.wk - c.wk || a.name.localeCompare(c.name))};
 }
+/* ---------- whose season is over ---------- */
+// null while a team can still win its title, else how its season ended. Consolation games don't keep a team in.
+const OFF_RN = ["Championship", "Semifinal", "Quarterfinal"];
+function offEnd(lg, bracket, rid){
+  const s = lg.settings || {}, done = lg.status === "complete" || offLive(), main = (bracket || []).filter(g => !g.p || g.p === 1), last = Math.max(0, ...main.map(g => g.r));
+  const started = (S.nflWeek || S.week || 0) >= (s.playoff_week_start || 15), rn = rd => OFF_RN[last - rd] || `Round ${rd}`;
+  if(!done && !started) return {alive: true, wk: 0, t: "Regular season"};
+  if(!main.length) return done ? {t: ""} : {alive: true, wk: 0, t: "Bracket not set yet"};
+  const mine = main.filter(g => g.t1 === rid || g.t2 === rid || g.w === rid || g.l === rid), lost = mine.find(g => g.l === rid), fin = main.find(g => g.r === last && (g.p === 1 || last === g.r));
+  if(lost) return {t: lost.r === last ? "Runner-up" : `Lost the ${rn(lost.r).toLowerCase()}`};
+  if(fin && fin.w === rid) return {t: "Champion"};
+  if(!mine.length) return {t: "Missed the playoffs"};
+  if(done) return {t: "Made the playoffs"};
+  const next = mine.filter(g => g.w == null).sort((a, c) => a.r - c.r)[0], rd = next ? next.r : Math.min(last, Math.max(...mine.map(g => g.r)) + 1), type = s.playoff_round_type || 0;
+  return {alive: true, wk: (s.playoff_week_start || 15) + (type === 2 ? 2*(rd - 1) : rd - 1), t: rn(rd)}; }
+// the Tuesday after a league's final, when its season ends (Sleeper reopens dynasty trades once the playoffs are over)
+function offFinal(lg, bracket){
+  const s = lg.settings || {}, main = (bracket || []).filter(g => !g.p || g.p === 1), n = Math.max(1, ...main.map(g => g.r)), ty = s.playoff_round_type || 0, wk = (s.playoff_week_start || 15) + (ty === 2 ? 2*n : ty === 1 ? n + 1 : n) - 1;
+  const d = OFF.st && OFF.st.season_start_date; if(!d || !/^\d{4}-\d\d-\d\d$/.test(d)) return null;
+  const a = offDay0(d); a.setDate(a.getDate() + ((2 - a.getDay() + 7) % 7 || 7) + 7*(wk - 1)); return a.getTime(); }
+const offDay0 = d => { const [y, m, k] = d.split("-").map(Number); return new Date(y, m - 1, k, 12); };
 function offTick(){ const el = document.querySelector(".ofprog i"); if(el){ el.style.setProperty("--p", (OFF.done/Math.max(1, OFF.n)).toFixed(3)); const s = el.previousElementSibling; if(s) s.textContent = `Reading ${OFF.done} of ${OFF.n} leagues`; } }
 async function offLeague({A, B}, Y){
   const lgA = A ? A.lg : await getJSON(`/v1/league/${B.lg.previous_league_id}`), idA = lgA.league_id, get = p => getJSON(p).catch(() => null);
-  const [rosA, bracket, rosB, drA, drB] = await Promise.all([A && A.rosters ? A.rosters : get(`/v1/league/${idA}/rosters`), get(`/v1/league/${idA}/winners_bracket`),
+  let br0 = null, end = {t: ""};
+  if(A && A.mine){ br0 = await getJSON(`/v1/league/${idA}/winners_bracket`, {cache: "network"}).catch(() => null);
+    if(lgLive(lgA) && typeof poSettle === "function") br0 = await poSettle(idA, br0, (lgA.settings || {}).playoff_week_start || 15, lgA.settings || {});   // Monday's losers, before Sleeper posts them
+    end = offEnd(lgA, br0, A.mine.roster_id);
+    if(end.alive) return (A.mine.players || []).length < 8 ? null : {id: idA, lid: idA, lg: lgA, name: lgA.name, alive: true, wk: end.wk, end: end.t, rec: poRec(A.mine)}; }
+  const [rosA, bracket, rosB, drA, drB] = await Promise.all([A && A.rosters ? A.rosters : get(`/v1/league/${idA}/rosters`), br0 || get(`/v1/league/${idA}/winners_bracket`),
     B ? B.rosters || get(`/v1/league/${B.lg.league_id}/rosters`) : null, offHasPrev(lgA) ? get(`/v1/league/${idA}/drafts`) : null, B ? get(`/v1/league/${B.lg.league_id}/drafts`) : null]);
   const meB = offMineIn(rosB), useB = !!(meB && (meB.players || []).length >= 8), lg = useB ? B.lg : lgA, rosters = useB ? rosB : rosA, mine = useB ? meB : offMineIn(rosA);
   if(!mine || (mine.players || []).length < 8) return null;
@@ -16986,14 +17066,26 @@ async function offLeague({A, B}, Y){
   const drafted = !!(draft && draft.status === "complete");
   const picks = b.me.picks.filter(p => p.season === Y).map(p => { const s = order.slot(p.orig, p.round), tier = s == null ? p.tier : s <= N/3 ? "Early" : s > 2*N/3 ? "Late" : "Mid";
     return {...p, tier, slot: s, own: p.orig === b.me.rid, from: name(p.orig), firm: order.firm(p.orig)}; }).sort((a, c) => a.round - c.round || (a.slot || 99) - (c.slot || 99));
-  const m = {id: idA, lid: lg.league_id, lg, b, N, Y, order, picks: drafted ? [] : picks, drafted, renewed: !!B, draft, was: was ? was.start_time || was.last_picked : null, name: lg.name,
+  const m = {id: idA, lid: lg.league_id, lg, b, N, Y, order, picks: drafted ? [] : picks, drafted, end: end.t, final: offFinal(lgA, bracket), renewed: !!B, draft, was: was ? was.start_time || was.last_picked : null, name: lg.name,
     later: b.me.picks.filter(p => p.season === Y + 1 && p.round === 1).length, gone: b.teams.flatMap(t => t.picks).filter(p => p.season === Y && p.orig === b.me.rid && !p.mine).map(p => p.round).sort()};
   const L = m.L = {lg, fc, cache: {}, N};   // what the trade pricing needs to know about a league
   for(const p of picks) p.now = optPrice(L, {k: "pk", id: "PICK", key: `${p.season}-${p.round}`, name: pickLabel(p), pos: "PICK", v: p.val, tier: p.tier, round: p.round, soon: true}).now;
-  m.lane = offLane(m); m.need = offNeed(m);
+  m.auto = offLane(m, true); m.lane = offLane(m); m.need = offNeed(m); m.assets = offAssets(m);
   m.targets = offTargets(m);
+  const me = b.me.rid; m.lost = b.teams.flatMap(t => t === b.me ? [] : t.picks.filter(p => p.season === Y && p.orig === me).map(p => ({round: p.round, to: t.name, rid: t.rid, slot: order.slot(me, p.round)}))).sort((a, c) => a.round - c.round);
+  // what a mock draft of this league needs: who picks where, and how strong each team is at each position
+  m.mock = drafted ? null : {sf: offSF(lg), teams: b.teams.map(t => ({rid: t.rid, name: t.name, me: t === b.me, need: OFF_POS.map(k => (t.posRank[k] - 1)/Math.max(1, N - 1)), dir: offArch(t)})),
+    own: b.teams.flatMap(t => t.picks.filter(p => p.season === Y && p.round <= 4).map(p => [p.round, order.slot(p.orig, p.round), t.rid])).filter(z => z[1])};
   return m;
 }
+
+const offSF = lg => { const rp = lg.roster_positions || []; return rp.includes("SUPER_FLEX") || rp.filter(z => z === "QB").length > 1; };
+// everything you own there, best first, and where the whole pile ranks in the league
+function offAssets(m){
+  const {b, L} = m, me = b.me, all = optAssets(L, {bp: me}).filter(a => a.pos !== "PICK").sort((a, c) => c.now - a.now), pl = b.me.pl.reduce((s, p) => s + p.v, 0);
+  return {rank: me.dynRank, fut: me.futRank, now: me.nowRank, players: pl, picks: me.pickVal, age: me.age,
+    top: all.slice(0, 14).map(a => ({id: a.id, name: optName(a), pos: a.pos, age: a.age, now: a.now, fwd: a.fwd})),
+    fade: all.filter(a => a.now >= 1500 && a.fwd < a.now*.86).sort((a, c) => (c.now - c.fwd) - (a.now - a.fwd)).slice(0, 3).map(a => ({id: a.id, name: optName(a), pos: a.pos, now: a.now, fwd: a.fwd}))}; }
 
 /* ---------- the draft order ---------- */
 function offOrder(ros, bracket, draft, now, id){
@@ -17016,8 +17108,8 @@ function offOrder(ros, bracket, draft, now, id){
 }
 
 /* ---------- where a team stands ---------- */
-function offLane(m){
-  const set = optDirSet(m.lid) || optDirSet(m.id); if(set) return set === "contend" ? "contend" : set === "rebuild" ? "rebuild" : "middle";
+function offLane(m, auto){
+  const set = auto ? null : optDirSet(m.lid) || optDirSet(m.id); if(set) return set === "contend" ? "contend" : set === "rebuild" ? "rebuild" : "middle";
   try{ const R = lgRows().find(r => r.x.id === m.lid); if(R && R.lane !== "pending") return R.lane; }catch(_){}
   return offArch(m.b.me); }
 const offArch = t => ["jugg", "win"].includes(t.arch) ? "contend" : ["build", "reset"].includes(t.arch) ? "rebuild" : "middle";
@@ -17087,13 +17179,23 @@ function offThem(m, x){ const g = x.give.slice().sort((a, c) => c.now - a.now), 
 /* ---------- your entries ---------- */
 const offMny = m => store.get("mny:" + m.id, null) || {}, offCfg = m => store.get("off:" + m.id, null) || {};
 function offBuy(m){ const c = offMny(m); if(c.buy != null) return c.buy; const n = /\$\s?(\d{1,4})(?![\d,]|\s?k\b)/i.exec(m.name || ""); return n ? +n[1] : null; }
+const offSave = (m, patch) => store.set("off:" + m.id, {...offCfg(m), ...patch});
+const offIso = d => /^\d{4}-\d\d-\d\d$/.test(d || "") ? offDay0(d).getTime() : null;
+// can this league trade now? Leagues with no deadline trade right through the playoffs; the rest reopen when the final is over
+function offTrade(m){
+  const s = m.lg.settings || {}, own = offIso(offCfg(m).trade); if(own) return {open: own <= Date.now(), t: own, src: "you"};
+  if(s.disable_trades) return {off: true}; const dl = s.trade_deadline;
+  if(m.renewed || m.lg.status !== "post_season" || !dl || dl >= 99) return {open: true};
+  return {open: !!(m.final && m.final <= Date.now()), t: m.final, src: "est"}; }
+// one pick's plan: shopping it, keeping it, or no call yet
+const offPk = p => `${p.season}-${p.round}-${p.orig}`, offPlan = (m, p) => ((offCfg(m).pk || {})[offPk(p)]) || "";
+const offSaved = (m, x) => (offCfg(m).tg || []).some(z => z.id === x.a.id);
 const offPaid = m => !!((offMny(m).paid || {})[m.Y]);
 // the rookie draft: Sleeper's time once it's scheduled, your own entry before that
 function offDate(m){
   if(m.drafted) return {done: true, t: m.draft.last_picked || m.draft.start_time || 0, src: "sleeper"};
   if(m.draft && m.draft.start_time) return {t: m.draft.start_time, src: "sleeper"};
-  const d = offCfg(m).draft; if(d && /^\d{4}-\d\d-\d\d$/.test(d)){ const [y, mo, da] = d.split("-").map(Number); return {t: new Date(y, mo - 1, da, 12).getTime(), src: "you"}; }
-  return null; }
+  const d = offIso(offCfg(m).draft); return d ? {t: d, src: "you"} : null; }
 const OFF_DF = new Intl.DateTimeFormat(undefined, {month: "short", day: "numeric"}), OFF_TF = new Intl.DateTimeFormat(undefined, {hour: "numeric", minute: "2-digit"});
 const offDay = t => OFF_DF.format(t), offUSD = n => "$" + Math.round(n).toLocaleString();
 const offIn = t => { const a = new Date(), b = new Date(t), d = Math.round((new Date(b.getFullYear(), b.getMonth(), b.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate()))/864e5); return d === 0 ? "Today" : d === 1 ? "Tomorrow" : d < 0 ? "Passed" : `In ${d} days`; };
@@ -17111,18 +17213,19 @@ function offPicksHTML(M){
   if(!all.length) return `<section class="ofsec ofpk"><div class="ofh"><h2>${M.Y} rookie picks</h2></div><p class="ofnote">${M.L.some(m => m.drafted) ? "Every rookie draft is done." : `You don't own a ${M.Y} rookie pick.`}</p></section>`;
   const cnt = {}; for(const z of all) if(z.p.slot) cnt[`${z.p.round}-${z.p.slot}`] = (cnt[`${z.p.round}-${z.p.slot}`] || 0) + 1;
   const mx = Math.max(1, ...Object.values(cnt)), sel = OFF.cell, firsts = all.filter(z => z.p.round === 1), one = cnt["1-1"] || 0, top3 = firsts.filter(z => z.p.slot && z.p.slot <= 3).length;
+  const shop = all.filter(z => offPlan(z.m, z.p) === "shop").length;
   const multi = M.L.filter(m => m.picks.filter(p => p.round === 1).length > 1).length;
   const cell = (r, s) => { const n = cnt[`${r}-${s}`] || 0, k = `${r}-${s}`; return n ? `<button data-ofcell="${k}" aria-pressed="${sel === k}" style="--a:${(.1 + .9*(n/mx)**1.8).toFixed(2)}"${n/mx > .72 ? ' class="hi"' : ""} aria-label="${r}.${String(s).padStart(2, "0")}: ${offN(n, "pick")}">${n}</button>` : `<span aria-hidden="true"></span>`; };
   const board = `<div class="ofbd" style="--n:${N}" role="group" aria-label="Your ${M.Y} picks by round and slot"><em></em>${Array.from({length: N}, (_, i) => `<small>${i + 1}</small>`).join("")}
     ${rds.map(r => `<button class="r" data-ofcell="${r}-0" aria-pressed="${sel === r + "-0"}">${OFF_RD[r]}</button>${Array.from({length: N}, (_, i) => cell(r, i + 1)).join("")}`).join("")}</div>`;
-  const [sr, ss] = sel ? sel.split("-").map(Number) : [0, 0], list = (sel === "multi" ? all.filter(z => z.p.round === 1 && z.m.picks.filter(p => p.round === 1).length > 1) : sel ? all.filter(z => z.p.round === sr && (!ss || z.p.slot === ss)) : all)
+  const [sr, ss] = sel ? sel.split("-").map(Number) : [0, 0], list = (sel === "shop" ? all.filter(z => offPlan(z.m, z.p) === "shop") : sel === "multi" ? all.filter(z => z.p.round === 1 && z.m.picks.filter(p => p.round === 1).length > 1) : sel ? all.filter(z => z.p.round === sr && (!ss || z.p.slot === ss)) : all)
     .sort((a, c) => sel === "multi" ? a.m.name.localeCompare(c.m.name) || (a.p.slot || 99) - (c.p.slot || 99) : a.p.round - c.p.round || (a.p.slot || 99) - (c.p.slot || 99) || c.p.now - a.p.now);
   const show = OFF.all.pk ? list : list.slice(0, 8);
-  const ttl = sel === "multi" ? "Leagues with more than one 1st" : ss ? `Your picks at ${sr}.${String(ss).padStart(2, "0")}` : sr ? `Every ${OFF_RD[sr]}` : "Your best picks";
-  const row = ({p, m}) => `<button class="ofr" data-ofgo="${esc(m.id)}"><b class="sl${p.slot && p.round === 1 && p.slot <= 3 ? " hot" : ""}">${offSlot(p)}</b>${offAv(m, "sm")}<span class="t"><b>${esc(m.name)}</b><small>${p.own ? "Your own pick" : `From ${esc(p.from)}`}${m.order.set ? "" : p.firm ? "" : " · still in the playoffs"}</small></span></button>`;
+  const ttl = sel === "shop" ? "Picks you're shopping" : sel === "multi" ? "Leagues with more than one 1st" : ss ? `Your picks at ${sr}.${String(ss).padStart(2, "0")}` : sr ? `Every ${OFF_RD[sr]}` : "Your best picks";
+  const row = ({p, m}) => `<button class="ofr" data-ofgo="${esc(m.id)}"><b class="sl${p.slot && p.round === 1 && p.slot <= 3 ? " hot" : ""}">${offSlot(p)}</b>${offAv(m, "sm")}<span class="t"><b>${esc(m.name)}</b><small>${p.own ? "Your own pick" : `From ${esc(p.from)}`}${m.order.set || p.firm ? "" : " · slot can still move"}</small></span>${offPlan(m, p) ? `<i class="oftag ${offPlan(m, p)}">${offPlan(m, p) === "shop" ? "Shopping" : "Keeping"}</i>` : ""}</button>`;
   const stat = (v, l, k) => `<button data-ofcell="${k}" aria-pressed="${sel === k}"><b>${v}</b><span>${l}</span></button>`;
   return `<section class="ofsec ofpk"><div class="ofh"><h2>${M.Y} rookie picks</h2><small>${all.length} in ${offN(new Set(all.map(z => z.m.id)).size, "league")}</small></div>
-    <div class="ofpg"><div class="ofpb"><div class="ofst">${stat(one, "at 1.01", "1-1")}${stat(firsts.length, "1sts", "1-0")}${stat(multi, "teams with 2 or more 1sts", "multi")}</div>${board}
+    <div class="ofpg"><div class="ofpb"><div class="ofst">${stat(one, "at 1.01", "1-1")}${stat(firsts.length, "1sts", "1-0")}${stat(multi, "teams with 2 or more 1sts", "multi")}${shop ? stat(shop, "you're shopping", "shop") : ""}</div>${board}
       <p class="ofnote">Each number is how many picks you hold at that slot. Tap one to see the leagues. ${M.L.every(m => m.order.set) ? "Order set in Sleeper." : `Until a commissioner sets the order, teams that missed the playoffs go by fewest max points and playoff teams follow by finish.`}</p></div>
     <div class="ofpl"><div class="ofsh"><span>${ttl}</span>${sel ? `<button class="linkbtn" data-ofcell="${sel}">Clear</button>` : ""}</div>${show.map(row).join("")}${offMore("pk", list.length, 8)}</div></div></section>`;
 }
@@ -17133,74 +17236,117 @@ function offTgt(m, x, wide){
   return `<div class="oftg">${headshot(a.id, "mini")}<div class="t"><b>${esc(optName(a))} <i class="p-${a.pos}">${a.pos}</i>${a.age ? `<small>${Math.floor(a.age)}</small>` : ""}</b>
       <small>${wide ? `<button class="linkbtn" data-ofgo="${esc(m.id)}">${esc(m.name)}</button>` : `From ${esc(x.t.name)}`}</small>
       <p>${esc(offWhy(m, x))}</p><p class="of4"><span>Offer</span> <b>${esc(giveT)}</b>. ${esc(offThem(m, x))}</p>
-      <div class="ofact"><button class="linkbtn" data-edbuild="${build}">Open in trade builder</button><button class="linkbtn" data-copy="${esc(msg)}">Copy message</button></div></div>
+      <div class="ofact"><button class="linkbtn" data-edbuild="${build}">Open in trade builder</button><button class="linkbtn" data-copy="${esc(msg)}">Copy message</button><button class="linkbtn" data-ofsave="${esc(m.id)}|${esc(a.id)}" aria-pressed="${offSaved(m, x)}">${offSaved(m, x) ? "Saved" : "Save"}</button></div></div>
     <span class="v">${onum(a.now)}<small>for ${onum(optPm(x.give))}</small></span></div>`;
 }
 function offTargetsHTML(M){
-  const all = M.L.flatMap(m => m.targets.slice(0, 1).map(x => ({m, x}))).sort((a, c) => c.x.score - a.x.score), seen = {}, list = [];
+  const all = M.L.flatMap(m => m.targets.slice(0, 1).map(x => ({m, x}))).sort((a, c) => c.x.score - a.x.score), seen = {}; let list = [];
   for(const z of all){ const k = z.x.a.id; if((seen[k] = (seen[k] || 0) + 1) > 1) continue; list.push(z); }
   if(!list.length) return "";
-  const show = OFF.all.tg ? list.slice(0, 30) : list.slice(0, 4);
-  return `<section class="ofsec oftgs"><div class="ofh"><h2>Trade targets</h2><small>Best fit across your teams</small></div>${show.map(z => offTgt(z.m, z.x, true)).join("")}${offMore("tg", Math.min(30, list.length), 4)}</section>`;
+  const sv = M.L.flatMap(m => m.targets.filter(x => offSaved(m, x)).map(x => ({m, x}))), on = OFF.tsel === "saved" && sv.length; if(on) list = sv;
+  const show = OFF.all.tg ? list.slice(0, 30) : list.slice(0, 4), open = M.L.filter(m => offTrade(m).open).length;
+  return `<section class="ofsec oftgs"><div class="ofh"><h2>Trade targets</h2>${sv.length ? `<span class="ofsw"><button data-oftsel="best" aria-pressed="${!on}">Best fits</button><button data-oftsel="saved" aria-pressed="${!!on}">Saved ${sv.length}</button></span>` : `<small>Best fit across your teams</small>`}</div><p class="ofnx">${open === M.L.length ? "Every league here can trade now." : open ? `${offN(open, "league")} can trade now. The rest reopen when their final is over.` : "Trading reopens when each league's final is over."}</p>${show.map(z => offTgt(z.m, z.x, true)).join("")}${offMore("tg", Math.min(30, list.length), 4)}</section>`;
 }
-// 3. dues and rookie drafts, soonest first
+// 3. league dates: everything coming up in one list, then each league's draft and dues
+function offEvents(M){
+  const now = Date.now() - 864e5, by = new Map(), add = (t, l, m, est) => { if(!t || t < now) return; const k = new Date(t).toDateString() + "|" + l, e = by.get(k) || {k, t, l, L: [], est}; if(m) e.L.push(m); e.t = Math.min(e.t, t); by.set(k, e); };
+  for(const m of M.L){ const d = offDate(m), c = offCfg(m), tr = offTrade(m);
+    if(d && !d.done) add(d.t, "Rookie draft", m);
+    if(!offPaid(m) && offBuy(m) !== 0) add(offIso(c.due), "Dues due", m);
+    if(tr.t && !tr.open) add(tr.t, "Trading reopens", m, tr.src === "est");
+    for(const z of c.dates || []) add(offIso(z.d), z.t, m); }
+  for(const e of (typeof ROOK !== "undefined" && ROOK.data && ROOK.data.events) || []) add(offIso(e.d), e.t, null);
+  return [...by.values()].sort((a, c) => a.t - c.t); }
+const OFF_KIND = [["draft", "Rookie draft"], ["due", "Dues due"], ["trade", "Trading opens"], ["other", "Something else"]];
+function offAddHTML(M){
+  const A = OFF.add; if(!A) return `<button class="linkbtn ofmore" data-ofadd="1">Add a date</button>`;
+  return `<form class="ofadd" data-ofform><label><span>What</span><select data-ofa="k" id="ofak">${OFF_KIND.map(([k, l]) => `<option value="${k}"${A.k === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+    <label><span>Date</span><input type="date" data-ofa="d" id="ofad" value="${esc(A.d || "")}" required></label>
+    ${A.k === "other" ? `<label class="w"><span>Name</span><input data-ofa="t" id="ofat" maxlength="40" placeholder="League vote, waivers open, keeper deadline" value="${esc(A.t || "")}" required></label>` : ""}
+    <label class="w"><span>League</span><select data-ofa="m" id="ofam"><option value="all">All ${M.L.length} leagues here</option>${M.L.slice().sort((a, c) => a.name.localeCompare(c.name)).map(m => `<option value="${esc(m.id)}"${A.m === m.id ? " selected" : ""}>${esc(m.name)}</option>`).join("")}</select></label>
+    <div class="w ofaa"><button class="primary sm" type="submit">Save date</button><button class="linkbtn" type="button" data-ofadd="0">Cancel</button></div></form>`; }
 function offDatesHTML(M){
-  const L = M.L.map(m => ({m, d: offDate(m), buy: offBuy(m), paid: offPaid(m)})), money = L.filter(z => z.buy > 0), due = money.filter(z => !z.paid), up = L.filter(z => z.d && !z.d.done && z.d.t > Date.now() - 864e5).sort((a, c) => a.d.t - c.d.t);
-  const key = z => z.d && !z.d.done ? z.d.t : 9e15, list = L.slice().sort((a, c) => key(a) - key(c) || (z => z.paid || !(z.buy > 0) ? 1 : 0)(a) - (z => z.paid || !(z.buy > 0) ? 1 : 0)(c) || (c.m.gone.length > 0) - (a.m.gone.length > 0) || (c.buy || 0) - (a.buy || 0) || a.m.name.localeCompare(c.m.name));
-  const show = OFF.all.dt ? list : list.slice(0, 7), nx = up[0];
+  const L = M.L.map(m => ({m, d: offDate(m), buy: offBuy(m), paid: offPaid(m)})), money = L.filter(z => z.buy > 0), due = money.filter(z => !z.paid);
+  const ev = offEvents(M), key = z => z.d && !z.d.done ? z.d.t : 9e15, own = z => z.paid || !(z.buy > 0) ? 1 : 0;
+  const list = L.slice().sort((a, c) => key(a) - key(c) || own(a) - own(c) || (c.m.gone.length > 0) - (a.m.gone.length > 0) || (c.buy || 0) - (a.buy || 0) || a.m.name.localeCompare(c.m.name));
+  const show = OFF.all.dt ? list : list.filter((z, i) => i < 5 || z.m.id === OFF.ed), evs = OFF.all.ev ? ev : ev.slice(0, 5);
+  const evr = e => { const on = OFF.ev === e.k, one = e.L.length === 1; return `<div class="ofev"><button ${e.L.length ? one ? `data-ofed="${esc(e.L[0].id)}"` : `data-ofev="${esc(e.k)}" aria-expanded="${on}"` : "disabled"}><span class="w"><b>${offDay(e.t)}</b><small>${offIn(e.t)}</small></span><span class="t"><b>${esc(e.l)}</b><small>${e.L.length ? one ? esc(e.L[0].name) : offN(e.L.length, "league") : "NFL"}${e.est ? " · expected" : ""}</small></span></button>${on ? `<p>${e.L.map(m => esc(m.name)).join("<br>")}</p>` : ""}</div>`; };
   const row = z => { const {m, d, buy, paid} = z, on = OFF.ed === m.id;
     const when = d ? d.done ? `<b>Drafted</b><small>${offDay(d.t)}</small>` : `<b>${offDay(d.t)}</b><small>${offIn(d.t)}</small>` : `<b class="no">No date</b>${m.was ? `<small>${offDay(m.was)} last year</small>` : ""}`;
-    return `<div class="ofd${on ? " on" : ""}"><button class="ofdr" data-ofed="${esc(m.id)}" aria-expanded="${on}"><span class="w">${when}</span><span class="t"><b>${esc(m.name)}</b><small>${buy == null ? "Add the buy-in" : buy === 0 ? "Free league" : paid ? `${offUSD(buy)} paid` : m.gone.length ? `${offUSD(buy)} due · picks traded` : `${offUSD(buy)} due`}</small></span></button>
+    return `<div class="ofd${on ? " on" : ""}" id="ofd${m.id}"><button class="ofdr" data-ofed="${esc(m.id)}" aria-expanded="${on}"><span class="w">${when}</span><span class="t"><b>${esc(m.name)}</b><small>${buy == null ? "Add the buy-in" : buy === 0 ? "Free league" : paid ? `${offUSD(buy)} paid` : m.gone.length ? `${offUSD(buy)} due · picks traded` : `${offUSD(buy)} due`}</small></span></button>
       ${buy > 0 ? `<button class="ofck" role="checkbox" aria-checked="${paid}" data-ofpaid="${esc(m.id)}" aria-label="${esc(m.name)} ${M.Y} dues paid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg></button>` : ""}${on ? offEdit(m, d, buy) : ""}</div>`; };
-  return `<section class="ofsec ofdt"><div class="ofh"><h2>Dues and drafts</h2><small>${money.length ? due.length ? `${offUSD(due.reduce((s, z) => s + z.buy, 0))} due in ${offN(due.length, "league")}` : `All ${M.Y} dues paid` : ""}</small></div>
-    <p class="ofnx">${nx ? `Next rookie draft: <b>${esc(nx.m.name)}</b> ${offDay(nx.d.t)}${nx.d.src === "sleeper" ? ` at ${OFF_TF.format(nx.d.t)}` : ""}` : `No ${M.Y} rookie draft is scheduled in Sleeper yet. Dates fill in here when a commissioner sets one.`}</p>
-    ${show.map(row).join("")}${offMore("dt", list.length, 7)}</section>`;
+  return `<section class="ofsec ofdt"><div class="ofh"><h2>League dates</h2></div>
+    ${evs.length ? evs.map(evr).join("") : `<p class="ofnx">Nothing is on the calendar yet.</p>`}<div class="ofmr">${offMore("ev", ev.length, 5)}${OFF.add ? "" : offAddHTML(M)}</div>${OFF.add ? offAddHTML(M) : ""}
+    <div class="ofsh"><span>Rookie drafts and dues</span><small>${money.length ? due.length ? `${offUSD(due.reduce((s, z) => s + z.buy, 0))} due in ${offN(due.length, "league")}` : `All ${M.Y} dues paid` : ""}</small></div>
+    ${show.map(row).join("")}${offMore("dt", list.length, 5)}</section>`;
 }
 function offEdit(m, d, buy){
-  const lock = d && d.src === "sleeper", v = offCfg(m).draft || "";
-  return `<div class="ofed"><label><span>Rookie draft</span>${lock ? `<b>${offDay(d.t)} at ${OFF_TF.format(d.t)}</b>` : `<input type="date" id="ofd${m.id}" data-offield="draft" data-id="${esc(m.id)}" value="${esc(v)}" min="${m.Y}-01-01" max="${m.Y}-09-15">`}</label>
-    <label><span>Buy-in</span><span class="ofin"><i>$</i><input id="ofb${m.id}" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-offield="buy" data-id="${esc(m.id)}" value="${buy == null ? "" : buy}" placeholder="0"></span></label>
-    <p>${lock ? "The date comes from Sleeper." : "Sleeper's date replaces yours once the draft is scheduled."}</p></div>`;
+  const lock = d && d.src === "sleeper", c = offCfg(m), id = esc(m.id), tr = offTrade(m), dt = (k, v) => `<input type="date" id="of${k}${id}" data-offield="${k}" data-id="${id}" value="${esc(v || "")}" min="${m.Y - 1}-12-01" max="${m.Y}-09-15">`;
+  return `<div class="ofed"><label><span>Rookie draft</span>${lock ? `<b>${offDay(d.t)} at ${OFF_TF.format(d.t)}</b>` : dt("draft", c.draft)}</label>
+    <label><span>Buy-in</span><span class="ofin"><i>$</i><input id="ofb${id}" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-offield="buy" data-id="${id}" value="${buy == null ? "" : buy}" placeholder="0"></span></label>
+    <label><span>Dues due by</span>${dt("due", c.due)}</label><label><span>Trading opens</span>${dt("trade", c.trade)}</label>
+    <p>${lock ? "The draft date comes from Sleeper." : "Sleeper's draft date replaces yours once it's scheduled."} ${tr.off ? "Trades are turned off in this league." : tr.open ? "This league can trade now." : tr.t && tr.src === "est" ? `Trading should reopen around ${offDay(tr.t)} when the final is over.` : ""}</p>
+    ${(c.dates || []).length ? `<ul>${c.dates.map((z, i) => `<li><b>${offDay(offIso(z.d))}</b> ${esc(z.t)}<button class="linkbtn" data-ofdel="${id}|${i}">Remove</button></li>`).join("")}</ul>` : ""}
+    <button class="linkbtn" data-ofadd="${id}">Add another date</button></div>`;
 }
 // 4. every team: where it's thin, what it holds and what to do about it
-const OFF_SORTS = {need: "Most needs", picks: "Most picks", QB: "QB", RB: "RB", WR: "WR", TE: "TE", az: "A to Z"};
 function offTeamsHTML(M){
   const f1 = m => m.picks.filter(p => p.round === 1).length, sv = m => m.picks.reduce((s, p) => s + optX(p.now), 0), k = OFF.sort, pr = m => m.b.me.posRank[k]/m.N;
-  const list = M.L.slice().sort((a, c) => k === "az" ? a.name.localeCompare(c.name) : k === "picks" ? f1(c) - f1(a) || sv(c) - sv(a) : OFF_POS.includes(k) ? pr(c) - pr(a) || a.name.localeCompare(c.name) : c.need.score - a.need.score);
+  const list = M.L.slice().sort((a, c) => k === "az" ? a.name.localeCompare(c.name) : k === "val" ? a.assets.rank/a.N - c.assets.rank/c.N || a.name.localeCompare(c.name) : k === "new" ? !!c.fresh - !!a.fresh || c.need.score - a.need.score : k === "picks" ? f1(c) - f1(a) || sv(c) - sv(a) : OFF_POS.includes(k) ? pr(c) - pr(a) || a.name.localeCompare(c.name) : c.need.score - a.need.score);
   const ix = list.findIndex(m => m.id === OFF.open), show = OFF.all.tm ? list : list.filter((m, i) => i < 8 || i === ix);
   const thin = OFF_POS.map(p => ({p, n: M.L.filter(m => m.need.weak.some(z => z.pos === p)).length})).sort((a, c) => c.n - a.n)[0];
   const th = (id, l) => `<button data-ofsort="${id}" aria-pressed="${k === id}">${l}</button>`;
   const row = m => { const on = OFF.open === m.id, n1 = f1(m);
-    return `<div class="oftm${on ? " on" : ""}" id="oft${m.id}"><button class="oftr" data-ofopen="${esc(m.id)}" aria-expanded="${on}">${offAv(m)}<span class="t"><b>${esc(m.name)}</b><small>${offLaneTag(m)} ${esc(m.b.me.rec)}</small></span>
+    return `<div class="oftm${on ? " on" : ""}" id="oft${m.id}"><button class="oftr" data-ofopen="${esc(m.id)}" aria-expanded="${on}">${offAv(m)}<span class="t"><b>${esc(m.name)}</b><small>${m.fresh ? `<i class="oftag">New</i> ` : ""}${offLaneTag(m)} · ${ord(m.assets.rank)} in value${m.end ? ` · ${esc(m.end)}` : ""}</small></span>
       ${m.need.L.map(z => `<span class="ps p-${z.pos}${m.need.weak.includes(z) ? " weak" : ""}" title="${z.pos}: ${ord(z.rank)} of ${m.N}"><b>${z.rank}</b><i style="--w:${(1 - z.s).toFixed(2)}"></i></span>`).join("")}<span class="pk"><b>${m.drafted ? "–" : n1}</b></span></button>${on ? offTeam(m, M) : ""}</div>`; };
-  return `<section class="ofsec oftms"><div class="ofh"><h2>Positions of need</h2><small>${thin && thin.n ? `${thin.p} is your thinnest spot, weak on ${offN(thin.n, "team")}` : `${M.L.length} teams`}</small></div>
-    <div class="ofth"><span>${th("need", "Most needs")}${th("az", "A to Z")}</span>${OFF_POS.map(p => th(p, p)).join("")}${th("picks", "1sts")}</div>${show.map(row).join("")}${offMore("tm", list.length, 8, "teams")}
-    <p class="ofnote">Each number is where your starters at that position rank in the league by FFU value. Orange means the bottom third.</p></section>`;
+  return `<section class="ofsec oftms"><div class="ofh"><h2>Your teams</h2><small>${thin && thin.n ? `${thin.p} is your thinnest spot, weak on ${offN(thin.n, "team")}` : `${M.L.length} teams`}</small></div>
+    <div class="ofth"><span>${th("need", "Most needs")}${th("val", "Value")}${th("az", "A to Z")}</span>${OFF_POS.map(p => th(p, p)).join("")}${th("picks", "1sts")}</div>${show.map(row).join("")}${offMore("tm", list.length, 8, "teams")}
+    <p class="ofnote">Each number is where your starters at that position rank in the league by FFU value. Orange means the bottom third. Tap a team to set its direction, shop its picks and save targets.</p></section>`;
 }
+function offPicksIn(m, M){
+  const line = p => { const k = offPlan(m, p), near = typeof rookNear === "function" ? rookNear(m, p) : "", b = esc(JSON.stringify({lid: m.lid, rid: null, give: [{uid: "PK:" + offPk(p), id: "PICK"}], get: []}));
+    const set = (v, l) => `<button data-ofpk="${esc(m.id)}|${offPk(p)}|${v}" aria-pressed="${k === v}">${l}</button>`;
+    return `<div class="ofpr"><b class="sl${p.slot && p.round === 1 && p.slot <= 3 ? " hot" : ""}">${offSlot(p)}</b><span class="t"><b>${p.own ? "Your own" : `From ${esc(p.from)}`}</b><small>${onum(p.now)}${near ? ` · ${near}` : ""}</small></span><span class="ofsw">${set("keep", "Keep")}${set("shop", "Shop")}</span>${k === "shop" ? `<button class="linkbtn go" data-edbuild="${b}">Build an offer</button>` : ""}</div>`; };
+  const gone = m.lost.map(z => `<div class="ofpr gone"><b class="sl">${z.slot ? `${z.round}.${String(z.slot).padStart(2, "0")}` : OFF_RD[z.round]}</b><span class="t"><b>Your own ${OFF_RD[z.round]}</b><small>${esc(z.to)} has it</small></span><button class="linkbtn" data-edbuild="${esc(JSON.stringify({lid: m.lid, rid: z.rid, give: [], get: [{uid: `PK:${M.Y}-${z.round}-${m.b.me.rid}`, id: "PICK"}]}))}">Get it back</button></div>`).join("");
+  return m.drafted ? `<p class="ofln">Rookie draft done.</p>` : (m.picks.length ? m.picks.map(line).join("") : `<p class="ofln">You don't own a ${M.Y} pick here.</p>`) + gone; }
 function offTeam(m, M){
-  const d = offDate(m), buy = offBuy(m), paid = offPaid(m);
-  const nm = p => `${esc(offLast(p.name))}${p.age ? ` <small>${Math.floor(p.age)}</small>` : ""}`;
+  const d = offDate(m), buy = offBuy(m), paid = offPaid(m), A = m.assets, id = esc(m.id), set = optDirSet(m.lid) || optDirSet(m.id) || "", c = offCfg(m), tr = offTrade(m);
+  const nm = p => `${esc(offLast(p.name))}${p.age ? ` <small>${Math.floor(p.age)}</small>` : ""} <em>${onum(p.v)}</em>`;
   const pos = m.need.by.map(z => `<div class="ofnp${m.need.weak.includes(z) ? " weak" : ""}"><b class="p-${z.pos}">${z.pos}</b><span>${ord(z.rank)}</span><p>${z.pl.slice(0, Math.max(z.n, 2) + 1).map(nm).join('<i></i>') || "Nobody with trade value"}</p></div>`).join("");
-  const pk = m.drafted ? `Rookie draft done ${offDay(d.t)}.` : m.picks.length ? m.picks.map(p => `<span class="${p.round === 1 ? "f" : ""}" title="${p.own ? "Your own" : esc("From " + p.from)}">${offSlot(p)}</span>`).join("") : `No ${M.Y} picks.`;
-  const T = m.targets.map(x => offTgt(m, x, false)).join("");
-  return `<div class="ofx"><div class="ofxl"><div class="ofsh"><span>Roster by need</span></div>${pos}<div class="ofsh"><span>${M.Y} picks</span><small>${`${M.Y + 1} 1sts: ${m.later}`}</small></div><div class="ofpks">${pk}</div>
-      <div class="ofsh"><span>Dates</span></div><p class="ofln">Rookie draft: <b>${d ? d.done ? "Done" : offDay(d.t) : "no date yet"}</b></p><p class="ofln">${M.Y} dues: <b>${buy == null ? "add the buy-in" : buy === 0 ? "free league" : paid ? `${offUSD(buy)} paid` : `${offUSD(buy)} due`}</b></p><p class="ofln">${m.renewed ? `Renewed in Sleeper for ${M.Y}.` : `Not renewed in Sleeper for ${M.Y} yet.`}</p>
+  const T = m.targets.map(x => offTgt(m, x, false)).join(""), extra = (c.tg || []).filter(z => !m.targets.some(x => x.a.id === z.id));
+  const db = (v, l) => `<button data-ofdir="${id}|${v}" aria-pressed="${set === v}">${l}</button>`;
+  return `<div class="ofx"><div class="ofxl"><div class="ofsh"><span>Direction for ${M.Y}</span></div><div class="ofdir ofsw">${db("", `Auto: ${LANE[m.auto].label}`)}${db("contend", "Contend")}${db("rebuild", "Rebuild")}</div>
+      <p class="ofln">${ord(A.now)} of ${m.N} to win now, ${ord(A.fut)} in future value. Your targets follow this choice.</p>
+      <div class="ofsh"><span>What you have</span><small>${ord(A.rank)} of ${m.N} in value</small></div>${pos}
+      <p class="ofln">Players ${onum(A.players)} · picks ${onum(A.picks)} · average age ${A.age.toFixed(1)}</p>${A.fade.length ? `<p class="ofln">Losing value by next season: ${A.fade.map(z => `<b>${esc(offLast(z.name))}</b> ${onum(z.now)} to ${onum(z.fwd)}`).join(", ")}</p>` : ""}
       <button class="ghost sm" data-team="${esc(m.lid)}">Open team</button></div>
-    <div class="ofxr"><div class="ofsh"><span>Trade targets</span><small>FFU value</small></div>${T || `<p class="ofnote">No fair deal stands out here. ${m.need.weak.length ? "The players who would help cost more than you can spare." : "You're not thin anywhere."}</p>`}</div></div>`;
+    <div class="ofxr"><div class="ofsh"><span>${M.Y} rookie picks</span><small>${`${M.Y + 1} 1sts: ${m.later}`}</small></div>${offPicksIn(m, M)}
+      ${m.mock && typeof rookMockable === "function" && rookMockable(m) ? `<button class="linkbtn ofmore" data-rkmock="${id}">Mock draft this league</button>` : ""}
+      <div class="ofsh"><span>Trade targets</span><small>${tr.off ? "Trades are off" : tr.open ? "Trading is open" : tr.t ? `Trading opens ${tr.src === "est" ? "around " : ""}${offDay(tr.t)}` : "Trading is closed"}</small></div>${T || `<p class="ofnote">No fair deal stands out here. ${m.need.weak.length ? "The players who would help cost more than you can spare." : "You're not thin anywhere."}</p>`}
+      ${extra.length ? `<p class="ofln">Also saved: ${extra.map(z => `<b>${esc(z.name)}</b> <button class="linkbtn" data-ofsave="${id}|${esc(z.id)}">Remove</button>`).join(" ")}</p>` : ""}
+      <div class="ofsh"><span>Dates</span><button class="linkbtn" data-ofdates="${id}">Edit</button></div><p class="ofln">Rookie draft <b>${d ? d.done ? "done" : offDay(d.t) : "has no date yet"}</b>. ${M.Y} dues: <b>${buy == null ? "add the buy-in" : buy === 0 ? "free league" : paid ? `${offUSD(buy)} paid` : `${offUSD(buy)} due${offIso(c.due) ? ` ${offDay(offIso(c.due))}` : ""}`}</b>. ${m.renewed ? `Renewed in Sleeper for ${M.Y}.` : `Not renewed in Sleeper for ${M.Y} yet.`}</p>
+      ${(c.dates || []).map(z => `<p class="ofln"><b>${offDay(offIso(z.d))}</b> ${esc(z.t)}</p>`).join("")}
+      <label class="ofnt"><span>Notes</span><textarea id="ofn${id}" data-offield="note" data-id="${id}" rows="2" maxlength="600" placeholder="Your plan for this team">${esc(c.note || "")}</textarea></label></div></div>`;
 }
+// teams still playing for a title, and what decides whether they move in
+function offWaitHTML(M){
+  const n = M.L.length, w = M.P.length, fresh = M.L.filter(m => m.fresh); if(!w && !fresh.length) return "";
+  return `<div class="ofwait"><button data-ofall="wait" aria-expanded="${!!OFF.all.wait}"${w ? "" : " disabled"}><span><b>${n}</b> of ${n + w} teams are in the offseason</span>${w ? `<small>${w} still playing for a title</small>` : ""}<i style="--p:${(n/Math.max(1, n + w)).toFixed(3)}"></i></button>
+    ${fresh.length ? `<p>Just moved in: ${fresh.slice(0, 4).map(m => `<button class="linkbtn" data-ofgo="${esc(m.id)}">${esc(m.name)}</button>`).join(" ")}${fresh.length > 4 ? ` and ${fresh.length - 4} more` : ""}</p>` : ""}
+    ${OFF.all.wait && w ? `<ul>${M.P.map(m => `<li><b>${esc(m.name)}</b><small>${esc(m.end)}${m.wk ? ` in week ${m.wk}` : ""}</small></li>`).join("")}</ul><p>Each one moves in when it loses or its final is over.</p>` : ""}</div>`; }
 
 /* ---------- the page ---------- */
 function viewOffseason(){
-  const Y = offYear(), head = `<section class="pagehead">${backBtn("home", "Home")}<h1 class="h1">Off Season</h1><div class="sub">${offLive() ? `Where every dynasty team stands on the way to ${Y}.` : `Opens after week 17. This is an early look.`}</div></section>`;
+  const Y = offYear(), head = `<section class="pagehead">${backBtn("home", "Home")}<h1 class="h1">Off Season</h1><div class="sub">${offLive() ? `Where every dynasty team stands on the way to ${Y}.` : `Teams move in as their seasons end. Get a head start on ${Y}.`}</div></section>`;
   offLoad();
   const M = OFF.M;
   if(!M) return head + (OFF.err ? `<div class="glass ccempty">Couldn't load your offseason (${esc(OFF.err)}). Refresh to try again.</div>` : `<div class="glass poload ofprog"><span>Reading your leagues</span><i style="--p:${(OFF.done/Math.max(1, OFF.n)).toFixed(3)}"></i></div>`);
-  if(!M.L.length) return head + `<div class="glass ccempty">Off Season is for dynasty and keeper leagues. None of yours has a drafted team yet.</div>`;
-  return head + `<div class="ofshell">${offPicksHTML(M)}${offTeamsHTML(M)}<div class="ofcols">${offTargetsHTML(M)}${offDatesHTML(M)}</div></div>`;
+  if(!M.L.length) return head + `<div class="glass ccempty">${M.P.length ? "Your dynasty teams are all still playing for a title. Each one moves in here when its season ends." : "Off Season is for dynasty and keeper leagues. None of yours has a drafted team yet."}</div>`;
+  return head + `<div class="ofshell">${offWaitHTML(M)}${offPicksHTML(M)}${offTeamsHTML(M)}${typeof rookHTML === "function" ? rookHTML(M) : ""}<div class="ofcols">${offTargetsHTML(M)}${offDatesHTML(M)}</div></div>`;
 }
 const offById = id => OFF.M && OFF.M.L.find(m => m.id === id);
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-ofcell],[data-ofall],[data-ofgo],[data-ofopen],[data-ofsort],[data-ofed],[data-ofpaid]"); if(!el) return; const d = el.dataset;
+  const el = e.target.closest("[data-ofcell],[data-ofall],[data-ofgo],[data-ofopen],[data-ofsort],[data-ofed],[data-ofpaid],[data-ofpk],[data-ofdir],[data-ofsave],[data-oftsel],[data-ofadd],[data-ofev],[data-ofdel],[data-ofdates]"); if(!el) return; const d = el.dataset, [a0, a1, a2] = (d.ofpk || d.ofdir || d.ofsave || d.ofdel || "").split("|"), am = a0 && offById(a0);
   if(d.ofcell){ OFF.cell = OFF.cell === d.ofcell ? null : d.ofcell; OFF.all.pk = false; }
   else if(d.ofall) OFF.all[d.ofall] = !OFF.all[d.ofall];
   else if(d.ofopen) OFF.open = OFF.open === d.ofopen ? null : d.ofopen;
@@ -17208,30 +17354,149 @@ document.addEventListener("click", e => {
   else if(d.ofsort){ OFF.sort = d.ofsort; store.set("offSort", d.ofsort); }
   else if(d.ofed) OFF.ed = OFF.ed === d.ofed ? null : d.ofed;
   else if(d.ofpaid){ const m = offById(d.ofpaid); if(m){ const c = offMny(m); store.set("mny:" + m.id, {...c, paid: {...(c.paid || {}), [m.Y]: !offPaid(m)}}); } }
+  else if(d.ofpk && am){ const pk = {...(offCfg(am).pk || {})}; if(pk[a1] === a2) delete pk[a1]; else pk[a1] = a2; offSave(am, {pk}); }
+  else if(d.ofdir != null && am){ store.set("dir:" + am.lid, a1 || null); if(am.id !== am.lid) store.set("dir:" + am.id, null); offRetarget(am); }
+  else if(d.ofsave && am){ const l = offCfg(am).tg || [], x = am.targets.find(z => z.a.id === a1); offSave(am, {tg: l.some(z => z.id === a1) ? l.filter(z => z.id !== a1) : x ? l.concat({id: a1, name: optName(x.a), from: x.t.name}) : l}); if(OFF.tsel === "saved" && !(offCfg(am).tg || []).length) OFF.tsel = "best"; }
+  else if(d.oftsel) OFF.tsel = d.oftsel;
+  else if(d.ofadd) OFF.add = d.ofadd === "0" ? null : {k: d.ofadd === "1" ? "draft" : "other", m: d.ofadd === "1" ? "all" : d.ofadd, d: "", t: ""};
+  else if(d.ofev) OFF.ev = OFF.ev === d.ofev ? null : d.ofev;
+  else if(d.ofdel && am) offSave(am, {dates: (offCfg(am).dates || []).filter((_, i) => i !== +a1)});
+  else if(d.ofdates){ OFF.ed = d.ofdates; setTimeout(() => { const t = $("ofd" + d.ofdates); if(t) t.scrollIntoView({block: "center", behavior: reduceMotion() ? "auto" : "smooth"}); }, 30); }
   try{ haptic(); }catch(_){}
   render();
 });
-document.addEventListener("change", e => { const el = e.target.closest("[data-offield]"); if(!el) return; const m = offById(el.dataset.id); if(!m) return;
-  if(el.dataset.offield === "draft") store.set("off:" + m.id, {...offCfg(m), draft: el.value || null});
+// a new direction changes which players are worth chasing
+function offRetarget(m){ m.lane = offLane(m); m.targets = offTargets(m); }
+document.addEventListener("input", e => { const el = e.target.closest("[data-ofa]"); if(el && OFF.add) OFF.add[el.dataset.ofa] = el.value; });
+document.addEventListener("submit", e => { const f = e.target.closest("[data-ofform]"); if(!f) return; e.preventDefault(); const A = OFF.add, M = OFF.M; if(!A || !M || !offIso(A.d)) return; const t = (A.t || "").trim().slice(0, 40); if(A.k === "other" && !t) return;
+  for(const m of A.m === "all" ? M.L : M.L.filter(z => z.id === A.m)) offSave(m, A.k === "other" ? {dates: (offCfg(m).dates || []).concat({d: A.d, t}).sort((a, c) => a.d.localeCompare(c.d)).slice(0, 20)} : {[A.k]: A.d});
+  OFF.add = null; render(); });
+document.addEventListener("change", e => { if(e.target.closest("#ofak")){ render(); return; } const el = e.target.closest("[data-offield]"); if(!el) return; const m = offById(el.dataset.id); if(!m) return;
+  if(el.dataset.offield !== "buy") offSave(m, {[el.dataset.offield]: el.value || null});
   else { const raw = el.value.replace(/[$,\s]/g, ""), n = raw === "" ? null : Math.max(0, Math.min(1e6, Math.round(+raw) || 0)); store.set("mny:" + m.id, {...offMny(m), buy: n}); }
   render(); });
 
 /* ---------- the trade tools in the offseason ---------- */
-// they list leagues in season (cbLeagues in engine-v1.html); while Off Season is open, dynasty leagues between seasons count too
-function offOpenLg(x){ return offLive() && !lgLive(x.lg) && ((x.lg.settings || {}).type || 0) > 0 && (x.mine.players || []).length >= 8; }
+// they list leagues in season (cbLeagues in engine-v1.html); once a league finishes, dynasty leagues between seasons count too
+function offOpenLg(x){ return (offLive() || x.lg.status === "complete") && !lgLive(x.lg) && ((x.lg.settings || {}).type || 0) > 0 && (x.mine.players || []).length >= 8; }
 
 /* ---------- a way in from Home, just above Your leagues ---------- */
 { const base = viewHome; viewHome = function(){ const h = base(); if(!offOn()) return h; const i = h.indexOf('<section class="lgpanel'); if(i < 0) return h;
-    return h.slice(0, i) + `<button class="ofhome" data-go="offseason">${svgI("offseason", 22)}<span><b>Off Season</b><small>Rookie picks, trade targets, dues and draft dates</small></span>${svgI("next", 18)}</button>` + h.slice(i); }; }
+    return h.slice(0, i) + `<button class="ofhome" data-go="offseason">${svgI("offseason", 22)}<span><b>Off Season</b><small>Your assets, rookie picks, the ${offYear()} class and league dates</small></span>${svgI("next", 18)}</button>` + h.slice(i); }; }
 
 /* ---------- where it lives: under Home on the toolbar and at the top of the menu, only while it's open ---------- */
 CC_TOOLS.push(["Off Season", [["offseason", "Off Season", "offseason", OFF_HUE, {go: "offseason"}, 1]]]);
 RELATED.offseason = ["rebuild", "trade", "scout"];
-JUMPS.push({k: "offseason", icon: "offseason", label: "Off Season", detail: "Rookie picks, targets, dues and draft dates", words: "offseason off season rookie rookies draft pick picks tracker 1.01 dues due draft date needs positions targets", run: () => go("offseason")});
-{ const base = toolStatus; toolStatus = function(id){ return id === "offseason" ? {t: "Picks, targets and draft dates"} : base(id); }; }
+JUMPS.push({k: "offseason", icon: "offseason", label: "Off Season", detail: "Your assets, rookie picks, the rookie class and league dates", words: "mock draft prospects class assets calendar offseason off season rookie rookies draft pick picks tracker 1.01 dues due draft date needs positions targets", run: () => go("offseason")});
+{ const base = toolStatus; toolStatus = function(id){ return id === "offseason" ? {t: "Assets, picks, rookies and dates"} : base(id); }; }
 { const base = ccRailHTML; ccRailHTML = function(){ let h = base(); if(!offOn()) return h; const defs = toolDefs(), i = h.indexOf(`<div class="nvsec">`); return i < 0 ? h : h.slice(0, i) + nvTool("offseason", defs, OFF_HUE, ccActive()) + h.slice(i); }; }
 { const base = renderMenu; renderMenu = function(){ base(); const p = $("mpanel"); if(!p || !offOn() || MENU.q.trim()) return; const g = p.querySelector(".mgroup"); if(!g) return;
     g.insertAdjacentHTML("afterend", `<div class="mgroup jdm">${nvTool("offseason", toolDefs(), OFF_HUE, ccActive())}</div>`); }; }
+
+/* The next rookie class inside Off Season (Elijah, Dec 28): rankings, player data, mock drafts and news.
+   - Data: /api/app/rookies (backend/rookies.mjs, nightly), or the copy shipped with the site when that isn't there yet.
+   - A grade blends where the scouting market has a prospect with how his season compares with his position.
+   - A mock uses one of your own leagues: its real draft order, who owns each pick now, and what each team needs. */
+const ROOK = {data: null, p: null, fail: false, tab: "rank", fmt: null, pos: "ALL", open: null, all: {}, mock: null};
+const RK_POS = ["QB", "RB", "WR", "TE"];
+function rookLoad(){
+  return ROOK.p ||= (async () => { const get = u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null), good = d => d && Array.isArray(d.p) && d.p.length > 20 && d.year === offYear();
+    let d = typeof FFU_API === "string" ? await get(FFU_API + "/api/app/rookies") : null; if(!good(d)) d = await get(`rookies-${offYear()}.json`);
+    if(good(d)) ROOK.data = d; else ROOK.fail = true; if(S.view === "offseason") render(); })(); }
+const rkFmt = () => ROOK.fmt || (OFF.M && OFF.M.L.filter(m => m.mock && m.mock.sf).length*2 < OFF.M.L.length ? "q1" : "sf");
+const rkList = f => ROOK.data ? ROOK.data.p.slice().sort((a, c) => a[f] - c[f]) : [];
+const rkNo = (m, p) => p.slot ? (p.round - 1)*m.N + p.slot : null;
+// prospects usually gone right around one of your picks
+function rookNear(m, p){ const n = rkNo(m, p); if(!n || !ROOK.data || p.season !== ROOK.data.year) return ""; const l = rkList(offSF(m.lg) ? "sf" : "q1").slice(n - 1, n + 1); return l.length ? `near ${l.map(z => esc(offLast(z.n))).join(" or ")}` : ""; }
+const rookMockable = m => !!(ROOK.data && m.mock && m.mock.own.length >= m.N);
+// your picks that fall where this prospect should go
+function rkYours(z){ const M = OFF.M; if(!M) return []; return M.L.flatMap(m => { const r = z[offSF(m.lg) ? "sf" : "q1"]; return m.picks.filter(p => p.season === ROOK.data.year).map(p => ({m, p, d: rkNo(m, p) - r})).filter(x => x.p.slot && x.d >= -2 && x.d <= 1); }).sort((a, c) => Math.abs(a.d) - Math.abs(c.d)); }
+
+/* ---------- rankings ---------- */
+const RK_ST = {in: "Declared", back: "Returning"};
+const rkAv = z => `<span class="rkav" aria-hidden="true">${esc(z.n.split(" ").map(w => w[0]).join("").slice(0, 2))}${z.img ? `<img src="${esc(z.img)}" alt="" loading="lazy" onload="this.className='ok'" onerror="this.remove()">` : ""}</span>`;
+function rkRead(z){
+  if(!z.m) return z.gp ? `Hasn't played enough this season to compare with other ${z.pos}s. His rank comes from scouting alone.` : `No college numbers this season. His rank comes from scouting alone.`;
+  const low = x => x.l[0].toLowerCase() + x.l.slice(1), s = z.m.slice().sort((a, c) => c.q - a.q), hi = s.filter(x => x.q >= 80).slice(0, 2), lo = s.filter(x => x.q <= 40).slice(-1), gap = z.mkt != null && z.prod != null ? z.prod >= 85 && z.mkt > 20 ? " His numbers are better than his draft stock." : z.prod < 50 && z.mkt <= 15 ? " Scouts like him more than his numbers do." : "" : "";
+  return `${hi.length ? `Stands out in ${hi.map(low).join(" and ")}.` : "No single number stands out."}${lo.length ? ` Trails most ${z.pos}s in ${low(lo[0])}.` : ""}${gap}`; }
+function rkStats(z){
+  const y = z.yrs; if(!y || !y.s.length) return ""; let at = 0; const want = z.pos === "QB" ? ["Passing", "Rushing"] : z.pos === "RB" ? ["Rushing", "Receiving"] : ["Receiving"], pick = {Passing: ["YDS", "CMP%", "TD", "INT"], Rushing: ["CAR", "YDS", "AVG", "TD"], Receiving: ["REC", "YDS", "AVG", "TD"]};
+  const cats = y.c.map(([n, k]) => { const c = {n, at, l: y.l.slice(at, at + k)}; at += k; return c; }), cols = want.flatMap(w => { const c = cats.find(q => q.n === w); return c ? pick[w].filter(l => c.l.includes(l)).map(l => ({g: w, l, i: c.at + c.l.indexOf(l)})) : []; });
+  if(!cols.length) return ""; const gs = want.filter(w => cols.some(c => c.g === w));
+  return `<div class="rktb"><table><thead><tr><th></th>${gs.map(g => `<th colspan="${cols.filter(c => c.g === g).length}">${g}</th>`).join("")}</tr><tr><th>Season</th>${cols.map(c => `<th>${({YDS: "Yds", REC: "Rec", CAR: "Car", AVG: "Avg", INT: "Int", "CMP%": "Comp %"})[c.l] || c.l}</th>`).join("")}</tr></thead><tbody>${y.s.filter(([, v]) => cols.some(c => parseFloat(v[c.i]) > 0)).map(([l, v]) => `<tr><th>${esc(l)}</th>${cols.map(c => `<td>${esc(v[c.i] ?? "")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
+const rkWhen = t => { const d = Math.floor((Date.now() - new Date(t))/864e5); return d < 1 ? "Today" : d === 1 ? "Yesterday" : d < 7 ? `${d} days ago` : offDay(+new Date(t)); };
+const rkUrl = u => /^https:\/\//.test(u || "") ? esc(u) : "#";
+const rkStory = (x, z) => `<a class="rkn" href="${rkUrl(x.u)}" target="_blank" rel="noopener noreferrer"><b>${esc(x.h)}</b><small>${z ? `<i class="p-${z.pos}">${z.pos}</i> ${esc(z.n)} · ` : ""}${rkWhen(x.t)}</small></a>`;
+function rkRow(z, f){
+  const on = ROOK.open === z.id, size = [z.ht && z.ht.replace(/\s/g, ""), z.wt && `${z.wt} lb`].filter(Boolean).join(" "), mine = on ? rkYours(z) : [];
+  return `<div class="rkr${on ? " on" : ""}"><button data-rkopen="${esc(z.id)}" aria-expanded="${on}"><b class="n">${z[f]}</b>${rkAv(z)}<span class="t"><b>${esc(z.n)}</b><small><i class="p-${z.pos}">${z.pos}</i> ${esc(z.school)}${z.cls ? ` · ${esc(z.cls)}` : ""}<span class="sz">${size ? ` · ${esc(size)}` : ""}</span></small></span>${z.st === "in" ? `<i class="oftag">Declared</i>` : ""}<span class="g"><b>${Math.round(z.g)}</b><small>grade</small></span></button>
+    ${on ? `<div class="rkx"><div><p class="rd">${rkRead(z)}</p>${z.m ? `<div class="ofsh"><span>Against every college ${z.pos}</span><small>percentile</small></div>${z.m.map(x => `<div class="rkb"><span>${esc(x.l)}</span><b>${x.x}${x.u}</b><i style="--w:${x.q}%"></i><em>${x.q}</em></div>`).join("")}` : ""}</div>
+      <div>${rkStats(z)}<p class="ofln">${[size, z.mkt != null ? `Scouts have him around ${Math.round(z.mkt)} in superflex` : "Not on most scouting boards yet", z.st === "in" ? "Declared for the draft" : "Hasn't announced a draft decision"].filter(Boolean).join(". ")}.</p>
+      ${mine.length ? `<p class="ofln">In range for your ${mine.slice(0, 4).map(({m, p}) => `<b>${offSlot(p)}</b> in ${esc(m.name)}`).join(", ")}${mine.length > 4 ? ` and ${mine.length - 4} more` : ""}.</p>` : ""}${z.news.length ? `<div class="ofsh"><span>News</span></div>${z.news.map(x => rkStory(x)).join("")}` : ""}</div></div>` : ""}</div>`; }
+function rkRankHTML(){
+  const f = rkFmt(), all = rkList(f), board = all.filter(z => z.mkt != null), more = all.filter(z => z.mkt == null), pos = ROOK.pos, fit = l => pos === "ALL" ? l : l.filter(z => z.pos === pos), list = fit(board), show = ROOK.all.rank ? list : list.slice(0, 12), D = ROOK.data, dec = board.filter(z => z.st === "in").length;
+  const top = board.slice(0, 24), sw = (k, v, l) => `<button data-${k}="${v}" aria-pressed="${(k === "rkfmt" ? f : pos) === v}">${l}</button>`;
+  return `<div class="rkbar"><span class="ofsw">${sw("rkfmt", "sf", "Superflex")}${sw("rkfmt", "q1", "1QB")}</span><span class="ofsw">${sw("rkpos", "ALL", "All")}${RK_POS.map(p => sw("rkpos", p, p)).join("")}</span></div>
+    ${pos === "ALL" ? `<div class="rkcls" role="img" aria-label="Positions of the top 24 prospects in order">${top.map(z => `<i class="b-${z.pos}"></i>`).join("")}</div><p class="ofnx">Top 24: ${RK_POS.map(p => `<b class="p-${p}">${top.filter(z => z.pos === p).length} ${p}</b>`).join(" ")}. ${dec} of ${board.length} have declared so far.</p>` : ""}
+    ${show.map(z => rkRow(z, f)).join("")}${rkMore("rank", list.length, 12)}
+    ${ROOK.all.rank && fit(more).length ? `<div class="ofsh"><span>Big seasons, not on most boards yet</span></div>${fit(more).map(z => rkRow(z, f)).join("")}` : ""}
+    ${D.back.length ? `<p class="ofnote">Going back to school: ${D.back.map(z => `${esc(z.n)} (${z.pos}, ${esc(z.school)})`).join(", ")}.</p>` : ""}<p class="ofnote">Grades are mostly scouting rank plus college production. They'll move with draft decisions, the combine and the NFL Draft.</p>`; }
+const rkMore = (k, n, cap) => n > cap ? `<button class="linkbtn ofmore" data-rkall="${k}">${ROOK.all[k] ? "Show fewer" : `Show all ${n}`}</button>` : "";
+
+/* ---------- news ---------- */
+function rkNewsHTML(){
+  const seen = new Set(), l = ROOK.data.p.flatMap(z => z.news.map(x => ({x, z}))).sort((a, c) => new Date(c.x.t) - new Date(a.x.t)).filter(({x}) => !seen.has(x.u) && seen.add(x.u));
+  return l.length ? (ROOK.all.news ? l : l.slice(0, 10)).map(({x, z}) => rkStory(x, z)).join("") + rkMore("news", l.length, 10) : `<p class="ofnx">No recent stories about this class.</p>`; }
+
+/* ---------- mock drafts ---------- */
+const rkVal = (z, sf) => z.g*(!sf && z.pos === "QB" ? .68 : 1);
+const rkRounds = m => Math.min(4, Math.max(...m.mock.own.map(o => o[0])), Math.floor((ROOK.data.p.length - 4)/m.N));   // as deep as the ranked class goes
+function rkStart(m){
+  const K = m.mock, rounds = rkRounds(m), by = {}; for(const [r, s, rid] of K.own) by[(r - 1)*m.N + s] = rid;
+  const order = []; for(let i = 1; i <= rounds*m.N; i++) if(by[i] != null) order.push({n: i, rid: by[i], z: null});
+  ROOK.mock = {id: m.id, sf: K.sf, N: m.N, order, i: 0, need: Object.fromEntries(K.teams.map(t => [t.rid, t.need.slice()])), T: Object.fromEntries(K.teams.map(t => [t.rid, t])), seen: null};
+  rkRun(); }
+const rkLeft = K => { const g = new Set(K.order.map(o => o.z && o.z.id)); return ROOK.data.p.filter(z => !g.has(z.id)).sort((a, c) => rkVal(c, K.sf) - rkVal(a, K.sf)); };
+// how much a team wants a player: his grade, nudged by how thin the team is at his position
+const rkWant = (K, rid, z) => rkVal(z, K.sf)*(1 + .14*(K.need[rid][RK_POS.indexOf(z.pos)] - .5));
+function rkTake(K, z){ const o = K.order[K.i++], j = RK_POS.indexOf(z.pos); o.z = z; o.rank = z[K.sf ? "sf" : "q1"]; K.need[o.rid][j] *= z.pos === "QB" || z.pos === "TE" ? .3 : .65; }
+function rkCpu(K, wild){ const o = K.order[K.i], l = rkLeft(K).slice(0, 7); if(!l.length){ K.i = K.order.length; return; }
+  let best = l[0], bv = -1; for(const z of l){ const v = rkWant(K, o.rid, z)*(1 + (wild ? (Math.random() + Math.random() - 1)*.1 : 0)); if(v > bv){ bv = v; best = z; } } rkTake(K, best); }
+function rkRun(all){ const K = ROOK.mock; while(K.i < K.order.length && (all || !K.T[K.order[K.i].rid].me)) rkCpu(K, !K.T[K.order[K.i].rid].me); }
+const rkPk = (K, n) => `${Math.ceil(n/K.N)}.${String((n - 1)%K.N + 1).padStart(2, "0")}`;
+function rkMockHTML(M){
+  const L = M.L.filter(rookMockable).sort((a, c) => c.picks.length - a.picks.length || a.name.localeCompare(c.name)), K = ROOK.mock; if(!L.length) return `<p class="ofnx">A mock draft opens once one of your leagues has a rookie draft order to read.</p>`;
+  const cur = K && K.id || (L.find(m => m.id === ROOK.sel) || L[0]).id, sel = `<label class="rksel"><span>League</span><select id="rksel" data-rksel>${L.map(m => `<option value="${esc(m.id)}"${m.id === cur ? " selected" : ""}>${esc(m.name)} (${offN(m.picks.length, "pick")})</option>`).join("")}</select></label>`;
+  if(!K){ const m = L.find(z => z.id === cur); return `${sel}<p class="ofnx">Uses this league's ${m.order.set ? "" : "projected "}draft order, who owns each pick today and what each team needs. You make your own picks.${rkRounds(m) < Math.max(...m.mock.own.map(o => o[0])) ? ` It covers the first ${rkRounds(m)} rounds.` : ""}</p><p class="ofnx">${m.picks.length ? `You're up at ${m.picks.map(p => `<b>${offSlot(p)}</b>`).join(" ")}` : "You have no picks here, so you'd just watch it play out."}</p><button class="primary sm" data-rkgo="${esc(cur)}">Start the mock</button>`; }
+  const done = K.i >= K.order.length, o = K.order[K.i], me = o && K.T[o.rid].me, left = done ? [] : rkLeft(K), mine = K.order.filter(z => K.T[z.rid].me);
+  const best = me ? left.slice(0, 10).sort((a, c) => rkWant(K, o.rid, c) - rkWant(K, o.rid, a))[0] : null, opts = me ? [best, ...left.filter(z => z !== best)].slice(0, ROOK.all.pool ? 20 : 6) : [];
+  const why = z => { const w = K.need[o.rid][RK_POS.indexOf(z.pos)], d = o.n - z[K.sf ? "sf" : "q1"]; return [w >= .66 ? `you're thin at ${z.pos}` : "", d >= 2 ? `ranked ${d} spots higher` : ""].filter(Boolean).join(" and ") || "highest grade left for your roster"; };
+  const made = K.order.slice(0, K.i), show = done || ROOK.all.log ? made : made.slice(-6);
+  const line = p => `<div class="rkp${K.T[p.rid].me ? " me" : ""}"><b>${rkPk(K, p.n)}</b><span class="t"><b>${p.z ? `${esc(p.z.n)} <i class="p-${p.z.pos}">${p.z.pos}</i>` : "No pick"}</b><small>${K.T[p.rid].me ? "You" : esc(K.T[p.rid].name)}</small></span></div>`;
+  const got = mine.filter(p => p.z), gain = got.reduce((s, p) => s + p.n - p.rank, 0);
+  return `${sel}${me ? `<div class="rkclk"><small>${rkPk(K, o.n)}, pick ${o.n} of ${K.order.length}</small><b>You're on the clock</b></div>${opts.map((z, i) => `<div class="rkc">${rkAv(z)}<span class="t"><b>${esc(z.n)} <i class="p-${z.pos}">${z.pos}</i></b><small>${i ? `${esc(z.school)} · ranked ${z[K.sf ? "sf" : "q1"]}` : `Best fit: ${why(z)}`}</small></span><button class="${i ? "ghost" : "primary"} sm" data-rkpick="${esc(z.id)}">Draft</button></div>`).join("")}<button class="linkbtn ofmore" data-rkall="pool">${ROOK.all.pool ? "Show fewer" : "More players"}</button>` : ""}
+    ${done ? `<div class="rkclk"><small>Draft complete</small><b>${got.length ? `You got ${offN(got.length, "player")}` : "You had no picks"}</b></div>${got.map(p => `<div class="rkp me"><b>${rkPk(K, p.n)}</b><span class="t"><b>${esc(p.z.n)} <i class="p-${p.z.pos}">${p.z.pos}</i></b><small>${p.n - p.rank >= 2 ? `A steal, ranked ${p.rank}` : p.rank - p.n >= 3 ? `A reach, ranked ${p.rank}` : `Right at his rank of ${p.rank}`}</small></span></div>`).join("")}${got.length ? `<p class="ofnx">${gain > 0 ? `Your picks fell ${gain} spots past their rank in total.` : gain < 0 ? `You took your players ${-gain} spots ahead of their rank in total.` : "You drafted right along with the rankings."}</p>` : ""}` : ""}
+    <div class="ofact">${done ? "" : `<button class="linkbtn" data-rkall="auto">Finish it for me</button>`}<button class="linkbtn" data-rkgo="${esc(K.id)}">${done ? "Run it again" : "Start over"}</button></div>
+    ${made.length ? `<div class="ofsh"><span>${done ? "Every pick" : "Picks so far"}</span>${!done && made.length > 6 ? `<button class="linkbtn" data-rkall="log">${ROOK.all.log ? "Show latest" : `Show all ${made.length}`}</button>` : ""}</div><div class="rkps">${(done || ROOK.all.log ? show : show.slice().reverse()).map(line).join("")}</div>` : ""}`; }
+
+/* ---------- the section ---------- */
+function rookHTML(M){
+  rookLoad(); const D = ROOK.data, t = (k, l) => `<button data-rktab="${k}" aria-pressed="${ROOK.tab === k}">${l}</button>`;
+  return `<section class="ofsec rk" id="rk"><div class="ofh"><h2>${M.Y} rookies</h2><span class="ofsw">${t("rank", "Rankings")}${t("mock", "Mock draft")}${t("news", "News")}</span></div>
+    ${D ? ROOK.tab === "mock" ? rkMockHTML(M) : ROOK.tab === "news" ? rkNewsHTML() : rkRankHTML() : `<p class="ofnx">${ROOK.fail ? "The rookie class didn't load. Refresh to try again." : "Loading the rookie class…"}</p>`}</section>`; }
+document.addEventListener("click", e => { const el = e.target.closest("[data-rktab],[data-rkfmt],[data-rkpos],[data-rkopen],[data-rkall],[data-rkgo],[data-rkpick],[data-rkmock]"); if(!el || !ROOK.data || !OFF.M) return; const d = el.dataset, K = ROOK.mock, start = id => { const m = OFF.M.L.find(z => z.id === id); if(m && rookMockable(m)) rkStart(m); };
+  if(d.rktab) ROOK.tab = d.rktab;
+  else if(d.rkfmt) ROOK.fmt = d.rkfmt;
+  else if(d.rkpos) ROOK.pos = d.rkpos;
+  else if(d.rkopen) ROOK.open = ROOK.open === d.rkopen ? null : d.rkopen;
+  else if(d.rkall === "auto"){ if(K) rkRun(true); }
+  else if(d.rkall) ROOK.all[d.rkall] = !ROOK.all[d.rkall];
+  else if(d.rkgo) start(d.rkgo);
+  else if(d.rkpick){ const z = K && K.i < K.order.length && rkLeft(K).find(x => x.id === d.rkpick); if(z){ rkTake(K, z); rkRun(); } }
+  else if(d.rkmock){ ROOK.tab = "mock"; start(d.rkmock); setTimeout(() => { const t = $("rk"); if(t) t.scrollIntoView({block: "start", behavior: reduceMotion() ? "auto" : "smooth"}); }, 30); }
+  try{ haptic(); }catch(_){}
+  render(); });
+document.addEventListener("change", e => { const el = e.target.closest("[data-rksel]"); if(!el) return; ROOK.sel = el.value; ROOK.mock = null; render(); });
 
 /* =====================================================================
    Commissioner (Dec 29, 2026), from Elijah: "a commissioner section that makes managing a league much easier:
