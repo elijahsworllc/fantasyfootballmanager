@@ -98,7 +98,7 @@ async function api(body){
   const r = await fetch("/api/app/studio" + (body ? "" : "?op=state"), {method: body ? "POST" : "GET", headers:{Authorization:"Bearer " + t, ...(body ? {"Content-Type":"application/json"} : {})}, body: body ? JSON.stringify(body) : undefined});
   const j = await r.json().catch(() => ({}));
   if(r.status === 401) { signIn(); return null; }
-  if(!r.ok){ if(r.status === 403) $("app").innerHTML = `<div class="card"><p>${esc(j.error)}</p></div>`; else toast(j.error || "Something went wrong."); return null; }
+  if(!r.ok){ if(r.status === 403) signIn(`${(((session()||{}).user||{}).email) || "This account"} can't open the Studio. Sign in with the owner account instead.`); else toast(j.error || "Something went wrong."); return null; }
   return j;
 }
 async function load(){
