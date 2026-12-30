@@ -582,6 +582,13 @@ they rest on data the app already trusts. Everything checked and cut is listed u
 ## Off Season (Dec 23, 2026)
 One dashboard for dynasty and keeper teams between seasons (`src/offseason.js`). Opens when Sleeper passes week 17, closes when the next season kicks off. Doesn't use the season sims, which have nothing to play once Sleeper marks leagues complete. Draft order: the commissioner's once set in Sleeper, otherwise fewest max points for teams that missed the playoffs, then playoff teams in reverse order of finish. Follows leagues renewed for the new season through `previous_league_id`. Trade targets must pass Trade Check's own math from both seats. While it's open, `cbLeagues` also lists dynasty leagues marked complete, so the trade tools keep working.
 
+## Commissioner (Dec 29, 2026)
+- **Section for people who run leagues** (`src/commish.js`): pick a league from the toolbar, then work through its season checklist (Off season, Rookie draft, Kickoff, Season, Playoffs) and tools. The commissioner's year turns over on the Tuesday of week 17.
+- **Messages are pasted into Sleeper chat by hand.** With alerts on, `api/push.js` sends one notification at 9 AM Eastern on a send day. The schedule sits in the device's existing `push_subs.sent` record, so no database change.
+- **Rule book pages** (`/rules/<id>`): plain text, not indexed, sharing needs an FFU account and only that account can change or remove the page. Files in the private store under `rules/`.
+- **Fix, account sync:** the alerts code (Nov 29) reused the name `pushState`, which replaced the account sync's upload. Settings changed while signed in were never saved to the account. Renamed to `alertState`.
+- Not built: posting to Sleeper chat, collecting money (Money is on hold), creating a league in Sleeper.
+
 ## Rankings Desk (Dec 27, 2026)
 - **`/admin`** (owner only, same accounts as the Studio): set FFU's own rankings and tiers on top of the trade-built values. FFU value = market × in-house factor × FFU call. Rules in `rankings-math.js`, API `api/_lib/app/desk.js`, public feed `/api/app/ranks`, nightly upkeep `backend/ranks.mjs`, weekly reminder in `backend/audit.mjs`. Files in the private store under `rankings/`.
 - Every call has a reason, a basis and a review date; limits 30% a player, 10% a position. Calls shrink as the market catches up and fade out in 7 days when a review is missed. They never feed the in-house fit, the Index, or any trade evidence.
@@ -589,8 +596,19 @@ One dashboard for dynasty and keeper teams between seasons (`src/offseason.js`).
 - **Everywhere (owner decision, Dec 27):** the Trade Database's Values and Trade check add the calls when read, and the data API's daily `ffu` value includes them from the next nightly run. Past trades keep market prices for their grades, so a call never looks like a market move.
 - Test: `node tools/admin.js <shots dir>`.
 
+<<<<<<< HEAD
 ## Off Season round 2 and the rookie class (Dec 28, 2026)
-- A dynasty team moves into Off Season the moment its season ends (missed the playoffs, lost a title game, league finished), so the section opens during the playoffs. `offEnd()` decides; consolation games don't count.
+- The section launches after the championship, once Sleeper moves past week 17 (Elijah, Dec 30). In an early look (`?offseason`) a team is in once its season ends (missed the playoffs, lost a title game, league finished). `offEnd()` decides; consolation games don't count.
 - Per team: direction (shared `dir:<league>` setting), assets with values, Keep / Shop per pick, saved targets, notes. League dates: rookie draft, dues, trading reopens, own dates. All in `off:<league id>`.
 - 2027 rookies: rankings (superflex and 1QB), college numbers as percentiles, mock drafts of your own leagues, news. Built nightly by `backend/rookies.mjs`; hand-edit `backend/rookies-board.json` (scouting ranks, declared / returning).
 - To do: refresh the board after the declaration deadline, the combine and the NFL Draft; swap in NFL team and draft capital after April 29.
+=======
+## One calibrated value, trades saving again (Dec 27, 2026)
+- **`backend/calibrate.mjs`** (nightly) writes the one FFU value used by the app, the Trade Optimizer, the Trade Database and the data API: market price, moved half-way toward what recent trades say, never more than 15%. It replaces the free-running in-house factors (elite players had drifted to ×0.56 of market) and the raw Index on the Trade Database. On 36,460 real trades the edge shown to the side sending more pieces went from +16.8% to 0.0%.
+- **No price, no value:** retired and barely traded players and defenders are out of Values; players with no price and under 5 trades in 90 days are out of search.
+- **Fairness check** (`calibration.json`, every crawl and night): edge to the side with more pieces, spread, drift of the top 24, age of the newest trade. Shown on `/admin`; problems lead the Tuesday alert.
+- **Trade crawl fixed:** saving `trades-db.json` failed from Dec 19 (over Node's string limit). It now saves in parts, and `backend/archive.mjs` moves trades older than 180 days to `archive/trades/` in the private store.
+- `store.mjs pull` waits for another job's save instead of failing on a checksum.
+- The data API's values rest on FantasyCalc prices again: get permission or go back to `FFU_VALUES_SOURCE=index` before selling a license.
+- Tests: `node tools/calibrate.mjs`, `node tools/tradedb.js`.
+>>>>>>> origin/main

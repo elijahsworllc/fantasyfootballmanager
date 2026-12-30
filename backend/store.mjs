@@ -83,12 +83,21 @@ export async function pull(dir, { only = null, skip = [] } = {}) {
     // a file already on disk with the manifest's checksum (e.g. restored from a job's cache) is not downloaded again
     const f0 = path.join(dir, p);
     if (fs.existsSync(f0) && sha(fs.readFileSync(f0)) === m.files[p].sha) { pulled[p] = m.files[p].sha; kept++; return; }
-    const b = await getObj(p); if (!b) throw new Error(`${p} is in the manifest but missing from the store`);
-    if (sha(b) !== m.files[p].sha) throw new Error(`${p}: checksum mismatch`);
+    // another job can be saving at this moment (Dec 27: the audit and the nightly started together, and the nightly
+    // stopped on a file newer than its manifest): wait for that save to finish and compare with the new manifest
+    let b, want1 = m.files[p].sha;
+    for (let i = 0; ; i++) {
+      b = await getObj(p); if (b && sha(b) === want1) break;
+      if (i >= 5) throw new Error(b ? `${p}: checksum mismatch` : `${p} is in the manifest but missing from the store`);
+      await new Promise(s => setTimeout(s, +(process.env.STORE_RETRY_MS || 5000))); const n = await manifest(); if (n && n.files[p]) want1 = n.files[p].sha;
+    }
     const f = path.join(dir, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, b);
-    pulled[p] = m.files[p].sha; bytes += b.length;
+    pulled[p] = want1; bytes += b.length;
   });
-  fs.writeFileSync(path.join(dir, LOCAL), JSON.stringify({ pulled }));
+  // what is on disk now, before the job runs. push() sends only files the job itself changed: a job that failed half-way
+  // used to put its cached Dec 19 copies of the trade database back over the nightly's fresh ones
+  const base = {}; for (const p of walk(dir)) if (p !== LOCAL) base[p] = pulled[p] || sha(fs.readFileSync(path.join(dir, p)));
+  fs.writeFileSync(path.join(dir, LOCAL), JSON.stringify({ pulled, base }));
   return `pulled ${want.length - kept} files (${(bytes / 1e6).toFixed(1)} MB)${kept ? `, ${kept} already up to date` : ""}`;
 }
 
@@ -98,7 +107,7 @@ export async function push(dir) {
   let local = { pulled: {} }; try { local = JSON.parse(fs.readFileSync(path.join(dir, LOCAL), "utf8")); } catch {}
   const files = walk(dir), changed = [], hashes = {};
   const m0 = (await manifest()) || { files: {} };
-  for (const p of files) { const b = fs.readFileSync(path.join(dir, p)); hashes[p] = { sha: sha(b), size: b.length }; if (!m0.files[p] || m0.files[p].sha !== hashes[p].sha) changed.push(p); }
+  for (const p of files) { const b = fs.readFileSync(path.join(dir, p)); hashes[p] = { sha: sha(b), size: b.length }; if (local.base && local.base[p] === hashes[p].sha) continue; if (!m0.files[p] || m0.files[p].sha !== hashes[p].sha) changed.push(p); }
   const gone = Object.keys(local.pulled || {}).filter(p => !hashes[p]);
   let bytes = 0;
   await pool(changed, 4, async p => { const b = fs.readFileSync(path.join(dir, p)); await putObj(p, b); bytes += b.length; });
@@ -112,12 +121,24 @@ export async function push(dir) {
   return `pushed ${changed.length} changed files (${(bytes / 1e6).toFixed(1)} MB), removed ${gone.length}; store holds ${Object.keys(m.files).length} files`;
 }
 
+// real storage in use, by folder (the free plan holds 1 GB)
+export async function usage() {
+  const out = {}, list = async (prefix, top) => { for (let offset = 0; ; offset += 1000) {
+    const r = await fetch(`${SB_URL}/storage/v1/object/list/${BUCKET}`, { method: "POST", headers: { ...auth(), "Content-Type": "application/json" }, body: JSON.stringify({ prefix, limit: 1000, offset, sortBy: { column: "name", order: "asc" } }) });
+    if (!r.ok) throw new Error(`list ${prefix} ${r.status}`); const page = await r.json();
+    for (const o of page) { const t = top || (o.id ? "(files)" : o.name); if (o.id) out[t] = (out[t] || 0) + ((o.metadata || {}).size || 0); else await list(`${prefix}${o.name}/`, t); }
+    if (page.length < 1000) return; } };
+  await list("", null); return out;
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const [cmd, dir = "data-branch", ...rest] = process.argv.slice(2);
   const opt = k => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1].split(",").filter(Boolean) : null; };
   try {
     if (cmd === "pull") console.log("store:", await pull(dir, { only: opt("--only"), skip: opt("--skip") || [] }));
     else if (cmd === "push") console.log("store:", await push(dir));
+    else if (cmd === "usage") { const u = await usage(), mb = x => Math.round(x / 1e6), total = Object.values(u).reduce((s, x) => s + x, 0), by = Object.fromEntries(Object.entries(u).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, mb(v)]));
+      fs.writeFileSync(path.join(dir, "store-usage.json"), JSON.stringify({ built: Date.now(), mb: mb(total), limit: 1000, by })); console.log(`store: ${mb(total)} MB of 1000 in use:`, JSON.stringify(by)); }
     else if (cmd === "bucket") console.log("store: bucket", await ensureBucket());
     else { console.log("usage: store.mjs pull|push|bucket <dir> [--only a,b] [--skip a,b]"); process.exit(2); }
   } catch (e) { console.error("store: FAILED", e.message); process.exit(1); }

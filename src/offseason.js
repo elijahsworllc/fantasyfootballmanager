@@ -2,8 +2,8 @@
    Off Season (Dec 23, 2026), from Elijah: a mostly passive dashboard that opens after week 17 and holds what a
    dynasty manager needs for the offseason in one place: a rookie pick tracker, trade targets for each team,
    dues and rookie draft dates, and every team's positions of need.
-   - A team moves in the moment its season ends (Dec 28): it missed the playoffs, lost its playoff game, or its league
-     finished. Teams still alive wait at the top of the page. Everything closes when the next season kicks off.
+   - It opens by itself when Sleeper moves past week 17, after the championship, and closes when the next season kicks off.
+     Teams are in once their season ends; in an early look, teams still alive wait at the top of the page.
      "?offseason" in the address opens it early (on this device, for a look before then).
    - Nothing here uses the season sims: once Sleeper marks a league complete they have nothing to play out.
    - Draft order: the order Sleeper has once a commissioner sets it. Until then, teams that missed the playoffs
@@ -23,14 +23,8 @@ try{ if(/[?&]offseason\b/.test(location.search)) store.set("offPreview", true); 
 const offYear = () => { const d = new Date(); return d.getFullYear() + (d.getMonth() >= 8 ? 1 : 0); };
 // Sleeper's own calendar: past week 17, the NFL playoffs, the offseason and the preseason. Never during weeks 1-17.
 function offLive(){ const t = OFF.st; if(!t) return false; return t.season_type !== "regular" || +t.week > 17; }
-// a quick read of your own leagues, before the brackets load: is any dynasty team already out of its playoffs?
-function offAnyOut(){
-  if(OFF.M) return OFF.M.L.length > 0;
-  return (S.raw || []).some(x => { if(x.error || !x.lg || !x.mine || !Array.isArray(x.rosters) || !(((x.lg.settings || {}).type || 0) > 0)) return false;
-    if(x.lg.status === "complete") return true; const s = x.lg.settings, st = r => r.settings || {}; if(!["in_season", "post_season"].includes(x.lg.status) || !((S.nflWeek || S.week || 0) >= (s.playoff_week_start || 15))) return false;
-    const ord = x.rosters.slice().sort((a, c) => (st(c).wins || 0) - (st(a).wins || 0) || (st(c).fpts || 0) - (st(a).fpts || 0));
-    return ord.indexOf(x.mine) >= (s.playoff_teams || 6); }); }
-const offOn = () => offLive() || !!store.get("offPreview", false) || offAnyOut();
+// Elijah, Dec 30: the section launches for everyone after the championship (week 17), not while title games are left.
+const offOn = () => offLive() || !!store.get("offPreview", false);
 { const base = loadAll; loadAll = async function(){ const r = await base.apply(this, arguments);
     if(!S.error) try{ OFF.st = await getJSON("/v1/state/nfl"); }catch(_){}
     if(!S.error && offOn()){ OFF.stale = true; if(S.view === "offseason" || S.view === "home") render(); }

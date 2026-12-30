@@ -35,7 +35,20 @@ fs.writeFileSync(path.join(DIR, "ffu-index.json"), JSON.stringify(idx));
 for (let k = 0; k <= 92; k += 2) { const s = { sf: {}, oneqb: {} }, d = new Date(NOW - k * D).toISOString().slice(0, 10);
   for (const sh of ["sf", "oneqb"]) for (const [key, r] of Object.entries(idx[sh])) s[sh][key] = Math.round(r[0] * (1 - r[2] * k / 30)); fs.writeFileSync(path.join(DIR, "index-history", d + ".json"), JSON.stringify(s)); }
 fs.writeFileSync(path.join(DIR, "dp.json"), JSON.stringify({ players: Object.fromEntries(ids.map((id, i) => [id, [0, 0, 0, 0, 0, NAMES[i][1], NAMES[i][0], NAMES[i][3]]])) }));
+// the calibrated values the page really reads (backend/calibrate.mjs), with two of each kind the page must cope with:
+// a retired player (in one old trade, no price) and a defender (traded, no price)
+{ const cal = { built: NOW, day: "2026-12-27", offsets: idx.formatOffsets, align: { sf: { top24: 1 } } }; for (const sh of ["sf", "oneqb"]) cal[sh] = Object.fromEntries(Object.entries(idx[sh]).map(([k, r]) => [k, [...r.slice(0, 3), 40]]));
+  fs.writeFileSync(path.join(DIR, "ffu-cal.json"), JSON.stringify(cal)); fs.cpSync(path.join(DIR, "index-history"), path.join(DIR, "ffu-history"), { recursive: true });
+  const dpf = JSON.parse(fs.readFileSync(path.join(DIR, "dp.json"), "utf8")); fs.mkdirSync(path.join(DIR, "tradedb"), { recursive: true });
+  fs.writeFileSync(path.join(DIR, "tradedb/names.json"), JSON.stringify({ built: NOW, p: { ...Object.fromEntries(Object.entries(dpf.players).map(([k, e]) => [k, [e[6], e[5], null, e[7]]])), 77: ["Ben Oldtimer", "QB", null, 44], 88: ["Edge Rusher", "DL", "KC", 25] } }));
+  const tdb = JSON.parse(fs.readFileSync(path.join(DIR, "trades-db.json"), "utf8")); tdb.trades.push({ lid: "L1", id: "old1", type: "trade", ts: NOW - 60 * D, rids: [1, 2], adds: { 77: 2, 4001: 2, 4003: 1 }, picks: [] }); for (let i = 0; i < 8; i++) tdb.trades.push({ lid: "L1", id: "idp" + i, type: "trade", ts: NOW - (3 + i) * D, rids: [1, 2], adds: { 88: 2, [4005 + i]: 1 }, picks: [] });
+  fs.writeFileSync(path.join(DIR, "trades-db.json"), JSON.stringify(tdb)); }
 console.log(execFileSync("node", [path.join(__dirname, "../backend/tradedb.mjs"), DIR]).toString().trim());
+{ const m = JSON.parse(fs.readFileSync(path.join(DIR, "tradedb/meta.json"), "utf8")), v = JSON.parse(fs.readFileSync(path.join(DIR, "tradedb/values.json"), "utf8")), c = JSON.parse(fs.readFileSync(path.join(DIR, "calibration.json"), "utf8"));
+  const bad = []; if (!m.gone.includes("77") || m.gone.includes("88")) bad.push("retired list " + m.gone); if (v.sf.some(r => r[0] === "77" || r[0] === "88")) bad.push("unpriced player in Values"); if (!(c.trades > 50) || !Array.isArray(c.problems)) bad.push("fairness check " + JSON.stringify(c)); if (!m.names["77"]) bad.push("name lost inside trades");
+  const old = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(DIR, "tradedb/s", String(shardOf("4001")).padStart(2, "0") + ".json.gz"))).toString()).t.find(r => r[7].concat(r[8]).includes("77")), idp = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(DIR, "tradedb/s", String(shardOf("88")).padStart(2, "0") + ".json.gz"))).toString()).t.find(r => r[7].concat(r[8]).includes("88"));
+  if (!old || !(old[11] > 0)) bad.push("throw-in broke a trade's value"); if (!idp || idp[11] != null && idp[12] != null) bad.push("defender trade got a value");
+  console.log("calibrated feed:", bad.length ? "FAILED " + bad.join("; ") : "ok", JSON.stringify(c.problems)); if (bad.length) process.exitCode = 1; }
 // team names in meta (dp has no team): add them so the search list shows teams
 const meta = JSON.parse(fs.readFileSync(path.join(DIR, "tradedb/meta.json"), "utf8")); ids.forEach((id, i) => { if (meta.names[id]) meta.names[id][2] = NAMES[i][2]; });
 const values = JSON.parse(fs.readFileSync(path.join(DIR, "tradedb/values.json"), "utf8"));

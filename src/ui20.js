@@ -12,7 +12,7 @@ const PUSH = {
   installed: () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true,
   sub: null, busy: false, msg: null,
 };
-async function pushState(){
+async function alertState(){   // was also called pushState, which replaced ui5.js's account sync (it never uploaded)
   if(!PUSH.ok()) return PUSH.ios() && !PUSH.installed() ? "install" : "unsupported";
   if(Notification.permission === "denied") return "denied";
   try{ const reg = await navigator.serviceWorker.ready; PUSH.sub = await reg.pushManager.getSubscription(); }catch(e){ PUSH.sub = null; }
@@ -52,7 +52,7 @@ async function pushTest(){
 function pushCard(){ return `<section class="pushcard glass" id="pushCard" aria-live="polite"><div class="pc-t"><b>Game-day alerts</b><small>Checking…</small></div></section>`; }
 function pushRow(){ return `<div class="srow" id="pushRow"><span>Game-day alerts<small style="display:block;color:var(--ink-3)">Checking…</small></span></div>`; }
 async function pushPaint(){
-  const st = await pushState(), card = $("pushCard"), row = $("pushRow");
+  const st = await alertState(), card = $("pushCard"), row = $("pushRow");
   const lead = {
     on: "On for this device. You'll get a notification when a starter is ruled out, and a heads-up about 2 hours before each kickoff window.",
     off: "A notification when one of your starters is ruled out before his game, and a heads-up about 2 hours before each kickoff window.",

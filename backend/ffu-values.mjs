@@ -24,7 +24,7 @@ const source = decideSource(idx, prev, day, MODE);
 const out = { day, built: Date.now(), source,
   method: source.use === "index"
     ? "FFU Index: values fitted only on real trades in the FFU database, rescaled to the familiar value scale; assets the Index doesn't price yet keep market price × FFU in-house factor (src \"market\"/\"trades\"), expert value rank-mapped for players the market doesn't price"
-    : "market price × FFU in-house factor (trade-implied, ridge toward market); expert value rank-mapped for players the market doesn't price", stats: {} };
+    : "FFU values built from trades in the FFU database, leaning on the market price where trades are few (calibrate.mjs); expert value rank-mapped for players the market doesn't price", stats: {} };
 
 function pickAsset(k) {                   // FP_2027_1 → 2027-1 ; FP_2027_early_0 → 2027-1-early (tier keys count rounds from 0)
   let m = k.match(/^FP_(\d{4})_(\d)$/); if (m) return { asset: `${m[1]}-${m[2]}`, base: `${m[1]}-${m[2]}` };
@@ -52,7 +52,7 @@ for (const [shape, j] of [["sf", 1], ["oneqb", 0]]) {
       const ffu = Math.round(ix[0] * scale * (market / base));
       res[key] = [ffu, market, +(ffu / market).toFixed(4), ix[1], "index"]; tot += ffu; backed += ffu; fromIndex += ffu; nIndex++; continue;
     }
-    const f = pk ? ih.picks[pk.base] : ih.players[k], factor = f ? f.f : 1, n = f ? f.n : 0, ffu = Math.round(market * factor);
+    const f = pk ? ih.picks[pk.base] : ih.players[k], factor = f ? (shape === "oneqb" ? f.f1 ?? f.f : f.f) : 1, n = f ? f.n : 0, ffu = Math.round(market * factor);
     const src = n >= 5 ? "trades" : "market"; res[key] = [ffu, market, +factor.toFixed(4), n, src];
     tot += ffu; if (n >= 5) { backed += ffu; nTrades++; } else nMarket++;
   }

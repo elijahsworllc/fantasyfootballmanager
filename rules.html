@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>League rule book · Fantasy Football Universe</title>
+<meta name="description" content="House rules, dates and settings for the league, all on one page.">
+<meta property="og:title" content="League rule book">
+<meta property="og:description" content="House rules, dates and settings for the league, all on one page.">
+<meta property="og:image" content="https://fantasyfootballuniverse.com/brand/app-icon-1024.png">
+<meta name="theme-color" content="#070A1A">
+<link rel="icon" href="/favicon.ico?v=6" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=6"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* A league's shared rule book (src/commish.js writes it, /api/app/rules serves it). Everything on it is plain text. */
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#070A1A url(/sky-4k.jpg) 50% 20%/cover fixed no-repeat;color:#E8ECFF;font:15px/1.55 Inter,system-ui,sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 40px}
+.brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:inherit;text-decoration:none;font:700 15px/1.2 "Space Grotesk",Inter,sans-serif}
+.brand img{width:32px;height:32px}
+article{margin-top:12px;padding:26px 22px;border-radius:16px;background:#F3F5FB;color:#10142A;box-shadow:0 30px 80px -30px #000}
+header.h{display:flex;align-items:center;gap:16px;padding-bottom:18px;border-bottom:2px solid #10142A}
+header.h img{flex:none;width:60px;height:60px;border-radius:14px;object-fit:cover}
+h1{margin:0;font:700 clamp(25px,6vw,36px)/1.1 "Space Grotesk",Inter,sans-serif;letter-spacing:-.01em;overflow-wrap:anywhere}
+header.h p{margin:6px 0 0;font-size:16px;color:#3A4160}
+dl{display:flex;flex-wrap:wrap;gap:12px 36px;margin:18px 0 0}
+dt{font-size:13px;color:#4F5672}
+dd{margin:0;font:700 22px/1.25 "Space Grotesk",Inter,sans-serif}
+h2{margin:28px 0 0;padding-bottom:6px;border-bottom:1px solid #CDD3E6;font:700 19px/1.25 "Space Grotesk",Inter,sans-serif}
+.cols>div{break-inside:avoid;padding:14px 0 0}
+h3{margin:0 0 3px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.cols p{margin:0;color:#2C3350;white-space:pre-line;overflow-wrap:anywhere}
+.upd{margin:26px 0 0;font-size:13px;color:#4F5672}
+.msg{margin-top:18vh;text-align:center}.msg h1{font-size:26px}.msg p{color:#C9D0F0}
+a.go{color:#46E6F5}
+footer{padding:20px 0 0;font-size:14px;color:#C9D0F0}
+@media (min-width:760px){article{padding:40px 44px}.cols{columns:2;column-gap:40px}}
+@media print{body{background:#fff}.brand,footer{display:none}.wrap{max-width:none;padding:0}article{box-shadow:none;background:#fff;padding:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="brand" href="/"><img src="/icon-192.png" alt="">Fantasy Football Universe</a>
+  <main id="m" aria-live="polite"></main>
+</div>
+<script>
+"use strict";
+(async () => {
+  const m = document.getElementById("m"), el = (t, x, c) => { const e = document.createElement(t); if(x != null) e.textContent = x; if(c) e.className = c; return e; };
+  const say = (h, p) => { const d = el("div", null, "msg"); d.append(el("h1", h), el("p", p)); m.replaceChildren(d); };
+  const id = (/([a-z0-9]{16})\/?$/.exec(location.pathname) || [])[1];
+  if(!id) return say("This rule book isn't here", "Check the link with your commissioner.");
+  let b;
+  try{ const r = await fetch("/api/app/rules?id=" + id); if(r.status === 404) return say("This rule book isn't here", "Your commissioner may have taken it down. Ask for a new link."); if(!r.ok) throw 0; b = await r.json(); }
+  catch(_){ return say("The rule book didn't load", "Check your connection and refresh the page."); }
+  document.title = b.league + " rule book";
+  const day = s => { const p = s.split("-"); return new Date(+p[0], p[1] - 1, +p[2]).toLocaleDateString("en-US", {month: "long", day: "numeric"}); };
+  const art = el("article"), h = el("header", null, "h"), t = el("div");
+  if(b.av){ const i = el("img"); i.alt = ""; i.src = b.av; i.onerror = () => i.remove(); h.append(i); }
+  t.append(el("h1", b.league), el("p", b.year + " rule book")); h.append(t); art.append(h);
+  if(b.dates.length){ const d = el("dl"); for(const [k, v] of b.dates){ const z = el("div"); z.append(el("dt", k), el("dd", day(v))); d.append(z); } art.append(d); }
+  const sec = (name, rows) => { if(!rows.length) return; art.append(el("h2", name)); const c = el("div", null, "cols"); for(const [k, v] of rows){ const z = el("div"); z.append(el("h3", k), el("p", v)); c.append(z); } art.append(c); };
+  sec("House rules", b.house); sec("League settings", b.sleeper);
+  if(b.at) art.append(el("p", "Updated " + new Date(b.at).toLocaleDateString("en-US", {month: "long", day: "numeric", year: "numeric"}), "upd"));
+  const f = el("footer"), a = el("a", "Run your own league with FFU", "go"); a.href = "/?go=commish"; f.append(a);
+  m.replaceChildren(art, f);
+})();
+</script>
+</body>
+</html>

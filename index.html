@@ -2654,6 +2654,91 @@ main:has(> .ofshell){max-width:1180px}
 @media (hover:hover){.rkr>button:hover .t b,.rkn:hover b{color:var(--of)}}
 @media (max-width:859px){.rkr .sz{display:none}}
 @media (min-width:860px){.rkx{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;padding-left:38px}.rkps{columns:2;column-gap:36px}.rkp{break-inside:avoid}}
+/* ---------- Commissioner (src/commish.js) ---------- */
+:root{--cm:#5FE3FF;--cm-w:#FFC15C;--cm-ok:#4BE3A0}
+.cmwrap{container:cm/inline-size;min-width:0}
+.cmttl h1{margin:0 0 14px;font:700 28px/1.1 var(--display);letter-spacing:-.01em}
+.cmshell{display:flex;flex-direction:column;gap:12px;min-width:0}
+.cmshell :is(button,a){font-family:inherit;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cmshell :is(button,a,input,select,textarea):focus-visible{outline:2px solid var(--cm);outline-offset:1px}
+.cmshell small{font-size:13px;line-height:1.4;color:var(--ink-2)}.cmshell .hot{color:var(--cm-w)}.cmshell .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.cmbar,.cmwork{min-width:0;border-radius:18px;background:linear-gradient(180deg,rgba(17,22,52,.9),rgba(8,11,28,.92));box-shadow:inset 0 0 0 1px rgba(150,165,255,.16),0 20px 50px -30px #000}
+.cmlab{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}.cmlab i{font-style:normal;font-weight:500;letter-spacing:0;text-transform:none;font-size:13px}
+.cmrule{margin-top:22px;padding-bottom:8px;border-bottom:1px solid var(--hair-2)}
+.cmdn{flex:none;width:18px;height:18px;fill:none;stroke:var(--ink-3);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}[aria-expanded="true"]>.cmdn{transform:rotate(180deg)}
+.cmi{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
+.cmshell .poav{border-radius:9px;background:linear-gradient(145deg,#39407C,#1A2050)}
+/* toolbar */
+.cmbar{padding:8px}
+.cmcur,.cmlg{display:flex;align-items:center;gap:11px;width:100%;min-height:52px;padding:7px 9px;border:0;border-radius:12px;background:none;text-align:left}
+.cmcur b,.cmlg b{font-size:14.500px;font-weight:600;line-height:1.25}.cmcur small,.cmlg small{font-size:12.500px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmlg em{font-style:normal;color:var(--cm-w)}
+.cmplus{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(95,227,255,.45);font-size:19px;line-height:1;color:var(--cm)}
+.cmlist{display:none;padding-top:6px}.cmbar.cmpk .cmlist{display:block}.cmlist>.cmlab{padding:8px 10px 6px}.cmlist .cmtools{display:none}
+.cmlg[aria-current="true"]{position:relative;background:linear-gradient(90deg,rgba(95,227,255,.17),rgba(95,227,255,.03))}.cmlg[aria-current="true"]::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:2px;background:var(--cm);box-shadow:0 0 10px var(--cm)}
+.cmstrip{margin:6px -8px -8px;border-top:1px solid var(--hair-2);overflow-x:auto;scrollbar-width:none}.cmstrip::-webkit-scrollbar{display:none}
+.cmtools button{display:flex;align-items:center;gap:9px;border:0;background:none;font-size:14px;color:var(--ink-2)}.cmtools i{font-style:normal;font-size:12.500px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-3)}.cmtools i.hot{min-width:20px;padding:1px 6px;border-radius:7px;background:rgba(255,193,92,.16);text-align:center}
+.cmtools [aria-selected="true"]{color:var(--ink);font-weight:600}.cmtools [aria-selected="true"] .cmi{color:var(--cm)}
+.cmstrip .cmtools{display:flex;width:max-content;padding:0 6px}.cmstrip .cmtools button{min-height:46px;padding:0 11px;gap:7px;box-shadow:inset 0 -2px 0 transparent}.cmstrip [aria-selected="true"]{box-shadow:inset 0 -2px 0 var(--cm)}
+/* workspace */
+.cmwork{padding:18px 16px 16px}
+.cmhd{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding-bottom:14px}.cmhd h2{margin:0;font:700 21px/1.15 var(--display)}.cmhd small{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmb{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 15px;border:0;border-radius:10px;background:rgba(150,170,255,.12);box-shadow:inset 0 0 0 1px rgba(150,170,255,.2);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}.cmshell .cmb.go{background:var(--cm);box-shadow:none;color:#04141B}
+.cmshell .linkbtn{align-self:auto;min-height:40px;padding:0;font-size:13.500px;font-weight:600;color:var(--cyan-2);text-align:left}
+.cmact{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding-top:10px}.cmact.cma0{padding-top:0}.cmact.cma0 small{margin-left:auto}
+.cmnote{margin:12px 0 0;font-size:13px;line-height:1.5;color:var(--ink-3)}.cmlead{margin:0 0 6px;font-size:14.500px;color:var(--ink-2)}.cmlead b{color:var(--ink)}
+.ck{flex:none;display:block}.ck svg{display:block;width:24px;height:24px;padding:4px;border-radius:50%;fill:none;stroke:transparent;stroke-width:3.200;stroke-linecap:round;stroke-linejoin:round;box-shadow:inset 0 0 0 1.500px var(--ink-3);transition:background .2s,box-shadow .2s}
+:is([aria-checked="true"]>.ck,.ck[data-on="true"]) svg{background:var(--cm-ok);stroke:#04160E;box-shadow:none}.ck[data-on="false"] svg{box-shadow:none;border:1.500px dashed var(--ink-3);opacity:.75}
+/* the season, in the toolbar's five colors */
+.cmph{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:8px}
+.cmph button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:0 1px 10px;border:0;background:none;text-align:center;color:var(--ink-2)}
+.cmph button:not(:last-child)::after{content:"";position:absolute;top:15px;left:calc(50% + 21px);width:calc(100% - 42px);height:2px;border-radius:1px;background:linear-gradient(90deg,var(--h) calc(var(--p)*100%),var(--hair-2) 0)}
+.cmph i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--h) 60%,transparent);font:700 14px/1 var(--display);color:var(--h)}.cmph i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3.200;stroke-linecap:round;stroke-linejoin:round}
+.cmph [aria-selected="true"] i,.cmph .full i{background:var(--h);color:#070B1A}.cmph [aria-selected="true"] i{box-shadow:0 0 0 4px color-mix(in srgb,var(--h) 22%,transparent)}.cmph .full:not([aria-selected="true"]) i{opacity:.6}
+.cmph span{margin-top:4px;font-size:12.500px;font-weight:600;line-height:1.2}.cmph [aria-selected="true"] span{color:var(--ink)}.cmph small{font-size:12px;color:var(--ink-3)}
+.cmcl{border-top:1px solid var(--hair-2)}.cmit{border-bottom:1px solid var(--hair)}.cmit:last-child{border:0}
+.cmir{display:flex;align-items:center;gap:4px}.cmir>.ck,.ckb{flex:none;display:grid;place-items:center;width:38px;height:48px;margin-left:-7px;padding:0;border:0;background:none}
+.cmio{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 0;border:0;background:none;text-align:left}.cmio b{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.3}.cmio small{flex:none;max-width:42%;text-align:right}
+.cmit.now small,.cmms.now small{color:var(--cm-w);font-weight:600}.cmit.done :is(b,small){color:var(--ink-3);font-weight:500}
+.cmib{padding:0 0 16px 35px;animation:cmin .2s ease-out}.cmib p{margin:0 0 4px;font-size:14px;line-height:1.55;color:var(--ink-2)}.cmib p b{color:var(--ink);font-weight:600}@keyframes cmin{from{opacity:0;transform:translateY(-3px)}}
+.cmord{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;padding-top:6px}.cmord div{display:flex;gap:12px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--hair)}.cmord b{font:700 17px/1.2 var(--display);color:var(--cm);font-variant-numeric:tabular-nums}.cmord span{min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis}.cmord small{display:block;font-size:12.500px}
+/* fields */
+.cmgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.cmgrid>:is(.w,.cmact){grid-column:1/-1}.cmow{padding-top:14px}
+.cmf{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:13px;color:var(--ink-2)}
+.cmshell :is(input,select,textarea){width:100%;min-width:0;height:42px;border:0;border-radius:10px;padding:0 11px;background:rgba(4,6,18,.7);box-shadow:inset 0 0 0 1px rgba(150,165,255,.2);font:400 16px var(--body);color:var(--ink);color-scheme:dark}
+.cmshell textarea{display:block;height:auto;padding:11px;line-height:1.5;resize:vertical;field-sizing:content;min-height:76px}.cmshell select option{background:#0C1430}.cmshell .cmdate{width:170px}
+.cmusd{position:relative}.cmusd i{position:absolute;left:11px;line-height:42px;font-style:normal;color:var(--ink-3)}.cmusd input{padding-left:24px}
+/* dues, managers */
+.cmbig{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}.cmbig b{font:700 38px/1 var(--display);font-variant-numeric:tabular-nums}.cmbig span{font-size:14px;color:var(--ink-2)}.cmbig .cmb{margin-left:auto}
+.cmprog{display:block;height:5px;margin:12px 0 18px;border-radius:3px;background:linear-gradient(90deg,var(--cm-ok) calc(var(--p)*100%),var(--hair-2) 0)}
+.cmmg,.cmmr{display:flex;align-items:center;gap:11px;width:100%;min-height:52px;padding:6px 0;border:0;border-bottom:1px solid var(--hair);background:none;text-align:left}.cmshell .t>b{font-size:14.500px;font-weight:600;line-height:1.35;overflow:hidden;text-overflow:ellipsis}.cmmg small,.cmmr small{font-size:12.500px}.cmmg.paid .t b{color:var(--ink-3)}
+.cmstrip{position:relative}.cmmr.out .t b{color:var(--ink-3);text-decoration:line-through}
+.cmsw{flex:none;display:flex;border-radius:10px;background:rgba(4,6,18,.7);box-shadow:inset 0 0 0 1px rgba(150,165,255,.2)}.cmsw button{min-width:52px;min-height:36px;padding:0 10px;border:0;border-radius:10px;background:none;font-size:13px;font-weight:600;color:var(--ink-2)}.cmsw .in[aria-pressed="true"]{background:rgba(75,227,160,.2);color:var(--cm-ok)}.cmsw .out[aria-pressed="true"]{background:rgba(255,122,147,.2);color:#FF9DB0}
+/* messages */
+.cmtl>.cmlab{margin-top:20px;padding-bottom:6px;border-bottom:1px solid var(--hair-2)}.cmms{border-bottom:1px solid var(--hair)}.cmms>button{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:6px 0;border:0;background:none;text-align:left}.cmms .d{flex:none;width:25px;font:700 18px/1 var(--display);font-variant-numeric:tabular-nums;color:var(--cm)}.cmms b{flex:1;min-width:0;font-size:14.500px;font-weight:600;line-height:1.3}.cmms small{flex:none}.cmms.done :is(.d,b,small){color:var(--ink-3);font-weight:500}
+/* rule book */
+.cmrl{border-bottom:1px solid var(--hair)}.cmrl>button,.cmrr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;width:100%;padding:12px 0;border:0;background:none;text-align:left}.cmrl b{font-size:14.500px;font-weight:600}.cmrl :is(button,.cmrr)>span{grid-column:1/-1;font-size:14px;line-height:1.5;color:var(--ink-2)}.cmrl .cmdn{grid-column:2;grid-row:1}
+.cmop{display:flex;flex-direction:column;padding:0 0 14px}.cmop button{display:flex;gap:11px;min-height:42px;padding:8px 0;border:0;background:none;text-align:left;font-size:14px;line-height:1.45}.cmop button i{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;box-shadow:inset 0 0 0 1.500px var(--ink-3)}.cmop [aria-checked="true"] i{box-shadow:inset 0 0 0 5.500px var(--cm)}.cmop textarea{margin-top:6px}
+.cmshare{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding-bottom:14px}.cmshare small{flex:1 1 200px;overflow-wrap:anywhere}
+.cmdoc{padding:26px 20px;border-radius:6px;background:#F3F5FB;color:#10142A}.cmdoc header{padding-bottom:16px;border-bottom:2px solid #10142A}.cmdoc h2{margin:0;font:700 28px/1.1 var(--display)}.cmdoc header p{margin:6px 0 0;font-size:15px}.cmdoc dl{display:flex;gap:28px;margin:16px 0 0}.cmdoc dt{font-size:13px;color:#4F5672}.cmdoc dd{margin:0;font:700 22px/1.2 var(--display)}
+.cmcols>div{break-inside:avoid;padding:14px 0 0}.cmdoc h3{margin:0 0 3px;font:700 15px/1.3 var(--body)}.cmcols p{margin:0;font-size:14.500px;line-height:1.55;color:#2C3350}
+/* settings, new league */
+.cmset{display:grid;grid-template-columns:38% minmax(0,1fr);gap:2px 12px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--hair);font-size:14px}.cmset span{color:var(--ink-2)}.cmset b{font-weight:600}.cmset small{grid-column:2}
+.cmtp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cmtp button{display:flex;flex-direction:column;gap:3px;padding:11px 12px;border:0;border-radius:12px;background:rgba(150,170,255,.07);text-align:left}.cmtp b{font:700 15.500px/1.2 var(--display)}.cmtp [aria-checked="true"]{background:rgba(95,227,255,.13);box-shadow:inset 0 0 0 1.500px var(--cm)}
+.cminv{margin:12px 0 0;font-size:14px;line-height:1.55;color:var(--ink-2);white-space:pre-line}
+@container cm (min-width:680px){
+  .cmshell{display:grid;grid-template-columns:236px minmax(0,1fr);align-items:start}.cmcur,.cmstrip{display:none}.cmlist{display:block;padding:0}
+  .cmlgw.on{padding-bottom:6px}.cmlist .cmtools{display:block;padding:3px 0 5px 14px}.cmlist .cmtools button{width:100%;min-height:38px;padding:0 9px;border-radius:9px}.cmlist .cmtools span{flex:1;text-align:left}.cmlist .cmtools [aria-selected="true"]{background:rgba(150,170,255,.11)}
+  .cmnew{margin-top:4px;border-top:1px solid var(--hair);border-radius:0 0 12px 12px}
+  .cmwork{padding:22px 24px 20px}.cmgrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.cmgrid.three .w{grid-column:auto}
+}
+@container cm (min-width:900px){.cmshell{grid-template-columns:270px minmax(0,1fr);gap:16px}.cmtwo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}.cmcols{columns:2;column-gap:36px}.cmdoc{padding:38px 40px}.cmtp{grid-template-columns:repeat(4,minmax(0,1fr))}.cmph span{font-size:14px}}
+@container cm (max-width:679px){.cmwho{display:none}.cmmr{flex-wrap:wrap}.cmmr .cmsw{order:1}.cmmr .linkbtn{order:2;flex-basis:100%;min-height:32px;margin:-6px 0 2px;padding-left:45px}}
+@container cm (max-width:420px){.cmib{padding-left:0}.cmph span{font-size:11.500px}}
+@media (hover:hover){.cmshell :is(.cmlg,.cmtools button,.cmcur):hover{background-color:rgba(150,170,255,.07)}.cmb:hover{filter:brightness(1.15)}}
+@media (prefers-reduced-motion:reduce){.cmdn,.ck svg{transition:none}.cmib{animation:none}}
+/* this week's lineups with a hole */
+.cmln>div{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid var(--hair)}.cmln+p{margin-top:10px}.cmln b{font-size:14.5px;font-weight:600}
+.cmal small{flex:1;min-width:180px}.cmshell.solo{display:block}.cmnone{margin:0 0 18px;font-size:14.5px;color:var(--ink-2)}
 /* FFU DDD deep dive (Dec 16, 2026): top of the team page. Scoped to .ddd. Cyan leans contend, violet leans sell. */
 .ddd{border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:16px;position:relative;overflow:hidden}
 .ddd::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:var(--grad);opacity:.9}
@@ -4199,7 +4284,7 @@ function dpScale(players, dp, j){
     if(lo <= 0) return ys[0] * d / xs[0]; if(lo >= xs.length) return ys[ys.length-1] * d / xs[xs.length-1];
     const t = (d - xs[lo-1]) / ((xs[lo] - xs[lo-1]) || 1); return ys[lo-1] + t * (ys[lo] - ys[lo-1]); };
 }
-function ffuFactor(kind, key){ if(!ffuOn()) return null; const e = (kind === "pick" ? S.inhouse.picks : S.inhouse.players)[key]; return e || null; }
+function ffuFactor(kind, key, q){ if(!ffuOn()) return null; const e = (kind === "pick" ? S.inhouse.picks : S.inhouse.players)[key]; return e ? (q === 1 && e.f1 ? {...e, f:e.f1} : e) : null; }   // q: 1 = 1QB leagues
 /* FFU calls (Dec 27, 2026): the FFU rankings' own view on a player, pick or position, set and dated on the Rankings Desk
    (/admin, rules in rankings-math.js) and sent as a factor with its reason. Dynasty values only. They sit on top of the
    trade-built value; the "Market values only" setting leaves them out. Missing or unreachable file = no calls. */
@@ -4210,12 +4295,12 @@ function ffuCall(meta, id, pos){   // {f, why} or null
   if(!S.ranks || !meta || !meta.dyn || store.get("valSrc", "ffu") !== "ffu") return null;
   const b = S.ranks[meta.q === 2 ? "sf" : "oneqb"]; if(!b) return null;
   const c = b.p && b.p[id], d = b.pos && b.pos[pos];
-  const f = c ? c[0] : d ? d[0] : 1; return f > 0 && Math.abs(f - 1) >= .002 ? {f, why:c ? c[1] : d[1], since:c ? c[2] : null, all:!c} : null;
+  const f = c ? c[0] : d ? d[0] : 1; return f > 0 && Math.abs(f - 1) >= .0002 ? {f, why:c ? c[1] : d[1], since:c ? c[2] : null, all:!c} : null;
 }
 // one player's FFU value in a value table: market price × in-house factor × FFU call. Every screen that shows or compares
 // "FFU value" reads this (or adjPlayer, which adds the league's own scoring), so a player has one value everywhere.
 function ffuValue(fc, id){ const v = fc && fc.players && fc.players[id]; if(!v) return 0;
-  const ih = fc.meta && fc.meta.dyn && v.src !== "dp" ? ffuFactor("player", id) : null, c = ffuCall(fc.meta, id, v.pos);
+  const ih = fc.meta && fc.meta.dyn && v.src !== "dp" ? ffuFactor("player", id, fc.meta.q) : null, c = ffuCall(fc.meta, id, v.pos);
   return Math.round((v.v || 0)*(ih ? ih.f : 1)*(c ? c.f : 1)); }
 function fcValues(key){
   if(S.fc[key]) return S.fc[key];
@@ -4318,7 +4403,7 @@ function scoringAdj(lg, fc){
       return {mult: on ? clamp(1 + alpha*(rel - 1)) : 1, prod: clamp(rel), rel, src: x ? "player" : "position", L:x && x.L, B:x && x.B, priced:on}; }};
 }
 function adjPlayer(lg, fc, id){ const v = fc.players[id]; if(!v) return null; const a = scoringAdj(lg, fc).of(id, v.pos);
-  const ih = fc.meta && fc.meta.dyn && v.src !== "dp" ? ffuFactor("player", id) : null, hf = ih ? ih.f : 1, call = ffuCall(fc.meta, id, v.pos);
+  const ih = fc.meta && fc.meta.dyn && v.src !== "dp" ? ffuFactor("player", id, fc.meta.q) : null, hf = ih ? ih.f : 1, call = ffuCall(fc.meta, id, v.pos);
   return {...v, v:v.v*a.mult*hf*(call ? call.f : 1), r:(v.r||0)*a.prod, mv:v.v, mr:v.r||0, adj:a, ffu:ih, call}; }
 function pickLabel(p){ return `${p.season} ${["1st","2nd","3rd","4th","5th","6th"][p.round-1]||("R"+p.round)}${p.tier?` (${p.tier})`:""}`; }
 function rankOf(arr, key, id){ const s = arr.slice().sort((a,b)=>b[key]-a[key]); return s.findIndex(x=>x.rid===id)+1; }
@@ -4355,7 +4440,7 @@ function buildBlueprint(x, users, traded, fc){
     else if(fc.picks[kP]){ base = fc.picks[kP]; src = {how:"plain", key:kP}; }
     else if(fc.picks[kY]){ base = fc.picks[kY]*0.9; src = {how:"prev", key:kY, note:`No market price for a ${kP} yet. Estimated at 90% of a ${kY}.`}; }
     else { base = 0; src = {how:"none", note:"No market price found for this pick."}; }
-    const ihp = fc.meta && fc.meta.dyn ? ffuFactor("pick", `${s}-${rd}`) : null; if(ihp && base){ base *= ihp.f; src.ffu = ihp; }
+    const ihp = fc.meta && fc.meta.dyn ? ffuFactor("pick", `${s}-${rd}`, fc.meta.q) : null; if(ihp && base){ base *= ihp.f; src.ffu = ihp; }
     const pc = ffuCall(fc.meta, `${s}-${rd}`, "PICK"); if(pc && base){ base *= pc.f; src.call = pc; }
     const nowRank = nowSorted.findIndex(t=>t.rid===+orig) + 1;
     if(own[ownerRid]) own[ownerRid].push({season:+s, round:+rd, orig:+orig, tier, val:Math.round(base), mine:+orig===ownerRid, src, origNowRank:nowRank, N});
@@ -6232,7 +6317,7 @@ function render(){
   else if(v === "loading") body = viewLoading();
   else {
     if(S.error) body += `<div class="err">${esc(S.error)}</div>`;
-    body += {home:viewHome, playoffs:(typeof viewPlayoffs === "function" ? viewPlayoffs : viewHome), offseason:(typeof viewOffseason === "function" ? viewOffseason : viewHome), rebuild:(typeof viewRebuild === "function" ? viewRebuild : viewHome), injuries:(typeof viewInjuries === "function" ? viewInjuries : viewHome), fix:viewFix, team:viewTeam, ask:viewAsk, brief:viewBrief, waivers:viewWaivers, players:viewPlayers, rankings:viewRankings, direction:viewDirection, trades:viewTrades, offers:viewOffers, edges:viewEdges, managers:viewManagers, scout:(typeof viewScout === "function" ? viewScout : viewHome), datacenter:(typeof viewDataCenter === "function" ? viewDataCenter : viewHome), live:viewLive, optimizer:viewOptimizer, weather:viewWeather, matchups:viewMatchups, odds:viewMarket}[v]();
+    body += {home:viewHome, playoffs:(typeof viewPlayoffs === "function" ? viewPlayoffs : viewHome), offseason:(typeof viewOffseason === "function" ? viewOffseason : viewHome), commish:(typeof viewCommish === "function" ? viewCommish : viewHome), rebuild:(typeof viewRebuild === "function" ? viewRebuild : viewHome), injuries:(typeof viewInjuries === "function" ? viewInjuries : viewHome), fix:viewFix, team:viewTeam, ask:viewAsk, brief:viewBrief, waivers:viewWaivers, players:viewPlayers, rankings:viewRankings, direction:viewDirection, trades:viewTrades, offers:viewOffers, edges:viewEdges, managers:viewManagers, scout:(typeof viewScout === "function" ? viewScout : viewHome), datacenter:(typeof viewDataCenter === "function" ? viewDataCenter : viewHome), live:viewLive, optimizer:viewOptimizer, weather:viewWeather, matchups:viewMatchups, odds:viewMarket}[v]();
   }
   if(changed) S.flowUntil = performance.now() + 1100;
   main.className = (performance.now() < (S.flowUntil || 0) ? "flow " : "") + (ready ? "" : "bare");
@@ -6997,7 +7082,7 @@ function whyRank(r, ctx){
     out.push(["Tier", `<b>${esc(tierName(ctx.tiers[r.id]))}</b> · ${mates.length} player${mates.length>1?"s":""} within ${Math.round(spread*100)}% of each other${cliff != null ? ` · <b>${Math.round(cliff*100)}%</b> value drop to the next tier` : ""}`, ""]);
     out.push(["Value", `<b>${r.val.toLocaleString()}</b> FFU ${RK.mode === "ros" ? "redraft" : "dynasty"} value · FFU rank #${r.srcRank}${r.pos !== "PICK" ? ` (${r.pos}${r.posSrcRank})` : ""}`, ""]);
   }
-  if(r.call) out.push(["FFU call", `<b>${r.call.f > 1 ? "+" : "−"}${Math.abs(Math.round((r.call.f - 1)*100))}%</b> on what trades pay${r.call.all ? ` (all ${esc(r.pos)}s)` : ""}: ${esc(r.call.why || "")}`, r.call.f > 1 ? "g" : "r"]);
+  if(r.call && Math.abs(r.call.f - 1) >= .01) out.push(["FFU call", `<b>${r.call.f > 1 ? "+" : "−"}${Math.abs(Math.round((r.call.f - 1)*100))}%</b> on what trades pay${r.call.all ? ` (all ${esc(r.pos)}s)` : ""}: ${esc(r.call.why || "")}`, r.call.f > 1 ? "g" : "r"]);
   const d = (RK.pos === "ALL" ? r.srcRank - r.rank : r.posSrcRank - r.posRank);
   if(d) out.push(["Your call", `You have him <b>${Math.abs(d)} spot${Math.abs(d)>1?"s":""} ${d > 0 ? "higher" : "lower"}</b> than the source`, d > 0 ? "g" : "r"]);
   const an = ageNote(r.pos, r.age || fcv.age); if(an && RK.mode !== "week") out.push(["Age", esc(an.text) + (fcv.yoe != null ? ` · year ${fcv.yoe + 1} in the NFL` : ""), an.tone]);
@@ -7243,7 +7328,7 @@ const SB_URL = "https://uxqevvuqibqvypwpccjz.supabase.co";
 const SB_KEY = window.CC_SB_KEY ?? "sb_publishable_wclXgOusrUUgopfTF_K-NQ_enryoOh8";   // publishable (client-safe) key
 const ACC = {session:null, sheet:null, msg:null, msgKind:"", busy:false, remember: store.get("auth:remember", true), show:false, pendingPhone:null, delArm:false, syncedAt:null};
 const accountsOn = () => !!SB_KEY;
-const SYNC_KEY = /^(username|threshold|hideDone|sort|dir:|done:|rk:|mny:|off:)/;
+const SYNC_KEY = /^(username|threshold|hideDone|sort|dir:|done:|rk:|mny:|off:|com:)/;
 
 /* ---------- session storage: "stay signed in" keeps it in localStorage, otherwise only for this visit ---------- */
 function authLoad(){ for(const s of [localStorage, sessionStorage]){ try{ const v = s.getItem("cc:auth"); if(v) return JSON.parse(v); }catch(_){} } return null; }
@@ -8506,7 +8591,7 @@ function whyPlayer(a, b){
       {k:"Expert value", v:n0(dpx.v), n:`Expert consensus value ${n0(dpx.raw)}${dpDate}, converted to this league's market scale by rank: an expert value maps to the market value of the player at the same spot in the overlap.${ecrTxt(dpx)}`}];
     const wk0 = ppw(a.id, lg, {}); rows.push({k:"In this league", v: wk0 ? `${fmt(wk0)} pts/wk` : "–", n:"Rest-of-season points per week with this league's scoring, counting expected weeks out for injuries. Not part of the trade value."});
     if(a.slot) rows.push({k:"Roster spot", v:a.slot, n: a.slot === "Taxi" ? "On a taxi squad: full value in the trade." : "On injured reserve: full value in the trade."});
-    if(a.call) rows.push({k:"FFU call", v:`×${a.call.f.toFixed(2)}`, n:esc(a.call.why || "")});
+    if(a.call && Math.abs(a.call.f - 1) >= .005) rows.push({k:"FFU call", v:`×${a.call.f.toFixed(2)}`, n:esc(a.call.why || "")});
     rows.push({k:"Used in the calculator", v:n0(a.v), total:true, n:"The expert value, until the market prices him. No in-house adjustment: that needs a market price to adjust."});
     return rows;
   }
@@ -8528,9 +8613,9 @@ function whyPlayer(a, b){
   if(dpx){ const d = Math.round((f.v / dpx.v - 1)*100);
     rows.push({k:"Experts' value", v:n0(dpx.v), n:`Second opinion: expert consensus value ${n0(dpx.raw)}${dpDate}, converted to this scale by rank.${ecrTxt(dpx)} ${Math.abs(d) < 10 ? "The market and the experts roughly agree." : `The market prices him ${Math.abs(d)}% ${d > 0 ? "above" : "below"} the experts.`} Not used in the price: on ${DPCAL.n.toLocaleString()} dynasty trades in the FFU database (${DPCAL.built}), mixing in even 25% expert value made real trades look less fair (median gap ${(DPCAL.market*100).toFixed(1)}% → ${(DPCAL.blend25*100).toFixed(1)}%), and gaps like this one didn't predict where his market price went next.`}); }
   const ih = a.ffu, H = S.inhouse;
-  if(ih) rows.push({k:"FFU in-house", v:`×${ih.f.toFixed(2)}`, n:`Seen in ${ih.n} trade${ih.n === 1 ? "" : "s"} in the FFU database (${H.fit.trades.toLocaleString()} trades from ${H.fit.leagues.toLocaleString()} leagues). Those trades priced him ${ih.f >= 1 ? "+" : ""}${Math.round((ih.f - 1)*100)}% against the market value on the day. The fewer trades, the more the estimate is held near the market price.`});
+  if(ih) rows.push({k:"FFU in-house", v:`×${ih.f.toFixed(2)}`, n:`Seen in ${ih.n.toLocaleString()} trade${ih.n === 1 ? "" : "s"} in the FFU database. Those trades put him ${Math.round(Math.abs(ih.f - 1)*100)}% ${ih.f >= 1 ? "above" : "below"} the going market price.`});
   else if(ffuOn()) rows.push({k:"FFU in-house", v:"×1.00", n:`Not enough trades in the FFU database (${H.fit.trades.toLocaleString()} so far) to move him off the market price.`});
-  if(a.call) rows.push({k:"FFU call", v:`×${a.call.f.toFixed(2)}`, n:`FFU's own rankings have ${a.call.all ? `${f.pos}s` : "him"} ${a.call.f > 1 ? "above" : "below"} what trades pay today: ${esc(a.call.why || "")}`});
+  if(a.call && Math.abs(a.call.f - 1) >= .005) rows.push({k:"FFU call", v:`×${a.call.f.toFixed(2)}`, n:`FFU's own rankings have ${a.call.all ? `${f.pos}s` : "him"} ${a.call.f > 1 ? "above" : "below"} what trades pay today: ${esc(a.call.why || "")}`});
   const parts = [ad && ad.priced && Math.abs(ad.mult - 1) >= 0.005 ? `× ${ad.mult.toFixed(2)} league scoring` : "", ih ? `× ${ih.f.toFixed(2)} FFU in-house` : "", a.call ? `× ${a.call.f.toFixed(2)} FFU call` : ""].filter(Boolean);
   rows.push({k:"Used in the calculator", v:n0(a.v), total:true, n: parts.length ? `Market value ${n0(f.v)} ${parts.join(" ")}.` : "The market value, unchanged."});
   return rows;
@@ -8542,7 +8627,7 @@ function whyPick(a, b){
   else rows.push({k:"Where it may land", v:"Unknown", n:`Too far out to slot. Priced as an average ${["1st","2nd","3rd","4th","5th","6th"][p.round-1] || "R"+p.round}.`});
   const how = {tier:`Market price for "${src.key}"`, plain:`Market price for "${src.key}" (no tiered price available)`, prev:src.note, deep:src.note, none:src.note}[src.how] || "Market pick price";
   const cf = src.call ? src.call.f : 1, callRow = src.call ? [{k:"FFU call", v:`×${cf.toFixed(2)}`, n:`FFU's own rankings have ${src.call.all ? "picks" : "this pick"} ${cf > 1 ? "above" : "below"} what trades pay today: ${esc(src.call.why || "")}`}] : [];
-  if(src.ffu){ const base = p.val / src.ffu.f / cf; rows.push({k:"Market value", v:n0(base), n:how}); rows.push({k:"FFU in-house", v:`×${src.ffu.f.toFixed(2)}`, n:`${p.season} ${["1st","2nd","3rd","4th"][p.round-1]}s were traded ${src.ffu.n} times in the FFU database, at ${src.ffu.f >= 1 ? "+" : ""}${Math.round((src.ffu.f - 1)*100)}% against the market price.`}); }
+  if(src.ffu){ const base = p.val / src.ffu.f / cf; rows.push({k:"Market value", v:n0(base), n:how}); rows.push({k:"FFU in-house", v:`×${src.ffu.f.toFixed(2)}`, n:`${p.season} ${["1st","2nd","3rd","4th"][p.round-1]}s were traded ${src.ffu.n.toLocaleString()} times in the FFU database. Recent trades put them ${Math.round(Math.abs(src.ffu.f - 1)*100)}% ${src.ffu.f >= 1 ? "above" : "below"} the market price.`}); }
   else rows.push({k:"Market value", v:n0(p.val / cf), n:how});
   rows.push(...callRow);
   rows.push({k:"Used in the calculator", v:n0(a.v), total:true, n:"The same number in the bar and in the full trade check."});
@@ -8554,7 +8639,7 @@ function whyPackage(){
   const side = (lab, list) => `<div class="lab">${lab}</div>` + whyRows(list.map(a=>({k:esc(a.name), v:n0(a.v)})).concat([{k:"Added up", v:n0(raw(list))}, {k:"After the stud premium", v:n0(pm(list)), total:true}]));
   return side("You send", TR.give) + side("You get", TR.get) +
     `<div class="lab">How the stud premium works</div><p class="whyp">Each value is raised to the ${STUD_P} power, the results are added, then the ${STUD_P}th root is taken. One great player keeps his full value; several good ones lose some, because a roster spot and a starting slot are worth something. Example: two 3,000 players add up to 6,000 but count as ${n0(pm([{v:3000},{v:3000}]))}; one 6,000 player counts as 6,000. The ${STUD_P} was fit to ${CAL.n} real trades in your leagues (${CAL.built}): it's the setting where the side giving more pieces neither wins nor loses on average.</p>
-    ${S.inhouse && ffuOn() ? `<div class="lab">FFU in-house values</div><p class="whyp">Values are the market price adjusted by what ${S.inhouse.fit.trades.toLocaleString()} real trades in the FFU database say each player is worth (fit nightly; recent trades count more). On ${S.inhouse.holdout.trades} recent trades the model never saw, in-house values made the average gap ${(S.inhouse.holdout.marketMean*100).toFixed(1)}% → ${(S.inhouse.holdout.inhouseMean*100).toFixed(1)}%.</p>` : ""}
+    ${S.inhouse && ffuOn() ? `<div class="lab">FFU in-house values</div><p class="whyp">FFU values come from ${S.inhouse.fit.trades.toLocaleString()} real trades in the FFU database, rebuilt every night with recent trades counting more. Players with few trades lean on the wider market price. FFU's own ranking calls go on top.</p>` : ""}
     <div class="lab">The gap</div>${whyRows([{k:"You get − you send", v:n0(gv - sv)}, {k:"As a share of the bigger side", v:`${diff >= 0 ? "+" : ""}${Math.round(diff*100)}%`, total:true, n:`Within ±5% reads as even. For context, the median trade in your leagues this season had a ${Math.round(CAL.q[10]*100)}% gap; this one is closer to even than ${Math.round(fairerThan(Math.abs(diff))*100)}% of them.`}])}
     <div class="lab">What the full check adds</div><p class="whyp">The verdict is half this value gap and half plan fit: how the trade moves your win-now lineup (redraft values) and future value (young players and picks), weighted by your team's lane (contenders 70/30 now/future, rebuilders 20/80, everyone else 50/50).</p>`;
 }
@@ -11989,7 +12074,7 @@ const PUSH = {
   installed: () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true,
   sub: null, busy: false, msg: null,
 };
-async function pushState(){
+async function alertState(){   // was also called pushState, which replaced ui5.js's account sync (it never uploaded)
   if(!PUSH.ok()) return PUSH.ios() && !PUSH.installed() ? "install" : "unsupported";
   if(Notification.permission === "denied") return "denied";
   try{ const reg = await navigator.serviceWorker.ready; PUSH.sub = await reg.pushManager.getSubscription(); }catch(e){ PUSH.sub = null; }
@@ -12029,7 +12114,7 @@ async function pushTest(){
 function pushCard(){ return `<section class="pushcard glass" id="pushCard" aria-live="polite"><div class="pc-t"><b>Game-day alerts</b><small>Checking…</small></div></section>`; }
 function pushRow(){ return `<div class="srow" id="pushRow"><span>Game-day alerts<small style="display:block;color:var(--ink-3)">Checking…</small></span></div>`; }
 async function pushPaint(){
-  const st = await pushState(), card = $("pushCard"), row = $("pushRow");
+  const st = await alertState(), card = $("pushCard"), row = $("pushRow");
   const lead = {
     on: "On for this device. You'll get a notification when a starter is ruled out, and a heads-up about 2 hours before each kickoff window.",
     off: "A notification when one of your starters is ruled out before his game, and a heads-up about 2 hours before each kickoff window.",
@@ -16881,8 +16966,8 @@ addEventListener("click", e => {
    Off Season (Dec 23, 2026), from Elijah: a mostly passive dashboard that opens after week 17 and holds what a
    dynasty manager needs for the offseason in one place: a rookie pick tracker, trade targets for each team,
    dues and rookie draft dates, and every team's positions of need.
-   - A team moves in the moment its season ends (Dec 28): it missed the playoffs, lost its playoff game, or its league
-     finished. Teams still alive wait at the top of the page. Everything closes when the next season kicks off.
+   - It opens by itself when Sleeper moves past week 17, after the championship, and closes when the next season kicks off.
+     Teams are in once their season ends; in an early look, teams still alive wait at the top of the page.
      "?offseason" in the address opens it early (on this device, for a look before then).
    - Nothing here uses the season sims: once Sleeper marks a league complete they have nothing to play out.
    - Draft order: the order Sleeper has once a commissioner sets it. Until then, teams that missed the playoffs
@@ -16902,14 +16987,8 @@ try{ if(/[?&]offseason\b/.test(location.search)) store.set("offPreview", true); 
 const offYear = () => { const d = new Date(); return d.getFullYear() + (d.getMonth() >= 8 ? 1 : 0); };
 // Sleeper's own calendar: past week 17, the NFL playoffs, the offseason and the preseason. Never during weeks 1-17.
 function offLive(){ const t = OFF.st; if(!t) return false; return t.season_type !== "regular" || +t.week > 17; }
-// a quick read of your own leagues, before the brackets load: is any dynasty team already out of its playoffs?
-function offAnyOut(){
-  if(OFF.M) return OFF.M.L.length > 0;
-  return (S.raw || []).some(x => { if(x.error || !x.lg || !x.mine || !Array.isArray(x.rosters) || !(((x.lg.settings || {}).type || 0) > 0)) return false;
-    if(x.lg.status === "complete") return true; const s = x.lg.settings, st = r => r.settings || {}; if(!["in_season", "post_season"].includes(x.lg.status) || !((S.nflWeek || S.week || 0) >= (s.playoff_week_start || 15))) return false;
-    const ord = x.rosters.slice().sort((a, c) => (st(c).wins || 0) - (st(a).wins || 0) || (st(c).fpts || 0) - (st(a).fpts || 0));
-    return ord.indexOf(x.mine) >= (s.playoff_teams || 6); }); }
-const offOn = () => offLive() || !!store.get("offPreview", false) || offAnyOut();
+// Elijah, Dec 30: the section launches for everyone after the championship (week 17), not while title games are left.
+const offOn = () => offLive() || !!store.get("offPreview", false);
 { const base = loadAll; loadAll = async function(){ const r = await base.apply(this, arguments);
     if(!S.error) try{ OFF.st = await getJSON("/v1/state/nfl"); }catch(_){}
     if(!S.error && offOn()){ OFF.stale = true; if(S.view === "offseason" || S.view === "home") render(); }
@@ -17418,6 +17497,474 @@ document.addEventListener("click", e => { const el = e.target.closest("[data-rkt
   try{ haptic(); }catch(_){}
   render(); });
 document.addEventListener("change", e => { const el = e.target.closest("[data-rksel]"); if(!el) return; ROOK.sel = el.value; ROOK.mock = null; render(); });
+
+/* =====================================================================
+   Commissioner (Dec 29, 2026), from Elijah: "a commissioner section that makes managing a league much easier:
+   league set up templates, league bylaws, dues tracking, league messages for important dates and deadlines."
+   A utility: a toolbar lists the leagues you run (owner or co-owner in Sleeper); pick one and work through its
+   season checklist (Off season, Rookie draft, Kickoff, Season, Playoffs) and its tools.
+   - Checklist items tick themselves when FFU can see they're done (dates set, dues in, rule book shared, league renewed).
+   - The rule book is half written already: Sleeper's own settings fill one part and stay current.
+     House rules cover what Sleeper can't enforce. Sharing it makes a page anyone can open: /rules/<id> (rules.html).
+   - Messages are copied into Sleeper's chat by hand. With alerts on, this device gets one at 9 AM Eastern on the day
+     a message is due (/api/push op=commish).
+   - Redraft and best ball leagues drop what doesn't apply (rookie picks, tanking, lineups).
+   The year runs from the Tuesday of week 17 to the next one, so dues and drafts roll over while the final is on.
+   Entries are kept under last season's league id, like Off Season: dues in the Money record "mny:<id>" (buy, link,
+   from), dates in "off:<id>" (due, draft, trade), the rest in "com:<id>": rules and own rules carry over to the next
+   season, and y[<year>] holds that season's messages, ticks, who is back and what was shared.
+   ===================================================================== */
+VIEWS.add("commish");
+NI.commish = `<path d="M6 4.500h9.500L19 8v11.500H6z"/><path d="M15 4.500V8.500h4"/><path d="M9 13.500l2.200 2.200 4.300-4.700"/>`;
+const CM_HUE = "#FFC15C";
+const COM = {lid: null, tab: "check", ph: null, open: null, view: null, setup: false, pick: false, tick: {}, base: null, now: new Date(), Y: 0, L: [], st: 0, busy: false, err: null, watch: {}, push: null, sent: null};
+/* ---------- the calendar: kickoff is the Thursday after Labor Day, weeks start on Tuesday ---------- */
+const cmOpener = y => { const d = new Date(y, 8, 1); return new Date(y, 8, 1 + (8 - d.getDay()) % 7 + 3); };
+const cmWeek = (y, n) => { const o = cmOpener(y); return new Date(y, o.getMonth(), o.getDate() - 2 + 7*(n - 1)); };
+const cmToday = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+const cmYearOf = d => d.getFullYear() + (d >= cmWeek(d.getFullYear(), 17) ? 1 : 0);
+/* ---------- saved entries ---------- */
+// one season's part of the "com" record; everything else in it (rules, own rules, the shared page) carries over
+const CM_YR = ["msg", "tick", "back", "own", "pub", "pubAt"];
+function cmGet(k, m){ const own = store.get(k + ":" + m.id, null), c = own || (m.pid && k !== "off" && store.get(k + ":" + m.pid, null)) || {};
+  if(k === "com"){ const {y, ...rest} = c; return {...rest, ...((y || {})[COM.Y] || {})}; }
+  return c; }
+function cmSet(k, m, patch){
+  if(k !== "com"){ store.set(k + ":" + m.id, {...cmGet(k, m), ...patch}); cmPlan(); return; }
+  const c = store.get("com:" + m.id, null) || (m.pid && store.get("com:" + m.pid, null)) || {}, o = {...c, y: {[COM.Y]: {...((c.y || {})[COM.Y] || {})}}};
+  for(const [f, v] of Object.entries(patch)) if(CM_YR.includes(f)) o.y[COM.Y][f] = v; else o[f] = v;
+  store.set("com:" + m.id, o); cmPlan(); }
+const cmMon = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const cmIso = s => { const p = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ""); return p ? new Date(+p[1], p[2] - 1, +p[3]) : null; };
+const cmKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const cmDay = d => `${cmMon[d.getMonth()]} ${d.getDate()}`, cmAdd = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const cmIn = d => { const n = Math.round((d - COM.now)/864e5); return n === 0 ? "Today" : n === 1 ? "Tomorrow" : n === -1 ? "Yesterday" : n < 0 ? `${-n} days ago` : `In ${n} days`; };
+const cmUSD = n => "$" + Math.round(n).toLocaleString(), cmW = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const cmRd = r => ["", "1st", "2nd", "3rd"][r] || r + "th", cmList = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+const cmNm = m => m.name.replace(/\s*\(?\$\d[\d,]*\)?/g, "").replace(/[^\p{L}\p{N}\p{P}\p{Zs}]/gu, "").trim() || m.name;
+const cmCk = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>`, cmDn = `<svg class="cmdn" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>`;
+
+/* ---------- dues ---------- */
+function cmDues(m){
+  const c = cmGet("mny", m), nm = /\$\s?(\d{1,3}(?:,\d{3})+|\d{1,5})/.exec(m.name), buy = c.buy != null ? c.buy : nm ? +nm[1].replace(/,/g, "") : null, got = {...((c.from || {})[COM.Y] || {})}, me = m.teams.find(t => t.me);
+  if(me && (c.paid || {})[COM.Y]) got[me.rid] = 1;   // marked paid in Off Season or Money
+  const left = m.teams.filter(t => !got[t.rid]), early = m.drafted ? [] : left.filter(t => t.sold.length);
+  return {c, buy, got, left, early, n: m.teams.length - left.length, pot: (buy || 0)*m.N};
+}
+const cmAt = a => a.filter(t => !t.me && !t.orphan).map(t => "@" + t.mgr).join(" ");
+const cmPay = d => d.c.link ? `\nPay here: ${d.c.link}` : "";
+
+/* ---------- dates and the messages that go with them ---------- */
+// a date from an earlier season doesn't count, so nothing has to be cleared
+const cmFor = d => d && d >= new Date(COM.Y - 1, 10, 1) && d <= new Date(COM.Y, 11, 31) ? d : null;
+function cmDates(m){ const o = cmGet("off", m), t = cmFor(cmIso(o.trade)); return {due: cmFor(cmIso(o.due)), draft: cmFor(cmIso(o.draft)) || cmFor(m.dt), trade: t || cmWeek(COM.Y - 1, 18), tradeSet: !!t}; }
+function cmMsgs(m){
+  const D = cmDates(m), d = cmDues(m), amt = d.buy ? ` are ${cmUSD(d.buy)} and` : " are", c = cmGet("com", m), out = [], add = (g, k, on, t, x, who) => out.push({g, k, on, t, x, who});
+  if(m.old) add("trade", "wrap", D.trade, "Season wrap and who's back", `That's the end of the ${COM.Y - 1} season. Thanks for a great year everyone.\n\n${m.dyn ? "Trading is open again. " : ""}If you don't plan to be back in ${COM.Y} please tell me by Jan 31 so I have time to find ${m.dyn ? "a new manager for your team" : "someone for your spot"}.${D.due ? `\n\n${COM.Y} dues${amt} due ${cmDay(D.due)}.` : ""}`);
+  if(D.due){
+    add("due", "open", cmAdd(D.due, -30), "Dues are open", `${COM.Y} dues${amt} due ${cmDay(D.due)}.${cmPay(d)}${d.early.some(t => !t.me) ? `\n\nThese teams already traded a ${COM.Y} pick so please pay first: ${cmAt(d.early)}` : ""}`);
+    add("due", "last", cmAdd(D.due, -3), "Three days left", `${COM.Y} dues are due ${cmDay(D.due)}. Still waiting on ${cmAt(d.left)}${cmPay(d)}`, d.left);
+    add("due", "late", cmAdd(D.due, 1), "Dues are late", `Dues were due yesterday. Still waiting on ${cmAt(d.left)}\n\n${cmHouse(m)[0].x.replace(/^Dues are due [^.]*\.\s*/, "")}${cmPay(d)}`, d.left);
+  }
+  if(D.draft){
+    add("draft", "vote", cmAdd(D.draft, -60), "Rule change ideas", `Want to change a rule for ${COM.Y}? Post it here by ${cmDay(cmAdd(D.draft, -45))} and we'll vote on it before the ${m.dw}.`);
+    add("draft", "two", cmAdd(D.draft, -14), "Draft in two weeks", `Our ${m.dw} is ${cmDay(D.draft)}. It's ${cmW(m.rounds, "round")}. If you can't make it, set your queue in Sleeper or tell me who's picking for you.`);
+    add("draft", "eve", cmAdd(D.draft, -1), "Draft is tomorrow", `The ${m.dw} is tomorrow. Check your queue tonight. All ${COM.Y} dues need to be in before the first pick.`);
+  }
+  const wk = n => cmWeek(COM.Y, n), dl = m.s.trade_deadline, pw = m.s.playoff_week_start, bb = m.bb;
+  add("sea", "kick", cmAdd(cmOpener(COM.Y), -7), "Season starts next week", `The season starts next week. ${bb ? "Good luck everyone." : "Set your lineup before the first game."}\n\n${dl && dl < 18 ? `The trade deadline is week ${dl}. ` : ""}${pw ? `Playoffs start week ${pw} and ${m.s.playoff_teams} teams make it.` : ""}`.trim());
+  if(dl && dl < 18) add("sea", "dead", wk(dl), "Trade deadline this week", `The trade deadline is this week. Get your offers in before the first game.`);
+  if(pw) add("sea", "post", wk(pw), "Playoffs are here", `The playoffs start this week. Good luck to the ${m.s.playoff_teams} teams still in it.${bb ? "" : `\n\nIf your season is over please keep starting a full lineup.`}`);
+  for(const [i, z] of (c.own || []).entries()) if(cmIso(z.d)) add("own", "own" + i, cmIso(z.d), z.t, z.x);
+  for(const z of out){ const s = (c.msg || {})[z.k] || {}; z.sent = s.sent; if(s.x != null) z.x = s.x; z.old = !z.sent && z.on < cmAdd(COM.now, -14); }   // two weeks late: nobody needs it anymore
+  return out;
+}
+const cmLive = m => cmMsgs(m).filter(z => !z.old && !(z.who && !z.who.length)), cmNext = m => cmLive(m).filter(z => !z.sent).sort((a, b) => a.on - b.on)[0];
+
+/* ---------- rule book: Sleeper's settings in words, then the house rules ---------- */
+const CM_SLOT = {FLEX: "Flex", WRRB_FLEX: "RB/WR", REC_FLEX: "WR/TE", SUPER_FLEX: "Superflex", IDP_FLEX: "IDP"}, CM_ORD = ["QB","RB","WR","TE","FLEX","WRRB_FLEX","REC_FLEX","SUPER_FLEX","K","DEF"];
+const cmSpots = (m, skip = []) => { const n = {}; for(const p of m.pos) if(!["BN","IR","TAXI"].includes(p)) n[p] = (n[p] || 0) + 1; const at = p => { const i = CM_ORD.indexOf(p); return i < 0 ? 99 : i; };
+  return Object.keys(n).filter(p => !skip.includes(p)).sort((a, b) => at(a) - at(b)).map(p => `${n[p]} ${CM_SLOT[p] || p}`).join(" · "); };
+const cmBench = m => m.pos.filter(p => p === "BN").length;
+function cmAuto(m){
+  const s = m.s, sc = m.sc, w = s.playoff_round_type === 0 ? "Each round is one week." : s.playoff_round_type === 1 ? "The final is two weeks." : s.playoff_round_type === 2 ? "Each round is two weeks." : "";
+  return [["Rosters", `${m.N} teams. Start ${cmSpots(m)}. ${cmBench(m)} bench${s.reserve_slots ? ` · ${s.reserve_slots} IR` : ""}${s.taxi_slots ? ` · ${s.taxi_slots} taxi${s.taxi_years ? ` for up to ${cmW(s.taxi_years, "year")}` : ""}` : ""}.${m.bb ? " Best ball sets every lineup for you." : ""}`],
+    ["Scoring", `${sc.rec === 1 ? "Full point" : sc.rec ? `${sc.rec} points` : "No points"} per catch${sc.bonus_rec_te ? ` with ${sc.bonus_rec_te} extra for tight ends` : ""}. Passing touchdowns are ${sc.pass_td} points. Interceptions are ${sc.pass_int}.${s.league_average_match ? " Every week you also play the league median." : ""}`],
+    ["Waivers", s.waiver_type === 2 ? `Blind bids from a ${cmUSD(s.waiver_budget)} budget that lasts the season.` : "Waiver priority order."],
+    ["Trades", `${!s.trade_deadline || s.trade_deadline >= 18 ? "No trade deadline." : `The deadline is week ${s.trade_deadline}.`} ${m.dyn && s.pick_trading ? "Future picks can be traded. " : ""}${s.trade_review_days ? `Trades wait ${cmW(s.trade_review_days, "day")} for review.` : "Trades go through as soon as both sides accept."}`],
+    s.playoff_week_start && ["Playoffs", `${s.playoff_teams} teams make it. Playoffs start week ${s.playoff_week_start}. ${w}`.trim()],
+    [m.dyn ? "Rookie draft" : "Draft", `${cmW(m.rounds, "round")}.${m.draft === "auction" ? " Auction format." : m.draft === "snake" ? " Snake order." : m.draft === "linear" ? " Same order every round." : ""}`]].filter(Boolean);
+}
+const cmPays = [["60 / 30 / 10", [.6, .3, .1]], ["70 / 20 / 10", [.7, .2, .1]], ["50 / 30 / 20", [.5, .3, .2]], ["Champion takes it all", [1]]];
+function cmHouse(m){
+  const d = cmDues(m), D = cmDates(m), pot = d.pot, due = D.due ? cmDay(D.due) : m.dyn ? "before the rookie draft" : "before the draft";
+  const OUT = {pick: !m.dyn, order: !m.dyn, tank: !m.dyn || m.bb, quiet: m.bb};   // rules that don't fit this kind of league
+  const cash = p => pot ? p.map((v, i) => `${["1st", "2nd", "3rd"][i]} gets ${cmUSD(v*pot)}`).join(". ") + "." : p.map((v, i) => `${["1st", "2nd", "3rd"][i]} gets ${Math.round(v*100)}%`).join(". ") + ".";
+  const R = [["pay", "Dues", [`Dues are due ${due}. An unpaid team can't trade until it's paid up.`, `Dues are due ${due}. A team still unpaid two weeks later goes to a new manager.`]],
+    ["pick", "Trading future picks", ["Trade a future first or second and that season's dues are owed before the trade goes through.", "Trade any future pick and that season's dues are owed before the trade goes through.", "Future picks can be traded without paying early."]],
+    ["cash", "Payouts", cmPays.map(p => cash(p[1]))],
+    ["veto", "Trade disputes", ["No vetoes. The commissioner only reverses a trade when there's proof of collusion.", "Any manager can ask for a league vote within 24 hours. A majority reverses the trade."]],
+    ["tank", "Tanking", ["Trading for the future is fine. Every team must still start a full healthy lineup every week.", "Start a full healthy lineup every week. Break that and you lose your next first round pick.", "Lineups aren't policed."]],
+    ["quiet", "Inactive managers", ["Miss two weeks in a row with an empty or injured starter and the commissioner can set your lineup. A third week and the team gets a new manager.", "The commissioner can replace a manager who goes quiet for three weeks."]],
+    ["order", "Rookie draft order", ["Teams that miss the playoffs pick in reverse order of max points. Playoff teams pick in reverse order of finish.", "Teams that miss the playoffs pick in reverse order of record. Playoff teams pick in reverse order of finish.", "Teams that miss the playoffs go into a lottery. Playoff teams pick in reverse order of finish."]],
+    ["leave", "Leaving the league", ["Tell the commissioner before dues are due. Dues you already paid stay with the team.", "Dues you already paid are refunded if you haven't traded that year's picks."]],
+    ["orphan", "Teams without a manager", ["The commissioner finds a new manager. Their first season is half price if the team finished in the bottom three.", "The commissioner finds a new manager who pays full dues.", "Two open teams at once go into a dispersal draft."].slice(m.dyn ? 0 : 1, m.dyn ? 3 : 2)],
+    ["change", "Changing a rule", ["Rule changes need a two thirds vote and start the next season.", "Rule changes need a majority vote and start the next season.", "The commissioner decides after hearing from the league."]],
+    ["final", "Final say", ["The commissioner settles anything these rules don't cover. If the commissioner's own team is involved the league votes.", "A three manager committee settles anything these rules don't cover."]]];
+  const r = cmGet("com", m).rules || {};
+  return R.filter(x => !OUT[x[0]]).map(([k, t, o]) => { const v = r[k], own = typeof v === "string"; return {k, t, o, i: own ? -1 : v || 0, x: own ? v : o[v || 0]}; });
+}
+// what a shared page shows. The stamp is a short fingerprint, so a change to anything on it asks to be shared again.
+function cmPage(m){ const D = cmDates(m); return {league: cmNm(m), year: COM.Y, av: m.lav || "", dates: [D.due && ["Dues", cmKey(D.due)], D.draft && [m.dyn ? "Rookie draft" : "Draft", cmKey(D.draft)]].filter(Boolean), house: cmHouse(m).map(r => [r.t, r.x]).concat((cmGet("com", m).extra || []).map(r => [r.t, r.x])), sleeper: cmAuto(m)}; }
+const cmStamp = m => { let h = 5381; for(const ch of JSON.stringify(cmPage(m))) h = (h*33 ^ ch.charCodeAt(0)) >>> 0; return h.toString(36); };
+function cmBook(m){ const c = cmGet("com", m); return {c, pub: c.pub && c.rb ? cmIso(c.pub) : null, dirty: !!(c.pub && c.rb) && c.pubAt !== cmStamp(m), extra: c.extra || []}; }
+const cmUrl = m => { const s = cmNm(m).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40); return `fantasyfootballuniverse.com/rules/${s ? s + "-" : ""}${cmGet("com", m).rb || ""}`; };
+function cmText(m){ return [`${cmNm(m)} rule book`, ...cmAuto(m).map(([a, b]) => `${a}\n${b}`), ...cmHouse(m).map(r => `${r.t}\n${r.x}`), ...cmBook(m).extra.map(r => `${r.t}\n${r.x}`)].join("\n\n"); }
+
+/* ---------- setup templates ---------- */
+const CM_FIELDS = [["N", "Teams"], ["qb", "Quarterbacks"], ["start", "Starters"], ["bench", "Bench · IR · Taxi"], ["rec", "Points per catch"], ["tep", "Tight end bonus"], ["ptd", "Passing touchdown"], ["waiv", "Waivers"], ["dead", "Trade deadline"], ["med", "Median game"], ["po", "Playoffs"], ["draft", "Rookie draft"]];
+function cmShape(m){ const s = m.s, qb = m.pos.filter(p => p === "QB").length;
+  return {N: m.N + "", qb: m.pos.includes("SUPER_FLEX") ? "Superflex" : qb > 1 ? "Two" : "One", start: cmSpots(m, ["QB", "SUPER_FLEX", "K", "DEF"]) || "None", bench: `${cmBench(m)} · ${s.reserve_slots || 0} · ${s.taxi_slots || 0}`, rec: m.sc.rec + "", tep: m.sc.bonus_rec_te ? "+" + m.sc.bonus_rec_te : "None", ptd: m.sc.pass_td + " points", waiv: s.waiver_type === 2 ? `${cmUSD(s.waiver_budget)} blind bids` : "Priority", dead: !s.trade_deadline || s.trade_deadline >= 18 ? "None" : "Week " + s.trade_deadline, med: s.league_average_match ? "On" : "Off", po: `${s.playoff_teams} teams from week ${s.playoff_week_start}`, draft: m.dyn ? cmW(m.rounds, "round") : "None"}; }
+function cmUsual(){ const A = COM.L.map(cmShape), o = {}; for(const [k] of CM_FIELDS){ const c = {}; for(const a of A) c[a[k]] = (c[a[k]] || 0) + 1; o[k] = Object.keys(c).sort((x, y) => c[y] - c[x])[0]; } return o; }
+const cmMode = a => { const c = {}; for(const v of a) c[v] = (c[v] || 0) + 1; return Object.keys(c).sort((x, y) => c[y] - c[x])[0]; }, cmTpls = () => ({...(COM.L.length > 1 ? {usual: ["Your usual", `What most of your ${COM.L.length} leagues share`, cmUsual()]} : {}),
+  sf: ["Dynasty superflex", "Keep everyone and draft rookies each spring", {N: "12", qb: "Superflex", start: "2 RB · 3 WR · 1 TE · 2 Flex", bench: "14 · 4 · 4", rec: "1", tep: "+0.5", ptd: "4 points", waiv: "$100 blind bids", dead: "Week 13", med: "Off", po: "6 teams from week 15", draft: "4 rounds"}],
+  keep: ["Keeper", "Keep a few players and redraft the rest", {N: "12", qb: "One", start: "2 RB · 2 WR · 1 TE · 2 Flex", bench: "7 · 2 · 0", rec: "0.5", tep: "None", ptd: "4 points", waiv: "$100 blind bids", dead: "Week 12", med: "Off", po: "6 teams from week 15", draft: "None"}],
+  re: ["Redraft", "New teams every season", {N: "12", qb: "One", start: "2 RB · 2 WR · 1 TE · 1 Flex", bench: "6 · 2 · 0", rec: "0.5", tep: "None", ptd: "4 points", waiv: "$100 blind bids", dead: "Week 11", med: "Off", po: "6 teams from week 15", draft: "None"}]});
+
+/* ---------- managers ---------- */
+// quiet: no pickup or trade in over six weeks, in any league you run. The off season is quiet for everyone, so only from October to early January.
+const cmQuiet = t => { const w = COM.now, mo = w.getMonth(); return !t.me && !t.orphan && t.last != null && (mo >= 9 || (mo === 0 && w.getDate() < 16)) && t.last < w - 45*864e5; };
+const cmBack = (m, t) => t.me ? "in" : t.orphan ? "out" : (cmGet("com", m).back || {})[t.rid] || "";
+const cmNote = (m, t) => `Hey @${t.mgr}, are you back in ${cmNm(m)} for ${COM.Y}? No problem either way. I just want time to find ${m.dyn ? "a new manager" : "someone else"} if not.`;
+const cmWant = (m, t) => { const q = cmShape(m).qb, b = cmDues(m).buy, sold = [...new Set(t.sold)].sort();
+  return `Looking for a new manager in ${cmNm(m)}. It's a ${m.N} team ${q === "Superflex" ? "superflex" : q === "Two" ? "two quarterback" : "one quarterback"} ${m.bb ? "best ball " : ""}${CM_KIND[m.type]} league on Sleeper.${m.dyn ? `\n\nThe team went ${t.w}-${t.l} last season${sold.length ? ` and has traded its ${COM.Y} ${cmList(sold.map(cmRd))}` : ` and owns all of its ${COM.Y} picks`}.` : "\n"}${b ? ` Dues are ${cmUSD(b)}.` : ""} Message me if you want it.`; };
+const CM_KIND = ["redraft", "keeper", "dynasty"];
+
+/* ---------- rookie draft: who picks where. The playoff half waits for the final. ---------- */
+function cmOrder(m){
+  const r = cmHouse(m).find(z => z.k === "order"), by = !r || !m.br ? null : r.i === 1 ? "record" : r.i === 0 ? "max points" : null; if(!by) return null;
+  const A = m.teams.filter(t => !t.po).sort(by === "record" ? (a, b) => a.w - b.w || a.pf - b.pf : (a, b) => a.pp - b.pp);
+  return {by, rows: A.map((t, i) => { const tr = m.trd.find(z => z[0] === 1 && z[1] === t.rid), o = tr ? m.teams.find(z => z.rid === tr[2]) : t; return {n: "1." + String(i + 1).padStart(2, "0"), t, o: o || t}; })};
+}
+
+/* ---------- the season checklist ---------- */
+const CM_PH = [["off", "Off season", "#A08CFF"], ["draft", "Rookie draft", "#5FE3FF"], ["kick", "Kickoff", "#4BE3A0"], ["sea", "Season", "#FFC15C"], ["post", "Playoffs", "#FF7A93"]];
+const cmPhase = m => COM.ph || cmPhaseOf(m);
+function cmPhaseOf(m){ const d = cmDates(m).draft, t = COM.now, pw = m.s.playoff_week_start || 15;
+  return t >= cmWeek(COM.Y, pw) ? "post" : t >= cmAdd(cmOpener(COM.Y), -2) ? "sea" : m.drafted || (d && t > d) || t >= cmAdd(cmOpener(COM.Y), -21) ? "kick" : d && t >= cmAdd(d, -35) ? "draft" : "off"; }
+// {k, t, st: status, done, auto: FFU ticks it, now: act on it, h: what opens under it}
+function cmItems(m, ph){
+  const c = cmGet("com", m), D = cmDates(m), d = cmDues(m), M = cmMsgs(m), b = cmBook(m), H = Object.fromEntries(cmHouse(m).map(r => [r.k, r.x])), out = [], tk = c.tick || {};
+  const hand = (k, t, st, h) => out.push({k, t, st: tk[k] ? "Done" : st, done: !!tk[k], h}), auto = (k, t, done, st, h, now) => out.push({k, t, done, st, h, now, auto: true});
+  const msg = (k, t) => { const z = M.find(q => q.k === k); if(z && !z.old) out.push({k, t, done: !!z.sent, auto: true, msg: true, now: !z.sent && z.on <= COM.now, st: z.sent ? `Sent ${cmDay(cmIso(z.sent))}` : z.on <= COM.now ? "Send now" : cmDay(z.on), h: cmMsgEd(z)}); };
+  const p = x => `<p>${x}</p>`, tool = (t, l) => `<button class="cmb" data-cmtab="${t}">${l}</button>`, act = x => `<div class="cmact">${x}</div>`;
+  const all = k => COM.L.length > 1 ? `<button class="linkbtn" data-cmdall="${k}">Use for all ${COM.L.length} leagues</button>` : "", slp = `<a class="cmb" href="https://sleeper.com/leagues/${esc(m.lid)}" target="_blank" rel="noopener">Open in Sleeper</a>`;
+  const date = (k, t, v, note) => auto(k, t, !!v, v ? cmDay(v) : "Not set", p(note) + `<div class="cmact"><input class="cmdate" id="cmc${k}" type="date" data-cmf="${k}" value="${v ? cmKey(v) : ""}" aria-label="${t}">${v ? all(k) : ""}</div>`);
+  const over = COM.now >= cmWeek(COM.Y - 1, 18), DW = m.dyn ? "rookie draft" : "draft", needs = d.left.filter(t => !t.me);
+  if(ph === "off"){
+    const un = m.teams.filter(t => !cmBack(m, t)), gone = m.teams.filter(t => cmBack(m, t) === "out"), q = un.filter(cmQuiet);
+    if(m.old){
+      msg("wrap", "Send the season wrap");
+      hand("paid", "Pay the winners", over ? "Season's over" : "After week 17", p(esc(H.cash)) + act(tool("rules", "Change payouts")));
+      auto("back", "Confirm who's coming back", !un.length, `${m.teams.length - un.length} of ${m.teams.length}`, p(q.length ? `Start with ${cmList(q.map(t => `<b>${esc(t.mgr)}</b>`))}. No pickups or trades in over six weeks.` : "Mark each manager as back or out as they answer.") + act(tool("managers", "Open managers")));
+    }
+    if(gone.length) hand("fill", `Fill ${cmW(gone.length, "open team")}`, gone.map(t => t.mgr).join(" · "), p("A post for each open team is ready to copy.") + act(tool("managers", "Open managers")));
+    if(m.old) auto("renew", "Renew the league in Sleeper", m.renewed, m.renewed ? "Renewed" : "In Sleeper", p(m.renewed ? `The ${COM.Y} league is set up in Sleeper.` : m.dyn ? `This starts ${COM.Y} and carries rosters and picks over.` : `This starts ${COM.Y} with the same managers and settings.`) + act(slp));
+    date("due", "Set the dues date", D.due, "Three reminders get written around this date.");
+    auto("book", "Share the rule book", !!b.pub && !b.dirty, b.dirty ? "Changed" : b.pub ? "Shared" : "Ready to check", p("Your Sleeper settings and suggested house rules are filled in.") + act(tool("rules", "Open rule book")));
+    if(D.draft) msg("vote", "Ask for rule changes");
+    auto("dues", "Collect dues", !d.left.length, d.buy ? `${cmUSD(d.n*d.buy)} of ${cmUSD(d.pot)}` : `${d.n} of ${m.teams.length}`, p(!d.left.length ? "Everyone has paid." : d.early.length ? `${cmW(d.early.length, "unpaid team")} already traded ${COM.Y} picks.` : `${cmW(d.left.length, "team")} left.`) + act(tool("dues", "Open dues")));
+  } else if(ph === "draft"){
+    date("draft", "Set the draft date", D.draft, "Schedule the same time in Sleeper so the draft room opens.");
+    if(m.dyn){
+      const O = cmOrder(m), lot = cmHouse(m).find(z => z.k === "order");
+      hand("order", "Check the draft order", O ? `By ${O.by}` : !m.br && m.old ? "After the season" : lot.i === 2 ? "Lottery" : "House rule", O ? p("These teams missed the playoffs. Playoff teams pick after them.") + `<div class="cmord">${O.rows.map(r => `<div><b>${r.n}</b><span>${esc(r.o.mgr)}${r.o !== r.t ? `<small>from ${esc(r.t.mgr)}</small>` : ""}</span></div>`).join("")}</div>` : p(esc(lot.x)));
+      auto("early", "Dues from teams that traded picks", !d.early.length, d.early.length ? `${d.early.length} unpaid` : "All in", p(d.early.length ? d.early.map(t => `<b>${esc(t.mgr)}</b>`).join(" · ") : "Every team that traded a pick has paid.") + act(tool("dues", "Open dues")));
+    } else hand("order", "Set the draft order", "In Sleeper", p("Randomize it or enter it in the draft settings so managers can plan.") + act(slp));
+    msg("two", "Send the two week notice"); msg("eve", "Send the day before reminder");
+    if(m.drafted) auto("room", "Hold the draft", true, "Drafted", p(`The ${COM.Y} draft is done.`));
+    else hand("room", "Check the draft room", "Draft day", p(`${cmW(m.rounds, "round")}. Make sure the order and the timer are right${m.dyn ? " and every traded pick shows its new owner" : ""}.`) + act(slp));
+    if(!D.draft && !m.drafted) out.push({k: "wait", t: "Draft reminders", st: "Needs a date", done: false, auto: true, h: p("Set the draft date first and they're written for you.")});
+  } else if(ph === "kick"){
+    auto("alldues", "All dues in", !d.left.length, d.left.length ? `${d.left.length} unpaid` : "All in", p(d.left.length ? d.left.map(t => `<b>${esc(t.mgr)}</b>`).join(" · ") : "Everyone has paid.") + act(tool("dues", "Open dues")));
+    hand("set", "Confirm league settings", "Before week 1", p("See this season's settings and what differs from your other leagues.") + act(tool("settings", "Open settings")));
+    if(m.dyn) hand("cut", "Check roster sizes", "Before week 1", p(`${m.pos.length} roster spots with ${m.s.reserve_slots || 0} IR and ${m.s.taxi_slots || 0} taxi. Teams over the limit after the ${DW} need to cut down.`));
+    msg("kick", "Send the season opener");
+  } else if(ph === "sea"){
+    if(!m.bb) cmLineItem(m, H, auto, p);
+    msg("dead", "Announce the trade deadline");
+    hand("mid", "Check in on quiet managers", "Midseason", p("Managers with no pickups or trades in six weeks are marked.") + act(tool("managers", "Open managers")));
+    if(d.left.length) auto("alldues", "Dues still out", false, `${d.left.length} unpaid`, p(d.left.map(t => `<b>${esc(t.mgr)}</b>`).join(" · ")) + act(tool("dues", "Open dues")));
+  } else {
+    if(m.s.playoff_week_start) hand("seed", "Check the bracket", `Week ${m.s.playoff_week_start}`, p(`${m.s.playoff_teams} teams make it. Confirm seeds and tiebreakers in Sleeper before the first game.`));
+    msg("post", "Announce the playoffs");
+    if(!m.bb && ph === cmPhaseOf(m)) cmLineItem(m, H, auto, p);
+    hand("pot", "Confirm the payouts", "Before the final", p(esc(H.cash)));
+    hand("champ", "Crown the champion", "After week 17", p("Post the winner and hand over the trophy. Then the off season checklist starts again."));
+  }
+  return out;
+}
+// this week's lineups with a hole: an empty spot or a starter who can't play
+function cmLineItem(m, H, auto, p){
+  const W = COM.watch[m.lid], live = ["sea", "post"].includes(cmPhaseOf(m));
+  if(!live || !m.live) return auto("line", "Watch for empty lineups", false, "Every week", p("Any team that starts an empty spot or a player who can't play shows up here.") + p(`House rule: ${esc(H.quiet)}`));
+  if(!W) return auto("line", "Watch for empty lineups", false, "Checking", p("Reading this week's lineups."));
+  if(W.none) return auto("line", "Watch for empty lineups", false, `Week ${W.wk}`, p(`Sleeper hasn't posted the week ${W.wk} games yet.`) + p(`House rule: ${esc(H.quiet)}`));
+  auto("line", "Watch for empty lineups", !W.rows.length, W.rows.length ? `${cmW(W.rows.length, "team")}` : `Week ${W.wk} is set`, (W.rows.length ? `<p>Week ${W.wk} lineups with a hole:</p><div class="cmln">${W.rows.map(x => { const t = m.teams.find(z => z.rid === x.rid) || {mgr: "Team " + x.rid}, bits = [x.empty && cmW(x.empty, "empty spot"), ...x.out].filter(Boolean);
+    return `<div>${poAv({name: t.mgr, av: t.av}, "sm")}<span class="t"><b>${esc(t.mgr)}</b><small class="hot">${esc(bits.join(" · "))}</small></span>${t.me || t.orphan ? "" : `<button class="linkbtn" data-copy="${esc(`Hey @${t.mgr}, your week ${W.wk} lineup in ${cmNm(m)} has ${cmList([x.empty && cmW(x.empty, "empty spot"), ...x.out.map(n => n.replace(/ · .*/, ""))].filter(Boolean))} in it. Can you fix it before kickoff?`)}">Copy note</button>`}</div>`; }).join("")}</div>` : p("Every team has a full lineup of players who can play.")) + p(`House rule: ${esc(H.quiet)}`), W.rows.length > 0);
+}
+const cmOpen = m => { const L = cmItems(m, cmPhaseOf(m)).filter(x => !x.done); return L.length; };
+
+/* ---------- icons ---------- */
+const cmSvg = p => `<svg class="cmi" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const CM_TOOLS = [["check", "Checklist", `<path d="M4 6.5l1.5 1.5L8 5M4 13.5L5.500 15 8 12M11.500 7H20M11.500 14H20M4 19.500h16"/>`], ["dues", "Dues", `<circle cx="12" cy="12" r="8.500"/><path d="M14.800 9.200c-.5-1-1.500-1.500-2.800-1.500-1.600 0-2.800.8-2.800 2.100 0 2.900 5.800 1.400 5.800 4.400 0 1.300-1.300 2.100-3 2.100-1.400 0-2.500-.6-3-1.700M12 6v1.700M12 16.300V18"/>`],
+  ["messages", "Messages", `<path d="M5 5h14a1.500 1.500 0 011.500 1.500v9A1.500 1.500 0 0119 17h-7l-4.500 3.500V17H5a1.500 1.500 0 01-1.500-1.500v-9A1.500 1.500 0 015 5zM8 9.500h8M8 12.700h5"/>`], ["managers", "Managers", `<circle cx="9" cy="8.500" r="3.200"/><path d="M3.500 19c0-3.200 2.400-5.300 5.500-5.300s5.500 2.100 5.500 5.300M15.500 5.700a3.200 3.200 0 010 5.600M17 14.200c2.200.6 3.500 2.400 3.500 4.800"/>`],
+  ["rules", "Rule book", `<path d="M6 4h12v16H6zM9 8.500h6M9 12h6M9 15.500h3.500"/>`], ["settings", "Settings", `<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>`]];
+const cmBadge = (m, k) => { if(k === "check") return cmOpen(m) || ""; if(k === "dues") return `${cmDues(m).n}/${m.teams.length}`; if(k === "messages") return cmLive(m).filter(z => !z.sent && z.on <= COM.now).length || ""; if(k === "managers") return m.teams.filter(t => cmBack(m, t) === "out").length || ""; return ""; };
+
+/* ---------- toolbar: the leagues, with the picked league's tools under it ---------- */
+function cmBar(m){
+  const tools = `<div class="cmtools" role="tablist" aria-label="Tools">${CM_TOOLS.map(([k, l, ic]) => { const n = m ? cmBadge(m, k) : ""; return `<button role="tab" data-cmtab="${k}" aria-selected="${COM.tab === k}">${cmSvg(ic)}<span>${l}</span>${n !== "" ? `<i${k === "messages" ? ` class="hot"` : ""}>${n}</i>` : ""}</button>`; }).join("")}</div>`;
+  return `<aside class="cmbar${COM.pick ? " cmpk" : ""}">
+    <button class="cmcur" data-cmpick="1" aria-expanded="${COM.pick}">${m ? poAv({name: cmNm(m), av: m.lav}) : `<span class="cmplus">+</span>`}<span class="t"><b>${m ? esc(cmNm(m)) : "New league"}</b><small>${m ? "Switch league" : "Pick a league"}</small></span>${cmDn}</button>
+    <div class="cmlist"><div class="cmlab"><span>Leagues you run</span><i>${COM.L.length}</i></div>
+    ${COM.L.map(z => { const on = z === m, n = cmOpen(z), nx = cmNext(z); return `<div class="cmlgw${on ? " on" : ""}"><button class="cmlg" data-cmlg="${z.id}" aria-current="${on}">${poAv({name: cmNm(z), av: z.lav})}<span class="t"><b>${esc(cmNm(z))}</b><small>${n ? `${n} to do` : "All caught up"}${nx && nx.on <= COM.now ? ` · <em>message ready</em>` : ""}</small></span></button>${on ? tools : ""}</div>`; }).join("")}
+    <button class="cmlg cmnew" data-cmsetup="1" aria-current="${!!COM.setup}"><span class="cmplus">+</span><span class="t"><b>New league</b><small>Start from a template</small></span></button></div>
+    ${m ? `<div class="cmstrip">${tools}</div>` : ""}</aside>`;
+}
+
+/* ---------- workspace ---------- */
+const cmF = (l, h, c) => `<label class="cmf${c ? " " + c : ""}"><span>${l}</span>${h}</label>`;
+const cmHead = (t, r) => `<header class="cmhd"><h2>${t}</h2>${r || ""}</header>`;
+function cmMsgEd(z){ return `<textarea id="cmx${z.k}" rows="${Math.min(12, z.x.split("\n").length + 3)}" data-cmtxt="${z.k}" aria-label="${esc(z.t)}">${esc(z.x)}</textarea><div class="cmact"><button class="cmb go" data-copy="${esc(z.x)}" data-label="Copy for Sleeper chat">Copy for Sleeper chat</button><button class="linkbtn" data-cmsent="${z.k}">${z.sent ? "Not sent yet" : "Mark as sent"}</button>${z.g === "own" ? `<button class="linkbtn" data-cmdel="${z.k.slice(3)}">Delete</button>` : ""}</div>`; }
+function cmCheckPane(m){
+  const cur = cmPhase(m), I = cmItems(m, cur), hue = CM_PH.find(p => p[0] === cur)[2], first = I.find(x => x.now && !x.done) || I.find(x => !x.done), open = COM.open === null ? first && first.k : COM.open;
+  const n = I.filter(x => x.done).length;
+  return `<div class="cmph" role="tablist" aria-label="Part of the season">${CM_PH.map(([k, l, h], i) => { const A = k === cur ? I : cmItems(m, k), dn = A.filter(x => x.done).length; return `<button role="tab" style="--h:${h};--p:${dn/A.length}" data-cmph="${k}" aria-selected="${k === cur}"${dn === A.length ? ` class="full"` : ""}><i>${dn === A.length ? cmCk : i + 1}</i><span>${l}</span><small>${dn} of ${A.length}</small></button>`; }).join("")}</div>
+    <div class="cmcl" style="--h:${hue}">${I.map(x => { const on = open === x.k; return `<div class="cmit${x.done ? " done" : ""}${on ? " on" : ""}${x.now && !x.done ? " now" : ""}"><div class="cmir">${x.auto ? `<span class="ck" data-on="${x.done}" title="Ticks itself">${cmCk}</span>` : `<button class="ckb" role="checkbox" aria-checked="${x.done}" aria-label="${esc(x.t)} done" data-cmhand="${x.k}"><span class="ck">${cmCk}</span></button>`}<button class="cmio" data-cmopen="${x.k}" aria-expanded="${on}"><b>${esc(x.t)}</b><small>${esc(x.st)}</small>${cmDn}</button></div>${on ? `<div class="cmib">${x.h}</div>` : ""}</div>`; }).join("")}</div>`;
+}
+function cmDuesPane(m){
+  const d = cmDues(m), D = cmDates(m), T = m.teams.slice().sort((a, b) => !!d.got[a.rid] - !!d.got[b.rid] || b.sold.length - a.sold.length || a.mgr.localeCompare(b.mgr)), o = m.id;
+  const msg = !d.left.some(t => !t.me && !t.orphan) ? "" : `${COM.Y} dues${d.buy ? ` are ${cmUSD(d.buy)}` : ""}${D.due ? ` and are due ${cmDay(D.due)}` : ""}. Still waiting on ${cmAt(d.left)}${cmPay(d)}`;
+  return `<div class="cmbig"><b>${d.buy ? cmUSD(d.n*d.buy) : d.n}</b><span>${d.buy ? `of ${cmUSD(d.pot)} for ${COM.Y}` : `of ${m.teams.length} paid for ${COM.Y}`}</span>${msg ? `<button class="cmb" data-copy="${esc(msg)}" data-label="Copy reminder">Copy reminder</button>` : ""}</div><i class="cmprog" style="--p:${d.n/Math.max(1, m.teams.length)}"></i>
+    <div class="cmgrid three">${cmF("Buy-in", `<span class="cmusd"><i>$</i><input id="cmb${o}" inputmode="numeric" autocomplete="off" data-cmf="buy" value="${d.buy ?? ""}" placeholder="0"></span>`)}${cmF("Due by", `<input id="cmd${o}" type="date" data-cmf="due" value="${D.due ? cmKey(D.due) : ""}">`)}${cmF("Where they pay", `<input id="cml${o}" type="url" autocomplete="off" data-cmf="link" value="${esc(d.c.link || "")}" placeholder="Paste a payment link">`, "w")}</div>
+    <div class="cmlab cmrule"><span>Tap when they pay</span><i>${d.left.length ? `${d.left.length} left` : "All in"}</i></div>
+    <div class="cmtwo">${T.map(t => { const p = !!d.got[t.rid]; return `<button class="cmmg${p ? " paid" : ""}" role="checkbox" aria-checked="${p}" data-cmpaid="${t.rid}">${poAv({name: t.mgr, av: t.av}, "sm")}<span class="t"><b>${esc(t.mgr)}</b>${p ? "" : !m.drafted && t.sold.length ? `<small class="hot">Traded ${COM.Y} ${cmList([...new Set(t.sold)].map(cmRd))}</small>` : ""}</span><span class="ck">${cmCk}</span></button>`; }).join("")}</div>`;
+}
+// alerts use the game-day alert sign-up for this device (ui20.js)
+function cmAlertHTML(){ const st = COM.push;
+  if(st === "on") return `<p class="cmnote">Alerts are on. This device hears from FFU at 9 AM Eastern on the day a message is due.</p>`;
+  if(st === "off") return `<div class="cmact cmal"><button class="cmb" data-pushon="1"${PUSH.busy ? " disabled" : ""}>${PUSH.busy ? "Working…" : "Turn on alerts"}</button><small>${PUSH.msg ? esc(PUSH.msg) : "Hear from FFU the morning a message is due. Game-day alerts come on too."}</small></div>`;
+  if(st === "install") return `<p class="cmnote">For an alert the morning a message is due, add FFU to your Home Screen and turn on alerts there.</p>`;
+  if(st === "denied") return `<p class="cmnote">Notifications are blocked for FFU on this device, so check back here on send days.</p>`;
+  return ""; }
+function cmMsgPane(m){
+  const M = cmMsgs(m).sort((a, b) => a.on - b.on), D = cmDates(m), dt = (k, l, v) => cmF(l, `<input id="cmg${k}${m.id}" type="date" data-cmf="${k}" value="${v ? cmKey(v) : ""}">`);
+  let mon = "", sea = false;
+  return `<div class="cmgrid three">${m.old ? dt("trade", "Season over", D.trade) : ""}${dt("due", "Dues due", D.due)}${dt("draft", m.dyn ? "Rookie draft" : "Draft", D.draft)}</div>${!D.due || !D.draft ? `<p class="cmnote">Set ${!D.due && !D.draft ? "the dues and draft dates" : !D.due ? "the dues date" : "the draft date"} to add ${!D.due && !D.draft ? "their" : "its"} reminders.</p>` : ""}
+    <div class="cmtl">${M.map(z => { const on = COM.open === z.k, none = z.who && !z.who.length, st = z.sent ? `Sent ${cmDay(cmIso(z.sent))}` : z.old ? "Passed" : none ? "Everyone is paid" : z.on <= COM.now ? "Send now" : cmIn(z.on);
+      const h = `${cmMon[z.on.getMonth()]}`, g = h !== mon ? (mon = h, `<div class="cmlab"><span>${["January","February","March","April","May","June","July","August","September","October","November","December"][z.on.getMonth()]}</span>${z.g === "sea" && !sea ? (sea = true, `<i>Expected dates</i>`) : ""}</div>`) : "";
+      return g + `<div class="cmms${z.sent || none || z.old ? " done" : ""}${on ? " on" : ""}${!z.sent && !z.old && !none && z.on <= COM.now ? " now" : ""}"><button data-cmopen="${z.k}" aria-expanded="${on}"><span class="d">${z.on.getDate()}</span><b>${esc(z.t)}</b><small>${st}</small>${cmDn}</button>${on ? `<div class="cmib">${cmMsgEd(z)}</div>` : ""}</div>`; }).join("")}</div>
+    ${COM.view === "own" ? `<div class="cmgrid cmow">${cmF("About", `<input id="cmot" autocomplete="off" placeholder="Trophy vote">`)}${cmF("Send on", `<input id="cmod" type="date" value="${cmKey(cmAdd(COM.now, 1))}">`)}${cmF("Message", `<textarea id="cmox" rows="4"></textarea>`, "w")}<div class="cmact"><button class="cmb go" data-cmsave="1">Save</button><button class="linkbtn" data-cmown="0">Cancel</button></div></div>` : `<div class="cmact"><button class="cmb" data-cmown="1">Write a message</button></div>`}
+    ${cmAlertHTML()}`;
+}
+function cmMgrPane(m){
+  const T = m.teams.filter(t => !t.me).sort((a, b) => (cmBack(m, a) ? 1 : 0) - (cmBack(m, b) ? 1 : 0) || (a.last || 0) - (b.last || 0)), n = m.teams.filter(t => cmBack(m, t) === "in").length;
+  return `<p class="cmlead"><b>${n} of ${m.teams.length}</b> confirmed for ${COM.Y}</p>${T.map(t => { const s = cmBack(m, t), q = cmQuiet(t);
+    return `<div class="cmmr${s === "out" ? " out" : ""}">${poAv({name: t.mgr, av: t.av}, "sm")}<span class="t"><b>${esc(t.mgr)}</b><small${q && !s ? ` class="hot"` : ""}>${[m.old && t.w + t.l ? `${t.w}-${t.l}` : "", t.orphan ? "No manager in Sleeper" : t.last ? `Last move ${cmDay(new Date(t.last))}` : t.last === 0 ? "No moves in seven weeks" : "Reading moves"].filter(Boolean).join(" · ")}</small></span>${s === "out" ? `<button class="linkbtn" data-copy="${esc(cmWant(m, t))}">Copy open team post</button>` : !s ? `<button class="linkbtn" data-copy="${esc(cmNote(m, t))}">Copy note</button>` : ""}${t.orphan ? "" : `<span class="cmsw" role="group" aria-label="${esc(t.mgr)} for ${COM.Y}">${[["in", "Back"], ["out", "Out"]].map(([k, l]) => `<button aria-pressed="${s === k}" class="${k}" data-cmback="${t.rid}" data-v="${k}">${l}</button>`).join("")}</span>`}</div>`; }).join("")}`;
+}
+function cmRulePane(m){
+  const b = cmBook(m), rest = COM.L.filter(z => z !== m), rule = r => { const on = COM.open === r.k;
+    return `<div class="cmrl${on ? " on" : ""}"><button data-cmopen="${r.k}" aria-expanded="${on}"><b>${esc(r.t)}</b><span>${esc(r.x)}</span>${cmDn}</button>${on ? `<div class="cmop" role="radiogroup" aria-label="${esc(r.t)}">${r.o.map((o, i) => `<button role="radio" aria-checked="${r.i === i}" data-cmrule="${r.k}" data-i="${i}"><i></i><span>${esc(r.k === "cash" ? cmPays[i][0] : o)}</span></button>`).join("")}<textarea id="cmr${r.k}" rows="2" data-cmrtxt="${r.k}" aria-label="Your own wording" placeholder="Or write your own">${r.i < 0 ? esc(r.x) : ""}</textarea></div>` : ""}</div>`; };
+  return `<div class="cmact cma0"><button class="cmb go" data-cmview="book">${b.pub && !b.dirty ? "See what managers see" : "Check and share"}</button><button class="linkbtn" data-copy="${esc(cmText(m))}">Copy as text</button><small>${b.dirty ? "Changed since you shared it" : b.pub ? `Shared ${cmDay(b.pub)}` : "Not shared yet"}</small></div>
+    <div class="cmlab cmrule"><span>House rules</span><i>Tap to change</i></div>${cmHouse(m).map(rule).join("")}
+    ${b.extra.map((r, i) => `<div class="cmrl"><div class="cmrr"><b>${esc(r.t)}</b><span>${esc(r.x)}</span><button class="linkbtn" data-cmrdel="${i}">Remove</button></div></div>`).join("")}
+    ${COM.view === "add" ? `<div class="cmgrid cmow">${cmF("Rule", `<input id="cmat" autocomplete="off" placeholder="Last place punishment">`, "w")}${cmF("What it says", `<textarea id="cmax" rows="3"></textarea>`, "w")}<div class="cmact"><button class="cmb go" data-cmradd="1">Add rule</button><button class="linkbtn" data-cmview="">Cancel</button></div></div>` : `<div class="cmact"><button class="cmb" data-cmview="add">Add a rule</button>${rest.length ? `<button class="linkbtn" data-cmall="1">Use these in my other ${rest.length} leagues</button>` : ""}</div>`}
+    <div class="cmlab cmrule"><span>From your Sleeper settings</span><i>Updates by itself</i></div>${cmAuto(m).map(([a, x]) => `<div class="cmrl"><div class="cmrr"><b>${a}</b><span>${esc(x)}</span></div></div>`).join("")}`;
+}
+function cmPublic(m){
+  const b = cmBook(m), pg = cmPage(m), url = cmUrl(m), p = ([a, x]) => `<div><h3>${esc(a)}</h3><p>${esc(x)}</p></div>`, live = b.pub && !b.dirty, busy = COM.pubBusy;
+  return `<div class="cmshare"><button class="linkbtn" data-cmview="">Back to editing</button><small>${b.pub ? esc(url) : "Anyone with the link can read it"}</small>${live ? `<button class="cmb go" data-copy="${esc(`Our ${COM.Y} rule book: https://${url}`)}" data-label="Copy link">Copy link</button>` : `<button class="cmb go" data-cmpub="1"${busy ? " disabled" : ""}>${busy ? "Sharing…" : b.pub ? "Share the changes" : "Share with the league"}</button>`}</div>
+    <article class="cmdoc"><header><h2>${esc(pg.league)}</h2><p>${COM.Y} rule book</p>${pg.dates.length ? `<dl>${pg.dates.map(([a, d]) => `<div><dt>${a}</dt><dd>${cmDay(cmIso(d))}</dd></div>`).join("")}</dl>` : ""}</header><div class="cmcols">${pg.house.map(p).join("")}${pg.sleeper.map(p).join("")}</div></article>
+    ${b.pub ? `<div class="cmact"><button class="linkbtn" data-cmunpub="1"${busy ? " disabled" : ""}>Stop sharing this page</button></div>` : ""}`;
+}
+// sharing needs an FFU account, so only the person who shared a page can change it or take it down
+async function cmShare(m, stop){
+  if(COM.pubBusy) return;
+  if(!ACC.session){ showToast("Sign in to FFU to share a page"); openAccount("signin"); return; }
+  COM.pubBusy = true; render();
+  try{
+    if(ACC.session.expires_at - 60 < Date.now()/1000) await sbRefresh();
+    if(!ACC.session) throw new Error("Sign in again to share this.");
+    const stamp = cmStamp(m), r = await fetch("/api/app/rules", {method: "POST", headers: {"content-type": "application/json", authorization: "Bearer " + ACC.session.access_token}, body: JSON.stringify(stop ? {op: "stop", lid: m.id} : {op: "share", lid: m.id, page: cmPage(m)})}), j = await r.json().catch(() => ({}));
+    if(!r.ok) throw new Error(j.error || "Couldn't share it right now. Try again in a moment.");
+    cmSet("com", m, stop ? {pub: null, pubAt: null} : {rb: j.id, pub: cmKey(COM.now), pubAt: stamp});
+    showToast(stop ? "The page is off" : "Rule book shared");
+  }catch(e){ showToast(e.message || "Couldn't share it right now"); }
+  finally{ COM.pubBusy = false; cmPaint(); }
+}
+function cmSetPane(m){
+  const T = cmTpls(); if(!T[COM.base]) COM.base = T.usual ? "usual" : m.type ? "sf" : "re";
+  const t = T[COM.base][2], s = cmShape(m), F = CM_FIELDS.filter(([f]) => !(f === "draft" && t[f] === "None")), n = F.filter(([f]) => s[f] !== t[f]).length;
+  return `<div class="cmgrid"><div class="w">${cmF("Compare with", `<select id="cmbase" data-cmbase="1">${Object.entries(T).map(([k, z]) => `<option value="${k}"${k === COM.base ? " selected" : ""}>${z[0]}</option>`).join("")}</select>`)}</div></div><p class="cmlead">${n ? `<b>${cmW(n, "setting")}</b> ${n === 1 ? "differs" : "differ"}` : "<b>Every setting matches</b>"}</p>
+    ${F.map(([f, l]) => `<div class="cmset"><span>${l}</span><b>${esc(s[f])}</b>${s[f] !== t[f] ? `<small class="hot">${esc(T[COM.base][0])}: ${esc(t[f])}</small>` : ""}</div>`).join("")}<div class="cmact"><a class="cmb" href="https://sleeper.com/leagues/${esc(m.lid)}" target="_blank" rel="noopener">Change in Sleeper</a></div>`;
+}
+function cmSetup(){
+  const T = cmTpls(), k = T[COM.setup] ? COM.setup : T.usual ? "usual" : "sf", t = T[k][2], F = CM_FIELDS.filter(([f]) => t[f] !== "None" || f !== "draft"), n = F.filter(([f]) => COM.tick[k + f]).length;
+  const kind = k === "usual" ? CM_KIND[cmMode(COM.L.map(z => z.type))] : k === "re" ? "redraft" : k === "keep" ? "keeper" : "dynasty";
+  const inv = `I'm starting a ${t.N} team ${kind} league on Sleeper and want you in.\n\n${t.qb === "Superflex" ? "Superflex" : t.qb === "Two" ? "Two quarterbacks" : "One quarterback"} with ${t.rec === "1" ? "a full point" : t.rec + " points"} per catch. ${t.po.split(" from")[0]} make the playoffs. ${t.waiv === "Priority" ? "Waivers run on priority" : t.waiv + " on waivers"}.\n\nLet me know by Friday and I'll send the link.`;
+  return cmHead("New league") + `<div class="cmtp" role="radiogroup" aria-label="Template">${Object.entries(T).map(([id, z]) => `<button role="radio" aria-checked="${id === k}" data-cmtpl="${id}"><b>${z[0]}</b><small>${z[1]}</small></button>`).join("")}</div>
+    <div class="cmlab cmrule"><span>Set these in Sleeper</span><i>${n} of ${F.length}</i></div>
+    <div class="cmtwo">${F.map(([f, l]) => { const on = !!COM.tick[k + f]; return `<button class="cmmg${on ? " paid" : ""}" role="checkbox" aria-checked="${on}" data-cmtick="${k + f}"><span class="t"><small>${l}</small><b>${esc(t[f])}</b></span><span class="ck">${cmCk}</span></button>`; }).join("")}</div>
+    <div class="cmlab cmrule"><span>Invite</span></div><p class="cminv">${esc(inv)}</p><div class="cmact"><button class="cmb go" data-copy="${esc(inv)}" data-label="Copy invite">Copy invite</button></div>
+    <p class="cmnote">Once the league is in Sleeper it joins the list with its checklist and rule book filled in.</p>`;
+}
+
+/* ---------- loading: only the leagues you run, from Sleeper ---------- */
+// which leagues you run: Sleeper marks owners and co-owners on the league's member list. Remembered for the menu.
+const cmRuns = () => { const r = store.get("cmRuns", null); return r && r.u === S.userId ? r : null; };
+const cmIsOwner = users => (users || []).some(u => u.user_id === S.userId && u.is_owner);
+const cmGetJ = p => getJSON(p).catch(() => null);
+// one entry per league: this season's Sleeper league once it's renewed (B), last season's until then (A)
+async function cmChains(){
+  const Y = COM.Y, of = async y => (await offSeason(y)).filter(x => !x.lg.season || String(x.lg.season) === String(y)), [last, next] = await Promise.all([of(Y - 1), of(Y)]), used = new Set(), out = [];
+  for(const B of next){ const A = last.find(z => z.lg.league_id === B.lg.previous_league_id) || null; if(A) used.add(A); out.push({A, B}); }
+  for(const A of last) if(!used.has(A) && A.lg.status !== "pre_draft") out.push({A, B: null});
+  return out;
+}
+function cmLoad(force){
+  if(COM.busy || !S.userId || S.loading || (COM.at && !force && COM.u === S.userId && COM.at === S.loadedAt)) return;
+  COM.busy = true; COM.err = null; const at = S.loadedAt;
+  (async () => {
+    COM.now = cmToday(); COM.Y = cmYearOf(COM.now);
+    const chains = await cmChains(), run = (await pool(chains, 8, async c => { const lid = (c.B || c.A).lg.league_id, users = await cmGetJ(`/v1/league/${lid}/users`); await uiIdle(); return cmIsOwner(users) ? {...c, users} : null; })).filter(c => c && !c.error);
+    const L = (await pool(run, 4, cmLeague)).filter(m => m && !m.error && m.teams.length);
+    if(run.length && !L.length) throw new Error("Sleeper didn't answer");
+    COM.L = L; COM.at = at; COM.u = S.userId; COM.st = 1;
+    store.set("cmRuns", {u: S.userId, n: L.length});
+    cmPlan(); cmMore();
+  })().catch(e => { COM.err = String(e && e.message || e); COM.at = at; COM.u = S.userId; }).finally(() => { COM.busy = false; cmPaint(); if(typeof ccSync === "function" && S.results.length) ccSync(); });
+}
+async function cmLeague({A, B, users}){
+  const X = B || A, lg = X.lg, lid = lg.league_id, pid = offHasPrev(lg) ? lg.previous_league_id : null, back = B ? (A ? A.lg.league_id : pid) : lid;   // back: last season's league
+  const [ros, prev, bracket, traded, drafts] = await Promise.all([X.rosters || cmGetJ(`/v1/league/${lid}/rosters`), B && back ? (A && A.rosters) || cmGetJ(`/v1/league/${back}/rosters`) : null, back ? cmGetJ(`/v1/league/${back}/winners_bracket`) : null, cmGetJ(`/v1/league/${lid}/traded_picks`), B ? cmGetJ(`/v1/league/${lid}/drafts`) : null]);
+  if(!ros) throw new Error("no rosters");
+  const s = lg.settings || {}, sc = lg.scoring_settings || {}, type = s.type || 0, dyn = type > 0, U = Object.fromEntries((users || []).map(u => [u.user_id, u])), P = Object.fromEntries((B ? prev || [] : ros).map(r => [r.roster_id, r.settings || {}]));
+  const inn = new Set(); for(const g of bracket || []) for(const k of ["t1", "t2"]) if(typeof g[k] === "number") inn.add(g[k]);
+  const trd = (traded || []).filter(t => String(t.season) === String(COM.Y) && t.owner_id !== t.roster_id).map(t => [t.round, t.roster_id, t.owner_id]).sort((a, b) => a[0] - b[0]);
+  const teams = ros.map(r => { const u = U[r.owner_id], z = P[r.roster_id] || {}, md = (u && u.metadata) || {}, av = /^https:\/\//.test(md.avatar || "") ? md.avatar : u && u.avatar ? `https://sleepercdn.com/avatars/thumbs/${u.avatar}` : "";
+    return {rid: r.roster_id, uid: r.owner_id || null, mgr: u ? u.display_name : `Open team ${r.roster_id}`, orphan: !u, av, last: null, sold: dyn ? trd.filter(t => t[1] === r.roster_id).map(t => t[0]) : [], me: r.owner_id === S.userId || (r.co_owners || []).includes(S.userId),
+      w: z.wins || 0, l: z.losses || 0, pf: (z.fpts || 0) + (z.fpts_decimal || 0)/100, pp: (z.ppts || 0) + (z.ppts_decimal || 0)/100, po: inn.has(r.roster_id)}; });
+  // the draft that matters is the coming one: this season's once the league is renewed. Its time in Sleeper fills in the date.
+  const dr = (drafts || [])[0], dt = dr && dr.start_time ? new Date(dr.start_time) : null, drafted = !!B && (dr ? dr.status === "complete" : ["in_season", "complete"].includes(lg.status));
+  return {id: back || lid, pid: B ? null : pid, lid, name: lg.name || "League", N: lg.total_rosters || ros.length, lav: lg.avatar ? `https://sleepercdn.com/avatars/thumbs/${lg.avatar}` : "", type, dyn, dw: dyn ? "rookie draft" : "draft", bb: s.best_ball === 1, old: !!back, renewed: !!B, drafted, live: lgLive(lg) && !!X.rosters, br: inn.size > 0,
+    dt: dt && new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()), draft: dr && (!dyn || (dr.settings || {}).rounds < 10) ? dr.type : null, rounds: dyn ? s.draft_rounds || 4 : (dr && (dr.settings || {}).rounds) || (lg.roster_positions || []).length,
+    s, sc: {rec: sc.rec || 0, bonus_rec_te: sc.bonus_rec_te || 0, pass_td: sc.pass_td || 0, pass_int: sc.pass_int || 0}, pos: lg.roster_positions || [], teams, trd};
+}
+// after the page is up: each manager's latest pickup or trade (seven weeks back), then this week's lineups
+async function cmMore(){
+  const L = COM.L, wk = Math.min(18, Math.max(1, +S.nflWeek || 1)), last = {}, off = offLive(), legs = lg => off && lg.renewed ? [1] : Array.from({length: 7}, (_, i) => (off ? 18 : wk) - i).filter(w => w > 0);
+  await pool(L.flatMap(m => legs(m).map(w => [m, w])), 4, async ([m, w]) => {
+    for(const t of await cmGetJ(`/v1/league/${m.lid}/transactions/${w}`) || []){ if(t.type === "commissioner" || t.status === "failed") continue;
+      const ids = new Set([t.creator, ...(t.consenter_ids || []).map(r => (m.teams.find(z => z.rid === r) || {}).uid)]); for(const u of ids) if(u) last[u] = Math.max(last[u] || 0, t.created || 0); } });
+  for(const m of L){ for(const t of m.teams) t.last = last[t.uid] || 0; }
+  cmPaint();
+  await cmWatchLoad();
+}
+async function cmWatchLoad(){
+  const wk = S.week, L = COM.L.filter(m => m.live && !m.bb && ["sea", "post"].includes(cmPhaseOf(m))); if(!wk || !L.length) return;
+  await pool(L, 4, async m => { const mu = await cmGetJ(`/v1/league/${m.lid}/matchups/${wk}`); if(!mu) return;
+    const rows = []; for(const t of mu){ if(t.matchup_id == null) continue; let empty = 0; const out = [];   // no game this week (eliminated, or a bye): nothing to set
+      for(const id of t.starters || []){ if(!id || id === "0"){ empty++; continue; } const e = S.proj[id], p = e && e.player, st = p && p.injury_status, bye = p && p.team && Object.keys(S.sched || {}).length && !S.sched[p.team];
+        if(p && (OUT_STATUSES.has(st) || bye)) out.push(`${pname(id)} · ${bye ? "Bye" : st}`); }
+      if(empty || out.length) rows.push({rid: t.roster_id, empty, out}); }
+    COM.watch[m.lid] = {wk, rows, none: !mu.some(t => t.matchup_id != null)}; });
+  cmPaint();
+}
+
+/* ---------- alerts: this device's send days go to the server, which sends at 9 AM Eastern ---------- */
+let cmPlanT = null;
+function cmPlan(){ clearTimeout(cmPlanT); cmPlanT = setTimeout(cmPlanSend, 2500); }
+async function cmPlanSend(){
+  if(!COM.st || COM.u !== S.userId || !store.get("pushOn", false) || !PUSH.ok()) return;
+  if(!PUSH.sub) await alertState(); if(!PUSH.sub) return;
+  const today = cmKey(cmToday()), end = cmKey(cmAdd(cmToday(), 370));
+  const items = COM.L.flatMap(m => cmLive(m).filter(z => !z.sent).map(z => ({d: cmKey(z.on), t: z.t.slice(0, 60), n: cmNm(m).slice(0, 40)}))).filter(z => z.d >= today && z.d <= end).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0).slice(0, 200);
+  const sig = today + JSON.stringify(items) + PUSH.sub.endpoint.slice(-24); if(sig === COM.sent) return;
+  try{ const r = await fetch("/api/push?op=commish", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({endpoint: PUSH.sub.endpoint, items})}); if(r.ok) COM.sent = sig; }catch(_){}
+}
+{ const base = pushPaint; pushPaint = async function(){ const r = await base.apply(this, arguments); if(S.view === "commish"){ COM.push = await alertState(); cmPaint(); cmPlan(); } return r; }; }
+
+/* ---------- the page ---------- */
+// a repaint from loading waits while you're typing in a field here
+function cmPaint(){ if(S.view !== "commish") return; const a = document.activeElement;
+  if(a && a.closest && a.closest(".cmwrap") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){ clearTimeout(COM.pt); COM.pt = setTimeout(cmPaint, 1500); return; } render(); }
+function viewCommish(){
+  COM.now = cmToday(); cmLoad();
+  if(COM.push == null){ COM.push = ""; alertState().then(s => { COM.push = s; cmPaint(); }).catch(() => {}); }
+  const head = `<section class="pagehead">${backBtn("home", "Home")}<h1 class="h1">Commissioner</h1></section>`;
+  if(!COM.st || COM.u !== S.userId) return head + (COM.err ? `<div class="glass ccempty">Couldn't load your leagues (${esc(COM.err)}). Refresh to try again.</div>` : `<div class="glass poload"><span>Finding the leagues you run</span></div>`);
+  if(!COM.L.length) COM.setup = COM.setup || "sf";
+  if(!COM.setup && !COM.L.some(z => z.id === COM.lid)){ const w = store.get("cmLast", null); COM.lid = (COM.L.find(z => z.id === w) || COM.L[0]).id; }
+  const m = COM.setup ? null : COM.L.find(z => z.id === COM.lid), pane = {check: cmCheckPane, dues: cmDuesPane, messages: cmMsgPane, managers: cmMgrPane, rules: cmRulePane, settings: cmSetPane};
+  const body = !m ? (COM.L.length ? "" : `<p class="cmnote cmnone">You don't run a league in Sleeper yet. Start one here, or ask a league's owner to make you a co-owner.</p>`) + cmSetup() : COM.tab === "rules" && COM.view === "book" ? cmPublic(m) : cmHead(CM_TOOLS.find(t => t[0] === COM.tab)[1], `<small class="cmwho">${esc(cmNm(m))}</small>`) + pane[COM.tab](m);
+  return head + `<div class="cmwrap"><div class="cmshell${COM.L.length ? "" : " solo"}">${COM.L.length ? cmBar(m) : ""}<section class="cmwork">${body}</section></div></div>`;
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-cmpick],[data-cmlg],[data-cmsetup],[data-cmtab],[data-cmph],[data-cmhand],[data-cmdall],[data-cmback],[data-cmpaid],[data-cmopen],[data-cmsent],[data-cmdel],[data-cmown],[data-cmsave],[data-cmview],[data-cmrule],[data-cmrdel],[data-cmradd],[data-cmall],[data-cmpub],[data-cmunpub],[data-cmtpl],[data-cmtick]"); if(!el) return;
+  const d = el.dataset, m = COM.L.find(z => z.id === COM.lid), c = m && cmGet("com", m), v = id => (document.getElementById(id) || {value: ""}).value.trim();
+  if(d.cmpick) COM.pick = !COM.pick;
+  else if(d.cmlg){ COM.lid = d.cmlg; store.set("cmLast", d.cmlg); COM.setup = COM.pick = false; COM.view = COM.open = COM.ph = null; }
+  else if(d.cmsetup){ COM.setup = "usual"; COM.pick = false; }
+  else if(d.cmtab){ COM.tab = d.cmtab; COM.open = COM.view = null; COM.pick = false; }
+  else if(d.cmph){ COM.ph = d.cmph; COM.open = null; }
+  else if(d.cmhand){ const t = {...(c.tick || {})}; if(t[d.cmhand]) delete t[d.cmhand]; else t[d.cmhand] = 1; cmSet("com", m, {tick: t}); COM.open = null; haptic(); }
+  else if(d.cmdall){ const x = cmKey(cmDates(m)[d.cmdall]); for(const z of COM.L) cmSet("off", z, {[d.cmdall]: x}); showToast(`Set to ${cmDay(cmIso(x))} in all ${COM.L.length} leagues`); }
+  else if(d.cmback){ const b = {...(c.back || {})}; if(b[d.cmback] === d.v) delete b[d.cmback]; else b[d.cmback] = d.v; cmSet("com", m, {back: b}); haptic(); }
+  else if(d.cmpaid){ const z = cmGet("mny", m), f = z.from || {}, y = {...(f[COM.Y] || {})}; if(y[d.cmpaid]) delete y[d.cmpaid]; else y[d.cmpaid] = 1; const mine = (m.teams.find(t => t.me) || {}).rid; if(String(mine) === d.cmpaid){ if(cmDues(m).got[mine]) delete y[mine]; else y[mine] = 1; } cmSet("mny", m, {from: {...f, [COM.Y]: y}, ...(String(mine) === d.cmpaid ? {paid: {...(z.paid || {}), [COM.Y]: !!y[mine]}} : {})}); haptic(); }
+  else if(d.cmopen) COM.open = el.getAttribute("aria-expanded") === "true" ? "" : d.cmopen;
+  
+  else if(d.cmsent){ const s = {...(c.msg || {})}, z = {...(s[d.cmsent] || {})}; if(z.sent) delete z.sent; else { z.sent = cmKey(COM.now); z.x = cmMsgs(m).find(q => q.k === d.cmsent).x; COM.open = null; } s[d.cmsent] = z; cmSet("com", m, {msg: s}); }
+  else if(d.cmdel){ const i = +d.cmdel, s = {}; for(const [k, z] of Object.entries(c.msg || {})){ const q = /^own(\d+)$/.exec(k); if(!q) s[k] = z; else if(+q[1] !== i) s["own" + (+q[1] - (+q[1] > i ? 1 : 0))] = z; } cmSet("com", m, {own: c.own.filter((_, j) => j !== i), msg: s}); COM.open = null; }
+  else if(d.cmown) COM.view = d.cmown === "1" ? "own" : null;
+  else if(d.cmsave){ const t = v("cmot"), x = v("cmox"), on = v("cmod"); if(!x || !cmIso(on)){ showToast(x ? "Pick a day to send it" : "Write the message first"); return; } cmSet("com", m, {own: (c.own || []).concat({t: t || "Message", x, d: on})}); COM.view = null; }
+  else if("cmview" in d) COM.view = d.cmview || null;
+  else if(d.cmrule) cmSet("com", m, {rules: {...(c.rules || {}), [d.cmrule]: +d.i}});
+  else if(d.cmrdel) cmSet("com", m, {extra: (c.extra || []).filter((_, j) => j !== +d.cmrdel)});
+  else if(d.cmradd){ const t = v("cmat"), x = v("cmax"); if(!t || !x){ showToast("Give the rule a name and some wording"); return; } cmSet("com", m, {extra: (c.extra || []).concat({t, x})}); COM.view = null; }
+  else if(d.cmall){ for(const z of COM.L) if(z !== m) cmSet("com", z, {rules: c.rules || {}, extra: c.extra || []}); showToast("House rules copied to your other leagues"); }
+  else if(d.cmpub || d.cmunpub){ cmShare(m, !!d.cmunpub); return; }
+  else if(d.cmtpl) COM.setup = d.cmtpl;
+  else if(d.cmtick) COM.tick[d.cmtick] = !COM.tick[d.cmtick];
+  const sc = (document.querySelector(".cmstrip") || {}).scrollLeft || 0; render();
+  const st = document.querySelector(".cmstrip"), at = st && st.querySelector('[aria-selected="true"]'); if(st){ st.scrollLeft = sc; if(d.cmtab) st.scrollLeft = at.offsetLeft - 60; }
+  if(d.cmlg || d.cmsetup || d.cmtab || d.cmview === "book"){ const w = document.querySelector(".cmwrap"); const bar = document.querySelector(".top"), y = w ? w.getBoundingClientRect().top - Math.max(0, bar ? bar.getBoundingClientRect().bottom : 0) - 10 : 0; if(y < 0) window.scrollTo(0, window.scrollY + y); }
+});
+document.addEventListener("change", e => {
+  const el = e.target, d = el.dataset, m = COM.L.find(z => z.id === COM.lid), x = el.value.trim();
+  if(d.cmbase){ COM.base = x; render(); return; }
+  if(!m || !(d.cmf || d.cmtxt || d.cmrtxt)) return; const c = cmGet("com", m);
+  if(d.cmf === "buy") cmSet("mny", m, {buy: x === "" ? null : Math.max(0, Math.min(1e5, Math.round(+x.replace(/[$,\s]/g, "")) || 0))});
+  else if(d.cmf === "link") cmSet("mny", m, {link: /^https:\/\/\S+$/i.test(x) ? x : x && !/[:\s]/.test(x) && /\.\w/.test(x) ? "https://" + x : ""});
+  else if(d.cmf){ cmSet("off", m, {[d.cmf]: x}); if(COM.tab === "check") COM.open = d.cmf; }
+  else if(d.cmtxt) cmSet("com", m, {msg: {...(c.msg || {}), [d.cmtxt]: {...((c.msg || {})[d.cmtxt] || {}), x}}});
+  else if(x || typeof (c.rules || {})[d.cmrtxt] === "string") cmSet("com", m, {rules: {...(c.rules || {}), [d.cmrtxt]: x || 0}});
+  setTimeout(render, 120);   // let a click that caused the change land first
+});
+
+/* ---------- where it lives: under Home on the toolbar and at the top of the menu, for people who run a league ---------- */
+CC_TOOLS.push(["Commissioner", [["commish", "Commissioner", "commish", CM_HUE, {go: "commish"}, 1]]]);
+RELATED.commish = ["offseason", "scout", "trade"];
+JUMPS.push({k: "commish", icon: "commish", label: "Commissioner", detail: "Dues, messages, rule book and league setup", words: "commissioner commish league manager lm dues payment paid unpaid rules rulebook rule book bylaws constitution message announcement reminder deadline template setup set up new league start create renew orphan replace manager payout", run: () => go("commish")});
+const cmOn = () => { const r = cmRuns(); return !!(r && r.n); };
+{ const base = toolStatus; toolStatus = function(id){ if(id !== "commish") return base(id); const r = cmRuns(); return {t: r && r.n ? cmW(r.n, "league") + " you run" : "Start a league"}; }; }
+{ const base = ccRailHTML; ccRailHTML = function(){ let h = base(); if(!cmOn()) return h; const i = h.indexOf(`<div class="nvsec">`); return i < 0 ? h : h.slice(0, i) + nvTool("commish", toolDefs(), CM_HUE, ccActive()) + h.slice(i); }; }
+{ const base = renderMenu; renderMenu = function(){ base(); const p = $("mpanel"); if(!p || !cmOn() || MENU.q.trim()) return; const own = p.querySelector(".mgroup.jdm"), g = own || p.querySelector(".mgroup"); if(!g) return; const b = nvTool("commish", toolDefs(), CM_HUE, ccActive());
+    if(own && own.querySelector('[data-go="offseason"]')) own.insertAdjacentHTML("beforeend", b); else g.insertAdjacentHTML("afterend", `<div class="mgroup jdm">${b}</div>`); }; }
+// first visit on a device: look once, after your teams are ready, so the menu can show it (member lists are already in memory by then)
+{ const base = loadBlueprints; loadBlueprints = async function(){ const r = await base.apply(this, arguments);
+    if(S.userId && !COM.busy && (!cmRuns() || store.get("pushOn", false))) setTimeout(async () => { await uiIdle(); cmLoad(); }, 4000); return r; }; }
+{ const qs = new URLSearchParams(typeof FFU_QS === "string" ? FFU_QS : location.search); if(qs.get("go") === "commish" && typeof ffuGoTo === "function") ffuGoTo("commish"); }
 
 /* ---------- Dec 16: background renders wait for the finger (loads last, so it wraps every other render step) ----------
    A screen update that comes from background work (sims finishing, a league's details, a data refresh) while you are

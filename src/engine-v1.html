@@ -675,7 +675,7 @@ function dpScale(players, dp, j){
     if(lo <= 0) return ys[0] * d / xs[0]; if(lo >= xs.length) return ys[ys.length-1] * d / xs[xs.length-1];
     const t = (d - xs[lo-1]) / ((xs[lo] - xs[lo-1]) || 1); return ys[lo-1] + t * (ys[lo] - ys[lo-1]); };
 }
-function ffuFactor(kind, key){ if(!ffuOn()) return null; const e = (kind === "pick" ? S.inhouse.picks : S.inhouse.players)[key]; return e || null; }
+function ffuFactor(kind, key, q){ if(!ffuOn()) return null; const e = (kind === "pick" ? S.inhouse.picks : S.inhouse.players)[key]; return e ? (q === 1 && e.f1 ? {...e, f:e.f1} : e) : null; }   // q: 1 = 1QB leagues
 /* FFU calls (Dec 27, 2026): the FFU rankings' own view on a player, pick or position, set and dated on the Rankings Desk
    (/admin, rules in rankings-math.js) and sent as a factor with its reason. Dynasty values only. They sit on top of the
    trade-built value; the "Market values only" setting leaves them out. Missing or unreachable file = no calls. */
@@ -686,12 +686,12 @@ function ffuCall(meta, id, pos){   // {f, why} or null
   if(!S.ranks || !meta || !meta.dyn || store.get("valSrc", "ffu") !== "ffu") return null;
   const b = S.ranks[meta.q === 2 ? "sf" : "oneqb"]; if(!b) return null;
   const c = b.p && b.p[id], d = b.pos && b.pos[pos];
-  const f = c ? c[0] : d ? d[0] : 1; return f > 0 && Math.abs(f - 1) >= .002 ? {f, why:c ? c[1] : d[1], since:c ? c[2] : null, all:!c} : null;
+  const f = c ? c[0] : d ? d[0] : 1; return f > 0 && Math.abs(f - 1) >= .0002 ? {f, why:c ? c[1] : d[1], since:c ? c[2] : null, all:!c} : null;
 }
 // one player's FFU value in a value table: market price × in-house factor × FFU call. Every screen that shows or compares
 // "FFU value" reads this (or adjPlayer, which adds the league's own scoring), so a player has one value everywhere.
 function ffuValue(fc, id){ const v = fc && fc.players && fc.players[id]; if(!v) return 0;
-  const ih = fc.meta && fc.meta.dyn && v.src !== "dp" ? ffuFactor("player", id) : null, c = ffuCall(fc.meta, id, v.pos);
+  const ih = fc.meta && fc.meta.dyn && v.src !== "dp" ? ffuFactor("player", id, fc.meta.q) : null, c = ffuCall(fc.meta, id, v.pos);
   return Math.round((v.v || 0)*(ih ? ih.f : 1)*(c ? c.f : 1)); }
 function fcValues(key){
   if(S.fc[key]) return S.fc[key];
@@ -794,7 +794,7 @@ function scoringAdj(lg, fc){
       return {mult: on ? clamp(1 + alpha*(rel - 1)) : 1, prod: clamp(rel), rel, src: x ? "player" : "position", L:x && x.L, B:x && x.B, priced:on}; }};
 }
 function adjPlayer(lg, fc, id){ const v = fc.players[id]; if(!v) return null; const a = scoringAdj(lg, fc).of(id, v.pos);
-  const ih = fc.meta && fc.meta.dyn && v.src !== "dp" ? ffuFactor("player", id) : null, hf = ih ? ih.f : 1, call = ffuCall(fc.meta, id, v.pos);
+  const ih = fc.meta && fc.meta.dyn && v.src !== "dp" ? ffuFactor("player", id, fc.meta.q) : null, hf = ih ? ih.f : 1, call = ffuCall(fc.meta, id, v.pos);
   return {...v, v:v.v*a.mult*hf*(call ? call.f : 1), r:(v.r||0)*a.prod, mv:v.v, mr:v.r||0, adj:a, ffu:ih, call}; }
 function pickLabel(p){ return `${p.season} ${["1st","2nd","3rd","4th","5th","6th"][p.round-1]||("R"+p.round)}${p.tier?` (${p.tier})`:""}`; }
 function rankOf(arr, key, id){ const s = arr.slice().sort((a,b)=>b[key]-a[key]); return s.findIndex(x=>x.rid===id)+1; }
@@ -831,7 +831,7 @@ function buildBlueprint(x, users, traded, fc){
     else if(fc.picks[kP]){ base = fc.picks[kP]; src = {how:"plain", key:kP}; }
     else if(fc.picks[kY]){ base = fc.picks[kY]*0.9; src = {how:"prev", key:kY, note:`No market price for a ${kP} yet. Estimated at 90% of a ${kY}.`}; }
     else { base = 0; src = {how:"none", note:"No market price found for this pick."}; }
-    const ihp = fc.meta && fc.meta.dyn ? ffuFactor("pick", `${s}-${rd}`) : null; if(ihp && base){ base *= ihp.f; src.ffu = ihp; }
+    const ihp = fc.meta && fc.meta.dyn ? ffuFactor("pick", `${s}-${rd}`, fc.meta.q) : null; if(ihp && base){ base *= ihp.f; src.ffu = ihp; }
     const pc = ffuCall(fc.meta, `${s}-${rd}`, "PICK"); if(pc && base){ base *= pc.f; src.call = pc; }
     const nowRank = nowSorted.findIndex(t=>t.rid===+orig) + 1;
     if(own[ownerRid]) own[ownerRid].push({season:+s, round:+rd, orig:+orig, tier, val:Math.round(base), mine:+orig===ownerRid, src, origNowRank:nowRank, N});
