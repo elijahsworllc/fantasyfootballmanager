@@ -16,11 +16,12 @@
 "use strict";
 (function (root, make) { const m = make(); if (typeof module === "object" && module.exports) module.exports = m; else root.RANKS = m; })(typeof self !== "undefined" ? self : this, function () {
   const DAY = 864e5, SHAPES = ["sf", "oneqb"], POS = ["QB", "RB", "WR", "TE", "PICK"];
-  const RULES = { maxCall: 0.40, maxDial: 0.10, maxTotal: 0.45, minWhy: 12, maxWhy: 240, reviewDays: 30, maxReviewDays: 60, fadeDays: 7,
+  const RULES = { maxCall: 0.40, maxDial: 0.10, maxTotal: 0.45, minWhy: 12, maxWhy: 240, maxNote: 600, reviewDays: 30, maxReviewDays: 60, fadeDays: 7,
     gradeDays: 14, gradeMove: 0.03, quietDays: 14, tierMax: 14 };
   const DEFAULT_WHY = "FFU ranking: where our team values him right now.", TIERS = "SABCDEFGHIJKLM";   // tier 1 = S, 2 = A ...
   const tierName = t => TIERS[t - 1] || String(t);
   const BASIS = { ranking: "FFU ranking", role: "Role or usage change", production: "Production vs price", injury: "Injury or return", situation: "Team, QB or coaching change", age: "Age curve or contract", trades: "Trades disagree with price", film: "Talent evaluation", market: "Market overreaction" };
+  const BY = { trades: "Recent trades", index: "Trades alone", experts: "Experts", news: "News and role", trend: "30-day trend", own: "Your own moves" };   // where the size of a change came from
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), num = x => typeof x === "number" && isFinite(x);
   const dayOf = t => new Date(t).toISOString().slice(0, 10), addDays = (day, n) => dayOf(Date.parse(day) + n * DAY), daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);
   const median = a => { const s = a.filter(num).sort((x, y) => x - y), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : null; };
@@ -131,29 +132,63 @@
       if (!isDay(d.review) || daysBetween(today, d.review) < 1) bad(id, "Needs a future review date"); else if (daysBetween(today, d.review) > RULES.maxReviewDays) bad(id, `Review within ${RULES.maxReviewDays} days`); }
     return out;
   }
-  // does the evidence we hold back the call? Shown beside it while the owner writes the reason. for: +1 with, -1 against
-  function evidence(o, sh, f) {
-    const e = (o.ev || {})[sh] || {}, b = o.b[sh], dir = Math.sign(f - 1), out = [];
-    const add = (k, move, txt, min) => out.push({ k, move, txt, side: Math.abs(move) < min || !dir ? 0 : Math.sign(move) === dir ? 1 : -1 });
-    if (e.idx) add("FFU Index", e.idx / b - 1, `${e.idx.toLocaleString("en-US")}`, .04);
-    if (e.comps != null && e.compsN >= 4) add("Trades paid", e.comps - 1, `${Math.round(e.comps * 100)}% (${e.compsN} trades)`, .04);
-    if (e.trend != null) add("30-day trend", e.trend, `${e.trend >= 0 ? "+" : "−"}${Math.abs(Math.round(e.trend * 100))}%`, .04);
-    if (e.exp) add("Experts", e.exp / b - 1, `${e.exp.toLocaleString("en-US")}`, .06);
-    return out;
-  }
-
-  // what changed for him lately, in plain words, newest facts only (backend/news.mjs). weight = how much it matters
+  // what changed for him lately, in plain words, newest facts only (backend/news.mjs). w = how much it matters, dir = which way it points
   function newsOf(o, today) {
-    const n = o.news, out = []; if (!n) return out; const ago = k => n.since && n.since[k] ? daysBetween(n.since[k], today) : 99, add = (w, day, msg) => out.push({ w, day, msg });
-    if (ago("team") <= 14) add(.5, n.since.team, `New team: ${n.was.team || "free agent"} to ${n.team || "free agent"}`);
-    if (ago("inj") <= 7) add(["Out", "IR", "PUP", "Sus", "Doubtful"].includes(n.inj) ? .35 : .12, n.since.inj, n.inj ? `Injury status is now ${n.inj}` : "Off the injury report");
-    if (ago("dc") <= 7 && n.dc && n.was.dc && Math.min(n.dc, n.was.dc) <= 2) add(.25, n.since.dc, `Depth chart: No. ${n.was.dc} to No. ${n.dc}`);
-    if (n.last3 != null && n.ppg > 0 && Math.abs(n.last3 - n.ppg) >= 5 && Math.abs(n.last3 / n.ppg - 1) >= .35) add(.2, null, `Last 3 games: ${n.last3} points a game, season ${n.ppg}`);
-    if (n.snap3 != null && Math.abs(n.snap3 - n.snap) >= 18) add(.2, null, `Snaps: ${n.snap3}% in his last 3 games, season ${n.snap}%`);
+    const n = o.news, out = []; if (!n) return out; const ago = k => n.since && n.since[k] ? daysBetween(n.since[k], today) : 99, add = (w, day, dir, msg) => out.push({ w, day, dir, msg });
+    const hurt = ["Out", "IR", "PUP", "Sus", "Doubtful"].includes(n.inj);
+    if (ago("team") <= 14) add(.5, n.since.team, 0, `New team: ${n.was.team || "free agent"} to ${n.team || "free agent"}`);
+    if (ago("inj") <= 7) add(hurt ? .35 : .12, n.since.inj, n.inj ? -1 : 1, n.inj ? `Injury status is now ${n.inj}` : "Off the injury report");
+    if (ago("dc") <= 7 && n.dc && n.was.dc && Math.min(n.dc, n.was.dc) <= 2) add(.25, n.since.dc, Math.sign(n.was.dc - n.dc), `Depth chart: No. ${n.was.dc} to No. ${n.dc}`);
+    if (n.last3 != null && n.ppg > 0 && Math.abs(n.last3 - n.ppg) >= 5 && Math.abs(n.last3 / n.ppg - 1) >= .35) add(.2, null, Math.sign(n.last3 - n.ppg), `Last 3 games: ${n.last3} points a game, season ${n.ppg}`);
+    if (n.snap3 != null && Math.abs(n.snap3 - n.snap) >= 18) add(.2, null, Math.sign(n.snap3 - n.snap), `Snaps: ${n.snap3}% in his last 3 games, season ${n.snap}%`);
     return out;
   }
-  // a suggested change, only where enough recent trades disagree with the value: half the gap, less when trades are few
-  function suggest(o, sh) { const e = (o.ev || {})[sh] || {}; if (e.comps == null || e.compsN < 8 || Math.abs(e.comps - 1) < .1) return null; const f = 1 + clamp((e.comps - 1) * .5 * e.compsN / (e.compsN + 10), -.1, .1); return Math.abs(f - 1) >= .02 ? Math.round(f * 200) / 200 : null; }
+  const sign = (x, d = 0) => { const p = Math.abs(x * 100), t = p.toFixed(d); return +t === 0 ? "0%" : (x > 0 ? "+" : "\u2212") + t + "%"; }, tell = x => Math.round(x).toLocaleString("en-US");
+  // everything we hold on his price, each with the way it points: the raw material of the options and the private notes
+  function facts(o, sh, today) {
+    const e = (o.ev || {})[sh] || {}, b = o.b[sh], out = [], add = (k, dir, txt) => out.push({ k, dir, txt });
+    if (e.comps != null && e.compsN >= 4) add("trades", Math.abs(e.comps - 1) < .05 ? 0 : Math.sign(e.comps - 1), Math.abs(e.comps - 1) < .05 ? `${e.compsN} recent trades paid about his value` : `${e.compsN} recent trades paid ${Math.round(Math.abs(e.comps - 1) * 100)}% ${e.comps > 1 ? "more" : "less"}`);
+    if (e.idx && e.n30 >= 10 && Math.abs(e.idx / b - 1) >= .08) add("index", Math.sign(e.idx - b), `trades alone say ${tell(e.idx)}`);
+    if (e.exp && Math.abs(e.exp / b - 1) >= .1) add("experts", Math.sign(e.exp - b), `experts say ${tell(e.exp)}`);
+    if (e.trend != null && Math.abs(e.trend) >= .05) add("trend", Math.sign(e.trend), `${e.trend > 0 ? "up" : "down"} ${Math.round(Math.abs(e.trend) * 100)}% in 30 days`);
+    for (const x of newsOf(o, today)) add("news", x.dir, x.msg.replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase()));
+    return out;
+  }
+  // two or three sizes to choose from, each a real target with its reason: what trades paid, what trades alone say, the experts,
+  // or the next player up or down when the reason is news (news has no price of its own, so the sizes are at least 1.5%, 6.5% and 11.5%, each set just past a real player).
+  // f = the factor to store, v = his new value, pr = his new position rank, d = the change from where he is now
+  const OPT = { cap: .25, gap: .015, apart: .03, max: 3, news: [.015, .065, .115] };
+  function options(state, id, sh, board, today, list) {
+    list = list || rank(state, sh, board, today); const me = list.find(r => r.id === id); if (!me) return [];
+    const o = me.o, e = (o.ev || {})[sh] || {}, k = me.base * me.dial, cur = me.v, peers = list.filter(r => r.o.pos === o.pos && r.id !== id), all = [];
+    const add = (by, want, why) => { if (!(want > 0)) return; let raw = want / cur, held = false; if (raw > 1 + OPT.cap) raw = 1 + OPT.cap, held = true; if (raw < 1 - OPT.cap) raw = 1 - OPT.cap, held = true;
+      const f = Math.round(clamp(cur * raw / k, 1 - RULES.maxCall, 1 + RULES.maxCall) * 1e4) / 1e4, v = Math.round(k * f), d = v / cur - 1; if (Math.abs(d) < OPT.gap) return;
+      all.push({ by, f, v, d, pr: peers.filter(r => r.v > v).length + 1, why: held ? `Toward ${why.toLowerCase().startsWith("match ") ? why.slice(6) : why}, held to ${OPT.cap * 100}%` : why }); };
+    const part = (r, p) => me.base * me.dial * Math.exp(Math.log(r) * p), n = e.compsN || 0, tr = e.comps != null && n >= 4 && Math.abs(e.comps - 1) >= .06, ix = e.idx && e.n30 >= 10 ? e.idx / me.base : 0, ex = e.exp ? e.exp / me.base : 0;
+    const news = newsOf(o, today), top = news.filter(x => x.dir).sort((a, b) => b.w - a.w)[0], team = !top && news.find(x => !x.dir);
+    const ahead = peers.filter(r => r.v >= cur).sort((a, b) => a.v - b.v), behind = peers.filter(r => r.v < cur).sort((a, b) => b.v - a.v);
+    const spot = (dir, min, msg) => { const L = dir > 0 ? ahead : behind, at = i => L[i + 1] ? (L[i].v + L[i + 1].v) / 2 : L[i].v * (dir > 0 ? 1.02 : .98), i = L.findIndex((_, i) => Math.abs(at(i) / cur - 1) >= min), x = L[i]; if (!x) return; add("news", at(i), `${msg}: ${dir > 0 ? "ahead of" : "behind"} ${x.o.name}`); };
+    if (tr) add("trades", part(e.comps, .5), `Halfway to what ${n} recent trades paid`);
+    if (top) spot(top.dir, OPT.news[0], top.msg); else if (team) { spot(1, OPT.news[1], team.msg); spot(-1, OPT.news[1], team.msg); }
+    if (Math.abs(ix - 1) >= .08 && ix) add("index", part(ix, 1), `Match what trades alone say (${tell(e.idx)})`);
+    if (tr) add("trades", part(e.comps, 1), `Match what ${n} recent trades paid`);
+    if (ex && Math.abs(ex - 1) >= .15) add("experts", part(ex, .5), `Halfway to the expert value (${tell(e.exp)})`);
+    if (top) { spot(top.dir, OPT.news[1], top.msg); spot(top.dir, OPT.news[2], top.msg); }
+    if (ix && Math.abs(ix - 1) >= .08) add("index", part(ix, .5), `Halfway to what trades alone say (${tell(e.idx)})`);
+    if (ex && Math.abs(ex - 1) >= .15) add("experts", part(ex, .25), `A quarter of the way to the expert value (${tell(e.exp)})`);
+    if (e.trend != null && Math.abs(e.trend) >= .15 && e.trend > -.9) { const g = 1 + e.trend, up = e.trend > 0; add("trend", cur * Math.exp(-Math.log(g) * .5), `Take back half of his 30-day ${up ? "rise" : "drop"}, if it went too far`); add("trend", cur * Math.exp(Math.log(g) * .25), `Go a bit further, if the ${up ? "rise" : "drop"} isn't over`); }
+    const out = []; for (const g of [OPT.apart, OPT.gap]) if (out.length < 2) for (const x of all) if (out.length < OPT.max && out.every(y => Math.abs(y.d - x.d) >= g)) out.push(x);   // clearly different sizes first
+    // one is marked as suggested only when enough trades back it and the experts don't point clearly the other way
+    const best = n >= 8 && tr && Math.abs(e.comps - 1) >= .1 && !(ex && Math.abs(ex - 1) >= .15 && Math.sign(ex - 1) !== Math.sign(e.comps - 1)) && out.find(x => x.by === "trades"); if (best) best.best = true;
+    return out.sort((a, b) => out.every(x => x.d * out[0].d > 0) ? Math.abs(a.d) - Math.abs(b.d) : a.d - b.d);   // small to large, or down to up when they point both ways
+  }
+  // the owner's private note on a change: from where to where, why, and what we knew for and against it that day. Never in the public file
+  function noteFor(state, id, sh, board, today, why, list) {
+    const c = (state.calls || []).find(x => x.id === id), o = board.rows[id]; if (!c || !o) return ""; if (!o.b[sh]) sh = sh === "sf" ? "oneqb" : "sf";
+    const r = (list || rank(state, sh, board, today)).find(x => x.id === id); if (!r) return "";
+    const F = facts(o, sh, today), f = r.f / r.dial, dir = Math.sign(f - 1), yes = F.filter(x => x.dir && x.dir === dir).map(x => x.txt), no = F.filter(x => x.dir && x.dir === -dir).map(x => x.txt), p = o.pos === "PICK" ? "Pick " : o.pos;
+    return [`${sign(f - 1, Math.abs(f - 1) < .095 ? 1 : 0)}, ${r.bpr === r.pr ? `stays ${p}${r.pr}` : `${p}${r.bpr} to ${p}${r.pr}`}.`, `${why || "Your own move"}.`, yes.length ? `For it: ${yes.join("; ")}.` : "", no.length ? `Against it: ${no.join("; ")}.` : "", yes.length || no.length ? "" : "Nothing in trades or news points either way."].filter(Boolean).join(" ").slice(0, RULES.maxNote);
+  }
 
   // ---------- the review queue: what needs a decision, most important first
   function queue(state, board, today, sh = "sf") {
@@ -176,7 +211,7 @@
       if (e.comps != null && e.compsN >= 8 && Math.abs(e.comps - 1) >= .15) why.push([Math.abs(e.comps - 1), `${e.compsN} recent trades paid ${Math.round(Math.abs(e.comps - 1) * 100)}% ${e.comps > 1 ? "more" : "less"}`]);
       if (e.trend != null && Math.abs(e.trend) >= .2) why.push([Math.abs(e.trend), `${e.trend > 0 ? "Up" : "Down"} ${Math.round(Math.abs(e.trend) * 100)}% in 30 days`]);
       if (e.exp && Math.abs(e.exp / r.base - 1) >= .4) why.push([Math.abs(e.exp / r.base - 1) / 3, `Experts say ${e.exp.toLocaleString("en-US")}`]);
-      if (why.length) out.push({ id: r.id, k: "look", score: w * (1 + 3 * Math.max(...why.map(x => x[0])) + .5 * (why.length - 1)), fix: suggest(r.o, sh), msg: why.sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]).join(" · ") }); }
+      if (why.length) out.push({ id: r.id, k: "look", score: w * (1 + 3 * Math.max(...why.map(x => x[0])) + .5 * (why.length - 1)), msg: why.sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]).join(" · ") }); }
     const looks = out.filter(x => x.k === "look").sort((a, b) => b.score - a.score).slice(0, 20);
     return out.filter(x => x.k !== "look").sort((a, b) => b.score - a.score).concat(looks);
   }
@@ -189,9 +224,10 @@
     return { days, move: Math.round(move * 1000) / 1000, result: days < RULES.gradeDays ? "early" : move >= RULES.gradeMove ? "right" : move <= -RULES.gradeMove ? "wrong" : "flat" };
   }
   function scorecard(live, log, board, today) {
-    const g = (live.calls || []).map(c => grade(c, board, today)).concat((log || []).map(x => x.grade)).filter(x => x && x.result !== "early");
+    const all = (live.calls || []).map(c => ({ by: c.by, g: grade(c, board, today) })).concat((log || []).map(x => ({ by: x.by, g: x.grade }))).filter(x => x.g && x.g.result !== "early"), g = all.map(x => x.g), by = {};
+    for (const x of all) if (x.g.result !== "flat") { const t = by[BY[x.by] ? x.by : "own"] ||= [0, 0]; t[1]++; if (x.g.result === "right") t[0]++; }
     const n = k => g.filter(x => x.result === k).length, right = n("right"), wrong = n("wrong");
-    return { graded: g.length, right, wrong, flat: n("flat"), hit: right + wrong ? right / (right + wrong) : null, median: median(g.map(x => x.move)) };
+    return { graded: g.length, right, wrong, flat: n("flat"), hit: right + wrong ? right / (right + wrong) : null, median: median(g.map(x => x.move)), by };
   }
 
   // ---------- what the app downloads: only factors in force, the reason shown to users and any tier floors
@@ -214,5 +250,5 @@
       return c ? [r[0], Math.round(r[1] * c[0]), r[2], r[3], r[4], r[5], r[1], c[1]] : r; });
   }
 
-  return { DEFAULT_WHY, tierName, newsOf, suggest, feedFactor, withCalls, RULES, BASIS, SHAPES, POS, DAY, clamp, median, isPick, isDay, dayOf, addDays, daysBetween, buildBoard, callEffect, dialEffect, relMove, rank, autoFloors, tierFloors, tierOf, factorForSpot, factorsForOrder, problems, evidence, queue, grade, scorecard, publicFeed };
+  return { DEFAULT_WHY, tierName, BY, newsOf, facts, options, noteFor, feedFactor, withCalls, RULES, BASIS, SHAPES, POS, DAY, clamp, median, isPick, isDay, dayOf, addDays, daysBetween, buildBoard, callEffect, dialEffect, relMove, rank, autoFloors, tierFloors, tierOf, factorForSpot, factorsForOrder, problems, queue, grade, scorecard, publicFeed };
 });

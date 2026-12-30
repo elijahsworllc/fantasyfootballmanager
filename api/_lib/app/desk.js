@@ -25,7 +25,8 @@ function clean(d, B) {
   const stamp = x => ({ ...(R.isDay(x.at) ? { at: x.at } : {}) });
   const pair = o => { const r = {}; for (const sh of R.SHAPES) if (o && num(o[sh]) && o[sh] > 0) r[sh] = o[sh]; return r; };
   const calls = (Array.isArray(d.calls) ? d.calls : []).filter(c => c && B.rows[c.id] && num(c.f) && c.f > 0 && !seen.has(c.id) && seen.add(c.id)).slice(0, 400).map(c => ({ id: String(c.id),
-    f: Math.round(c.f * 1e4) / 1e4, scope: ["all", "sf", "oneqb"].includes(c.scope) ? c.scope : "all", why: str(c.why, R.RULES.maxWhy), basis: R.BASIS[c.basis] ? c.basis : "", review: R.isDay(c.review) ? c.review : "", ...stamp(c), from: pair(c.from), mid: pair(c.mid) }));
+    f: Math.round(c.f * 1e4) / 1e4, scope: ["all", "sf", "oneqb"].includes(c.scope) ? c.scope : "all", why: str(c.why, R.RULES.maxWhy), basis: R.BASIS[c.basis] ? c.basis : "", review: R.isDay(c.review) ? c.review : "", ...stamp(c), from: pair(c.from), mid: pair(c.mid),
+    ...(str(c.note, R.RULES.maxNote) ? { note: str(c.note, R.RULES.maxNote) } : {}), ...(c.mine === true ? { mine: true } : {}), ...(R.BY[c.by] ? { by: c.by } : {}) }));   // private: the note, whether the owner wrote it himself, and what the size was based on
   const dials = {}, tiers = {};
   for (const sh of R.SHAPES) { dials[sh] = {}; tiers[sh] = {};
     for (const p of R.POS) { const x = ((d.dials || {})[sh] || {})[p]; if (x && num(x.f) && Math.abs(x.f - 1) >= .002) dials[sh][p] = { f: Math.round(x.f * 1000) / 1000, why: str(x.why, R.RULES.maxWhy), basis: R.BASIS[x.basis] ? x.basis : "", review: R.isDay(x.review) ? x.review : "", ...stamp(x) }; }

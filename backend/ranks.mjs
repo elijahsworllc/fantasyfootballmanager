@@ -17,7 +17,7 @@ const put = (n, o) => putObj(`rankings/${n}`, Buffer.from(JSON.stringify(o)));
 if (!dbOn) { console.log("ranks: no store key, skipped"); process.exit(0); }
 const values = readJSON(DIR, "ffu-values.json", null), inhouse = readJSON(DIR, "inhouse.json", null);
 if (!values || !inhouse) { console.log("ranks: tonight's values are missing, published calls left as they are"); process.exit(0); }
-const B = R.buildBoard({ values, inhouse, signals: readJSON(DIR, "market-signals.json", null), dp: readJSON(DIR, "dp.json", null), names: readJSON(DIR, "tradedb/names.json", null) });
+const B = R.buildBoard({ values, inhouse, signals: readJSON(DIR, "market-signals.json", null), dp: readJSON(DIR, "dp.json", null), names: readJSON(DIR, "tradedb/names.json", null), news: readJSON(DIR, "desk-news.json", null) });
 if (Object.keys(B.rows).length < +(process.env.RANKS_MIN || 200)) { console.log("ranks: the board looks too small, published calls left as they are"); process.exit(1); }
 const today = R.dayOf(Date.now()), live = (await get("live.json")) || { v: 0, calls: [], dials: {}, tiers: {} }, draft = await get("draft.json"), log = (await get("log.json")) || { closed: [] };
 const state = { ...live, reviewed: (draft && draft.reviewed) || {} }, q = R.queue(state, B, today), n = k => q.filter(x => x.k === k).length;

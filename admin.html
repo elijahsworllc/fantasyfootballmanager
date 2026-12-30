@@ -63,6 +63,13 @@ details{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}summar
 .tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;margin-left:6px;border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
 .tag.right{color:var(--up);border-color:rgba(75,227,160,.4)}.tag.wrong{color:var(--dn);border-color:rgba(255,122,142,.4)}
 .sect{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;color:var(--ink);margin:22px 0 8px}.sect .btn{margin-left:auto}
+.card2{padding:16px 14px;border-bottom:1px solid rgba(160,175,255,.12)}.card2:last-child{border:0}.card2 p{margin:0;max-width:none;font-size:14.5px}.card2 p b{color:var(--ink);font-size:16.5px}.card2 .why{margin-top:3px;color:var(--ink-2)}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.panel .opts{grid-template-columns:1fr}
+.opt1{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-content:start;align-items:baseline;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--glass);color:var(--ink-2);padding:10px 12px;font-size:13.5px;line-height:1.4}
+.opt1 b{font-size:19px;font-variant-numeric:tabular-nums}.opt1 i{font-style:normal;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}.opt1 span{grid-column:1/-1}.opt1:hover{border-color:var(--cyan)}.opt1.best{border-color:rgba(70,230,245,.65);background:rgba(70,230,245,.09)}.opt1 em{font-style:normal;color:var(--cyan);font-weight:600;font-size:12.5px;grid-column:1/-1}
+.pnote{font-size:13.5px!important;color:var(--ink-3);line-height:1.45;margin-top:4px!important}
+.slide{display:grid;grid-template-columns:40px 1fr 40px;gap:8px;align-items:center;margin-top:14px}.slide button{height:40px;border-radius:9px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font-size:18px}.slide input{width:100%;padding:0;accent-color:var(--cyan);height:40px;background:none;border:0}
+.prev{font-size:14px;color:var(--ink-2);margin:4px 0 0;min-height:42px}.prev b{color:var(--ink)}
 .empty{padding:26px 16px;color:var(--ink-3);margin:0}
 .pub{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0B1026;border-top:1px solid rgba(70,230,245,.4);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
 .pub>div{max-width:1208px;margin:0 auto;display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink-2)}.pub b{color:var(--ink);margin-right:auto}
@@ -72,7 +79,7 @@ dialog .list{max-height:44vh;overflow:auto;margin:12px 0}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#0E132C;border:1px solid var(--cyan);border-radius:12px;padding:10px 16px;font-size:14.5px;z-index:40;display:none;max-width:90vw}
 .x{display:none}
 @media(max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}.panel{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:30;max-height:80vh;border-radius:18px 18px 0 0;background:#0B1026;padding-bottom:calc(20px + env(safe-area-inset-bottom))}.panel.none{display:none}.x{display:inline-block;margin-left:auto}}
-@media(max-width:720px){.row,.lh{grid-template-columns:30px 30px minmax(0,1fr) 70px 58px;gap:6px;padding-right:8px}.opt{display:none!important}.row input{width:70px}.head .live{margin-left:0;text-align:left;width:100%}.lh{position:static}.item{grid-template-columns:minmax(0,1fr)}.seg button{padding:0 10px}.bar input[type=search]{max-width:none}.tabs button{padding:10px}.tier span{display:none}.tier b{margin-right:auto}}
+@media(max-width:720px){.row,.lh{grid-template-columns:30px 30px minmax(0,1fr) 70px 58px;gap:6px;padding-right:8px}.opt{display:none!important}.row input{width:70px}.head .live{margin-left:0;text-align:left;width:100%}.lh{position:static}.item{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:1fr}.seg button{padding:0 10px}.bar input[type=search]{max-width:none}.tabs button{padding:10px}.tier span{display:none}.tier b{margin-right:auto}}
 </style>
 </head>
 <body>
@@ -141,15 +148,18 @@ function setCall(id, patch){
   // a resized call is measured from today's values; back at its published size, it gets its published mark again
   if(c.f !== f0 || c.scope !== s0 || !c.from || !Object.keys(c.from).length){ const L = liveOf(id);
     if(L && Math.abs(L.f - c.f) < .00005 && L.scope === c.scope){ c.from = L.from; c.mid = L.mid; c.at = L.at; } else { c.from = {...S.B.rows[id].b}; c.mid = {...S.B.mid}; delete c.at; } }
+  if("f" in patch && !("note" in patch)){ c.by = patch.by || "own"; if(!c.mine) c.note = R.noteFor(S.D, id, S.sh, S.B, S.today, patch.pick); } delete c.pick;
   touch(); return c;
 }
+// the private note: what was saved with the change, or (for changes made before notes existed) what we know today
+const noteOf = c => c.note || R.noteFor(S.D, c.id, c.scope === "oneqb" ? "oneqb" : "sf", S.B, S.today, "Your own move");
 function dropCall(id){ S.D.calls = S.D.calls.filter(c => c.id !== id); touch(); }
 function signOff(id){ S.D.reviewed[id] = {day:S.today, b:S.B.rows[id].b.sf || S.B.rows[id].b.oneqb}; touch(); }
-const sameCall = (a, b) => a && b && Math.abs(a.f - b.f) < .00005 && a.scope === b.scope && a.why === b.why && a.basis === b.basis && a.review === b.review;
+const sameCall = (a, b) => a && b && Math.abs(a.f - b.f) < .00005 && a.scope === b.scope && a.why === b.why && a.basis === b.basis && a.review === b.review && (a.note||"") === (b.note||"");
 function changes(){   // draft vs live, in words
   const out = [], live = S.d.live, A = {}, was = {}; R.SHAPES.forEach(sh => { A[sh] = R.rank(S.D, sh, S.B, S.today); was[sh] = Object.fromEntries(R.rank(live, sh, S.B, S.today).map(r => [r.id, r])); });
   const line = id => { const sh = (callOf(id) || liveOf(id)).scope === "oneqb" ? "oneqb" : "sf", a = was[sh][id], b = A[sh].find(r => r.id === id); return a && b ? `${a.o.pos} ${a.pr} → ${b.pr} · value ${n0(a.v)} → ${n0(b.v)}` : ""; }, nm = id => (S.B.rows[id] || {name:id}).name;
-  for(const c of S.D.calls){ const o = liveOf(c.id); if(!o) out.push({id:c.id, t:`${nm(c.id)}: ${pct(c.f)}`, s:line(c.id)}); else if(!sameCall(o, c)) out.push({id:c.id, t:`${nm(c.id)}: ${Math.abs(o.f - c.f) < .00005 ? "details updated" : `${pct(o.f)} → ${pct(c.f)}`}`, s:line(c.id)}); }
+  for(const c of S.D.calls){ const o = liveOf(c.id); if(!o) out.push({id:c.id, t:`${nm(c.id)}: ${pct(c.f)}`, s:line(c.id), n:noteOf(c)}); else if(!sameCall(o, c)) out.push({id:c.id, t:`${nm(c.id)}: ${Math.abs(o.f - c.f) < .00005 ? "details updated" : `${pct(o.f)} → ${pct(c.f)}`}`, s:line(c.id), n:noteOf(c)}); }
   for(const o of live.calls || []) if(!callOf(o.id)) out.push({id:o.id, t:`${nm(o.id)}: back to the automatic value`, s:line(o.id)});
   for(const sh of R.SHAPES){ const a = (live.dials || {})[sh] || {}, b = S.D.dials[sh]; for(const p of R.POS) if(JSON.stringify([a[p] && [a[p].f, a[p].why, a[p].basis, a[p].review]]) !== JSON.stringify([b[p] && [b[p].f, b[p].why, b[p].basis, b[p].review]])) out.push({dial:p, sh, t:`All ${p === "PICK" ? "pick" : p}s in ${SHN[sh]}: ${pct(a[p] ? a[p].f : 1)} → ${pct(b[p] ? b[p].f : 1)}`, s:""});
     const ta = (live.tiers || {})[sh] || {}, tb = S.D.tiers[sh]; for(const p of ["ALL","QB","RB","WR","TE"]) if(JSON.stringify(ta[p] && ta[p].floors) !== JSON.stringify(tb[p] && tb[p].floors)) out.push({t:`${p === "ALL" ? "Overall" : p} tiers in ${SHN[sh]}: ${tb[p] ? `${tb[p].floors.length + 1} tiers` : "back to automatic"}`, s:""}); }
@@ -171,16 +181,20 @@ function pubBar(){ const ch = changes(); $("pub").innerHTML = ch.length || undo.
 const curList = () => { const all = R.rank(S.D, S.sh, S.B, S.today); return S.pos === "ALL" ? all : all.filter(r => r.o.pos === S.pos); };
 const tag = (k, t) => `<span class="tag ${k}">${esc(t)}</span>`, posName = p => p === "PICK" ? "picks" : p + "s";
 
+// the sizes on offer for one player: how much, where it puts him, and what the size is based on
+function optsOf(id, sh, list){ const L = R.options(S.D, id, sh, S.B, S.today, list), p = S.B.rows[id].pos; S.opts = {...S.opts, [id]:L};
+  return L.length ? `<div class="opts">${L.map((x, i) => `<button class="opt1 ${x.best ? "best" : ""}" data-pick="${id}:${i}"><b class="${x.d > 0 ? "up" : "dn"}">${pct(1 + Math.round(x.d*(Math.abs(x.d) < .095 ? 1000 : 100))/(Math.abs(x.d) < .095 ? 1000 : 100))}</b><i>${n0(x.v)} · ${p === "PICK" ? "pick " : p}${x.pr}</i><span>${esc(x.why)}</span>${x.best ? "<em>Best backed by trades</em>" : ""}</button>`).join("")}</div>` : ""; }
 function vReview(q){
   if(!q.length) return `<div class="list"><p class="empty">All caught up. New items appear when trades, injuries, roles or output change, or when one of your changes is about to expire.</p></div>`;
   const mine = q.filter(x => x.k !== "look"), look = q.filter(x => x.k === "look"), due = mine.filter(x => x.k === "due");
   const item = x => { const o = S.B.rows[x.id], c = callOf(x.id), v = o && (o.b.sf || o.b.oneqb), nm = x.dial ? `All ${posName(x.id.split(":")[1])}, ${SHN[x.id.split(":")[0]]}` : o ? o.name : x.id;
     const btn = x.dial ? `<button class="btn go" data-renew="${x.id}">Keep</button><button class="btn" data-dial="${x.id}">Change</button>`
-      : x.k === "look" ? `${x.fix ? `<button class="btn go" data-fix1="${x.id}:${x.fix}">${pct(x.fix)}</button>` : ""}<button class="btn" data-ok="${x.id}">Leave as is</button><button class="btn" data-open="${x.id}">Change</button>`
-      : x.k === "landed" || x.k === "gone" ? `<button class="btn go" data-drop="${x.id}">Clear</button>` : `<button class="btn go" data-renew="${x.id}">Keep</button><button class="btn" data-drop="${x.id}">Remove</button><button class="btn" data-open="${x.id}">Change</button>`;
-    return `<div class="item"><div><p><b>${esc(nm)}</b> ${o ? `<span class="mut">${o.pos} · ${n0(v)}</span>` : ""}${c ? ` <span class="${dir(c.f)}">${pct(c.f)}</span>` : ""}</p><p>${esc(x.msg)}</p></div><div class="btns">${btn}</div></div>`; };
+      : x.k === "landed" || x.k === "gone" ? `<button class="btn go" data-drop="${x.id}">Clear</button>` : `<button class="btn go" data-renew="${x.id}">Keep</button>${c && Math.abs(c.f - 1) >= .03 ? `<button class="btn" data-half="${x.id}">Halve it</button>` : ""}<button class="btn" data-drop="${x.id}">Remove</button><button class="btn" data-open="${x.id}">Set my own</button>`;
+    return `<div class="item"><div><p><b>${esc(nm)}</b> ${o ? `<span class="mut">${o.pos} · ${n0(v)}</span>` : ""}${c ? ` <span class="${dir(c.f)}">${pct(c.f)}</span>` : ""}</p><p>${esc(x.msg)}</p>${c ? `<p class="pnote">${esc(noteOf(c))}</p>` : ""}</div><div class="btns">${btn}</div></div>`; };
+  const ranked = R.rank(S.D, "sf", S.B, S.today), look1 = x => { const r = ranked.find(y => y.id === x.id), c = callOf(x.id);
+    return `<div class="card2"><p><b>${esc(r.o.name)}</b> <span class="mut">${r.o.pos}${r.pr} · ${n0(r.v)}${r.o.team ? " · " + esc(r.o.team) : ""}</span>${c ? ` <span class="${dir(c.f)}">${pct(c.f)} now</span>` : ""}</p><p class="why">${esc(R.facts(r.o, "sf", S.today).map(f => f.txt[0].toUpperCase() + f.txt.slice(1)).join(" · ") || x.msg)}</p>${optsOf(x.id, "sf", ranked)}<div class="btns"><button class="btn" data-ok="${x.id}">Leave as is</button><button class="btn" data-open="${x.id}">Set my own</button></div></div>`; };
   return (mine.length ? `<div class="sect" style="margin-top:0">Your changes${due.length > 1 ? `<button class="btn" data-act="renewall">Keep all ${due.length}</button>` : ""}</div><div class="list">${mine.map(item).join("")}</div>` : "") +
-    (look.length ? `<div class="sect" ${mine.length ? "" : 'style="margin-top:0"'}>Something changed for these players</div><div class="list">${look.map(item).join("")}</div>` : "");
+    (look.length ? `<div class="sect" ${mine.length ? "" : 'style="margin-top:0"'}>Something changed for these players</div><div class="list">${look.map(look1).join("")}</div>` : "");
 }
 function floorsFor(all){ return R.tierFloors(S.D, S.sh, S.pos, S.B) || R.autoFloors(all.filter(r => r.o.pos !== "PICK").map(r => r.v)); }
 function vBoard(){
@@ -198,15 +212,15 @@ function vBoard(){
       return pre + `<div class="row ${S.sel===r.id?"sel":""}" data-row="${r.id}"><button class="grip" ${plain?"":"disabled"} data-grip="${r.id}" aria-label="Drag ${esc(r.o.name)}">⋮⋮</button><span class="rk">${rk}</span>
         <span class="nm"><b>${esc(r.o.name)}</b><small>${[S.pos==="ALL" && r.o.pos !== "PICK" ? r.o.pos+r.pr : null, r.o.team, r.o.age ? Math.floor(r.o.age) : null, r.o.news && r.o.news.inj ? `<span class="wn">${esc(r.o.news.inj)}</span>` : null].filter(Boolean).join(" · ")}</small></span>
         <input type="number" data-val="${r.id}" value="${r.v}" aria-label="Value for ${esc(r.o.name)}"><span class="mv"><button data-up="${r.id}" aria-label="Move ${esc(r.o.name)} up">▲</button><button data-down="${r.id}" aria-label="Move ${esc(r.o.name)} down">▼</button></span>
-        <span class="n opt ${dir(r.f)}">${Math.abs(r.f-1) >= .002 ? pct(r.f) : ""}</span><span class="n opt ${e.trend>.015?"up":e.trend<-.015?"dn":"mut"}">${e.trend != null ? pct(1+Math.round(e.trend*100)/100) : "–"}</span></div>`; }).join("") || `<p class="empty">${S.mine && !q ? "You haven't changed anyone here yet." : "No players match."}</p>`) +
+        <span class="n opt ${dir(r.f)}">${Math.abs(r.f-1) >= .002 ? pct(r.f) : ""}</span><span class="n opt ${e.trend>.015?"up":e.trend<-.015?"dn":"mut"}">${e.trend != null ? pct(1+Math.round(e.trend*100)/100) : "–"}</span></div>${S.mine && r.call ? `<p class="pnote" style="padding:0 14px 12px 88px;border-bottom:1px solid rgba(160,175,255,.07)">${esc(noteOf(r.call))}</p>` : ""}`; }).join("") || `<p class="empty">${S.mine && !q ? "You haven't changed anyone here yet." : "No players match."}</p>`) +
     (list.length > cap ? `<button class="more" data-act="more">Show ${list.length - cap} more</button>` : "") + `</div>`;
   return h;
 }
 function vHistory(){
   const s = S.d.score, L = S.d.log;
   return `<div class="sect" style="margin-top:0">Published versions</div><div class="list">${(L.versions||[]).map(v => `<div class="item"><div><p><b>Version ${v.v}</b> <span class="mut">${new Date(v.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</span>${v.v === S.d.live.v ? tag("right","Live") : ""}</p><p>${v.note ? esc(v.note)+" · " : ""}${v.calls} players changed from automatic</p></div><div class="btns">${v.v !== S.d.live.v ? `<button class="btn" data-revert="${v.v}">Bring back</button>` : ""}</div></div>`).join("") || `<p class="empty">Every publish is saved here, and you can bring any of them back.</p>`}</div>
-    <div class="sect">How your changes did</div>${s.graded ? `<p>Trades moved your way on <b>${s.right}</b> of ${s.right + s.wrong} changes${s.flat ? `; ${s.flat} haven't really moved` : ""}.</p>` : `<p class="note">Results appear ${RU.gradeDays} days after your first publish.</p>`}
-    ${(L.closed||[]).length ? `<div class="list">${L.closed.slice(0,60).map(c => `<div class="item"><p><b>${esc(c.name)}</b> <span class="${dir(c.f)}">${pct(c.f)}</span>${c.grade && c.grade.result !== "early" ? tag(c.grade.result, {right:"Right",wrong:"Wrong",flat:"No move"}[c.grade.result]) : ""}</p><span class="mut">${esc(c.at)} to ${esc(c.closed)}</span></div>`).join("")}</div>` : ""}`;
+    <div class="sect">How your changes did</div>${s.graded ? `<p>Trades moved your way on <b>${s.right}</b> of ${s.right + s.wrong} changes${s.flat ? `; ${s.flat} haven't really moved` : ""}.</p>${Object.keys(s.by||{}).length ? `<p>By reason: ${Object.entries(s.by).map(([k, [a, b]]) => `${R.BY[k]} ${a} of ${b}`).join(" · ")}.</p>` : ""}` : `<p class="note">Results appear ${RU.gradeDays} days after your first publish.</p>`}
+    ${(L.closed||[]).length ? `<div class="list">${L.closed.slice(0,60).map(c => `<div class="item"><p><b>${esc(c.name)}</b> <span class="${dir(c.f)}">${pct(c.f)}</span>${c.grade && c.grade.result !== "early" ? tag(c.grade.result, {right:"Right",wrong:"Wrong",flat:"No move"}[c.grade.result]) : ""}</p><span class="mut">${esc(c.at)} to ${esc(c.closed)}</span>${c.note ? `<p class="pnote">${esc(c.note)}</p>` : ""}</div>`).join("")}</div>` : ""}`;
 }
 
 // ---------- the panel: rank and value on top, what we know below, the fine print folded away
@@ -229,12 +243,18 @@ function vPanel(){
   if(n && n.proj != null) ev.push(["Projected this week", n.proj]);
   return `<div class="head"><div><h2>${esc(o.name)}</h2><span class="mut" style="font-size:14px">${[o.pos,o.team,o.age?`age ${Math.floor(o.age)}`:null].filter(Boolean).join(" · ")}${n && n.inj ? ` · <span class="wn">${esc(n.inj)}</span>` : ""}</span></div><button class="btn x" data-act="close">Done</button></div>
     <div class="big"><label>${o.pos === "PICK" ? "Pick" : o.pos} rank<input type="number" id="spot" min="1" value="${r.pr}"></label><label>Value<input type="number" id="val" min="1" value="${r.v}"></label></div>
-    <div class="step">${[-5,-1,1,5].map(k => `<button data-step="${k}">${k > 0 ? "+" : "−"}${Math.abs(k)}%</button>`).join("")}</div>
+    <div class="slide"><button data-step="-1" aria-label="Down 1%">−</button><input type="range" id="slide" min="${-RU.maxCall*100}" max="${RU.maxCall*100}" step="0.5" value="${Math.round((c ? c.f - 1 : 0)*1000)/10}" aria-label="Change from his automatic value, in percent"><button data-step="1" aria-label="Up 1%">+</button></div>
+    <p class="prev" id="prev">${prevText(id, sh, c ? c.f : 1)}</p>
     <p class="was">${Math.abs(r.f-1) >= .002 ? `Automatic value: ${n0(r.base)} (${o.pos} ${r.bpr}). Your change: <b class="${dir(r.f)}">${pct(r.f)}</b>` : "This is his automatic value."}${r2 ? `<br>${SHN[oth]}: ${n0(r2.v)} (${o.pos} ${r2.pr})` : ""}</p>
     <div class="btns">${c ? `<button class="btn" data-drop="${id}">Reset to automatic</button>` : ""}${o.pos !== "PICK" ? `<button class="btn" data-tier="${id}">Start a tier here</button>` : ""}</div>
+    ${c ? `<label class="f" style="margin-top:14px">Your private note<textarea data-f="note" maxlength="${RU.maxNote}" style="min-height:112px">${esc(noteOf(c))}</textarea></label>` : ""}
+    ${(h => h ? `<h3>${c ? "Other sizes" : "Sizes to choose from"}</h3>${h}` : "")(optsOf(id, sh))}
     ${ev.length ? `<h3>What we know</h3><div class="ev">${ev.map(([a, b]) => `<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join("")}</div>` : ""}
     ${c ? `<details id="more"><summary>Reason, format and check-in date</summary>${whyBox(c)}<div class="two">${basisSel(c)}${reviewSel(c)}</div><label class="f">Applies to<select data-f="scope"><option value="all" ${c.scope==="all"?"selected":""}>Superflex and 1QB</option>${R.SHAPES.map(x => `<option value="${x}" ${c.scope===x?"selected":""}>${SHN[x]} only</option>`).join("")}</select></label></details><p class="err" id="perr">${esc(R.problems({calls:[c]}, S.today).map(p => p.msg).join(" · "))}</p>` : ""}`;
 }
+// where a size would put him, live while the slider moves
+function prevText(id, sh, f){ const L = R.rank(S.D, sh, S.B, S.today), r = L.find(x => x.id === id), v = Math.round(r.base*r.dial*f), P = L.filter(x => x.o.pos === r.o.pos && x.id !== id), up = P.filter(x => x.v > v).pop(), dn = P.find(x => x.v <= v), k = P.filter(x => x.v > v).length + 1;
+  return `<b class="${dir(f)}">${Math.abs(f-1) < .002 ? "No change" : pct(f)}</b>: ${n0(v)}, <b>${r.o.pos === "PICK" ? "pick " : r.o.pos}${k}</b><br>${up ? `behind ${esc(up.o.name)}` : "at the top"}${dn ? `${up ? ", " : ", "}ahead of ${esc(dn.o.name)}` : ""}`; }
 function setF(f){   // a typed value or a step
   mark();
   if(S.sel.startsWith("dial:")){ const [, sh, p] = S.sel.split(":"), g = Math.round(R.clamp(f, 1 - RU.maxDial, 1 + RU.maxDial)*1000)/1000; if(Math.abs(g - 1) < .002) delete S.D.dials[sh][p]; else S.D.dials[sh][p] = {...(S.D.dials[sh][p] || {why:`FFU ranking: where our team values ${posName(p)} right now.`, basis:"ranking", review:R.addDays(S.today, RU.reviewDays)}), f:g}; touch(); }
@@ -250,7 +270,7 @@ function nudge(id, by){ const l = curList(), i = l.findIndex(r => r.id === id) +
 // ---------- dialogs
 function openPublish(){ const ch = changes(), bad = R.problems(S.D, S.today), nm = id => id.includes(":") ? `All ${posName(id.split(":")[1])}` : (S.B.rows[id]||{name:id}).name, d = $("dlg"), late = bad.filter(b => /date/.test(b.msg));
   d.innerHTML = bad.length ? `<h2>Fix ${bad.length === 1 ? "this" : "these"} first</h2><div class="list">${bad.map(b => `<div class="item"><p><b>${esc(nm(b.id))}</b><br>${esc(b.msg)}</p><button class="btn" data-fix="${esc(b.id)}">Open</button></div>`).join("")}</div><div class="btns"><button class="btn" data-act="dlgclose">Back</button>${late.length ? `<button class="btn go" data-act="renewlate">Renew all dates</button>` : ""}</div>`
-    : `<h2>Publish ${ch.length} change${ch.length===1?"":"s"}?</h2><p>Every FFU tool switches to these rankings within about five minutes. You can bring back an earlier version any time.</p><div class="list">${ch.map(c => `<div class="item"><p><b>${esc(c.t)}</b>${c.s ? `<br><span class="mut">${esc(c.s)}</span>` : ""}</p></div>`).join("")}</div><label class="f">Note to yourself (optional)<input id="pnote" maxlength="240"></label><div class="btns"><button class="btn" data-act="dlgclose">Back</button><button class="btn go" data-act="dopublish">Publish</button></div>`; d.showModal(); }
+    : `<h2>Publish ${ch.length} change${ch.length===1?"":"s"}?</h2><p>Every FFU tool switches to these rankings within about five minutes. You can bring back an earlier version any time.</p><div class="list">${ch.map(c => `<div class="item"><p><b>${esc(c.t)}</b>${c.s && !c.n ? `<br><span class="mut">${esc(c.s)}</span>` : ""}</p>${c.n ? `<p class="pnote">${esc(c.n)}</p>` : ""}</div>`).join("")}</div><label class="f">Note to yourself (optional)<input id="pnote" maxlength="240"></label><div class="btns"><button class="btn" data-act="dlgclose">Back</button><button class="btn go" data-act="dopublish">Publish</button></div>`; d.showModal(); }
 async function doPublish(btn){ btn.disabled = true; const note = $("pnote").value; if(!(await flush())){ btn.disabled = false; return; }
   const {ok, j} = await api({op:"publish", rev:S.D.rev, note}); if(!ok){ btn.disabled = false; toast(j.error || "Not published."); return; }
   Object.assign(S.d, {live:j.live, log:j.log, score:j.score}); S.D = j.draft; S.saved = JSON.stringify(S.D); undo.length = 0; $("dlg").close(); render(); toast(`Version ${j.v} is live.`); }
@@ -269,6 +289,7 @@ function openImport(){ const d = $("dlg"); d.innerHTML = `<h2>Paste a full list<
 function doImport(){ const {ids, miss, cuts} = matchNames($("imp").value); if(ids.length < 2){ $("imsg").textContent = "Need at least two names that match players on this board."; return; }
   mark(); if(S.pos === "PICK") S.pos = "ALL"; const F = R.factorsForOrder(curList(), ids); let capped = 0;
   for(const x of F){ if(Math.abs(x.f - 1) < .0002){ if(callOf(x.id)) dropCall(x.id); continue; } if(x.capped) capped++; setCall(x.id, {f:x.f}); }
+  { const L = R.rank(S.D, S.sh, S.B, S.today); for(const x of F){ const c = callOf(x.id); if(c && !c.mine) c.note = R.noteFor(S.D, x.id, S.sh, S.B, S.today, "Placed by the list you pasted", L); } }
   if(cuts.length){ const by = Object.fromEntries(curList().map(r => [r.id, r.v])), f = cuts.map(c => (by[ids[c-1]] + by[ids[c]])/2); S.D.tiers[S.sh][S.pos] = {floors:[...new Set(f.map(Math.round))].sort((a,b) => b - a).slice(0, RU.tierMax - 1), mid:S.B.mid[S.sh]}; touch(); }
   $("dlg").close(); S.tab = "board"; render(); toast(`${ids.length} players placed${cuts.length ? `, ${cuts.length + 1} tiers set` : ""}${capped ? `. ${capped} stopped at the ${RU.maxCall*100}% limit` : ""}${miss.length ? `. Not found: ${miss.slice(0,3).join(", ")}${miss.length > 3 ? ` and ${miss.length-3} more` : ""}` : ""}.`); }
 
@@ -293,7 +314,8 @@ document.addEventListener("click", async e => {
   if(d.dial){ $("dlg").open && $("dlg").close(); S.sel = "dial:" + d.dial; return render(); }
   if(d.open){ S.sel = d.open; return render(); }
   if(d.fix){ $("dlg").close(); S.tab = "board"; S.sel = d.fix.includes(":") ? "dial:" + d.fix : d.fix; render(); if($("more")) $("more").open = true; return; }
-  if(d.fix1){ const [id, f] = d.fix1.split(":"); mark(); setCall(id, {f:+f, basis:"trades"}); signOff(id); toast(`${S.B.rows[id].name} ${pct(+f)}. Not live until you publish.`); return render(); }
+  if(d.pick){ const [id, i] = d.pick.split(":"), x = S.opts[id][+i], o = S.B.rows[id]; mark(); if(Math.abs(x.f - 1) < .0002) dropCall(id); else { const c = callOf(id), own = c && c.mine ? c.note : ""; if(c) delete c.mine; const n = setCall(id, {f:x.f, by:x.by, pick:x.why}); if(own){ n.note = `${n.note} You wrote: ${own}`.slice(0, RU.maxNote); n.mine = true; } } signOff(id); toast(`${o.name}: ${n0(x.v)}, ${o.pos === "PICK" ? "pick " : o.pos}${x.pr}. Not live until you publish.`); return render(); }
+  if(d.half){ mark(); const c = callOf(d.half); setCall(d.half, {f:Math.round((1 + (c.f - 1)/2)*1e4)/1e4, by:c.by, pick:"Halved your earlier change", review:R.addDays(S.today, RU.reviewDays)}); return render(); }
   if(d.ok){ mark(); signOff(d.ok); return render(); }
   if(d.renew){ mark(); renew(d.renew); return render(); }
   if(d.drop){ mark(); dropCall(d.drop); return render(); }
@@ -303,10 +325,13 @@ document.addEventListener("click", async e => {
 });
 document.addEventListener("input", e => { const t = e.target;
   if(t.id === "find"){ S.q = t.value; return render(); }
+  if(t.id === "slide"){ const id = S.sel, sh = S.B.rows[id].b[S.sh] ? S.sh : S.sh === "sf" ? "oneqb" : "sf", f = 1 + t.value/100, r = R.rank(S.D, sh, S.B, S.today).find(x => x.id === id); $("prev").innerHTML = prevText(id, sh, f); $("val").value = Math.round(r.base*r.dial*f); return; }
+  if(t.dataset.f === "note" && S.sel){ const c = callOf(S.sel); if(c){ c.note = t.value; if(t.value.trim()) c.mine = true; else delete c.mine; touch(); pubBar(); } return; }
   if(t.dataset.f === "why" && S.sel && !$("dlg").open){ target().why = t.value; touch(); const p = $("perr"); if(p) p.textContent = R.problems({calls:[callOf(S.sel)]}, S.today).map(x => x.msg).join(" · "); pubBar(); } });
 const target = () => S.sel.startsWith("dial:") ? S.D.dials[S.sel.split(":")[1]][S.sel.split(":")[2]] : callOf(S.sel);
 document.addEventListener("change", e => { const t = e.target; if($("dlg").open) return;
   if(t.dataset.val && +t.value > 0) return setVal(t.dataset.val, +t.value); if(!S.sel) return;
+  if(t.id === "slide") return setF(1 + t.value/100);
   if(t.id === "val" && +t.value > 0) return setVal(S.sel, +t.value);
   if(t.id === "spot" && +t.value > 0) return placeAt(S.sel, +t.value, R.rank(S.D, S.sh, S.B, S.today).filter(r => r.o.pos === S.B.rows[S.sel].pos));
   if(["basis","review","scope"].includes(t.dataset.f)){ mark(); if(S.sel.startsWith("dial:")){ target()[t.dataset.f] = t.value; touch(); } else setCall(S.sel, {[t.dataset.f]:t.value}); render(); } });
