@@ -9,7 +9,11 @@ main#main:has(.hero1){overflow:visible}
 #snap{display:none}.snapon #snap{display:block}
 #snap{position:fixed;inset:0;z-index:9000;background:#000;overflow:hidden;font-family:inherit;color:#fff;cursor:none}
 #snap.clear{background:transparent}#snap.wake,#snap.need{cursor:default}.snapon #snap.done{display:none}
-#snapv{position:absolute;left:50%;top:50%;width:1920px;height:1080px;max-width:none;transform-origin:50% 50%;background:#000;will-change:transform,opacity;pointer-events:none}
+/* the film's soft edge, painted once and then only moved and scaled (place() in snap.js): all four sides on a wide screen, a circle round the ball on a phone */
+#snapm{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;will-change:transform;pointer-events:none}
+#snapm.edge{width:960px;height:540px;-webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent);mask-composite:intersect}
+#snapm.ball{width:400px;height:400px;-webkit-mask:radial-gradient(closest-side,#000 66%,rgba(0,0,0,.5) 83%,transparent);mask:radial-gradient(closest-side,#000 66%,rgba(0,0,0,.5) 83%,transparent)}
+#snapv{position:absolute;left:0;top:0;width:1920px;height:1080px;max-width:none;transform-origin:0 0;background:#000;will-change:transform,opacity;pointer-events:none}
 #snap button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #snapgo{position:absolute;inset:0;width:100%;display:none;place-items:center;letter-spacing:.01em}
 #snap.need #snapgo{display:grid}
@@ -25,7 +29,7 @@ main#main:has(.hero1){overflow:visible}
 #snapskip{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));padding:12px 18px!important;min-height:44px;border-radius:999px;font-size:15px!important;color:#E6E1FF!important;background:rgba(12,9,34,.45)!important;box-shadow:inset 0 0 0 1px rgba(185,166,255,.28);opacity:.45;transition:opacity .4s}
 #snap.wake #snapskip,#snapskip:hover,#snapskip:focus-visible{opacity:1}#snapskip:focus-visible,#snapre:focus-visible{outline:2px solid #B9A6FF;outline-offset:3px}
 #snap.out #snapskip,#snap.need #snapskip{opacity:.7}#snap.out #snapskip{opacity:0;pointer-events:none}
-#snapre{position:fixed;left:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:8000;min-height:40px;padding:9px 15px;border:0;border-radius:999px;font:inherit;font-size:14px;color:#D9D2FF;background:rgba(12,9,34,.6);box-shadow:inset 0 0 0 1px rgba(185,166,255,.25);cursor:pointer}
+#snapre{position:fixed;left:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:8000;min-height:40px;padding:9px 15px;border:0;border-radius:999px;font:inherit;font-size:14px;color:#D9D2FF;background:rgba(12,9,34,.6);box-shadow:inset 0 0 0 1px rgba(185,166,255,.25);cursor:pointer;animation:snapIn 1.6s ease .6s both}
 body.snapping{overflow:hidden}
 body.snapping .orbwrap canvas{animation:none!important}
 body.snapping main.flow > *{animation:none!important}

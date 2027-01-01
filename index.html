@@ -3835,7 +3835,10 @@ body{overflow-x:clip}
 .top.tuck .hfeed{height:26px;margin-top:0;opacity:1;pointer-events:auto}
 .top.tuck .hfeed.slx{height:46px;opacity:1}
 /* Dec 13: the Home ticker keeps its 30px when the header tucks, so the header is exactly the same height either way */
-.top.tuck .hfeed.hfx{height:30px}
+/* Jan 1: the strip under the search bar is as tall as the game slate from the start, so the page doesn't drop 16px when the scores arrive */
+.top .hfeed.hfx,.top.tuck .hfeed.hfx{height:46px}
+.hfeed.slx.slnew > *{animation:slNew .7s ease both}
+@keyframes slNew{from{opacity:0}to{opacity:1}}
 /* phones: the header gets its own GPU layer, so iPhone Safari moves the sticky header and its tuck slide together
    instead of repainting it a frame behind the scroll (that lag read as the header shaking) */
 @media (pointer:coarse){.top{will-change:transform}}
@@ -3935,7 +3938,11 @@ main#main:has(.hero1){overflow:visible}
 #snap{display:none}.snapon #snap{display:block}
 #snap{position:fixed;inset:0;z-index:9000;background:#000;overflow:hidden;font-family:inherit;color:#fff;cursor:none}
 #snap.clear{background:transparent}#snap.wake,#snap.need{cursor:default}.snapon #snap.done{display:none}
-#snapv{position:absolute;left:50%;top:50%;width:1920px;height:1080px;max-width:none;transform-origin:50% 50%;background:#000;will-change:transform,opacity;pointer-events:none}
+/* the film's soft edge, painted once and then only moved and scaled (place() in snap.js): all four sides on a wide screen, a circle round the ball on a phone */
+#snapm{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;will-change:transform;pointer-events:none}
+#snapm.edge{width:960px;height:540px;-webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent);mask-composite:intersect}
+#snapm.ball{width:400px;height:400px;-webkit-mask:radial-gradient(closest-side,#000 66%,rgba(0,0,0,.5) 83%,transparent);mask:radial-gradient(closest-side,#000 66%,rgba(0,0,0,.5) 83%,transparent)}
+#snapv{position:absolute;left:0;top:0;width:1920px;height:1080px;max-width:none;transform-origin:0 0;background:#000;will-change:transform,opacity;pointer-events:none}
 #snap button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #snapgo{position:absolute;inset:0;width:100%;display:none;place-items:center;letter-spacing:.01em}
 #snap.need #snapgo{display:grid}
@@ -3951,7 +3958,7 @@ main#main:has(.hero1){overflow:visible}
 #snapskip{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));padding:12px 18px!important;min-height:44px;border-radius:999px;font-size:15px!important;color:#E6E1FF!important;background:rgba(12,9,34,.45)!important;box-shadow:inset 0 0 0 1px rgba(185,166,255,.28);opacity:.45;transition:opacity .4s}
 #snap.wake #snapskip,#snapskip:hover,#snapskip:focus-visible{opacity:1}#snapskip:focus-visible,#snapre:focus-visible{outline:2px solid #B9A6FF;outline-offset:3px}
 #snap.out #snapskip,#snap.need #snapskip{opacity:.7}#snap.out #snapskip{opacity:0;pointer-events:none}
-#snapre{position:fixed;left:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:8000;min-height:40px;padding:9px 15px;border:0;border-radius:999px;font:inherit;font-size:14px;color:#D9D2FF;background:rgba(12,9,34,.6);box-shadow:inset 0 0 0 1px rgba(185,166,255,.25);cursor:pointer}
+#snapre{position:fixed;left:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:8000;min-height:40px;padding:9px 15px;border:0;border-radius:999px;font:inherit;font-size:14px;color:#D9D2FF;background:rgba(12,9,34,.6);box-shadow:inset 0 0 0 1px rgba(185,166,255,.25);cursor:pointer;animation:snapIn 1.6s ease .6s both}
 body.snapping{overflow:hidden}
 body.snapping .orbwrap canvas{animation:none!important}
 body.snapping main.flow > *{animation:none!important}
@@ -3967,7 +3974,7 @@ body:not(:has(.hero1)) #snapre,body:has(.connect.leaving) #snapre{display:none}
 </style>
 </head>
 <body>
-<div id="snap" role="region" aria-label="Intro film"><video id="snapv" preload="auto" playsinline disablepictureinpicture></video><script>if(SNAPON)document.getElementById("snapv").src="the-snap.mp4"</script>
+<div id="snap" role="region" aria-label="Intro film"><div id="snapm"><video id="snapv" preload="auto" playsinline disablepictureinpicture></video></div><script>if(SNAPON)document.getElementById("snapv").src="the-snap.mp4"</script>
 <p id="snapline"><span>There was once a time when fantasy football did not exist</span> <span>and the universe was a dark place</span></p><canvas id="snapdust" aria-hidden="true" hidden></canvas>
 <button id="snapgo" type="button" aria-label="Play the intro"><i aria-hidden="true"></i></button><button id="snapsound" type="button" aria-label="Turn on sound" title="Turn on sound" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></svg></button><button id="snapskip" type="button">Skip intro</button></div>
 <button id="snapre" type="button" hidden>Replay intro</button>
@@ -13858,7 +13865,7 @@ function orb2Frame(now){
   ctx.globalCompositeOperation = "source-over";
 }
 // quality: if a slow phone can't keep up, quietly draw fewer galaxy and dust particles (never the shell, football or rings)
-const ORB2_Q = {q:1, ema:16, n:0, last:0, tick(now){ if(this.last){ const ms = now - this.last; if(ms < 200){ this.n++; this.ema += (ms - this.ema)*.08; if(this.n > 40 && this.ema > 21 && this.q > .7){ this.q -= .1; this.ema = 16; this.n = 20; } } } this.last = now; }};
+const ORB2_Q = {q:1, ema:16, n:0, last:0, hold:false, tick(now){ if(this.hold){ this.last = now; return; } if(this.last){ const ms = now - this.last; if(ms < 200){ this.n++; this.ema += (ms - this.ema)*.08; if(this.n > 40 && this.ema > 21 && this.q > .7){ this.q -= .1; this.ema = 16; this.n = 20; } } } this.last = now; }};
 
 /* ---------- small mark: canvases that stand in for the old logo, ask-bar orb and dock button ---------- */
 const MARKS = {list:[], last:0,
@@ -13946,8 +13953,12 @@ float fb(vec3 p,int k){ float a=0.5,s=0.0; for(int i=0;i<k;i++){ s+=a*vn(p); p=p
   bake(n){ const g = this.g; g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.viewport(0, 0, this.NX, this.NY); g.useProgram(this.pb); g.disable(g.BLEND);
     for(let i = 0; i < n && this.layer < this.NZ; i++, this.layer++){ g.framebufferTextureLayer(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, this.V, 0, this.layer); g.uniform1f(this.pb.u("z"), (this.layer + .5)/this.NZ*2 - 1); g.drawArrays(g.TRIANGLES, 0, 3); }
     g.bindFramebuffer(g.FRAMEBUFFER, null); },
+  // Jan 1: build it a little per frame while the jump plays, then draw it once unseen, so nothing is left to do when the ball lands
+  get done(){ return this.ok === false || this.warmed === true; },
+  warm(R){ if(this.done) return; this.paint(this.wx ||= document.createElement("canvas").getContext("2d"), 8, 8, R, [1,0,0,0,1,0,0,0,1], [0,0,0], 40, 1, 1, null, 0); if(this.ok && this.layer >= this.NZ){ this.warmed = true; this.age = 1; } },
   // m: ball-to-view rotation (rows), c: its centre, both in ball-radius units
   paint(ctx, cx, cy, R, m, c, t, al, grow, ptr, dt){ if(this.ok === null) this.init(); if(!this.ok) return; if(this.wait && !this.ready()) return; if(this.layer < this.NZ){ this.bake(8); if(this.layer < this.NZ) return; }
+    this.age = Math.min(1, (this.age || 0) + dt/.8); al *= this.age*this.age*(3 - 2*this.age);   // gas that is ready late comes up softly instead of popping in
     const f = Math.min(1, dt*9); if(ptr){ const px = (ptr.x - cx)/R, py = (cy - ptr.y)/R, near = Math.hypot(px, py) < 1.5 ? 1 : 0; if(this.k < .03){ this.x = px; this.y = py; } const ox = this.x, oy = this.y; this.x += (px - ox)*Math.min(1, dt*14); this.y += (py - oy)*Math.min(1, dt*14); this.vx += ((this.x - ox)*4 - this.vx)*f; this.vy += ((this.y - oy)*4 - this.vy)*f; this.k += (near*ptr.k - this.k)*Math.min(1, dt*11); }
     else { this.k *= Math.exp(-1.7*dt); this.vx *= Math.exp(-3*dt); this.vy *= Math.exp(-3*dt); }
     const g = this.g, hs = .92, S = Math.max(8, Math.min(560, Math.round(2*hs*R*Math.min(1, 1.35/(window.devicePixelRatio || 1) + .25)))), p = this.pd; if(this.cv.width !== S){ this.cv.width = this.cv.height = S; }
@@ -14080,16 +14091,16 @@ function orb6Frame(now){
   // A spin or a fling carries it round a little, then it swings home
   if(!red){ this.fy = ((this.fy || 0) + (this.vel - .0045*SPIN)*dt*60*.55)*Math.exp(-dt*(this.drag ? .25 : .9)); this.fy = Math.max(-.95, Math.min(.95, this.fy)); }
   const q6 = orb2Pose(t), fyw = q6.y + (this.fy || 0), M6 = orb2Mat(q6.x, q6.z, fyw), dxw = q6.dx, bob = q6.dy, dzw = q6.dz;
-  const L0 = -.45, L1 = .62, L2 = .64, Ln = Math.hypot(L0, L1, L2), Q = ORB2_Q.q;
+  const L0 = -.45, L1 = .62, L2 = .64, Ln = Math.hypot(L0, L1, L2), Q = this.qs = (this.qs ?? ORB2_Q.q) + (ORB2_Q.q - (this.qs ?? ORB2_Q.q))*Math.min(1, dt*1.5);   // a slower device lets stars go gradually
   ctx.globalCompositeOperation = "lighter";
   { const V6 = M6.slice(), a = [0,1,2], y6 = a.map(i => M6[3+i]*ct - M6[6+i]*st), z6 = a.map(i => M6[3+i]*st + M6[6+i]*ct); V6.splice(3, 6, ...y6, ...z6);
     ORB2_NEB.paint(ctx, cx, cy, R, V6, [dxw, bob*ct - dzw*st, bob*st + dzw*ct], t, ph*ph, 1, ptr ? {x:ptr.x, y:ptr.y, k:pw} : null, dt); ctx.globalCompositeOperation = "lighter"; }
   let lastC = ""; const GLOW = orb2Glow();
   for(const p of this.P6){
-    if(p.q > Q && (p.k === 1 || p.k === 5)) continue;
+    const thin = p.k === 1 || p.k === 5 ? Math.min(1, (Q + .06 - p.q)/.06) : 1; if(thin <= 0) continue;
     if(hero ? p.k === 4 : p.k === 8) continue;
     let e = (ph*1.5 - p.d)/.5; if(e <= 0) continue; if(e > 1) e = 1; e = e*e*(3-2*e);
-    let x, y, z, col = hero && p.k === 1 ? p.hc : p.c, a0 = 1;
+    let x, y, z, col = hero && p.k === 1 ? p.hc : p.c, a0 = thin;
     const k = p.k;
     if(k === 6){
       const phi = p.phi + p.w*(t - 40), rr = .56*Math.pow(Math.max(0, 1 - p.u*p.u), .8)*p.l, cph = Math.cos(phi), sph = Math.sin(phi), bx6 = p.u*ORB2_A, by6 = cph*rr*ORB2_A, bz6 = sph*rr*ORB2_A;
@@ -14155,7 +14166,8 @@ function orb6Frame(now){
   g.addColorStop(0,`rgba(95,214,230,${(.28*ph).toFixed(3)})`); g.addColorStop(1,"rgba(95,214,230,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R*.9, 0, TAU); ctx.fill(); ctx.restore();
   ctx.globalCompositeOperation = "source-over";
 }
-if(!ORB_CLASSIC){ const _f = ORB.frame; ORB.frame = function(now){ const cv = $("orb"); if(!cv || !cv.closest(".hero1,.hh3")) return _f.call(this, now);
+if(!ORB_CLASSIC){ const _f = ORB.frame; ORB.frame = function(now){ const cv = $("orb"); if(document.body.classList.contains("ffuhyper")) ORB2_NEB.warm(105);
+  if(!cv || !cv.closest(".hero1,.hh3")) return _f.call(this, now);
   this.P6 ||= orb6Build(window.innerWidth < 500 ? 385 : 500); return orb6Frame.call(this, now); }; }
 
 /* =====================================================================
@@ -16939,7 +16951,9 @@ const INTRO = {
         // two frames so the page built behind the stars is painted before it lands (its first frame is then free)
         requestAnimationFrame(() => requestAnimationFrame(() => { if(!HYPER.el){ INTRO.jumpAt = performance.now(); HYPER.start(.6, HSEAT.wide() ? HSEAT.measure() : null); } HYPER.set(1);
           const w = Math.max(0, (INTRO.jumpAt || 0) + INTRO.QJUMP - performance.now()); INTRO.hyperUntil = performance.now() + w; INTRO.until = INTRO.hyperUntil + INTRO.QLEN;
-          setTimeout(() => INTRO.play(), w); })); return r; }
+          // Jan 1: the ball lands whole. If its gas is still being built (a first open on a slow phone), the jump runs on a moment, never more than .9 s
+          const cap = INTRO.hyperUntil + 900, land = () => { const n = performance.now(); if(n < cap && !ORB_CLASSIC && document.querySelector(".hh3 #orb") && !ORB2_NEB.done){ INTRO.hyperUntil = n + 40; INTRO.until = INTRO.hyperUntil + INTRO.QLEN; return setTimeout(land, 40); } INTRO.play(); };
+          setTimeout(land, w); })); return r; }
       const w = Math.max(0, INTRO.hyperUntil - performance.now()); INTRO.until = performance.now() + w + INTRO.len();
       setTimeout(() => requestAnimationFrame(() => INTRO.play()), w); }
     return r; }; }
@@ -17221,12 +17235,16 @@ function slateCell(g){
     const el = $("hfeed"); if(!el) return;
     if(!S.results.length || !S.season) return _hf.apply(this, arguments);
     if(!SLATE.games){ if(!SLATE.busy && !SLATE.fail) slateLoad(); return _hf.apply(this, arguments); }   // the old feed until the slate arrives (or if ESPN is down)
+    // scores that arrive while the ball is flying in wait for it to land, then fade up
+    const first = !el.classList.contains("slx"), jump = document.body.classList.contains("ffuhyper");
+    if(first && !jump && INTRO.busy()){ if(!SLATE.held) SLATE.held = INTRO.later(() => { SLATE.held = false; HB.feedKey = ""; hbFeed(); }); return; }
+    if(first && !SLATE.games.length) return _hf.apply(this, arguments);   // a week with no games keeps the old feed, so the page doesn't move up either
     const order = {in:0, pre:1, post:2};
     const gs = SLATE.games.slice().sort((a, b) => order[a.state] - order[b.state] || (a.state === "post" ? b.ts - a.ts : a.ts - b.ts));
     const key = "sl:" + gs.map(g => g.id + g.state + g.away.s + g.home.s + g.detail + (SLATE.open === g.id)).join("|");
     if(key === HB.feedKey) return; HB.feedKey = key;
     const n = SLATE.games.filter(g => g.state === "in").length;
-    el.hidden = !gs.length; el.classList.remove("hfx"); el.classList.add("slx");
+    el.hidden = !gs.length; el.classList.remove("hfx"); el.classList.add("slx"); if(first && !jump){ el.classList.add("slnew"); setTimeout(() => el.classList.remove("slnew"), 900); }
     const row = el.querySelector(".slrow"), sl = row ? row.scrollLeft : 0;
     el.innerHTML = `<span class="slsig${n ? " on" : ""}"><i></i>${n ? `Live · ${n}` : `Week ${SLATE.wk}`}</span><div class="slrow" role="list">${gs.map(slateCell).join("")}</div>`;
     const r2 = el.querySelector(".slrow"); if(r2 && sl) r2.scrollLeft = sl;
@@ -18416,7 +18434,7 @@ void main(){ float a = p.z, b = p.w, e = q.x, t = M.x, em = M.y; vec2 d = p.xy -
 
 /* The Snap: the film plays over the real sign-in page and hands over to it. The page underneath is live the whole time. */
 {
-  const $i = id => document.getElementById(id), box = $i("snap"), v = $i("snapv"), skip = $i("snapskip"), re = $i("snapre"), snd = $i("snapsound");
+  const $i = id => document.getElementById(id), box = $i("snap"), v = $i("snapv"), hold = $i("snapm"), skip = $i("snapskip"), re = $i("snapre"), snd = $i("snapsound");
   // the film's own geometry, in its 1920x1080 picture: where its ball ends up, and how big it is there
   const FX = 960, FY = 408.75, FR = 157.5, PULSE = 27.70, clamp = x => Math.max(0, Math.min(1, x)), ease = (t, a, b) => { const x = clamp((t - a)/(b - a)); return x*x*x*(x*(6*x - 15) + 10); };
   let run = 0, over = SNAPON;
@@ -18429,19 +18447,25 @@ void main(){ float a = p.z, b = p.w, e = q.x, t = M.x, em = M.y; vec2 d = p.xy -
   const warm = () => { let n = 0; const x = document.createElement("canvas").getContext("2d"), id = setInterval(() => { if(!over || v.currentTime > 9 || ++n > 400){ warmed(); return clearInterval(id); } const N = ORB2_NEB; N.paint(x, 8, 8, seat()?.R || 105, [1,0,0,0,1,0,0,0,1], [0,0,0], 40, 1, 1, null, .016);
     if(N.ok === false || N.layer >= N.NZ){ clearInterval(id); if(v.currentTime < .1 || v.paused){ pose(23); try{ _f.call(ORB, performance.now()); _s.call(SPACE); _f.call(ORB, performance.now()); }catch(e){ } } requestAnimationFrame(() => requestAnimationFrame(warmed)); } }, 40); };
   const seat = () => { const c = $i("orb"); if(!c) return null; const b = c.getBoundingClientRect(); return b.width ? {x: b.left + b.width/2, y: b.top + b.height*.47, R: Math.min(b.width, b.height)*.235} : null; };
-  const live = on => { const m = document.getElementById("main"); if(m) m.inert = !on; document.body.classList.toggle("snapping", !on); re.hidden = !on; };
+  // the page's own entrance was covered by the film. Left on, it played again, a blink, the moment the page was let go
+  const live = on => { const m = document.getElementById("main"); if(m){ m.inert = !on; if(on){ S.flowUntil = 0; m.classList.remove("flow"); } } document.body.classList.toggle("snapping", !on); re.hidden = !on; };
   const pose = T => { T = T || v.currentTime; ORB.raw = 1; ORB.phase = 1; ORB.fy = 0; ORB.pulse = 0; ORB.t = 40 + (T - 28)*.6; ORB.rot = .92 + (T - 28)*.108; ORB.vel = .0018; ORB.tilt = -.28; ORB.tv = 0; };
   function place(t){
     const w = box.clientWidth || innerWidth, h = box.clientHeight || innerHeight, cover = Math.max(w/1920, h/1080), s = seat() || {x: w/2, y: h*.378, R: 105*h/720}, wide = snapFit();
     // fills the window through the story, then settles, in the same breath as the camera's own pull-back, exactly onto the live ball
-    const e = ease(t, 23, wide ? 27.2 : 26.6), k = Math.exp(Math.log(cover)*(1 - e) + Math.log(s.R/FR)*e), fit = cover;
+    const e = ease(t, 23, wide ? 27.2 : 26.6), k = Math.exp(Math.log(cover)*(1 - e) + Math.log(s.R/FR)*e);
     const x0 = w/2 + (FX - 960)*cover, y0 = h/2 + (FY - 540)*cover, bx = x0 + (s.x - x0)*e, by = y0 + (s.y - y0)*e;
-    v.style.transform = `translate(-50%,-50%) translate(${(bx - (FX - 960)*k - w/2).toFixed(2)}px,${(by - (FY - 540)*k - h/2).toFixed(2)}px) scale(${k.toFixed(5)})`;
-    // edges melt into the live sky once the picture is smaller than the window; on a phone only the ball itself stays, since the page is laid out differently there
-    let m = "none";
-    if(!wide && t > 23.6){ const q = ease(t, 23.6, 26.2), r = 1150*(1 - q) + 250*q; m = `radial-gradient(circle at ${FX}px ${FY}px,#000 ${(r*.78).toFixed(0)}px,transparent ${(r*1.18).toFixed(0)}px)`; }
-    else if(wide && t > 23){ const q = ease(t, 23, 26)*7, a = `transparent 0,#000 ${q.toFixed(2)}%,#000 ${(100 - q).toFixed(2)}%,transparent 100%`; m = w/h > 1.79 || w/h < 1.76 ? `linear-gradient(90deg,${a}),linear-gradient(180deg,${a})` : "none"; }
-    v.style.maskImage = v.style.webkitMaskImage = m; v.style.maskComposite = "intersect"; v.style.webkitMaskComposite = "source-in";
+    // Jan 1 (Elijah: a stutter and an adjustment at the hand-over): the soft edge used to be a mask redrawn at full size on every frame, which a
+    // phone draws on its processor. Now it is painted once on a small frame around the film, and the graphics chip only moves and scales it.
+    const X = bx - FX*k, Y = by - FY*k, edge = t <= 22.3 || (wide && w/h <= 1.79 && w/h >= 1.76) ? "" : wide ? "edge" : "ball";
+    let m = 1, mx = 0, my = 0;
+    // a phone keeps only the ball, since the page is laid out differently there. The circle is inside the picture's bottom edge before that edge
+    // can come into view, and inside the film's own title and words before they form
+    if(edge === "ball"){ const r = 1400*Math.pow(668/1400, ease(t, 22.6, 23.8))*Math.pow(295/668, ease(t, 24, 26.3)); m = r*k/200; mx = bx - 200*m; my = by - 200*m; }
+    else if(edge){ const z = 1.163 - .163*ease(t, 23, 26); m = 2*k*z; mx = X + 960*k - 480*m; my = Y + 540*k - 270*m; }
+    if(hold.className !== edge) hold.className = edge;
+    hold.style.transform = edge ? `translate(${mx.toFixed(2)}px,${my.toFixed(2)}px) scale(${m.toFixed(5)})` : "none";
+    v.style.transform = `translate(${((X - mx)/m).toFixed(3)}px,${((Y - my)/m).toFixed(3)}px) scale(${(k/m).toFixed(6)})`;
     return wide;
   }
   function pageIn(t, wide){
@@ -18449,13 +18473,13 @@ void main(){ float a = p.z, b = p.w, e = q.x, t = M.x, em = M.y; vec2 d = p.xy -
     // phones: the words arrive with the live page, then the same pulse lights them
     for(const el of c.children) if(!el.classList.contains("orbwrap")) el.style.opacity = wide || t >= PULSE + .5 ? "" : (.55*ease(t, 26.0, 27.3) + .45*ease(t, PULSE, PULSE + .5)).toFixed(3);
   }
-  function finish(){ if(!over) return; over = false; cancelAnimationFrame(run); box.classList.add("done"); v.pause(); const c = document.querySelector(".connect.hero1"); if(c) for(const el of c.children) el.style.opacity = ""; live(true); try{ localStorage.setItem("ffuSnapSeen", "1"); }catch(_){ } }
+  function finish(){ if(!over) return; over = false; setTimeout(() => { if(!over) ORB2_Q.hold = false; }, 1500); cancelAnimationFrame(run); box.classList.add("done"); v.pause(); const c = document.querySelector(".connect.hero1"); if(c) for(const el of c.children) el.style.opacity = ""; live(true); try{ localStorage.setItem("ffuSnapSeen", "1"); }catch(_){ } }
   function frame(){
     if(!over) return; run = requestAnimationFrame(frame); const t = v.currentTime, wide = place(t);
     box.classList.toggle("clear", t > 22.3);
     if(t > 21.4 && t < PULSE + .06) pose();   // the live ball keeps the film's own clock until it takes over
-    pageIn(t, wide);
-    if(!skipping) v.style.opacity = Math.min(.998, 1 - ease(t, PULSE + .06, PULSE + .86)).toFixed(3);   // blended a touch early, so the browser never changes gear in the middle of the film
+    pageIn(t, wide); ORB2_Q.hold = t > PULSE - .5;   // the ball keeps its sharpness while the film fades off it
+    if(!skipping) v.style.opacity = Math.min(.998, 1 - ease(t, PULSE + .06, PULSE + 1.3)).toFixed(3);   // blended a touch early, so the browser never changes gear in the middle of the film
     if(t > PULSE + .2) box.classList.add("out");
     if(t > PULSE + 1.2){ live(true); box.style.pointerEvents = "none"; }
     if(v.ended || t > 29.9) return finish();
