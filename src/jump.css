@@ -38,3 +38,6 @@ body.ffuswift.ffuquick .top{animation-delay:.36s}body.ffuswift.ffuquick .dock,bo
 body.ffuswift.ffuquick #main > .hh3{animation:none!important}
 body.ffuswift.ffuquick .hh3 :is(.ohk,.ohbrand,.ohsat,.ohring){animation:ffuFade .9s ease .5s both}
 html:has(body:is(.ffuqwait,.ffuswift)){scrollbar-color:transparent transparent}
+/* league rows out of sight are not laid out or painted until they come near the screen; with 80 leagues that is most of Home */
+#main .lgbox > .lgrow{content-visibility:auto;contain-intrinsic-size:auto 58px}
+body:is(.ffuhyper,.ffupre,.ffuquick,.ffuintro) #main > :nth-child(n+3){content-visibility:auto;contain-intrinsic-size:auto 300px}
