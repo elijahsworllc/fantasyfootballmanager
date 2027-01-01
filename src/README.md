@@ -29,6 +29,7 @@
 - `jump.js`, `jump.css`: the jump from the sign-in screen to Home (Jan 1): the football collapses, the camera flies into it, hyperspeed, and the slow drift onto Home. Also its sound (`HUM.graph`) and the football’s seat on every screen size (`HSEAT`)
 - `cinema.js` + `cinema.css`: the open fades in from black behind the first stars, and the low hum under the jump (Web Audio, Settings → Intro sound)
 - `leagues.js`: Your leagues panel on Home (lanes, sorts, first move and trade capital for teams in the middle)
+- `spectrum.js` + `spectrum.css`: the contend-to-rebuild scale on Home and the FFU team score. Keeps the leagues as they last stood on the device (`spxSnap`), so a reopen draws the scale and the list in their real order from the first frame
 - `picks.js` + `picks.css`: rookie picks across leagues: the Rookie picks order and filters in Your leagues, and Rebuilder's Max points races
 - `nav.js` + `nav.css`: navigation rail V5 (wide / slim, Right now, the five week stages, leagues that need you); `nav.css` is added to the head's styles by `assemble.py`
 

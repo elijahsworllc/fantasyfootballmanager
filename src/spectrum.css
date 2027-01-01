@@ -199,3 +199,7 @@ body.cc .lgpanel{padding:22px 24px 16px}
 .spbar .spt.mv{animation:spMove 700ms cubic-bezier(.22,1,.36,1) both;animation-delay:var(--md,0ms)}
 @keyframes spMove{from{transform:translateX(calc(var(--dx,0) * 100%)) scaleY(var(--hs,1))}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.spbar .spt.mv{animation:none}}
+
+/* Jan 1 (Elijah's phone recording: the columns dimmed and came back four times while the leagues loaded): each background update redrew them,
+   and the fresh copies faded in again. The fade now only runs while you slide along the scale */
+.spbar:not(.sel):not(:hover) .sps{transition:none}

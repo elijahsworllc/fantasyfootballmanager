@@ -180,7 +180,7 @@ function lgRowHTML(R, s){
   // Dec 21: the next lineup lock reads like a random date on Home, so it shows only when sorting by it, and says what it is
   const lockTxt = R.lock && s === "next" ? `<span class="lglock k-${R.lock.kind}">Locks ${esc(kickLabel(R.lock.k))}</span>` : "";
   // the league's Sleeper picture, and the team's own picture when it has a custom one (not just your profile picture)
-  const lav = typeof jdAvOr === "function" ? jdAvOr(id) : null, tav = lav && x.b && x.b.me.tav || null;
+  const lav = typeof jdAvOr === "function" ? jdAvOr(id) : null, tav = lav && (x.b ? x.b.me.tav : R.tav) || null;
   const meta = [x.r.bestBall ? "Best ball" : x.rec, ({0:"Redraft", 1:"Keeper", 2:"Dynasty"})[(x.r.league.settings || {}).type] || "", (x.r.league.roster_positions || []).includes("SUPER_FLEX") ? "SF" : "1QB"].filter(Boolean).join(" · ");
   // the insight line: what to do next
   let ins = "";
