@@ -124,9 +124,10 @@ function orb6Frame(now){
   // Dec 12 speed pass: a ball scrolled out of view costs nothing (its clock keeps running, so it picks up where it would be),
   // and a device that can't hold the frame rate draws the ball at a lower resolution instead of stuttering
   if(cv !== ORB2_VIS.cv) ORB2_VIS.watch(cv);
-  if(!ORB2_VIS.on || scrollingNow() || (cv._hero && document.body.classList.contains("ffuhyper"))){ if(!this.reduce) this.t += dt*(cv._hero ? ORB2_HCALM : ORB2_CALM); return; }
+  if(!ORB2_VIS.on || scrollingNow() || (cv._hero && document.body.classList.contains("ffuhyper") && !JUMP.fall(cv, now))){ if(!this.reduce) this.t += dt*(cv._hero ? ORB2_HCALM : ORB2_CALM); return; }
   const zk = cv.closest(".hero1") ? window.SNAPK || 1 : 1, dpr = Math.min((cv.clientWidth >= 300 ? (ORB2_Q.q < .85 ? 1.5 : 2) : 1.75)*zk, 3, (cv.closest(".hero1") ? Math.max(1.5, window.devicePixelRatio || 1) : window.devicePixelRatio || 1)*zk), size = cv.clientWidth, W = Math.round(size*dpr), H = Math.round(cv.clientHeight*dpr);
   if(!W || !H) return;
+  if(JUMP.bare && JUMP.fall(cv, now)) return;
   if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
   const ctx = cv.getContext("2d"), red = this.reduce, TAU = ORB2_TAU;
   // calm pace (Dec 10): the ball drifts; time runs at a fraction of real time, quickening only while it thinks or answers
@@ -149,6 +150,12 @@ function orb6Frame(now){
   const th = this.think, cx = W/2, cy = H*.47, R = Math.min(W,H)*.235, sk = size < 200 ? .85 : 1;
   ctx.setTransform(1,0,0,1,0,0); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.clearRect(0,0,W,H);
   if(ph <= .001) return;
+  // signing in (Jan 1): everything falls into the middle, slowly at first and then all at once, turning a little as it goes
+  const fa = JUMP.fall(cv, now), pull = u => { u = Math.max(0, Math.min(1, u)); return 1 - Math.pow(u, 2.6); }, fs = pull(fa); if(fa >= 1) return;
+  // the graphics chip has the stars now (jump.js): this canvas keeps only its gas and rings, drawn once and shrunk by the browser itself
+  const gone = fa && JUMP.has, pick = fa && JUMP.want ? [] : null;
+  if(!fa) this.fallSlow = 0; else if(dt > .024) this.fallSlow++;   // a slow phone draws the fall without the trails
+  if(fa && !gone){ ctx.translate(cx, cy); ctx.scale(fs, fs); ctx.translate(-cx, -cy); }
   let g = ctx.createRadialGradient(cx,cy,R*.1,cx,cy,R*2.1);
   g.addColorStop(0,`rgba(123,92,255,${(.34*ph*(1+th*.7)).toFixed(3)})`); g.addColorStop(.45, hero ? `rgba(90,70,200,${(.08*ph).toFixed(3)})` : `rgba(60,196,214,${(.09*ph).toFixed(3)})`); g.addColorStop(1,"rgba(11,17,24,0)");
   ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
@@ -169,6 +176,7 @@ function orb6Frame(now){
   const ga = hero ? 0 : .3*ph, Rg = R*1.1;
   if(!hero){ g = ctx.createRadialGradient(cx - R*.3, cy - R*.35, R*.1, cx, cy, Rg); g.addColorStop(0,`rgba(46,58,130,${(.3*ga).toFixed(3)})`); g.addColorStop(1,`rgba(6,8,26,${(.6*ga).toFixed(3)})`);
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, Rg, 0, TAU); ctx.fill(); }
+  if(fa) ctx.setTransform(1,0,0,1,0,0);
   const cr = Math.cos(this.rot), sr = Math.sin(this.rot), ct = Math.cos(this.tilt), st = Math.sin(this.tilt);
   // a resting mouse lets go too (Dec 20): half a second after the pointer stops moving its push fades, and the stars circle home
   const pw = this.drag || !this.ptr ? 1 : Math.max(0, Math.min(1, 1 - (now - (this.ptrAt || now) - 500)/600));
@@ -190,7 +198,8 @@ function orb6Frame(now){
   const L0 = -.45, L1 = .62, L2 = .64, Ln = Math.hypot(L0, L1, L2), Q = this.qs = (this.qs ?? ORB2_Q.q) + (ORB2_Q.q - (this.qs ?? ORB2_Q.q))*Math.min(1, dt*1.5);   // a slower device lets stars go gradually
   ctx.globalCompositeOperation = "lighter";
   { const V6 = M6.slice(), a = [0,1,2], y6 = a.map(i => M6[3+i]*ct - M6[6+i]*st), z6 = a.map(i => M6[3+i]*st + M6[6+i]*ct); V6.splice(3, 6, ...y6, ...z6);
-    ORB2_NEB.paint(ctx, cx, cy, R, V6, [dxw, bob*ct - dzw*st, bob*st + dzw*ct], t, ph*ph, 1, ptr ? {x:ptr.x, y:ptr.y, k:pw} : null, dt); ctx.globalCompositeOperation = "lighter"; }
+    ORB2_NEB.paint(ctx, cx, cy, R, V6, [dxw, bob*ct - dzw*st, bob*st + dzw*ct], t, ph*ph, gone ? 1 : Math.max(.001, fs), ptr ? {x:ptr.x, y:ptr.y, k:pw} : null, dt); ctx.globalCompositeOperation = "lighter"; }
+  if(gone){ ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; JUMP.shrink(cv, now); return; }
   let lastC = ""; const GLOW = orb2Glow();
   for(const p of this.P6){
     const thin = p.k === 1 || p.k === 5 ? Math.min(1, (Q + .06 - p.q)/.06) : 1; if(thin <= 0) continue;
@@ -244,12 +253,19 @@ function orb6Frame(now){
     if(spd > 50) a = Math.min(1, a + spd/1200);
     if(a < .01) continue;
     const sz = k === 6 ? p.s*R*f*(e < 1 ? 1 + (1-e)*.6 : 1) : p.s*dpr*f*(.7 + .5*depth)*(e < 1 ? 1 + (1-e)*.6 : 1)*sk;
+    if(pick) JUMP.pick(pick, p, sx - cx, sy - cy, sz, Math.min(1, a), col, k);
+    if(fa){ // each star on its own fall, with a short trail behind it
+      if(k === 6 && p.s > .0125 && p.kind !== 3 && fa < .4){ const gs = sz*5.5; ctx.globalAlpha = Math.min(1, a*.45)*(1 - fa*2.5); ctx.drawImage(GLOW, sx - gs/2, sy - gs/2, gs, gs); }
+      const u = fa*1.15 - .15*p.q, r0 = pull(u); if(r0 <= .004) continue; const X = sx - cx, Y = sy - cy, zz = sz*(.55 + .45*r0)*(k === 8 ? .45 : 1); a = Math.min(1, a*(1 + 1.1*fa)); if(col !== lastC){ ctx.fillStyle = col; lastC = col; }
+      for(let j = u > .25 && this.fallSlow < 3 ? 3 : 0; j >= 0; j--){ const uj = Math.max(0, u - j*.022), q = pull(uj), w = .8*uj*uj, c = Math.cos(w)*q, s = Math.sin(w)*q; ctx.globalAlpha = a*(j ? .42/j : 1); ctx.fillRect(cx + X*c - Y*s - zz/2, cy + X*s + Y*c - zz/2, zz, zz); }
+      continue; }
     if(k === 6 && p.s > .0125 && p.kind !== 3){ const gs = sz*5.5; ctx.globalAlpha = Math.min(1, a*.45); ctx.drawImage(GLOW, sx - gs/2, sy - gs/2, gs, gs); }
     if(k === 8){ const gr = sz*2.6; a *= Math.max(0, Math.min(1, (Math.min(sx, sy, W - sx, H - sy) - gr)/(gr*2)));   // fades out before the canvas edge instead of being cut by it
       const hg = ctx.createRadialGradient(sx, sy, 0, sx, sy, gr); hg.addColorStop(0, `rgba(230,247,255,${(.9*Math.min(1, a)).toFixed(3)})`); hg.addColorStop(.25, `rgba(160,220,255,${(.35*Math.min(1, a)).toFixed(3)})`); hg.addColorStop(1, "rgba(160,220,255,0)");
       ctx.globalAlpha = 1; ctx.fillStyle = hg; ctx.fillRect(sx - gr, sy - gr, gr*2, gr*2); lastC = ""; continue; }
     ctx.globalAlpha = a > 1 ? 1 : a; if(col !== lastC){ ctx.fillStyle = col; lastC = col; } ctx.fillRect(sx - sz/2, sy - sz/2, sz, sz);
   }
+  if(pick) JUMP.hand(pick, cv.getBoundingClientRect().width/W);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
   if(hero){ GALAXY.draw(dt, bo, ph, red); return; }
   g = ctx.createRadialGradient(cx, cy, Rg*.72, cx, cy, Rg); g.addColorStop(0,"rgba(200,230,255,0)"); g.addColorStop(.85,`rgba(170,215,255,${(.16*ph).toFixed(3)})`); g.addColorStop(1,`rgba(230,245,255,${(.4*ph).toFixed(3)})`);
@@ -262,6 +278,6 @@ function orb6Frame(now){
   g.addColorStop(0,`rgba(95,214,230,${(.28*ph).toFixed(3)})`); g.addColorStop(1,"rgba(95,214,230,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R*.9, 0, TAU); ctx.fill(); ctx.restore();
   ctx.globalCompositeOperation = "source-over";
 }
-if(!ORB_CLASSIC){ const _f = ORB.frame; ORB.frame = function(now){ const cv = $("orb"); if(document.body.classList.contains("ffuhyper")) ORB2_NEB.warm(105);
+if(!ORB_CLASSIC){ const _f = ORB.frame; ORB.frame = function(now){ const cv = $("orb"); { const b = document.body.classList; if(b.contains("ffuhyper") || b.contains("ffupre")) ORB2_NEB.warm(105); }
   if(!cv || !cv.closest(".hero1,.hh3")) return _f.call(this, now);
   this.P6 ||= orb6Build(window.innerWidth < 500 ? 385 : 500); return orb6Frame.call(this, now); }; }

@@ -1,0 +1,29 @@
+/* ---------- the sign-in jump (Jan 1, src/jump.js) ---------- */
+body.ffujump #flash{visibility:hidden}
+body.ffujump .cinecap{font-family:Jost,Futura,"Century Gothic",sans-serif;font-weight:300;font-size:13px;color:#EFEBFF}
+/* the football stays in sight while it falls in; the words and the form fade at once */
+body.ffujump #main > .connect.leaving{opacity:1!important}body.ffujump .connect.leaving > :not(.orbwrap){transition:opacity .3s ease!important;filter:none!important;transform:none!important}
+html:has(body.ffujump){scrollbar-color:transparent transparent}
+/* painted unseen for a moment before the landing, so nothing is left to do when it starts */
+body.ffupre #ccrail,body.ffupre #ccside,body.ffupre .top,body.ffupre .dock,body.ffupre #main > :not(.cine){opacity:0!important;pointer-events:none}body.ffupre .jp.jp.jp,body.ffupre #main > .jp.jp{opacity:.002!important;will-change:transform,opacity}
+body.ffupre #main > *{animation:none!important}
+/* shooting out into the drift: nearly all the distance goes in the first moment, and the rest is one long float with no stop at the end */
+body.ffudrift.ffuintro .hh3 .ohorb canvas{animation:jDrift 4.1s linear both,ffuShow .22s ease-out both}
+@keyframes jDrift{from{transform:translate3d(var(--dkx,0px),var(--dky,0px),0) scale(.02);animation-timing-function:cubic-bezier(.06,.74,.12,1)}to{transform:none}}
+body.ffudrift #ffuveil{animation:ffuVeil 1.1s ease-out both}
+body.ffudrift .ffulock,body.ffudrift .ffujets{display:none}
+body.ffudrift .ffubloom{animation:ffuBloom 1.9s cubic-bezier(.1,.7,.2,1) .12s both}
+body.ffudrift.ffuintro .hgal{animation:ffuFade 1.6s ease .5s both}
+body.ffudrift.ffuintro .hh3 .ohorb::before{animation:ffuFade 1.6s ease .8s both}
+body.ffudrift.ffuintro #ccrail,body.ffudrift.ffuintro #ccside,body.ffudrift.ffuintro .top,body.ffudrift.ffuintro #main > :not(.hh3){animation:jFloat 2.3s cubic-bezier(.12,.7,.2,1) 1.45s both!important}
+body.ffudrift.ffuintro #ccrail{--fx:-26px;--fy:0px}body.ffudrift.ffuintro #ccside{--fx:26px;--fy:0px}body.ffudrift.ffuintro .top{--fy:-16px}
+body.ffudrift.ffuintro .top .askwrap,body.ffudrift.ffuintro .top .hfeed,body.ffudrift.ffuintro .top .toprow > :not(.mark),body.ffudrift.ffuintro #markBtn .holo{animation:none}
+body.ffudrift.ffuintro .dock{animation:jFloatD 2.3s cubic-bezier(.12,.7,.2,1) 1.6s both}
+body.ffudrift.ffuintro .hh3 .ohk{animation-delay:2.5s}body.ffudrift.ffuintro .hh3 .ohbrand{animation-delay:2.4s}body.ffudrift.ffuintro .hh3 .ohsat .ot{animation-delay:calc(2.5s + var(--k,0)*.1s)}
+@keyframes jFloat{from{opacity:0;transform:translate3d(var(--fx,0px),var(--fy,22px),0)}55%{opacity:1}to{opacity:1;transform:none}}
+@keyframes jFloatD{from{opacity:0;transform:translate3d(-50%,22px,0)}55%{opacity:1}to{opacity:1;transform:translateX(-50%)}}
+/* Home's middle column sits in the exact middle of the window when both side panels show, so the football does too (it sat 30px to the left) */
+@media (min-width:1380px){body.cc.cc-ready.homealt.rail-wide{--nvL:340px}}
+@media (min-width:1640px){body.cc.cc-ready.homealt.rail-slim{--nvL:340px}}
+/* the stars play over the sign-in football while it falls in, so its gas never covers them; they go back under the page for the landing */
+body.ffujump #ffuhs{z-index:40}body.ffujump .cinecap{z-index:41}
