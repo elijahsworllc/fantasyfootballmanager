@@ -1,0 +1,40 @@
+/* ---------- the sign-in screen and the intro film (Dec 31) ---------- */
+.vh10{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.quiet10{display:flex;justify-content:center;gap:28px}.quiet10 a,.quiet10 button{background:none;border:0;padding:6px;font:inherit;font-size:14px;color:var(--ink-2);text-decoration:none;cursor:pointer}
+@media(min-width:760px){.connect.hero1{max-width:640px}.connect.hero1 .h1{font-size:46px;white-space:nowrap}.connect.hero1 .h1 br{display:none}.connect.hero1 #setupform{width:100%;max-width:520px;margin-inline:auto}}
+/* the page keeps the film's proportions at every window size */
+.snapwide .connect.hero1{zoom:var(--k);min-height:calc((100svh - 40px)/var(--k))!important}
+.snapwide .connect.hero1{max-width:640px!important}.snapwide .connect.hero1 .h1{font-size:46px!important;white-space:nowrap}
+main#main:has(.hero1){overflow:visible}
+#snap{display:none}.snapon #snap{display:block}
+#snap{position:fixed;inset:0;z-index:9000;background:#000;overflow:hidden;font-family:inherit;color:#fff;cursor:none}
+#snap.clear{background:transparent}#snap.wake,#snap.need{cursor:default}.snapon #snap.done{display:none}
+#snapv{position:absolute;left:50%;top:50%;width:1920px;height:1080px;max-width:none;transform-origin:50% 50%;background:#000;will-change:transform,opacity;pointer-events:none}
+#snap button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#snapgo{position:absolute;inset:0;width:100%;display:none;place-items:center;letter-spacing:.01em}
+#snap.need #snapgo{display:grid}
+/* the opening line: two breaths in the dark, then it goes out as the film begins */
+#snapline{position:absolute;left:0;right:0;top:44%;transform:translateY(-50%);margin:0;padding:0 22px;z-index:1;text-align:center;pointer-events:none;font-family:Jost,Futura,"Century Gothic",sans-serif;font-weight:300;font-size:clamp(17px,1.9vw,38px);line-height:1.72;letter-spacing:.34em;text-transform:uppercase;color:#EFEBFF;display:grid;align-items:center;text-shadow:0 0 .8em rgba(150,120,255,.5);text-wrap:balance}
+#snapline .snl{display:block;font-size:1em;max-width:35em;margin:0 auto;padding-left:.34em;opacity:0}#snapline .snl{grid-area:1/1;width:100%}#snapline .snl.on{animation:snapWake 2.1s cubic-bezier(.2,.6,.2,1) .3s both}#snapline .snl+.snl.on{animation:snapWake 1.5s cubic-bezier(.2,.6,.2,1) both}#snapline .snw{display:inline-block;white-space:nowrap}#snapline i{font:inherit;letter-spacing:inherit}
+#snapdust{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}#snapdust[hidden],#snapline[hidden]{display:none}
+@keyframes snapWake{from{opacity:0;filter:blur(14px)}to{opacity:1;filter:blur(0)}}
+@media(max-width:600px){#snapline{letter-spacing:.2em;line-height:1.66}#snapline .snl{padding-left:.2em}}
+#snapgo i{display:block;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 18px 5px rgba(160,130,255,.75),0 0 70px 20px rgba(123,92,255,.35);animation:snapBeat 2.4s ease-in-out infinite}
+@keyframes snapIn{from{opacity:0}to{opacity:1}}
+@keyframes snapBeat{0%,100%{transform:scale(.7);opacity:.65}14%{transform:scale(1.15);opacity:1}28%{transform:scale(.8)}40%{transform:scale(1.05);opacity:1}}
+#snapskip{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));padding:12px 18px!important;min-height:44px;border-radius:999px;font-size:15px!important;color:#E6E1FF!important;background:rgba(12,9,34,.45)!important;box-shadow:inset 0 0 0 1px rgba(185,166,255,.28);opacity:.45;transition:opacity .4s}
+#snap.wake #snapskip,#snapskip:hover,#snapskip:focus-visible{opacity:1}#snapskip:focus-visible,#snapre:focus-visible{outline:2px solid #B9A6FF;outline-offset:3px}
+#snap.out #snapskip,#snap.need #snapskip{opacity:.7}#snap.out #snapskip{opacity:0;pointer-events:none}
+#snapre{position:fixed;left:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:8000;min-height:40px;padding:9px 15px;border:0;border-radius:999px;font:inherit;font-size:14px;color:#D9D2FF;background:rgba(12,9,34,.6);box-shadow:inset 0 0 0 1px rgba(185,166,255,.25);cursor:pointer}
+body.snapping{overflow:hidden}
+body.snapping .orbwrap canvas{animation:none!important}
+body.snapping main.flow > *{animation:none!important}
+.snapwide main#main:has(.hero1){padding-bottom:0;max-width:none}.snapwide body:has(.hero1){overflow-x:hidden}
+/* no scroll bar on this screen (it still scrolls), so nothing shifts sideways when the page takes over */
+html:has(.hero1){scrollbar-width:none}html:has(.hero1)::-webkit-scrollbar,body:has(.hero1)::-webkit-scrollbar{display:none}
+html:has(body.snapping){overflow:hidden}
+@media(max-width:480px){.connect.hero1 .unamebox input{font-size:16px!important;min-width:0;letter-spacing:-.01em}.connect.hero1 .unamebox .cbtn{padding-inline:14px 8px!important}}
+
+#snapsound{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:#CFC5FF!important;opacity:.55;transition:opacity .4s;animation:snapIn 1.4s ease 1s backwards}#snapsound[hidden]{display:none}#snapsound:hover,#snapsound:focus-visible{opacity:1}#snapsound:focus-visible{outline:2px solid #B9A6FF;outline-offset:3px}#snap.out #snapsound{opacity:0;pointer-events:none}
+/* Replay belongs to the sign-in screen only */
+body:not(:has(.hero1)) #snapre,body:has(.connect.leaving) #snapre{display:none}
