@@ -894,6 +894,7 @@ function strategy(me, teams, lg){
   }
   return out;
 }
+let bpTurn = () => uiIdle();
 async function loadBlueprints(){
   if(S.bpLoading) return;
   S.bpLoading = true; S.bpError = null; S.bpProgress = 0; render();
@@ -907,7 +908,7 @@ async function loadBlueprints(){
         fcValues(fcKey(x.lg))
       ]);
       S.bpProgress = ++done/list.length; renderStatus();
-      await uiIdle();   // Dec 16: score each roster between swipes, not during them
+      await bpTurn();   // Dec 16: score each roster between swipes, not during them (Jan 1: nor while the arrival is on screen, src/spectrum.js)
       return buildBlueprint(x, users, traded, fc);
     });
     S.bp = out.filter(b=>b && !b.error);

@@ -731,6 +731,10 @@ function morphKeep(a, b){
   if(a.nodeType === 3 || b.nodeType === 3){ if(a.nodeType === b.nodeType){ if(a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; } else a.replaceWith(b); return; }
   if(a.tagName !== b.tagName){ a.replaceWith(b); return; }
   if(a.tagName === "CANVAS") return;
+  // Jan 1: the league columns stay as they are unless a team, a place or a height really changed (their timing values always differ),
+  // and a league row is swapped whole, so a picture never shows under another league's name
+  if(a.id === "spbar" && b.id === "spbar"){ const k = n => n.outerHTML.replace(/--m?d:-?\d+ms/g, ""); if(k(a) !== k(b)) a.replaceWith(b); return; }
+  if(a.classList.contains("lgrow")){ a.replaceWith(b); return; }
   for(const at of [...a.attributes]) if(!b.hasAttribute(at.name)) a.removeAttribute(at.name);
   for(const at of [...b.attributes]) if(a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value);
   const kids = n => [...n.childNodes].filter(x => x.nodeType === 1 || (x.nodeType === 3 && x.nodeValue.trim()));
@@ -751,6 +755,7 @@ function morphMain(main, html){
     if(!a){ main.appendChild(b); continue; }
     if(a.nodeType === b.nodeType && (a.nodeType === 3 ? a.textContent === b.textContent : a.outerHTML === b.outerHTML)) continue;
     if(a.nodeType === 1 && a.querySelector && a.querySelector("canvas") && b.nodeType === 1 && a.tagName === b.tagName && b.querySelector("canvas")){ morphKeep(a, b); continue; }
+    if(a.id === "myleagues" && b.id === "myleagues"){ morphKeep(a, b); continue; }
     main.replaceChild(b, a);
   }
   for(let i = next.length; i < cur.length; i++) cur[i].remove();
