@@ -108,7 +108,7 @@ const TUNNEL = {el: null, L: [], K0: .055, K1: 3.3, V: 5.25, TE: 6,
   start(x, y, wait, gas){ this.drop(); const W = innerWidth, H = Math.max(innerHeight, screen && screen.height ? Math.min(screen.height, innerHeight + 160) : 0), S = Math.ceil(Math.hypot(Math.max(x, W - x), Math.max(y, H - y))), d = Math.min(W < 700 ? 1.5 : 1, 560/S, window.devicePixelRatio || 1), el = this.el = document.createElement("i"); let sd = 771; const rnd = () => (sd = sd*16807 % 2147483647)/2147483647;
     el.id = "ffutun"; el.setAttribute("aria-hidden", "true"); this.L = []; const N = 6, TE = this.TE, V = this.V/Math.log(this.K1/this.K0); this.t0 = performance.now() + wait;
     if(gas) for(let i = 0; i < 3; i++){ const l = {g: 1, a: i*40, p: i/3, v: .95, c: this.gas(rnd)}, b = document.createElement("b"); b.style.cssText = `left:${x - S}px;top:${y - S}px;width:${S*2}px;height:${S*2}px`; b.appendChild(l.c); el.appendChild(b); l.b = b; this.L.push(l); }
-    for(let i = 0; i < N; i++){ const l = {a: i*61, p: i/N + .02, v: V*(.80 + .44*((i*3)%N)/(N - 1)), seed: sd}, b = document.createElement("b"); l.c = this.sheet(S, d, rnd, W < 700 ? 62 : 104); b.style.cssText = `left:${x - S}px;top:${y - S}px;width:${S*2}px;height:${S*2}px`; b.appendChild(l.c); el.appendChild(b); l.b = b; l.S = S; l.d = d; this.L.push(l); }
+    for(let i = 0; i < N; i++){ const l = {dot: i%2 === 0, a: i*61, p: i/N + .02, v: V*(.80 + .44*((i*3)%N)/(N - 1)), seed: sd}, b = document.createElement("b"); l.c = this.sheet(S, d, rnd, W < 700 ? 62 : 104); b.style.cssText = `left:${x - S}px;top:${y - S}px;width:${S*2}px;height:${S*2}px`; b.appendChild(l.c); el.appendChild(b); l.b = b; l.S = S; l.d = d; this.L.push(l); }
     const sm = (q, a, b) => { q = Math.max(0, Math.min(1, (q - a)/(b - a))); return q*q*(3 - 2*q); };
     // how far a sheet has come b seconds in
     const G = [0]; for(let i = 1; i <= 400; i++) G.push(G[i-1] + this.rate((i - .5)*.005)*.005); this.run = b => b <= 0 ? 0 : b >= 2 ? G[400] + (b - 2)*1.02 : G[Math.floor(b*200)] + (G[Math.min(400, Math.floor(b*200) + 1)] - G[Math.floor(b*200)])*(b*200%1);
@@ -116,7 +116,7 @@ const TUNNEL = {el: null, L: [], K0: .055, K1: 3.3, V: 5.25, TE: 6,
       const T = 3/l.v; l.T = T; l.go = l.b.animate(this.path(l, T, t => q + t*l.v, () => 1, 42), {duration: T*1000, delay: wait + TE*1000, iterations: Infinity}); }
     document.body.insertBefore(el, HYPER.el ? HYPER.el.nextSibling : document.body.firstChild); },
   // what the slow drift needs, drawn while the jump still runs
-  ready(){ for(const l of this.L) if(!l.g && !l.o && this.el){ let sd = l.seed; const rnd = () => (sd = sd*16807 % 2147483647)/2147483647; l.o = this.sheet(l.S, l.d*.7, rnd, W700() ? 62 : 104, true); l.o.style.opacity = 0; l.b.appendChild(l.o); return true; } return false; },
+  ready(){ for(const l of this.L) if(!l.g && l.dot && !l.o && this.el){ let sd = l.seed; const rnd = () => (sd = sd*16807 % 2147483647)/2147483647; l.o = this.sheet(l.S, l.d*.7, rnd, W700() ? 62 : 104, true); l.o.style.opacity = 0; l.b.appendChild(l.o); return true; } return false; },
   out(){ if(!this.el || this.gone) return; this.gone = true; const b0 = (performance.now() - this.t0)/1000, T = 4, v0 = Math.max(.35, Math.min(1.25, this.rate(b0))), G = [0], n = 800; const sm = (q, a, b) => { q = Math.max(0, Math.min(1, (q - a)/(b - a))); return q*q*(3 - 2*q); };
     const r = x => (x < .16 ? v0*(1 + .22*sm(x, 0, .16)) : v0*1.22*Math.exp(-(x - .16)*4.6)) + .045*Math.exp(-Math.max(0, x - .3)*.7); for(let i = 1; i <= n; i++) G.push(G[i-1] + r((i - .5)*T/n)*T/n); const run = t => { const q = Math.max(0, Math.min(n, t/T*n)), i = Math.floor(q); return G[i] + ((G[i+1] ?? G[i]) - G[i])*(q - i); };
     for(const l of this.L){ const q = b0 < this.TE ? l.p + this.run(b0)*l.v : l.pe + (b0 - this.TE)*l.v, k0 = b0 < this.TE ? sm(b0, .10, .85) : 1;
@@ -154,7 +154,7 @@ const JUMP = {on: false, at: 0, COL: 950, HOLD: 3400, want: 0, has: 0, bare: 0,
   preAt: 0, pre(){ const n = performance.now(); if(!this.preAt){ this.preAt = n; const b = document.body.classList; b.add("ffupre"); b.remove("ffuhyper");
       // one piece every few frames, so the graphics chip never gets the whole page at once
       const L = [...document.querySelectorAll("#main > .hh3,.top,#ccrail,#ccside,.dock,#main > :not(.hh3)")].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.top < innerHeight; }); this.left = L.length;
-      const one = () => { if(!L.length && TUNNEL.ready()){ setTimeout(one, 16); return; } const e = L.shift(); if(!e || !b.contains("ffupre")){ setTimeout(() => this.left = 0, 120); return; } e.classList.add("jp"); requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(one, 12))); }; one(); return true; }
+      const one = () => { if(!L.length && TUNNEL.ready()){ setTimeout(one, 16); return; } const e = L.shift(); if(!e || !b.contains("ffupre")){ setTimeout(() => this.left = 0, INTRO.quick ? 50 : 120); return; } e.classList.add("jp"); requestAnimationFrame(() => INTRO.quick ? setTimeout(one, 0) : requestAnimationFrame(() => setTimeout(one, 12))); }; one(); return true; }
     return this.left > 0 && n - this.preAt < (INTRO.quick ? 650 : 1600); },
   end(){ this.on = false; this.want = this.has = this.bare = 0; if(this.an){ this.an.cancel(); this.an = null; } this.at = this.preAt = 0; document.body.classList.remove("ffujump", "ffupre"); for(const e of document.querySelectorAll(".jp")) e.classList.remove("jp"); }
 };
@@ -205,9 +205,9 @@ const SEATY = [[360, 367], [375, 376], [390, 384], [430, 390], [768, 419]];
 { const _p = INTRO.play; INTRO.play = function(){
     if(JUMP.on && !this.quick){ const now = performance.now(), wait = HYPER.el && (JUMP.pre() || (document.querySelector(".hh3 #orb") && !ORB2_NEB.done && now < JUMP.at + JUMP.HOLD + 900));
       if(wait){ this.until = now + 60 + this.LEN; setTimeout(() => this.play(), 50); return; } const moving = !!HYPER.el; JUMP.end(); if(moving){ const b = document.body.classList, L = this.LEN; b.add("ffudrift"); HUM.land(3); ORB.hb = .22; ORB.boost = 0; ORB.vel = 0;
-        this.LEN = 4400; try{ return _p.apply(this, arguments); } finally { this.LEN = L; setTimeout(() => b.remove("ffudrift"), 4700); } } }
+        this.LEN = 4400; try{ return _p.apply(this, arguments); } finally { this.LEN = L; const off = () => b.contains("ffuintro") ? setTimeout(off, 60) : b.remove("ffudrift"); setTimeout(off, 4700); } } }
     // a return visit lands the same way, only sooner
-    else if(this.quick && TUNNEL.el){ if(JUMP.pre()){ this.until = performance.now() + 60 + this.QLEN; setTimeout(() => this.play(), 30); return; } JUMP.end(); const b = document.body.classList; b.add("ffuswift"); setTimeout(() => b.remove("ffuswift"), this.QLEN + 260); }
+    else if(this.quick && TUNNEL.el){ if(JUMP.pre()){ this.until = performance.now() + 60 + this.QLEN; setTimeout(() => this.play(), 30); return; } JUMP.end(); const b = document.body.classList; b.add("ffuswift"); const off = () => b.contains("ffuquick") ? setTimeout(off, 60) : b.remove("ffuswift"); /* always the last to go: without it the older landing would play again, a blink */ setTimeout(off, this.QLEN + 260); }
     return _p.apply(this, arguments); }; }
 { const _s = HYPER.set; HYPER.set = function(target){ if(target === 0) TUNNEL.out(); return _s.apply(this, arguments); }; }
 { const _l = LANDING.live; LANDING.live = function(){ return _l.apply(this, arguments) || (INTRO.busy() && document.body.classList.contains("ffupre")); }; }
@@ -215,6 +215,15 @@ const SEATY = [[360, 367], [375, 376], [390, 384], [430, 390], [768, 419]];
 // A username Sleeper doesn't know comes straight back to the sign-in screen
 { const _r = render; render = function(){ if(JUMP.on && S.warping) return; const r = _r.apply(this, arguments);
     if(JUMP.on && !INTRO.pending && S.results.length && !JUMP.preAt && !JUMP.w8){ JUMP.w8 = 1; setTimeout(() => { JUMP.w8 = 0; if(JUMP.on && HYPER.el) JUMP.pre(); }, Math.max(60, INTRO.hyperUntil - performance.now() - 900)); }
-    if(INTRO.quick && !INTRO.pending && S.results.length && TUNNEL.el && !TUNNEL.gone && !JUMP.preAt && !JUMP.w8){ JUMP.w8 = 1; setTimeout(() => { JUMP.w8 = 0; if(INTRO.quick && TUNNEL.el && !TUNNEL.gone) JUMP.pre(); }, 60); }
+    if(INTRO.quick && !INTRO.pending && S.results.length && TUNNEL.el && !TUNNEL.gone && !JUMP.preAt && !JUMP.w8){ JUMP.w8 = 1; setTimeout(() => { JUMP.w8 = 0; if(INTRO.quick && TUNNEL.el && !TUNNEL.gone) JUMP.pre(); }, 0); }
     if(S.error && !S.warping && JUMP.on && INTRO.pending && currentView() === "connect"){ INTRO.pending = false; INTRO.until = 0; HUM.land(1); TUNNEL.drop(); HYPER.drop(); JUMP.end(); document.body.classList.remove("ffuhyper", "ffuwarp"); }
     return r; }; }
+
+/* A slow phone (Jan 1). Elijah: why is it slow, it isn't that crazy of an animation? It wasn't the animation: behind the stars the page kept redrawing
+   the football, the sky and the little marks, which nobody can see there, and it laid out every league row at once. All of that waits for the landing now. */
+JUMP.hides = function(){ const b = document.body.classList; return b.contains("ffuhyper") && (INTRO.quick || this.preAt > 0) || b.contains("ffupre"); };
+{ const _f = ORB.frame; let at = 0; ORB.frame = function(now){
+    if(JUMP.hides()){ JUMP.nebAt = ORB2_NEB.done ? JUMP.nebAt || performance.now() : 0; if(!document.body.classList.contains("ffupre")){ this.last = now; ORB2_NEB.warm(105); return; } if(now - at < 140){ this.last = now; ORB2_NEB.warm(105); return; } at = now; }
+    return _f.apply(this, arguments); }; }
+{ const _l = MARKS.loop; let at = 0; MARKS.loop = function(now){ if(JUMP.hides()){ if(now - at < 140 || !document.body.classList.contains("ffupre")){ this.last = now; requestAnimationFrame(t => this.loop(t)); return; } at = now; } return _l.call(this, now); }; }
+{ const _d = SPACE.draw; SPACE.draw = function(){ if(JUMP.hides()) return; return _d.apply(this, arguments); }; }
