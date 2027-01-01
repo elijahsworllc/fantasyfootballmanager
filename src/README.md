@@ -23,6 +23,8 @@
 - `ddd.js` + `ddd.css`: FFU DDD deep dive at the top of the team page: the call, league map, the facts ranked against the league, jointly simulated trade paths easiest first, trade block, this week; screen test `tools/ddd.js`
 - `datacenter.js` + `datacenter.css`: Data Center (edges only): late-swap pivots (a Questionable/Doubtful starter whose inactive news lands after every eligible bench player locks → a free agent who plays later) and block-their-fix (take the free agent your opponent needs first), each valued in win chance and shown only at +0.5% or more; everything checked and cut is listed. Screen test `tools/datacenter.js`
 - `galaxy.js` + `galaxy.css`: the slow star-dust galaxy around the Home hero ball (1100px and wider), drawn from the ball's own frame
+- `snap.js` + `snapline.js` + `snap.css`: The Snap, the intro film (`/the-snap.mp4`) over the sign-in screen, and its opening words. Plays once for new visitors; the rules are in the small script in `head.html`. `?intro` plays it again when signed out
+- `signin-ball.js`: the star cluster football on the sign-in screen, the same stars the film ends on
 - `landing.js`: while the ball flies in, background screen updates wait, then run one at a time; the menu and side column refresh once per burst of updates
 - `cinema.js` + `cinema.css`: the open fades in from black behind the first stars, and the low hum under the jump (Web Audio, Settings → Intro sound)
 - `leagues.js`: Your leagues panel on Home (lanes, sorts, first move and trade capital for teams in the middle)
