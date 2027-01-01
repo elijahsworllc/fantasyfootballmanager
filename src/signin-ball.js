@@ -49,8 +49,12 @@ float fb(vec3 p,int k){ float a=0.5,s=0.0; for(int i=0;i<k;i++){ s+=a*vn(p); p=p
   bake(n){ const g = this.g; g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.viewport(0, 0, this.NX, this.NY); g.useProgram(this.pb); g.disable(g.BLEND);
     for(let i = 0; i < n && this.layer < this.NZ; i++, this.layer++){ g.framebufferTextureLayer(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, this.V, 0, this.layer); g.uniform1f(this.pb.u("z"), (this.layer + .5)/this.NZ*2 - 1); g.drawArrays(g.TRIANGLES, 0, 3); }
     g.bindFramebuffer(g.FRAMEBUFFER, null); },
+  // Jan 1: build it a little per frame while the jump plays, then draw it once unseen, so nothing is left to do when the ball lands
+  get done(){ return this.ok === false || this.warmed === true; },
+  warm(R){ if(this.done) return; this.paint(this.wx ||= document.createElement("canvas").getContext("2d"), 8, 8, R, [1,0,0,0,1,0,0,0,1], [0,0,0], 40, 1, 1, null, 0); if(this.ok && this.layer >= this.NZ){ this.warmed = true; this.age = 1; } },
   // m: ball-to-view rotation (rows), c: its centre, both in ball-radius units
   paint(ctx, cx, cy, R, m, c, t, al, grow, ptr, dt){ if(this.ok === null) this.init(); if(!this.ok) return; if(this.wait && !this.ready()) return; if(this.layer < this.NZ){ this.bake(8); if(this.layer < this.NZ) return; }
+    this.age = Math.min(1, (this.age || 0) + dt/.8); al *= this.age*this.age*(3 - 2*this.age);   // gas that is ready late comes up softly instead of popping in
     const f = Math.min(1, dt*9); if(ptr){ const px = (ptr.x - cx)/R, py = (cy - ptr.y)/R, near = Math.hypot(px, py) < 1.5 ? 1 : 0; if(this.k < .03){ this.x = px; this.y = py; } const ox = this.x, oy = this.y; this.x += (px - ox)*Math.min(1, dt*14); this.y += (py - oy)*Math.min(1, dt*14); this.vx += ((this.x - ox)*4 - this.vx)*f; this.vy += ((this.y - oy)*4 - this.vy)*f; this.k += (near*ptr.k - this.k)*Math.min(1, dt*11); }
     else { this.k *= Math.exp(-1.7*dt); this.vx *= Math.exp(-3*dt); this.vy *= Math.exp(-3*dt); }
     const g = this.g, hs = .92, S = Math.max(8, Math.min(560, Math.round(2*hs*R*Math.min(1, 1.35/(window.devicePixelRatio || 1) + .25)))), p = this.pd; if(this.cv.width !== S){ this.cv.width = this.cv.height = S; }
@@ -183,16 +187,16 @@ function orb6Frame(now){
   // A spin or a fling carries it round a little, then it swings home
   if(!red){ this.fy = ((this.fy || 0) + (this.vel - .0045*SPIN)*dt*60*.55)*Math.exp(-dt*(this.drag ? .25 : .9)); this.fy = Math.max(-.95, Math.min(.95, this.fy)); }
   const q6 = orb2Pose(t), fyw = q6.y + (this.fy || 0), M6 = orb2Mat(q6.x, q6.z, fyw), dxw = q6.dx, bob = q6.dy, dzw = q6.dz;
-  const L0 = -.45, L1 = .62, L2 = .64, Ln = Math.hypot(L0, L1, L2), Q = ORB2_Q.q;
+  const L0 = -.45, L1 = .62, L2 = .64, Ln = Math.hypot(L0, L1, L2), Q = this.qs = (this.qs ?? ORB2_Q.q) + (ORB2_Q.q - (this.qs ?? ORB2_Q.q))*Math.min(1, dt*1.5);   // a slower device lets stars go gradually
   ctx.globalCompositeOperation = "lighter";
   { const V6 = M6.slice(), a = [0,1,2], y6 = a.map(i => M6[3+i]*ct - M6[6+i]*st), z6 = a.map(i => M6[3+i]*st + M6[6+i]*ct); V6.splice(3, 6, ...y6, ...z6);
     ORB2_NEB.paint(ctx, cx, cy, R, V6, [dxw, bob*ct - dzw*st, bob*st + dzw*ct], t, ph*ph, 1, ptr ? {x:ptr.x, y:ptr.y, k:pw} : null, dt); ctx.globalCompositeOperation = "lighter"; }
   let lastC = ""; const GLOW = orb2Glow();
   for(const p of this.P6){
-    if(p.q > Q && (p.k === 1 || p.k === 5)) continue;
+    const thin = p.k === 1 || p.k === 5 ? Math.min(1, (Q + .06 - p.q)/.06) : 1; if(thin <= 0) continue;
     if(hero ? p.k === 4 : p.k === 8) continue;
     let e = (ph*1.5 - p.d)/.5; if(e <= 0) continue; if(e > 1) e = 1; e = e*e*(3-2*e);
-    let x, y, z, col = hero && p.k === 1 ? p.hc : p.c, a0 = 1;
+    let x, y, z, col = hero && p.k === 1 ? p.hc : p.c, a0 = thin;
     const k = p.k;
     if(k === 6){
       const phi = p.phi + p.w*(t - 40), rr = .56*Math.pow(Math.max(0, 1 - p.u*p.u), .8)*p.l, cph = Math.cos(phi), sph = Math.sin(phi), bx6 = p.u*ORB2_A, by6 = cph*rr*ORB2_A, bz6 = sph*rr*ORB2_A;
@@ -258,5 +262,6 @@ function orb6Frame(now){
   g.addColorStop(0,`rgba(95,214,230,${(.28*ph).toFixed(3)})`); g.addColorStop(1,"rgba(95,214,230,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R*.9, 0, TAU); ctx.fill(); ctx.restore();
   ctx.globalCompositeOperation = "source-over";
 }
-if(!ORB_CLASSIC){ const _f = ORB.frame; ORB.frame = function(now){ const cv = $("orb"); if(!cv || !cv.closest(".hero1,.hh3")) return _f.call(this, now);
+if(!ORB_CLASSIC){ const _f = ORB.frame; ORB.frame = function(now){ const cv = $("orb"); if(document.body.classList.contains("ffuhyper")) ORB2_NEB.warm(105);
+  if(!cv || !cv.closest(".hero1,.hh3")) return _f.call(this, now);
   this.P6 ||= orb6Build(window.innerWidth < 500 ? 385 : 500); return orb6Frame.call(this, now); }; }

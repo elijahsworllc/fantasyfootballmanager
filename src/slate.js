@@ -74,12 +74,16 @@ function slateCell(g){
     const el = $("hfeed"); if(!el) return;
     if(!S.results.length || !S.season) return _hf.apply(this, arguments);
     if(!SLATE.games){ if(!SLATE.busy && !SLATE.fail) slateLoad(); return _hf.apply(this, arguments); }   // the old feed until the slate arrives (or if ESPN is down)
+    // scores that arrive while the ball is flying in wait for it to land, then fade up
+    const first = !el.classList.contains("slx"), jump = document.body.classList.contains("ffuhyper");
+    if(first && !jump && INTRO.busy()){ if(!SLATE.held) SLATE.held = INTRO.later(() => { SLATE.held = false; HB.feedKey = ""; hbFeed(); }); return; }
+    if(first && !SLATE.games.length) return _hf.apply(this, arguments);   // a week with no games keeps the old feed, so the page doesn't move up either
     const order = {in:0, pre:1, post:2};
     const gs = SLATE.games.slice().sort((a, b) => order[a.state] - order[b.state] || (a.state === "post" ? b.ts - a.ts : a.ts - b.ts));
     const key = "sl:" + gs.map(g => g.id + g.state + g.away.s + g.home.s + g.detail + (SLATE.open === g.id)).join("|");
     if(key === HB.feedKey) return; HB.feedKey = key;
     const n = SLATE.games.filter(g => g.state === "in").length;
-    el.hidden = !gs.length; el.classList.remove("hfx"); el.classList.add("slx");
+    el.hidden = !gs.length; el.classList.remove("hfx"); el.classList.add("slx"); if(first && !jump){ el.classList.add("slnew"); setTimeout(() => el.classList.remove("slnew"), 900); }
     const row = el.querySelector(".slrow"), sl = row ? row.scrollLeft : 0;
     el.innerHTML = `<span class="slsig${n ? " on" : ""}"><i></i>${n ? `Live · ${n}` : `Week ${SLATE.wk}`}</span><div class="slrow" role="list">${gs.map(slateCell).join("")}</div>`;
     const r2 = el.querySelector(".slrow"); if(r2 && sl) r2.scrollLeft = sl;

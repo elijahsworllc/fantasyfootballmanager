@@ -287,7 +287,7 @@ function orb2Frame(now){
   ctx.globalCompositeOperation = "source-over";
 }
 // quality: if a slow phone can't keep up, quietly draw fewer galaxy and dust particles (never the shell, football or rings)
-const ORB2_Q = {q:1, ema:16, n:0, last:0, tick(now){ if(this.last){ const ms = now - this.last; if(ms < 200){ this.n++; this.ema += (ms - this.ema)*.08; if(this.n > 40 && this.ema > 21 && this.q > .7){ this.q -= .1; this.ema = 16; this.n = 20; } } } this.last = now; }};
+const ORB2_Q = {q:1, ema:16, n:0, last:0, hold:false, tick(now){ if(this.hold){ this.last = now; return; } if(this.last){ const ms = now - this.last; if(ms < 200){ this.n++; this.ema += (ms - this.ema)*.08; if(this.n > 40 && this.ema > 21 && this.q > .7){ this.q -= .1; this.ema = 16; this.n = 20; } } } this.last = now; }};
 
 /* ---------- small mark: canvases that stand in for the old logo, ask-bar orb and dock button ---------- */
 const MARKS = {list:[], last:0,

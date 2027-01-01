@@ -5,7 +5,10 @@
 .top.tuck .hfeed{height:26px;margin-top:0;opacity:1;pointer-events:auto}
 .top.tuck .hfeed.slx{height:46px;opacity:1}
 /* Dec 13: the Home ticker keeps its 30px when the header tucks, so the header is exactly the same height either way */
-.top.tuck .hfeed.hfx{height:30px}
+/* Jan 1: the strip under the search bar is as tall as the game slate from the start, so the page doesn't drop 16px when the scores arrive */
+.top .hfeed.hfx,.top.tuck .hfeed.hfx{height:46px}
+.hfeed.slx.slnew > *{animation:slNew .7s ease both}
+@keyframes slNew{from{opacity:0}to{opacity:1}}
 /* phones: the header gets its own GPU layer, so iPhone Safari moves the sticky header and its tuck slide together
    instead of repainting it a frame behind the scroll (that lag read as the header shaking) */
 @media (pointer:coarse){.top{will-change:transform}}

@@ -82,7 +82,9 @@ const INTRO = {
         // two frames so the page built behind the stars is painted before it lands (its first frame is then free)
         requestAnimationFrame(() => requestAnimationFrame(() => { if(!HYPER.el){ INTRO.jumpAt = performance.now(); HYPER.start(.6, HSEAT.wide() ? HSEAT.measure() : null); } HYPER.set(1);
           const w = Math.max(0, (INTRO.jumpAt || 0) + INTRO.QJUMP - performance.now()); INTRO.hyperUntil = performance.now() + w; INTRO.until = INTRO.hyperUntil + INTRO.QLEN;
-          setTimeout(() => INTRO.play(), w); })); return r; }
+          // Jan 1: the ball lands whole. If its gas is still being built (a first open on a slow phone), the jump runs on a moment, never more than .9 s
+          const cap = INTRO.hyperUntil + 900, land = () => { const n = performance.now(); if(n < cap && !ORB_CLASSIC && document.querySelector(".hh3 #orb") && !ORB2_NEB.done){ INTRO.hyperUntil = n + 40; INTRO.until = INTRO.hyperUntil + INTRO.QLEN; return setTimeout(land, 40); } INTRO.play(); };
+          setTimeout(land, w); })); return r; }
       const w = Math.max(0, INTRO.hyperUntil - performance.now()); INTRO.until = performance.now() + w + INTRO.len();
       setTimeout(() => requestAnimationFrame(() => INTRO.play()), w); }
     return r; }; }
