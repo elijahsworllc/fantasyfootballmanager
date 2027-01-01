@@ -149,7 +149,9 @@ async function warpIn(){
   // the ball flies to the jump's vanishing point (the screen's center, or on a wide screen where the Home ball will sit: see HSEAT)
   const at = (typeof HYPER === "object" && HYPER.el) ? {x: HYPER.cx, y: HYPER.cy} : {x: innerWidth/2, y: innerHeight/2};
   const zm = sec.currentCSSZoom || 1, dx = (at.x - (r.left + r.width/2))/zm, dy = (at.y - (r.top + r.height*.47))/zm;   // zm: the sign-in page is scaled to the window (Dec 31)
-  wrap.animate([{transform:"none"},{transform:`translate(${dx*.25}px,${dy*.25}px) scale(1.12)`, offset:.3},{transform:`translate(${dx}px,${dy}px) scale(3.4)`}], {duration:1150, easing:"cubic-bezier(.65,0,.3,1)", fill:"forwards"});
+  // Jan 1: the football collapses into a point (orb6Frame, jump.js) while it drifts onto the jump's vanishing point
+  if(JUMP.on) wrap.animate([{transform:"none"},{transform:`translate(${dx}px,${dy}px)`}], {duration:JUMP.COL*.74, easing:"cubic-bezier(.45,.05,.55,.95)", fill:"forwards"});
+  else wrap.animate([{transform:"none"},{transform:`translate(${dx*.25}px,${dy*.25}px) scale(1.12)`, offset:.3},{transform:`translate(${dx}px,${dy}px) scale(3.4)`}], {duration:1150, easing:"cubic-bezier(.65,0,.3,1)", fill:"forwards"});
   SPACE.warpTarget = 1;
   loadAll(null);                     // data starts loading while you fly in
   await sleep(1000);
