@@ -1,6 +1,6 @@
-/* ---------- the sign-in ball (Dec 31): the FFU football as a living star cluster with its own nebula ----------
+/* ---------- the sign-in and Home ball (Dec 31): the FFU football as a living star cluster with its own nebula ----------
    The intro film (snap.js) ends on exactly these stars, so nothing swaps when the page takes over. Only the sign-in screen (.hero1)
-   uses this; Home, Ask and every other ball keep the engine in orb.js, with its own particles (ORB.P; these are ORB.P6). */
+   and the Home hero (.hh3) use this; Ask and every other ball keep the engine in orb.js, with its own particles (ORB.P; these are ORB.P6). */
 /* ---- the football's nebula: a real volume of gas, lit from within, ray-marched on the graphics chip. The same recipe as the intro
    film's, baked once into a small 3D texture. The pointer parts it and it closes again. If the device has no WebGL2 the stars stand alone. */
 const ORB2_A = .64, ORB2_UW = .72, ORB2_PH = .70;
@@ -258,5 +258,5 @@ function orb6Frame(now){
   g.addColorStop(0,`rgba(95,214,230,${(.28*ph).toFixed(3)})`); g.addColorStop(1,"rgba(95,214,230,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R*.9, 0, TAU); ctx.fill(); ctx.restore();
   ctx.globalCompositeOperation = "source-over";
 }
-if(!ORB_CLASSIC){ const _f = ORB.frame; ORB.frame = function(now){ const cv = $("orb"); if(!cv || !cv.closest(".hero1")) return _f.call(this, now);
+if(!ORB_CLASSIC){ const _f = ORB.frame; ORB.frame = function(now){ const cv = $("orb"); if(!cv || !cv.closest(".hero1,.hh3")) return _f.call(this, now);
   this.P6 ||= orb6Build(window.innerWidth < 500 ? 385 : 500); return orb6Frame.call(this, now); }; }
