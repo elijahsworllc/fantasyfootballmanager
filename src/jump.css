@@ -27,3 +27,14 @@ body.ffudrift.ffuintro .hh3 .ohk{animation-delay:2.5s}body.ffudrift.ffuintro .hh
 @media (min-width:1640px){body.cc.cc-ready.homealt.rail-slim{--nvL:340px}}
 /* the stars play over the sign-in football while it falls in, so its gas never covers them; they go back under the page for the landing */
 body.ffujump #ffuhs{z-index:40}body.ffujump .cinecap{z-index:41}
+/* the star streaks (TUNNEL in jump.js): sheets drawn once, flown by the browser's compositor */
+#ffutun{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;display:block;contain:strict}#ffutun b{position:absolute;display:block;will-change:transform,opacity}#ffutun canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+body.ffujump #ffutun{z-index:40}
+@media (prefers-reduced-motion:reduce){#ffutun{display:none}}
+/* a return visit shoots out into the same slow drift, in half the time */
+body.ffuswift.ffuquick .hh3 .ohorb canvas{animation:jDrift 1.9s linear both,ffuShow .2s ease-out both}
+body.ffuswift.ffuquick #main > :nth-child(-n+4):not(.hh3){animation-delay:calc(.42s + var(--ii,0)*.08s)!important}
+body.ffuswift.ffuquick .top{animation-delay:.36s}body.ffuswift.ffuquick .dock,body.ffuswift.ffuquick #ccrail,body.ffuswift.ffuquick #ccside{animation-delay:.46s}
+body.ffuswift.ffuquick #main > .hh3{animation:none!important}
+body.ffuswift.ffuquick .hh3 :is(.ohk,.ohbrand,.ohsat,.ohring){animation:ffuFade .9s ease .5s both}
+html:has(body:is(.ffuqwait,.ffuswift)){scrollbar-color:transparent transparent}

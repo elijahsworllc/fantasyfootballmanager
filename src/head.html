@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05070F">
+<meta name="color-scheme" content="dark">
+<style id="bg0">html{background:#05070F}</style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FFU">
@@ -1698,6 +1700,7 @@ canvas.ffmark{display:block;flex:none;width:var(--mk,34px);height:var(--mk,34px)
 </style>
 </head>
 <body>
+<script>document.getElementById("bg0").remove()/* only for the moment before the body exists: on the root it would stop the body's own background from sitting behind the stars */</script>
 <div id="snap" role="region" aria-label="Intro film"><div id="snapm"><video id="snapv" preload="auto" playsinline disablepictureinpicture></video></div><script>if(SNAPON)document.getElementById("snapv").src="the-snap.mp4"</script>
 <p id="snapline"><span>There was once a time when fantasy football did not exist</span> <span>and the universe was a dark place</span></p><canvas id="snapdust" aria-hidden="true" hidden></canvas>
 <button id="snapgo" type="button" aria-label="Play the intro"><i aria-hidden="true"></i></button><button id="snapsound" type="button" aria-label="Turn on sound" title="Turn on sound" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></svg></button><button id="snapskip" type="button">Skip intro</button></div>
