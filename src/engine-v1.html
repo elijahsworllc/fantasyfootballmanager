@@ -374,7 +374,12 @@ const S = {
 /* ---------- fetch helpers ---------- */
 const DATA_CACHE = "cc-data-v1";
 let FAST = false;               // true while rendering the first screen from cached data
-async function cacheGet(url){ try{ const c = await caches.open(DATA_CACHE); const m = await c.match(url); return m ? m.json() : null; }catch(e){ return null; } }
+// Jan 1: closing the site in the middle of a save can leave the browser's storage not answering at all on the next open, and Home then never
+// came. After 2 s without an answer the saved copies are left alone for this visit and the files come from Sleeper instead
+let CACHE_STUCK = false;
+async function cacheGet(url){ if(CACHE_STUCK) return null;
+  try{ let t; const no = new Promise(r => { t = setTimeout(() => { CACHE_STUCK = true; r(null); }, 2000); });
+    const m = await Promise.race([caches.open(DATA_CACHE).then(c => c.match(url)), no]); clearTimeout(t); return m ? await m.json() : null; }catch(e){ return null; } }
 /* Dec 20 speed pass: saving a copy of each Sleeper file to the cache waits for a quiet moment (a few at a time), so the copies
    never land in the middle of a scroll or a screen change. Reading still works as before: the copy is only a fallback for the next open. */
 const CQ = {q: new Map(), run: false};
@@ -894,6 +899,7 @@ function strategy(me, teams, lg){
   }
   return out;
 }
+let bpTurn = () => uiIdle();
 async function loadBlueprints(){
   if(S.bpLoading) return;
   S.bpLoading = true; S.bpError = null; S.bpProgress = 0; render();
@@ -907,7 +913,7 @@ async function loadBlueprints(){
         fcValues(fcKey(x.lg))
       ]);
       S.bpProgress = ++done/list.length; renderStatus();
-      await uiIdle();   // Dec 16: score each roster between swipes, not during them
+      await bpTurn();   // Dec 16: score each roster between swipes, not during them (Jan 1: nor while the arrival is on screen, src/spectrum.js)
       return buildBlueprint(x, users, traded, fc);
     });
     S.bp = out.filter(b=>b && !b.error);
