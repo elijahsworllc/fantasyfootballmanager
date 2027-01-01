@@ -676,7 +676,7 @@ function render(){
   const changed = key !== S.lastKey;
   const ready = !!S.results.length && v !== "loading";
   // the hand-off from loading to the command center: hold the last loading frame while the new screen is built, then crossfade
-  if(changed && ready && S.lastView === "loading" && !S.vtGo && document.startViewTransition && !reduceMotion()){
+  if(changed && ready && S.lastView === "loading" && !HYPER.on /* it holds the screen as a still picture while the page is built: that froze the jump */ && !S.vtGo && document.startViewTransition && !reduceMotion()){
     S.vtGo = true; try{ vtQuiet(document.startViewTransition(() => { try{ render(); } finally{ S.vtGo = false; } })); }catch(e){ S.vtGo = false; render(); } return; }
   S.lastKey = key; S.lastView = v;
   $("top").hidden = !ready; $("dock").hidden = !ready;
