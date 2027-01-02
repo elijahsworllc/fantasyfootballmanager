@@ -414,6 +414,7 @@ body::before{background:linear-gradient(rgba(7,10,26,.72),rgba(7,10,26,.72)),url
   .fld .seg button{min-height:30px;font-size:12.5px}
 }
 </style>
+<link rel="stylesheet" href="/src/myvalues.css">
 </head>
 <body>
 <div class="wrap">
@@ -432,7 +433,10 @@ body::before{background:linear-gradient(rgba(7,10,26,.72),rgba(7,10,26,.72)),url
   <button role="tab" id="tab-trades" data-go-tab="trades" aria-selected="true" aria-controls="pane-trades"><span class="ti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-4-4M17 17H4l4 4"/></svg></span><span class="tt"><b>Trades</b><small>Search real trades</small></span></button>
   <button role="tab" id="tab-values" data-go-tab="values" aria-selected="false" aria-controls="pane-values"><span class="ti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span><span class="tt"><b>Values<span class="new">NEW</span></b><small>FFU rankings</small></span></button>
   <button role="tab" id="tab-check" data-go-tab="check" aria-selected="false" aria-controls="pane-check"><span class="ti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 7h14M5 7l-3 7a3.5 3.5 0 0 0 6 0zM19 7l-3 7a3.5 3.5 0 0 0 6 0z"/></svg></span><span class="tt"><b>Trade check<span class="new">NEW</span></b><small>Weigh any deal</small></span></button>
+  <button role="tab" id="tab-mine" data-go-tab="mine" aria-selected="false" aria-controls="pane-mine"><span class="ti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></span><span class="tt"><b>My values<span class="new">NEW</span></b><small>Set your own prices</small></span></button>
 </nav>
+<div class="pxbar" id="pxbar"></div>
+<div data-tab="mine" id="pane-mine" role="tabpanel" aria-labelledby="tab-mine" hidden style="display:flex;flex-direction:column;gap:18px"><div id="mineMain" aria-live="polite" style="display:contents"></div><div id="minePulse" style="display:contents"></div></div>
 <div data-tab="trades" id="pane-trades" role="tabpanel" aria-labelledby="tab-trades" style="display:flex;flex-direction:column;gap:18px">
 <section class="card search" aria-label="Search trades">
   <div class="filters" id="filters"></div>
@@ -455,7 +459,7 @@ body::before{background:linear-gradient(rgba(7,10,26,.72),rgba(7,10,26,.72)),url
     <div class="filters" id="vFilters"></div>
     <div class="filters"><label class="sr" for="vq">Filter players</label><input id="vq" class="vsearch" placeholder="Filter by name" autocomplete="off"><div id="vPos"></div></div>
   </section>
-  <section class="card list" aria-live="polite"><div class="lh"><h2>FFU values<span class="n" id="vCount"></span></h2><span class="set" id="vAsOf"></span></div><div id="vTable"></div></section>
+  <section class="card list" aria-live="polite"><div class="lh"><h2><span id="vTitle">FFU values</span><span class="n" id="vCount"></span></h2><span class="set" id="vAsOf"></span></div><div id="vTable"></div></section>
 </div>
 
 <div data-tab="check" id="pane-check" role="tabpanel" aria-labelledby="tab-check" hidden style="display:flex;flex-direction:column;gap:18px">
@@ -474,6 +478,7 @@ body::before{background:linear-gradient(rgba(7,10,26,.72),rgba(7,10,26,.72)),url
 <footer><span>League names and managers are never shown. Excluded accounts, opt-outs and trades with more than a 75% value gap are left out.</span><a href="/">Open Fantasy Football Universe</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
 </div>
 <script src="/src/ffulogo.js" defer></script>
+<script src="/src/calib.js"></script>
 <script>
 "use strict";
 const API = "/api/app/tradedb";
@@ -485,7 +490,7 @@ const F0 = {type: "d", qb: "any", teams: "12", ppr: "any", tep: "any", assets: "
 const T = {
   meta: null, P: [], F: [], data: {}, loading: {}, err: null, sort: "new", shown: 25,
   f: Object.assign({}, F0, store.get("f2", {})), league: store.get("league", null), leagues: null, lgOpen: false,
-  tab: "trades", vals: null, vmap: null, vf: null, vpos: "all", vq: "", vshown: 100, CA: [], CB: [], seq: 0, cards: new Map()
+  tab: "trades", vals: null, vmap: null, vf: null, vpos: "all", vq: "", vshown: 100, CA: [], CB: [], seq: 0, px: store.get("px", "market"), cards: new Map()
 };
 
 /* ---------- assets ---------- */
@@ -579,6 +584,7 @@ function rowsNow(){
   const gap = (a, b) => a && b ? (a - b) / Math.max(a, b) : null;
   if(T.sort === "fair") out.sort((x, y) => Math.abs(gap(x.r[9], x.r[10]) ?? 9) - Math.abs(gap(y.r[9], y.r[10]) ?? 9));
   else if(T.sort === "since") out.sort((x, y) => Math.abs(gap(y.r[11], y.r[12]) ?? -1) - Math.abs(gap(x.r[11], x.r[12]) ?? -1));
+  else if(T.sort === "mine" && mvOn()) out.sort((x, y) => mvTradeGap(y) - mvTradeGap(x));
   return {rows: out, source: "search"};
 }
 
@@ -704,7 +710,7 @@ function tradeHTML({r, flip}, i){
   const pct = g == null ? 0 : Math.round(Math.abs(g) * 100);
   const badge = side => g == null ? "" : win === 0 ? (side === 1 ? `<span class="badge even">Even</span>` : "") : win === side ? `<span class="badge win">+${pct}%</span>` : "";
   const now = (then, n) => { if(!then || !n) return ""; const d = (n - then) / then; if(Math.abs(d) < .02) return ""; return `<span class="nw ${d > .02 ? "up" : d < -.02 ? "dn" : "ev"}" title="Value today">${d > .02 ? "▲" : d < -.02 ? "▼" : "→"} ${n.toLocaleString()}</span>`; };
-  const sideBox = (L, v, n, side, label) => `<div class="tside${win === side ? " win" : ""}"><div class="sh"><span>${label}</span>${badge(side)}</div>${L.map(k => { const cv = vAt(k, r);
+  const sideBox = (L, v, n, side, label) => `<div class="tside${win === side ? " win" : ""}"><div class="sh"><span>${label}</span>${badge(side)}</div>${L.map(k => { let cv = vAt(k, r); if(cv && mvOn()) cv = Math.round(cv * Math.exp(mvLean(k)));
       return `<div class="as${hits.has(baseKey(k)) ? " hit" : ""}">${tag(k)}<b>${esc(nameOf(k))}</b>${cv ? `<span class="av" title="Value today">${cv.toLocaleString()}</span>` : ""}</div>`; }).join("")}
     ${v ? `<div class="sv"><span class="then" title="Side value on the day of the trade">${v.toLocaleString()}</span>${now(v, n)}</div>` : ""}</div>`;
   let bar = "";
@@ -717,7 +723,7 @@ function tradeHTML({r, flip}, i){
   const id = "c" + (++T.seq); if(T.cards.size > 3000) T.cards.clear(); T.cards.set(id, {r, A, B, vA, vB, tA, tB});
   const bdb = `<button type="button" class="tb bdb" data-bd="${id}" aria-expanded="false" title="Trade breakdown">Breakdown</button>`;
   return `<article class="trade${i % 2 ? " alt" : ""}"><div class="tmeta"><span class="when">${ago(r[0])}</span><span class="pills">${settingsPills(r)}</span><span class="acts">${bdb}${check}${offer}</span></div>
-    <div class="tsides">${sideBox(A, vA, tA, 1, "Team 1 got")}<div class="tvs" aria-label="traded for">VS</div>${sideBox(B, vB, tB, 2, "Team 2 got")}</div>${bar}</article>`;
+    <div class="tsides">${sideBox(A, vA, tA, 1, "Team 1 got")}<div class="tvs" aria-label="traded for">VS</div>${sideBox(B, vB, tB, 2, "Team 2 got")}</div>${bar}${mvTradeLine(A, B, r)}</article>`;
 }
 function spark(vals){
   const v = vals.filter(x => x > 0); if(v.length < 2) return "";
@@ -743,7 +749,7 @@ function marketCard(){
     typText = `${[k].concat(rest).map(nameOf).join(" + ")} for ${other.map(nameOf).join(" + ")}`; }
   const tr = s.t30 == null ? "" : `<span class="tr ${s.t30 >= 0 ? "up" : "dn"}">${s.t30 >= 0 ? "▲" : "▼"} ${Math.abs(Math.round(s.t30 * 1000) / 10)}% · 30d</span>`;
   return `<section class="card mc" aria-label="${esc(nameOf(k))} market summary"><div class="who"><div class="meta">${esc(n ? [n[1], n[2], n[3] ? "age " + n[3] : ""].filter(Boolean).join(" · ") : "")} · ${shape() === "sf" ? "Superflex" : "1QB"}</div><div class="nm">${esc(nameOf(k))}</div>
-    <div class="val"><b>${(cr && cr[6] ? Math.round(s.v * cr[1] / cr[6]) : s.v).toLocaleString()}</b>${tr}</div><div class="meta">FFU value${callPill(cr)}</div></div>${spark(s.spark)}
+    <div class="val"><b>${(cr && cr[6] ? Math.round(s.v * cr[1] / cr[6]) : s.v).toLocaleString()}</b>${tr}</div><div class="meta">FFU value${callPill(cr)}</div>${mvOn() && vMk(k) ? `<div class="mvline" style="margin-top:8px"><i></i>Worth ${mvPct(Math.exp(mvLean(k)) - 1).replace("even", "the same")} to you</div>` : ""}</div>${spark(s.spark)}
     <div class="facts"><div class="fact"><small>Trades · 30 days</small><b>${s.n30.toLocaleString()}</b></div><div class="fact"><small>Most-traded rank</small><b>${rank >= 0 ? "#" + (rank + 1) : "–"}</b></div>
     <div class="fact"><small>Clears at</small><b>${s.paid ? Math.round(s.paid * 100) + "% of value" : "–"}</b></div><div class="fact"><small>Price checks</small><b>${s.comps}</b></div>
     <div class="fact wide"><small>Typical deal</small><b>${esc(typText)}</b></div>${volBars(s.vol, "Trades a week · last 12 weeks")}</div></section>`;
@@ -780,7 +786,7 @@ function render(){
   const R = m ? rowsNow() : null;
   h += marketCard();
   const title = !T.P.length && !T.F.length ? "Latest trades" : "Trades" + (T.P.length ? " for " + T.P.map(nameOf).join(" + ") : "") + (T.F.length ? (T.P.length ? ", for " : " for ") + T.F.map(nameOf).join(" + ") : "");
-  const sorts = R && R.source === "search" ? `<div class="seg" role="group" aria-label="Sort">${[["new", "Newest"], ["fair", "Fairest"], ["since", "Biggest swing"]].map(([v, l]) => `<button type="button" data-sort="${v}" aria-pressed="${T.sort === v}">${l}</button>`).join("")}</div>` : "";
+  const sorts = R && R.source === "search" ? `<div class="seg" role="group" aria-label="Sort">${[["new", "Newest"], ["fair", "Fairest"], ["since", "Biggest swing"]].concat(mvOn() ? [["mine", "Best for me"]] : []).map(([v, l]) => `<button type="button" data-sort="${v}" aria-pressed="${T.sort === v}">${l}</button>`).join("")}</div>` : "";
   let body;
   if(!R && T.err) body = `<div class="empty">Trades will appear here as soon as the first feed is built.</div>`;
   else if(!R) body = Array.from({length: 5}, () => `<div class="trade"><div class="skel"></div><div class="skel"></div><div></div><div class="skel"></div><div class="skel"></div><div></div></div>`).join("");
@@ -881,7 +887,7 @@ function readURL(){
   T.P = (q.get("p") || "").split(",").filter(ok).slice(0, 4); T.F = (q.get("for") || "").split(",").filter(ok).slice(0, 4);
   T.CA = (q.get("give") || "").split(",").filter(ok).slice(0, 8); T.CB = (q.get("get") || "").split(",").filter(ok).slice(0, 8);
   for(const k of Object.keys(VF0)) if(q.has(k) && VOPTS[k].some(o => o[0] === q.get(k))) T.vf[k] = q.get(k);
-  if(["values", "check"].includes(q.get("tab"))) T.tab = q.get("tab");
+  if(["values", "check", "mine"].includes(q.get("tab"))) T.tab = q.get("tab");
   if(T.P[0] || T.F[0]) loadAsset(T.P[0] || T.F[0]);
 }
 
@@ -900,12 +906,13 @@ function loadValues(){
   try{ const c = JSON.parse(localStorage.getItem("tdb:vals") || "null"); if(c && c.built && Date.now() - c.built < 3 * 864e5) setVals(c); }catch(e){}
   return valuesP = getJSON(`${API}?f=values`).then(v => { if(v){ setVals(v); T.verr = null; try{ localStorage.setItem("tdb:vals", JSON.stringify(v)); }catch(e){} }
       else if(!T.vals){ T.verr = "FFU values arrive with the next database update (every 2 hours). Check back shortly."; valuesP = null; } })
-    .catch(e => { if(!T.vals) T.verr = e.message; }).finally(() => { renderValues(); renderCheck(); if(T.tab === "trades") render(); });
+    .catch(e => { if(!T.vals) T.verr = e.message; }).finally(() => { renderValues(); renderCheck(); renderMine(); renderPx(); if(T.tab === "trades") render(); });
 }
 function setVals(v){ T.vals = v; T.vmap = {sf: new Map(v.sf.map(r => [r[0], r])), oneqb: new Map(v.oneqb.map(r => [r[0], r]))}; }
 const vshape = () => T.vf.qb === "1" ? "oneqb" : "sf";
 const catOf = k => k[0] === "K" ? "PK" : posOf(k);
-function vOf(k){   // FFU value in the chosen format, with the Index's own offsets for TE premium, size and 6-pt TDs
+const vOf = k => mvOn() ? mvOf(k) : vMk(k);   // the price on show: the market's, or this manager's own (src/myvalues.js)
+function vMk(k){   // FFU market value in the chosen format, with the Index's own offsets for TE premium, size and 6-pt TDs
   if(!T.vmap) return null; const r = T.vmap[vshape()].get(baseKey(k)); if(!r) return null;
   let v = r[1]; const o = T.vals.offsets, c = catOf(k);
   if(o){ const tep = +T.vf.tep, tm = (+T.vf.teams - 12) / 2;
@@ -936,15 +943,16 @@ function renderValues(){
   $("vFilters").innerHTML = vfHTML(["qb", "tep", "teams", "p6"]);
   $("vPos").innerHTML = `<div class="seg" role="group" aria-label="Position">${[["all", "All"], ["QB", "QB"], ["RB", "RB"], ["WR", "WR"], ["TE", "TE"], ["PK", "Picks"]].map(([v, l]) => `<button type="button" data-vpos="${v}" aria-pressed="${T.vpos === v}">${l}</button>`).join("")}</div>`;
   if(!T.vals){ $("vTable").innerHTML = T.verr ? `<div class="empty">${esc(T.verr)}</div>` : Array.from({length: 8}, () => `<div style="padding:12px 20px"><div class="skel"></div></div>`).join(""); return; }
+  $("vTitle").textContent = mvOn() ? "My values" : "FFU values";
   const rows = valueRows(), sh = rows.slice(0, T.vshown), meta = n => { const x = T.meta && T.meta.names[n]; return x ? [x[2], x[3] ? "age " + x[3] : ""].filter(Boolean).join(" · ") : n[0] === "K" ? "Draft pick" : ""; };
   $("vCount").textContent = ` ${rows.length.toLocaleString()} ${T.vpos === "PK" ? "picks" : "assets"}`;
   $("vAsOf").textContent = `${T.vf.qb === "2" ? "Superflex" : "1QB"} · updated ${ago(T.vals.idxBuilt / 1000)}`;
-  $("vTable").innerHTML = rows.length ? `<table class="vt"><thead><tr><th class="rk">#</th><th>Player</th><th class="num">Value</th><th class="num">30 days</th><th class="num hide-s">Trades · 30d</th><th class="sp">90 days</th><th><span class="sr">Add to Trade check</span></th></tr></thead><tbody>${sh.map(x =>
-    `<tr class="vr" data-k="${esc(x.k)}"><td class="rk">${x.rank}</td><td class="pl"><b>${esc(nameOf(x.k))}</b> ${tag(x.k)}${callPill(x.row)}<small>${x.c === "PK" ? "Draft pick" : `${x.c}${x.prk}`}${meta(x.k) && x.c !== "PK" ? " · " + esc(meta(x.k)) : ""}</small></td><td class="num val">${x.v.toLocaleString()}</td><td class="num">${trendTxt(x.t)}</td><td class="num hide-s">${x.n30.toLocaleString()}</td><td class="sp">${miniSpark(x.sp)}</td><td><button type="button" class="addb" data-vadd="${esc(x.k)}" aria-label="Add ${esc(nameOf(x.k))} to Trade check">+</button></td></tr>`).join("")}</tbody></table>${rows.length > T.vshown ? `<div class="more"><button type="button" id="vMore">Show more (${(rows.length - T.vshown).toLocaleString()} left)</button></div>` : ""}`
+  $("vTable").innerHTML = rows.length ? `<table class="vt"><thead><tr><th class="rk">#</th><th>Player</th><th class="num">Value</th><th class="num">${mvOn() ? "Adjust" : "30 days"}</th><th class="num hide-s">Trades · 30d</th><th class="sp">90 days</th><th class="${mvOn() ? "hide-s" : ""}"><span class="sr">Add to Trade check</span></th></tr></thead><tbody>${sh.map(x =>
+    `<tr class="vr" data-k="${esc(x.k)}"><td class="rk">${x.rank}</td><td class="pl"><b>${esc(nameOf(x.k))}</b> ${tag(x.k)}${mvOn() ? "" : callPill(x.row)}<small>${x.c === "PK" ? "Draft pick" : `${x.c}${x.prk}`}${meta(x.k) && x.c !== "PK" ? " · " + esc(meta(x.k)) : ""}</small></td><td class="num val">${x.v.toLocaleString()}${mvOn() ? `<span class="mkv">Market ${vMk(x.k).toLocaleString()}</span>` : ""}</td><td class="num">${mvOn() ? `<span class="mvnd"><button type="button" data-nudge="-0.05" data-k="${esc(x.k)}" aria-label="Lower ${esc(nameOf(x.k))} 5%">−</button><button type="button" data-nudge="0.05" data-k="${esc(x.k)}" aria-label="Raise ${esc(nameOf(x.k))} 5%">+</button></span>` : trendTxt(x.t)}</td><td class="num hide-s">${x.n30.toLocaleString()}</td><td class="sp">${miniSpark(x.sp)}</td><td class="${mvOn() ? "hide-s" : ""}"><button type="button" class="addb" data-vadd="${esc(x.k)}" aria-label="Add ${esc(nameOf(x.k))} to Trade check">+</button></td></tr>`).join("")}</tbody></table>${rows.length > T.vshown ? `<div class="more"><button type="button" id="vMore">Show more (${(rows.length - T.vshown).toLocaleString()} left)</button></div>` : ""}`
     : `<div class="empty">No players match.</div>`;
 }
 function itemHTML(k, w){ const v = vOf(k), r = T.vmap && T.vmap[vshape()].get(baseKey(k));
-  return `<div class="tci">${tag(k)}<div class="nm">${esc(nameOf(k))}<small>${v ? `<span class="${r[4] < 5 ? "thin" : ""}">${r[4]} trades/30d</span> · ${trendTxt(r[2])}${callPill(r)}` : "No value yet"}</small></div><span class="v">${v ? v.toLocaleString() : "–"}</span><button type="button" class="x" data-rm="${w}:${esc(k)}" aria-label="Remove ${esc(nameOf(k))}">×</button></div>`; }
+  return `<div class="tci">${tag(k)}<div class="nm">${esc(nameOf(k))}<small>${v ? `<span class="${r[4] < 5 ? "thin" : ""}">${r[4]} trades/30d</span> · ${trendTxt(r[2])}${mvOn() ? ` · Market ${vMk(k).toLocaleString()}` : callPill(r)}` : "No value yet"}</small></div><span class="v">${v ? v.toLocaleString() : "–"}</span><button type="button" class="x" data-rm="${w}:${esc(k)}" aria-label="Remove ${esc(nameOf(k))}">×</button></div>`; }
 async function renderCheck(){
   if(T.tab !== "check") return;
   $("cFilters").innerHTML = vfHTML(["qb", "tep", "teams", "p6"]);
@@ -954,18 +962,20 @@ async function renderCheck(){
   if(!T.CA.length || !T.CB.length){ $("cResult").innerHTML = `<section class="card verdict"><div class="big">Add players or picks to both sides</div></section>`; $("cComps").innerHTML = ""; return; }
   const g = (A - B) / Math.max(A, B), pct = Math.round(Math.abs(g) * 100), w = Math.round(A / (A + B) * 100);
   const big = pct < 5 ? `Fair trade: within ${Math.max(pct, 1)}% at FFU values` : g > 0 ? `You give ${pct}% more than you get` : `You get ${pct}% more than you give`;
-  const short = g > 0 ? "B" : "A", need = Math.pow(Math.abs(Math.pow(A, P_POW) - Math.pow(B, P_POW)), 1 / P_POW);
+  const Am = mvSide(T.CA, vMk), Bm = mvSide(T.CB, vMk), gM = mvGap(Am, Bm), short = gM > 0 ? "B" : "A", need = Math.pow(Math.abs(Math.pow(Am, P_POW) - Math.pow(Bm, P_POW)), 1 / P_POW);
   let sugg = "";
-  if(pct >= 5){ const inTrade = new Set(T.CA.concat(T.CB).map(baseKey));
-    const c = T.vals[vshape()].map(r => r[0]).filter(k => !inTrade.has(k) && ["QB", "RB", "WR", "TE", "PK"].includes(catOf(k))).map(k => ({k, v: vOf(k)})).filter(x => x.v)
-      .sort((a, b) => Math.abs(Math.log(a.v / need)) - Math.abs(Math.log(b.v / need))).slice(0, 6);
-    sugg = `<div><div class="fl" style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink4);font-weight:700;margin-bottom:8px">Evens it: +${Math.round(need).toLocaleString()} to ${short === "B" ? "You get" : "You give"}</div><div class="sugg">${c.map(x => `<button type="button" data-sugg="${short}:${esc(x.k)}">${tag(x.k)}${esc(nameOf(x.k))} <em>${x.v.toLocaleString()}</em></button>`).join("")}</div></div>`; }
+  if(Math.abs(gM) >= .05){ const inTrade = new Set(T.CA.concat(T.CB).map(baseKey));
+    const c = T.vals[vshape()].map(r => r[0]).filter(k => !inTrade.has(k) && ["QB", "RB", "WR", "TE", "PK"].includes(catOf(k))).map(k => ({k, v: vMk(k)})).filter(x => x.v)
+      .sort((a, b) => Math.abs(Math.log(a.v / need)) - Math.abs(Math.log(b.v / need))).slice(0, mvReady() ? 14 : 6);
+    if(mvReady()) c.sort((a, b) => (mvLean(a.k) - mvLean(b.k)) * (short === "A" ? 1 : -1)).splice(6);
+    sugg = `<div><div class="fl" style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink4);font-weight:700;margin-bottom:8px">Evens it at market: +${Math.round(need).toLocaleString()} to ${short === "B" ? "You get" : "You give"}</div><div class="sugg">${c.map(x => `<button type="button" data-sugg="${short}:${esc(x.k)}">${tag(x.k)}${esc(nameOf(x.k))} <em>${x.v.toLocaleString()}</em></button>`).join("")}</div></div>`; }
 
   const pA = T.CA.filter(k => k[0] !== "K"), pB = T.CB.filter(k => k[0] !== "K");
   const build = pA.length && pB.length ? `<a href="/?ask=${encodeURIComponent(`trade ${pA.map(nameOf).join(" and ")} for ${pB.map(nameOf).join(" and ")}`)}">Build this in my league</a>` : "";
-  $("cResult").innerHTML = `<section class="card verdict" aria-live="polite"><div class="big ${pct < 5 ? "up" : ""}">${esc(big)}</div>
+  const verdict = `<div class="big ${pct < 5 ? "up" : ""}">${esc(big)}</div>
     <div class="bar" role="img" aria-label="You give ${Math.round(A)}, you get ${Math.round(B)}"><i style="width:${w}%"></i><i style="width:${100 - w}%"></i></div>
-    <div class="lab"><span>You give ${Math.round(A).toLocaleString()}</span><span>You get ${Math.round(B).toLocaleString()}</span></div>${sugg}
+    <div class="lab"><span>You give ${Math.round(A).toLocaleString()}</span><span>You get ${Math.round(B).toLocaleString()}</span></div>`;
+  $("cResult").innerHTML = `<section class="card verdict" aria-live="polite">${mvReady() ? "" : verdict}${mvCheck()}${sugg}
     ${breakdownHTML({labels: ["You give", "You get"], L: [T.CA, T.CB], then: null, cons: ["They consolidate", "You consolidate"], mine: 1, val: k => vOf(k), row: k => T.vmap[vshape()].get(baseKey(k)) || null, ts: null})}
 
     <div class="cta"><button type="button" id="copyCheck">Copy link to this trade</button>${build}</div>
@@ -976,7 +986,7 @@ async function renderCheck(){
   $("cComps").innerHTML = `<section class="card list"><div class="lh"><h2>Real trades like this</h2></div><div class="empty">Loading…</div></section>`;
   const data = await Promise.all(mains.map(k => fetchAsset(k).catch(() => null))); if(T._ck !== key) return;
   const seen = new Set(), cand = [], qb = T.vf.qb === "2" ? 2 : 1;
-  data.forEach((d, mi) => { if(!d) return; const main = baseKey(mains[mi]), mineA = T.CA.map(baseKey).includes(main), myA = mineA ? A : B, myB = mineA ? B : A;
+  data.forEach((d, mi) => { if(!d) return; const main = baseKey(mains[mi]), mineA = T.CA.map(baseKey).includes(main), myA = mineA ? Am : Bm, myB = mineA ? Bm : Am;
     for(const r of d.t){ if(!r[1] || r[2] !== qb || !r[9] || !r[10]) continue; const id = r[0] + "|" + r[7].join() + "|" + r[8].join(); if(seen.has(id)) continue; seen.add(id);
       const inA = r[7].map(baseKey).includes(main), vM = inA ? r[9] : r[10], vO = inA ? r[10] : r[9];
       cand.push({r, flip: mineA ? !inA : inA, d: Math.abs(Math.log(vM / myA)) + Math.abs(Math.log(vO / myB)) + (Date.now() / 1000 - r[0]) / 86400 / 300}); } });
@@ -988,11 +998,12 @@ async function renderCheck(){
     </section>`;
 }
 function setTab(t, quiet){
-  T.tab = ["values", "check"].includes(t) ? t : "trades"; document.body.dataset.tab = T.tab;
+  T.tab = ["values", "check", "mine"].includes(t) ? t : "trades"; document.body.dataset.tab = T.tab;
   for(const b of document.querySelectorAll("[data-go-tab]")){ const on = b.dataset.goTab === T.tab; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; }
   for(const p of document.querySelectorAll("[data-tab]")) p.hidden = p.dataset.tab !== T.tab;
   if(T.tab !== "trades") loadValues();
-  if(T.tab === "trades") render(); else { renderValues(); renderCheck(); syncURL(); }
+  if(T.tab === "trades") render(); else { renderValues(); renderCheck(); renderMine(); syncURL(); }
+  renderPx();
   if(!quiet) window.scrollTo({top: 0, behavior: "auto"});
 }
 let toastT = 0;
@@ -1049,7 +1060,10 @@ window.addEventListener("DOMContentLoaded", () => {
   requestAnimationFrame(loop);
   addEventListener("resize", () => { S = 0; draw(0); });
 });
-readURL(); render(); setTab(T.tab, true); loadMeta().then(() => (window.requestIdleCallback || setTimeout)(() => loadValues()));
+</script>
+<script src="/src/myvalues.js"></script>
+<script>
+readURL(); render(); setTab(T.tab, true); loadMeta().then(() => renderMine(), () => {}).then(() => (window.requestIdleCallback || setTimeout)(() => loadValues()));
 </script>
 </body>
 </html>
