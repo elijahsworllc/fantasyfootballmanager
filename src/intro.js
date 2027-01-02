@@ -15,7 +15,7 @@ const INTRO = {
   // fades behind the ball), then the ball arrives and the page settles around it (~1.5 s). About 2.5 s from the page being ready.
   // Dec 20: the live streaks are back (HYPER below) and the ball comes out of the vanishing point at the screen's center into its seat,
   // the way the sign-in docking does, so the whole jump reads around one fixed point. Jump 1.3 s (0.9 until the fade from black, Dec 23) once the page is built, arrival ~1.7 s.
-  quick: false, QJUMP: 1300, QLEN: 1900, len(){ return this.quick ? this.QLEN : this.LEN; },
+  quick: false, QJUMP: 1300, QLEN: 1700, len(){ return this.quick ? this.QLEN : this.LEN; },
   busy(){ return performance.now() < this.until; },
   // Dec 23 (user: stuttery towards the end of the intro): everything that waited used to start in the same instant, right as the ball
   // seated. Now it starts once the entrance has fully cleared, one job at a time, with frames in between.
@@ -36,7 +36,7 @@ const INTRO = {
     if(this.quick){ this.quick = false; this.until = performance.now() + this.QLEN;
       b.classList.remove("ffuintro", "ffuqwait"); void b.offsetWidth; b.classList.add("ffuquick"); b.classList.remove("ffuhyper");
       HYPER.set(0, 1.05);
-      if(typeof heroCount === "function") setTimeout(heroCount, 480); // as the numbers fade in, never after they can be read
+      if(typeof heroCount === "function") setTimeout(heroCount, 900);
       this.t = setTimeout(() => { b.classList.remove("ffuquick", "ffuwarp"); if(hero){ hero.style.removeProperty("--dkx"); hero.style.removeProperty("--dky"); } }, this.QLEN + 200); return; }
     this.until = performance.now() + this.LEN;
     b.classList.remove("ffuintro"); void b.offsetWidth;
@@ -197,8 +197,6 @@ INTRO.soft = false;
         if(!HSEAT.wide()) HYPER.start(1); else { const at = HSEAT.get(); if(at) HYPER.start(1, at); else INTRO.jumpAt = 0; } }
       else INTRO.soft = true;
     }
-    // the star streaks are in the browser's hands first, then the page starts its heavy work (two frames)
-    if(INTRO.quick && INTRO.pending && HYPER.el){ const a = arguments; let went = false; const go = () => { if(!went){ went = true; _st.apply(this, a); } }; requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 0))); setTimeout(go, 120); return; }
     return _st.apply(this, arguments); }; }
 { const _w2 = warpIn; warpIn = function(){ if(reduceMotion() && store.get("introFx", "on") !== "off") INTRO.soft = true; return _w2.apply(this, arguments); }; }
 { const _r2 = render; render = function(){ const r = _r2.apply(this, arguments);

@@ -43,7 +43,7 @@ function orb2Build(size){
   const LET = [], NL = 460;
   for(let i = 0; i < NL; i++){ fb(0, H6, 3, 1.04); LET.push(P[P.length - 1]); }
   const placeLetters = font => { try{
-    const W = 150, Hh = 50, cv = document.createElement("canvas"); cv.width = W; cv.height = Hh; const g = cv.getContext("2d", {willReadFrequently: true});
+    const W = 150, Hh = 50, cv = document.createElement("canvas"); cv.width = W; cv.height = Hh; const g = cv.getContext("2d");
     g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = font; g.fillText("FFU", W/2, Hh/2 + 2);
     const d = g.getImageData(0, 0, W, Hh).data, pts = [];
     for(let y = 0; y < Hh; y++) for(let x = 0; x < W; x++) if(d[(y*W + x)*4 + 3] > 150) pts.push([x, y]);
