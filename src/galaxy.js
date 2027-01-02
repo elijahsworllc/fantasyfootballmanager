@@ -17,7 +17,7 @@ const GALAXY = {t:0, acc:0, P:null, mq: window.matchMedia("(min-width:1100px)"),
     const back = st.querySelector(".hgal.back"), front = st.querySelector(".hgal.front"), cv = $("orb"); if(!back || !front || !cv) return;
     this.acc += dt; const W = st.clientWidth, H = st.clientHeight, d = Math.min(ORB2_Q.q < .85 ? 1 : 1.5, window.devicePixelRatio || 1), pw = Math.round(W*d), hh = Math.round(H*d);
     const fresh = back.width !== pw || back.height !== hh;
-    if(!fresh && (still ? this.ph === ph : this.acc < (INTRO.busy() ? .064 : .03))) return;   // it moves slowly, so 30 frames a second is plenty (15 while the ball flies in and it is still fading up)
+    if(!fresh && (still ? this.ph === ph : this.acc < (INTRO.busy() && ARRIVE.t > 5 ? .064 : .03))) return;   // it moves slowly, so 30 frames a second is plenty (15 while the ball flies in and it is still fading up)
     if(!still) this.t += this.acc*(1 + 3*Math.min(1, boost)); this.acc = 0; this.ph = ph;
     if(fresh) for(const c of [back, front]){ c.width = pw; c.height = hh; }
     const P = this.P ||= this.build(), t = this.t, Q = ORB2_Q.q, ball = cv.clientWidth*.235, cx = W/2, cy = cv.parentNode.offsetTop + cv.clientHeight*.47, rx = W*.55, ry = 119, rot = -.13, cs = Math.cos(rot), sn = Math.sin(rot);
@@ -34,7 +34,8 @@ const GALAXY = {t:0, acc:0, P:null, mq: window.matchMedia("(min-width:1100px)"),
       const c = z > 0 ? F : B, s = p.s*(.8 + .35*z); c.globalAlpha = al > 1 ? 1 : al;
       if(s > .9){ c.beginPath(); c.arc(x, y, s, 0, 6.283); c.fill(); } else c.fillRect(x - s*.89, y - s*.89, s*1.78, s*1.78); }
     // the moons, each with a short fading wake
-    for(const [q, a0, w, s] of this.MOONS) for(let k = 26; k >= 0; k--){ const a = a0 + t*w - k*.012, z = Math.sin(a), x0 = Math.cos(a)*q*rx, y0 = z*q*ry, x = cx + x0*cs - y0*sn, y = cy + x0*sn + y0*cs, c = z > 0 ? F : B;
+    const AR = ARRIVE.t;
+    for(const [q0, a0, w, s] of this.MOONS) for(let k = 26; k >= 0; k--){ const V = AR < 5 ? orb6In(AR - k*.012, .35 + q0*.3, 2.9) : 1, q = q0*(.1 + .9*V), a = a0 + t*w - k*.012 - (1 - V)*1.1, z = Math.sin(a), x0 = Math.cos(a)*q*rx, y0 = z*q*ry, x = cx + x0*cs - y0*sn, y = cy + x0*sn + y0*cs, c = z > 0 ? F : B;
       if(k){ c.globalAlpha = .3*ph*Math.pow(1 - k/27, 2)*side(x); c.fillStyle = "#A9D8FF"; c.beginPath(); c.arc(x, y, s*.45, 0, 6.283); c.fill(); }
       else { const m = c.createRadialGradient(x, y, 0, x, y, s*5); m.addColorStop(0, "rgba(235,245,255,.95)"); m.addColorStop(.22, "rgba(165,205,255,.4)"); m.addColorStop(1, "rgba(150,170,255,0)"); c.globalAlpha = ph*side(x); c.fillStyle = m; c.fillRect(x - s*5, y - s*5, s*10, s*10); } }
   } };
