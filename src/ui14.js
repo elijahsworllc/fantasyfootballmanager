@@ -50,9 +50,7 @@ function hbFeed(){
 }
 
 // scrolling down tucks away everything above the ask bar, however tall that row is at this width
-// measured in a quiet moment, once: asked for in the middle of a render it made the browser lay out the whole page an extra time (Jan 1)
-function hbTuck(){ if(hbTuck.w) return; hbTuck.w = true; const go = () => { hbTuck.w = false; const top = $("top"), row = top && top.querySelector(".toprow"); if(row) top.style.setProperty("--tuckY", (row.offsetHeight + 8) + "px"); };
-  if(!INTRO.later(go)) requestAnimationFrame(go); }
+function hbTuck(){ const top = $("top"), row = top && top.querySelector(".toprow"); if(row) top.style.setProperty("--tuckY", (row.offsetHeight + 8) + "px"); }
 window.addEventListener("resize", hbTuck, {passive: true});
 
 /* fly-bys: something random crosses the banner every 20 to 45 seconds */
