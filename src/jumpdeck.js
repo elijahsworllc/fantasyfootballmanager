@@ -94,7 +94,7 @@ function jdTeamsHTML(where){
     }
     const acct = !(typeof accountsOn === "function" && accountsOn()) ? "" : ACC.session ? menuItem("user", "Account", accName(), `data-acopen="account"`) : menuItem("user", "Sign in", "Save your setup and use it on every device", `data-acopen="signin"`);
     if(acct && !q) h += `<div class="mgroup">${acct}</div>`;
-    h += `<div class="mfoot"><button class="ghost" id="mRefresh">${svgI("refresh",16)}Refresh</button><button class="ghost" id="mSwitch">${svgI("user",16)}Switch Sleeper user</button></div>`;
+    h += `<div class="mfoot"><button class="ghost" id="mRefresh">${svgI("refresh",16)}Refresh</button><button class="ghost" id="mSwitch">${svgI("user",16)}Switch Sleeper user</button><button class="ghost" data-watchintro="1">${svgI("film",16)}Watch intro</button></div>`;
     p.innerHTML = h; p.classList.add("jdpanel");
     if(keepId){ const el = keepId === "mq2" ? $("mq2") : p.querySelector("[data-jdfilter]"); if(el){ el.focus({preventScroll:true}); try{ el.setSelectionRange(keep, keep); }catch(_){} } }
   }; }

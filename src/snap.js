@@ -1,9 +1,9 @@
 /* The Snap: the film plays over the real sign-in page and hands over to it. The page underneath is live the whole time. */
 {
-  const $i = id => document.getElementById(id), box = $i("snap"), v = $i("snapv"), hold = $i("snapm"), skip = $i("snapskip"), re = $i("snapre"), snd = $i("snapsound");
+  const $i = id => document.getElementById(id), box = $i("snap"), v = $i("snapv"), hold = $i("snapm"), skip = $i("snapskip"), snd = $i("snapsound");
   // the film's own geometry, in its 1920x1080 picture: where its ball ends up, and how big it is there
   const FX = 960, FY = 408.75, FR = 157.5, PULSE = 27.70, clamp = x => Math.max(0, Math.min(1, x)), ease = (t, a, b) => { const x = clamp((t - a)/(b - a)); return x*x*x*(x*(6*x - 15) + 10); };
-  let run = 0, over = SNAPON;
+  let run = 0, over = SNAPON, film = false, from = null;   // film: watched from the menu, over whatever page is open, with no sign-in screen to hand over to
   // the ball sleeps under the film until it is needed, so the film never stutters
   const awake = (T = 22.0) => over ? v.currentTime > T : true, _f = ORB.frame, _s = SPACE.draw;
   ORB.frame = function(now){ if(!awake()){ this.last = now; return; } return _f.apply(this, arguments); };
@@ -14,7 +14,7 @@
     if(N.ok === false || N.layer >= N.NZ){ clearInterval(id); if(v.currentTime < .1 || v.paused){ pose(23); try{ _f.call(ORB, performance.now()); _s.call(SPACE); _f.call(ORB, performance.now()); }catch(e){ } } requestAnimationFrame(() => requestAnimationFrame(warmed)); } }, 40); };
   const seat = () => { const c = $i("orb"); if(!c) return null; const b = c.getBoundingClientRect(); return b.width ? {x: b.left + b.width/2, y: b.top + b.height*.47, R: Math.min(b.width, b.height)*.235} : null; };
   // the page's own entrance was covered by the film. Left on, it played again, a blink, the moment the page was let go
-  const live = on => { const m = document.getElementById("main"); if(m){ m.inert = !on; if(on){ S.flowUntil = 0; m.classList.remove("flow"); } } document.body.classList.toggle("snapping", !on); re.hidden = !on; };
+  const live = on => { const m = document.getElementById("main"); if(m){ m.inert = !on; if(on){ S.flowUntil = 0; m.classList.remove("flow"); } } document.body.classList.toggle("snapping", !on); };
   const pose = T => { T = T || v.currentTime; ORB.raw = 1; ORB.phase = 1; ORB.fy = 0; ORB.pulse = 0; ORB.t = 40 + (T - 28)*.6; ORB.rot = .92 + (T - 28)*.108; ORB.vel = .0018; ORB.tilt = -.28; ORB.tv = 0; };
   function place(t){
     const w = box.clientWidth || innerWidth, h = box.clientHeight || innerHeight, cover = Math.max(w/1920, h/1080), s = seat() || {x: w/2, y: h*.378, R: 105*h/720}, wide = snapFit();
@@ -39,9 +39,19 @@
     // phones: the words arrive with the live page, then the same pulse lights them
     for(const el of c.children) if(!el.classList.contains("orbwrap")) el.style.opacity = wide || t >= PULSE + .5 ? "" : (.55*ease(t, 26.0, 27.3) + .45*ease(t, PULSE, PULSE + .5)).toFixed(3);
   }
-  function finish(){ if(!over) return; over = false; setTimeout(() => { if(!over) ORB2_Q.hold = false; }, 1500); cancelAnimationFrame(run); box.classList.add("done"); v.pause(); const c = document.querySelector(".connect.hero1"); if(c) for(const el of c.children) el.style.opacity = ""; live(true); try{ localStorage.setItem("ffuSnapSeen", "1"); }catch(_){ } }
+  // from the menu: the film fills the window, then thins out over the page it was opened from, before its own sign-in words form
+  const OUT = 23.2, GONE = 25;
+  const show = () => { if(document.body.classList.contains("snapfilm")){ document.body.classList.remove("snapfilm"); live(true); } };
+  function filmFrame(t){
+    const w = box.clientWidth || innerWidth, h = box.clientHeight || innerHeight, k = Math.max(w/1920, h/1080); hold.className = ""; hold.style.transform = "none";
+    v.style.transform = `translate(${((w - 1920*k)/2).toFixed(3)}px,${((h - 1080*k)/2).toFixed(3)}px) scale(${k.toFixed(6)})`;
+    if(t > 22.2) show();   // still covered: the page gets a second to wake before it can be seen
+    if(t > OUT){ const o = 1 - ease(t, OUT, GONE); box.classList.add("clear", "out"); if(!skipping){ v.style.opacity = Math.min(.998, o).toFixed(3); try{ v.volume = o; }catch(_){ } } }
+    if(v.ended || t > GONE) finish();
+  }
+  function finish(){ if(!over) return; over = false; if(film){ show(); if(from && from.isConnected) from.focus({preventScroll:true}); else skip.blur(); } film = false; setTimeout(() => { if(!over) ORB2_Q.hold = false; }, 1500); cancelAnimationFrame(run); box.classList.add("done"); v.pause(); const c = document.querySelector(".connect.hero1"); if(c) for(const el of c.children) el.style.opacity = ""; live(true); try{ localStorage.setItem("ffuSnapSeen", "1"); }catch(_){ } }
   function frame(){
-    if(!over) return; run = requestAnimationFrame(frame); const t = v.currentTime, wide = place(t);
+    if(!over) return; run = requestAnimationFrame(frame); const t = v.currentTime; if(film){ filmFrame(t); return slow(t); } const wide = place(t);
     box.classList.toggle("clear", t > 22.3);
     if(t > 21.4 && t < PULSE + .06) pose();   // the live ball keeps the film's own clock until it takes over
     pageIn(t, wide); ORB2_Q.hold = t > PULSE - .5;   // the ball keeps its sharpness while the film fades off it
@@ -50,11 +60,13 @@
     if(t > PULSE + 1.2){ live(true); box.style.pointerEvents = "none"; }
     if(v.ended || t > 29.9) return finish();
     if(!document.querySelector(".connect.hero1")) return leave();   // the page moved on by itself (an account signed in)
-    // a connection too slow for the film: don't hold anyone in the dark, go to the page
-    const n = performance.now(); if(t !== lt || held || stuck || document.hidden){ lt = t; ln = n; } else if(n - ln > 7000) leave();
+    slow(t);
+  }
+  // a connection too slow for the film: don't hold anyone in the dark, go to the page
+  function slow(t){ const n = performance.now(); if(t !== lt || held || stuck || document.hidden){ lt = t; ln = n; } else if(n - ln > 7000) leave();
   }
   let skipping = false, lt = -1, ln = 0;
-  function leave(){ if(skipping || !over) return; skipping = true; SNAPLINE.stop(); box.classList.add("out", "clear"); pose(28);
+  function leave(){ if(skipping || !over) return; skipping = true; SNAPLINE.stop(); box.classList.add("out", "clear"); if(film) show(); else pose(28);
     const c = document.querySelector(".connect.hero1"); if(c) for(const el of c.children) el.style.opacity = "";
     const t0 = performance.now(), v0 = v.volume; box.style.transition = "opacity .7s ease"; box.style.opacity = "0"; over = true; cancelAnimationFrame(run);
     const _aw = () => { const k = clamp((performance.now() - t0)/650); try{ v.volume = v0*(1 - k); }catch(_){ } if(k < 1) requestAnimationFrame(_aw); else { finish(); } }; v.currentTime > 23 || (ORB.frame = _f, SPACE.draw = _s); _aw(); }
@@ -73,15 +85,23 @@
     if(!words){ loud = true; v.muted = false; snd.hidden = true; return roll(); }
     held = true; loud = false; v.muted = false; const p = v.play(); if(p && p.then) p.then(() => { loud = true; snd.hidden = true; if(held){ v.pause(); v.currentTime = 0; } }, x => { if(!loud && x.name !== "AbortError") quiet(); });
     // the first words wait, in the dark, until the page has finished its heavy lifting
-    Promise.race([ready, new Promise(r => setTimeout(r, 4000))]).then(() => { if(over && !skipping && held) SNAPLINE.go(() => { v.currentTime = 0; roll(); }); }); }
+    Promise.race([Promise.all([ready, face()]), new Promise(r => setTimeout(r, 4000))]).then(() => { if(over && !skipping && held) SNAPLINE.go(() => { v.currentTime = 0; roll(); }); }); }
+  // the opening words' typeface: the page only loads it up front when the intro is about to play by itself
+  let faced; const face = () => faced ||= document.querySelector('link[href*="Jost"]') ? Promise.resolve() : new Promise(r => { const l = document.createElement("link"); l.rel = "stylesheet"; l.onload = l.onerror = r; l.href = "https://fonts.googleapis.com/css2?family=Jost:wght@300&display=block"; document.head.append(l); });
   function reset(auto){ over = true; lt = -1; skipping = false; box.className = ""; SNAPLINE.reset(!auto); box.style.cssText = ""; v.style.opacity = "1"; try{ v.currentTime = 0; v.volume = 1; }catch(_){ }
     ORB.frame = function(now){ if(!awake()){ this.last = now; return; } return _f.apply(this, arguments); }; SPACE.draw = function(){ if(!awake(21.5)) return; return _s.apply(this, arguments); }; live(false); cancelAnimationFrame(run); frame(); begin(!auto); }
-  skip.addEventListener("click", leave); re.addEventListener("click", () => { if(!v.getAttribute("src")) v.src = "the-snap.mp4"; document.documentElement.classList.add("snapon"); reset(true); });
+  skip.addEventListener("click", leave);
+  // Watch intro (Jan 1): on the sign-in screen and in the menu. The whole thing, opening words included. Asked for, so it plays under Reduce Motion too, without the drifting words.
+  function watch(btn){ if(over) return; film = !document.querySelector(".connect.hero1"); from = btn; if(typeof closeMenu === "function") closeMenu();
+    if(!v.getAttribute("src")) v.src = "the-snap.mp4"; else if(v.error) v.load();
+    warmed(); document.documentElement.classList.add("snapon"); if(film) document.body.classList.add("snapfilm");
+    reset(matchMedia("(prefers-reduced-motion:reduce)").matches); skip.focus({preventScroll:true}); }
+  addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-watchintro]"); if(b){ e.preventDefault(); watch(b); } });
   v.addEventListener("error", () => { if(over) leave(); });
   addEventListener("keydown", e => { if(over && e.key === "Escape") leave(); });
   let wk = 0; addEventListener("pointermove", () => { if(!over) return; box.classList.add("wake"); clearTimeout(wk); wk = setTimeout(() => box.classList.remove("wake"), 1800); }, {passive: true});
   addEventListener("resize", () => { snapFit(); if(!document.querySelector(".hero1")) return; const c = $i("orb"); if(c){ const z = welcomeOrbSize(); c.style.width = c.style.height = z + "px"; } });
   window.SNAPT = {place, pose, v, finish, frame, reset, leave, seat, set over(x){ over = x; }};
   window.SNAPUP = true;
-  if(SNAPON && document.querySelector(".connect.hero1")){ reset(false); setTimeout(warm, 60); } else { over = false; box.classList.add("done"); re.hidden = matchMedia("(prefers-reduced-motion:reduce)").matches; }
+  if(SNAPON && document.querySelector(".connect.hero1")){ reset(false); setTimeout(warm, 60); } else { over = false; box.classList.add("done"); }
 }
