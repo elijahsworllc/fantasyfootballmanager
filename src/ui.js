@@ -439,7 +439,7 @@ function viewConnect(){
       <label for="uname" class="vh10">Sleeper username</label>
       <div class="unamebox"><span class="at" aria-hidden="true">@</span><input id="uname" value="${esc(S.username)}" placeholder="Sleeper username" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" required><button class="cbtn" id="connectBtn" type="submit"${S.username ? "" : " disabled"}>Connect<span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg></span></button></div>
       ${S.error ? `<div class="err">${esc(S.error)}</div>` : ""}
-    </form><div class="quiet10"><a href="/database">Trade database</a>${accountsOn() && !ACC.session ? `<button data-acopen="signin">Sign in</button>` : ""}</div></section>`;
+    </form><div class="quiet10"><a href="/database">Trade database</a>${accountsOn() && !ACC.session ? `<button data-acopen="signin">Sign in</button>` : ""}<button type="button" class="wintro" data-watchintro="1">Watch intro</button></div></section>`;
 }
 function viewLoading(){
   return `<section class="connect scan">${brandRow(true)}
