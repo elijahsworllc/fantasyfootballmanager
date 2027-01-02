@@ -204,10 +204,10 @@ const SEATY = [[360, 367], [375, 376], [390, 384], [430, 390], [768, 419]];
 // seat as before, but fast at first, then it floats the rest of the way; the page floats in after it (jump.css, body.ffudrift)
 { const _p = INTRO.play; INTRO.play = function(){
     if(JUMP.on && !this.quick){ const now = performance.now(), wait = HYPER.el && (JUMP.pre() || (document.querySelector(".hh3 #orb") && !ORB2_NEB.done && now < JUMP.at + JUMP.HOLD + 900));
-      if(wait){ this.until = now + 60 + this.LEN; setTimeout(() => this.play(), 50); return; } const moving = !!HYPER.el; JUMP.end(); if(moving){ const b = document.body.classList, L = this.LEN; b.add("ffudrift"); JUMP.arr = 0; JUMP.arrK = 1; HUM.land(3); ORB.hb = .22; ORB.boost = 0; ORB.vel = 0;
+      if(wait){ this.until = now + 60 + this.LEN; setTimeout(() => this.play(), 50); return; } const moving = !!HYPER.el; JUMP.end(); if(moving){ const b = document.body.classList, L = this.LEN; b.add("ffudrift"); HUM.land(3); ORB.hb = .22; ORB.boost = 0; ORB.vel = 0;
         this.LEN = 4400; try{ return _p.apply(this, arguments); } finally { this.LEN = L; const off = () => b.contains("ffuintro") ? setTimeout(off, 60) : b.remove("ffudrift"); setTimeout(off, 4700); } } }
     // a return visit lands the same way, only sooner
-    else if(this.quick && TUNNEL.el){ if(JUMP.pre()){ this.until = performance.now() + 60 + this.QLEN; setTimeout(() => this.play(), 30); return; } JUMP.end(); const b = document.body.classList; b.add("ffuswift"); JUMP.arr = 0; JUMP.arrK = 1.7; const off = () => b.contains("ffuquick") ? setTimeout(off, 60) : b.remove("ffuswift"); /* always the last to go: without it the older landing would play again, a blink */ setTimeout(off, this.QLEN + 260); }
+    else if(this.quick && TUNNEL.el){ if(JUMP.pre()){ this.until = performance.now() + 60 + this.QLEN; setTimeout(() => this.play(), 30); return; } JUMP.end(); const b = document.body.classList; b.add("ffuswift"); const off = () => b.contains("ffuquick") ? setTimeout(off, 60) : b.remove("ffuswift"); /* always the last to go: without it the older landing would play again, a blink */ setTimeout(off, this.QLEN + 260); }
     return _p.apply(this, arguments); }; }
 { const _s = HYPER.set; HYPER.set = function(target){ if(target === 0) TUNNEL.out(); return _s.apply(this, arguments); }; }
 { const _l = LANDING.live; LANDING.live = function(){ return _l.apply(this, arguments) || (INTRO.busy() && document.body.classList.contains("ffupre")); }; }
@@ -222,10 +222,6 @@ const SEATY = [[360, 367], [375, 376], [390, 384], [430, 390], [768, 419]];
 /* A slow phone (Jan 1). Elijah: why is it slow, it isn't that crazy of an animation? It wasn't the animation: behind the stars the page kept redrawing
    the football, the sky and the little marks, which nobody can see there, and it laid out every league row at once. All of that waits for the landing now. */
 JUMP.hides = function(){ const b = document.body.classList; return b.contains("ffuhyper") && (INTRO.quick || this.preAt > 0) || b.contains("ffupre"); };
-/* Everything around the football arrives (Jan 1). Elijah: the orbiting stars and satellites just appear rather than come from somewhere.
-   One clock for the landing, in seconds: 0 behind the stars, past 5 when all is in orbit. It counts drawn time, so a slow phone never skips the way in. */
-JUMP.arr = 9; JUMP.arrK = 1;
-JUMP.arrive = function(dt){ const b = document.body.classList; if(b.contains("ffupre")) return this.arr = 0; if(this.arr < 5) this.arr = b.contains("ffudrift") || b.contains("ffuswift") ? this.arr + dt*this.arrK : 9; return this.arr; };
 { const _f = ORB.frame; let at = 0; ORB.frame = function(now){
     if(JUMP.hides()){ JUMP.nebAt = ORB2_NEB.done ? JUMP.nebAt || performance.now() : 0; if(!document.body.classList.contains("ffupre")){ this.last = now; ORB2_NEB.warm(105); return; } if(now - at < 140){ this.last = now; ORB2_NEB.warm(105); return; } at = now; }
     return _f.apply(this, arguments); }; }
