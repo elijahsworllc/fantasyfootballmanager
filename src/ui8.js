@@ -86,6 +86,7 @@ function skyInit(){
   const reduce = reduceMotion(), t0 = performance.now(); let last = t0;
   const frame = now => { requestAnimationFrame(frame); if(document.hidden) return;
     if(scrollingNow() && drawn){ last = now; return; }   // the page is gliding under a finger: the sky waits (see scrollingNow)
+    if(drawn && now - drawnAt < 90 && INTRO.hid()){ last = now; return; }   // behind the jump's stars a few pictures a second are plenty
     const dt = Math.min(.05, (now - last)/1000); last = now; const t = reduce ? 0 : (now - t0)/1000;
     if(!reduce){ look.x += (look.tx - look.x)*Math.min(1, dt*1.5); look.y += (look.ty - look.y)*Math.min(1, dt*1.5); scroll += (Math.min(4000, scrollY) - scroll)*Math.min(1, dt*2); }
     for(let i = 0; i < 3; i++) tint[i] += (SKY.tintT[i] - tint[i])*Math.min(1, dt*(reduce ? 60 : .8));
