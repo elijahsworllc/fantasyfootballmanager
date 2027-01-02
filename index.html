@@ -18504,7 +18504,7 @@ void main(){ float a = p.z, b = p.w, e = q.x, t = M.x, em = M.y; vec2 d = p.xy -
   // get the ball ready while the opening screen waits: build its gas in the background, then draw the page once, unseen
   let warmed; const ready = new Promise(r => warmed = r);
   const warm = () => { let n = 0; const x = document.createElement("canvas").getContext("2d"), id = setInterval(() => { if(!over || v.currentTime > 9 || ++n > 400){ warmed(); return clearInterval(id); } const N = ORB2_NEB; N.paint(x, 8, 8, seat()?.R || 105, [1,0,0,0,1,0,0,0,1], [0,0,0], 40, 1, 1, null, .016);
-    if(N.ok === false || N.layer >= N.NZ){ clearInterval(id); if(v.currentTime < .1 || v.paused){ pose(23); try{ _f.call(ORB, performance.now()); _s.call(SPACE); _f.call(ORB, performance.now()); }catch(e){ } } requestAnimationFrame(() => requestAnimationFrame(warmed)); } }, 40); };
+    if(N.ok === false || N.layer >= N.NZ){ clearInterval(id); if(v.currentTime < .1 || v.paused){ pose(23); try{ _f.call(ORB, performance.now()); _s.call(SPACE, performance.now()); _f.call(ORB, performance.now()); }catch(e){ } } requestAnimationFrame(() => requestAnimationFrame(warmed)); } }, 40); };
   const seat = () => { const c = $i("orb"); if(!c) return null; const b = c.getBoundingClientRect(); return b.width ? {x: b.left + b.width/2, y: b.top + b.height*.47, R: Math.min(b.width, b.height)*.235} : null; };
   // the page's own entrance was covered by the film. Left on, it played again, a blink, the moment the page was let go
   const live = on => { const m = document.getElementById("main"); if(m){ m.inert = !on; if(on){ S.flowUntil = 0; m.classList.remove("flow"); } } document.body.classList.toggle("snapping", !on); };
