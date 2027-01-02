@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05070F">
+<meta name="color-scheme" content="dark">
+<style id="bg0">html{background:#05070F}</style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FFU">
@@ -51,7 +53,42 @@ if(SNAPON){document.documentElement.classList.add("snapon");const l=document.cre
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800;1,900&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style id="fonts">/* Google's list of these same fonts, kept in the page (Jan 1): as a separate file the whole site stayed blank until it arrived, seconds on a slow connection */
+@font-face{font-family:'Barlow Condensed';font-style:italic;font-weight:800;font-display:swap;src:url(https://fonts.gstatic.com/s/barlowcondensed/v13/HTxyL3I-JCGChYJ8VI-L6OO_au7B6xTrf3fmtYkGUrs.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Barlow Condensed';font-style:italic;font-weight:800;font-display:swap;src:url(https://fonts.gstatic.com/s/barlowcondensed/v13/HTxyL3I-JCGChYJ8VI-L6OO_au7B6xTrf3fmu4kG.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Barlow Condensed';font-style:italic;font-weight:900;font-display:swap;src:url(https://fonts.gstatic.com/s/barlowcondensed/v13/HTxyL3I-JCGChYJ8VI-L6OO_au7B6xTrW3bmtYkGUrs.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Barlow Condensed';font-style:italic;font-weight:900;font-display:swap;src:url(https://fonts.gstatic.com/s/barlowcondensed/v13/HTxyL3I-JCGChYJ8VI-L6OO_au7B6xTrW3bmu4kG.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/barlowcondensed/v13/HTxwL3I-JCGChYJ8VI-L6OO_au7B4873z3jWuZEC.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/barlowcondensed/v13/HTxwL3I-JCGChYJ8VI-L6OO_au7B4873z3bWuQ.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(https://fonts.gstatic.com/s/barlowcondensed/v13/HTxwL3I-JCGChYJ8VI-L6OO_au7B46r2z3jWuZEC.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(https://fonts.gstatic.com/s/barlowcondensed/v13/HTxwL3I-JCGChYJ8VI-L6OO_au7B46r2z3bWuQ.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(https://fonts.gstatic.com/s/barlowcondensed/v13/HTxwL3I-JCGChYJ8VI-L6OO_au7B47b1z3jWuZEC.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(https://fonts.gstatic.com/s/barlowcondensed/v13/HTxwL3I-JCGChYJ8VI-L6OO_au7B47b1z3bWuQ.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwl5FgtIU.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexmono/v23/-F6qfjptAgt5VM-kVkqdyU8n3twJwlBFgg.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxQKYbABA.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxQKYbABA.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxQKYbABA.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxQKYbABA.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:700;font-stretch:100%;font-display:swap;src:url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPb94C-s0.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPbF4Cw.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPb94C-s0.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPbF4Cw.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url(https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPb94C-s0.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url(https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPbF4Cw.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+</style>
 <style>
 /* Command Center: a fantasy football universe. Live space behind everything, frosted-glass surfaces on top,
    the particle crystal ball as the hero, one motion language (rise + focus, 0.8s, soft ease-out). */
@@ -3735,6 +3772,9 @@ body.ffuintro.ffuintro .hgal{transform-origin:50% 47%;animation:arDisk 3.4s cubi
 body.ffuquick.ffuquick .hgal{transform-origin:50% 47%;animation:arDisk 1.6s cubic-bezier(.1,.68,.16,1) .15s both}
 @keyframes arDisk{from{opacity:0;transform:scale(.12)}45%{opacity:.75}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){body.ffuintro.ffuintro :is(.ohsat,.hgal),body.ffuquick.ffuquick :is(.ohsat,.hgal){animation:none}}
+/* league rows out of sight are not laid out or painted until they come near the screen; with 80 leagues that is most of Home */
+#main .lgbox > .lgrow{content-visibility:auto;contain-intrinsic-size:auto 58px}
+body:is(.ffuhyper,.ffuquick,.ffuintro) #main > :nth-child(n+3){content-visibility:auto;contain-intrinsic-size:auto 300px}
 /* ---------- the cinematic open (Dec 23, src/cinema.js) ----------
    The curtain lies over the sky and under the streaks (#ffuhs), so the first stars move on black while the sky comes up behind them. */
 #ffublack{position:fixed;inset:0;z-index:-2;background:#03050f;pointer-events:none;opacity:1;will-change:opacity}
@@ -3986,6 +4026,7 @@ body:not(:has(.hero1)) #snapre,body:has(.connect.leaving) #snapre{display:none}
 </style>
 </head>
 <body>
+<script>document.getElementById("bg0").remove()/* only for the moment before the body exists: on the root it would stop the body's own background from sitting behind the stars */</script>
 <div id="snap" role="region" aria-label="Intro film"><div id="snapm"><video id="snapv" preload="auto" playsinline disablepictureinpicture></video></div><script>if(SNAPON)document.getElementById("snapv").src="the-snap.mp4"</script>
 <p id="snapline"><span>There was once a time when fantasy football did not exist</span> <span>and the universe was a dark place</span></p><canvas id="snapdust" aria-hidden="true" hidden></canvas>
 <button id="snapgo" type="button" aria-label="Play the intro"><i aria-hidden="true"></i></button><button id="snapsound" type="button" aria-label="Turn on sound" title="Turn on sound" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></svg></button><button id="snapskip" type="button">Skip intro</button></div>
@@ -4059,10 +4100,20 @@ const DATA_CACHE = "cc-data-v1";
 let FAST = false;               // true while rendering the first screen from cached data
 // Jan 1: closing the site in the middle of a save can leave the browser's storage not answering at all on the next open, and Home then never
 // came. After 2 s without an answer the saved copies are left alone for this visit and the files come from Sleeper instead
-let CACHE_STUCK = false;
+let CACHE_STUCK = false, CACHE_OK = false;   // once any copy has been read the storage works: a busy phone is then just slow, and its copies are not thrown away
 async function cacheGet(url){ if(CACHE_STUCK) return null;
-  try{ let t; const no = new Promise(r => { t = setTimeout(() => { CACHE_STUCK = true; r(null); }, 2000); });
-    const m = await Promise.race([caches.open(DATA_CACHE).then(c => c.match(url)), no]); clearTimeout(t); return m ? await m.json() : null; }catch(e){ return null; } }
+  try{ let t; const no = new Promise(r => { t = setTimeout(() => { if(CACHE_OK) return; CACHE_STUCK = true; r(null); }, 2000); });
+    const m = await Promise.race([caches.open(DATA_CACHE).then(c => c.match(url)), no]); clearTimeout(t); if(m) CACHE_OK = true; return m ? await m.json() : null; }catch(e){ return null; } }
+/* One file for opening Home (Jan 1, Elijah's iPhone: slow to load). Home used to read a saved file per league and week, over 160 of them for 80 leagues, before it could
+   show anything. Each full load now also leaves everything it used in one file, one line per address and one per answer, so an open reads once. Anything missing
+   from it still comes from the separate copies, as before. */
+const BOOT = {url: "/__boot-v1", map: null, p: null, rec: null,
+  read(){ return this.p ||= (async () => { const map = new Map(); try{ let t; const no = new Promise(r => { t = setTimeout(() => r(null), 2500); });
+      const m = await Promise.race([caches.open(DATA_CACHE).then(c => c.match(this.url)).then(r => r ? r.text() : null), no]); clearTimeout(t);
+      if(m){ CACHE_OK = true; const L = m.split("\n"); if(L[0] === S.username) for(let i = 1; i + 1 < L.length; i += 2) map.set(L[i], L[i + 1]); } }catch(e){ } return this.map = map; })(); },
+  async get(url){ const map = this.map || await this.read(), t = map.get(url); if(t == null) return null; map.delete(url); try{ return JSON.parse(t); }catch(e){ return null; } },
+  note(url, txt){ if(this.rec) this.rec.set(url, txt); },
+  save(rec){ const go = () => { if(typeof INTRO !== "undefined" && INTRO.later(go)) return; (typeof uiIdle === "function" ? uiIdle() : Promise.resolve()).then(() => { const L = [S.username]; for(const [u, t] of rec) if(!/\n/.test(t)) L.push(u, t); return caches.open(DATA_CACHE).then(c => c.put(this.url, new Response(L.join("\n")))); }).catch(() => {}); }; setTimeout(go, 1500); } };
 /* Dec 20 speed pass: saving a copy of each Sleeper file to the cache waits for a quiet moment (a few at a time), so the copies
    never land in the middle of a scroll or a screen change. Reading still works as before: the copy is only a fallback for the next open. */
 const CQ = {q: new Map(), run: false};
@@ -4083,14 +4134,15 @@ const jKeep = url => /\/league\/\d+\/(users|traded_picks)$/.test(url) ? 3e5 : /\
 async function getJSON(path, opts={}){
   const url = path.startsWith("http") ? path : API + path;
   const mode = opts.cache || (FAST ? "prefer" : "network");
+  if(mode === "prefer" && FAST){ const b = await BOOT.get(url); if(b != null) return b; }
   if(mode !== "network"){ const hit = await cacheGet(url); if(hit != null) return hit; if(mode === "only") throw new Error("not cached"); }
   const keep = opts.fresh ? 0 : jKeep(url), m = JMEM.get(url);
-  if(m && !opts.fresh && (m.busy || Date.now() - m.at < keep)) return JSON.parse(await m.p);
+  if(m && !opts.fresh && (m.busy || Date.now() - m.at < keep)){ const txt = await m.p; BOOT.note(url, txt); return JSON.parse(txt); }
   const e = {at: Date.now(), busy: true};
   e.p = fetch(url).then(r => { if(!r.ok) throw new Error("Sleeper returned " + r.status + " for " + url.replace(API,"").split("?")[0]); return r.text(); });
   JMEM.set(url, e);
   e.p.then(txt => { e.busy = false; e.at = Date.now(); if(!keep) JMEM.delete(url); cacheLater(url, txt); }, () => { if(JMEM.get(url) === e) JMEM.delete(url); });
-  return JSON.parse(await e.p);
+  const txt = await e.p; BOOT.note(url, txt); return JSON.parse(txt);
 }
 async function pool(items, n, fn){
   const out = new Array(items.length); let i = 0;
@@ -4260,7 +4312,7 @@ function analyze(league, roster, matchups){
 /* ---------- load ---------- */
 async function loadAll(week, opts={}){
   const quiet = !!opts.quiet;
-  FAST = !!opts.fast;
+  FAST = !!opts.fast; const rec = FAST ? null : BOOT.rec = new Map();
   if(quiet){ S.refreshing = true; renderStatus(); }
   else { S.loading = true; S.error = null; S.progress = 0; S.bp = null; S.fc = {}; S.wv = null; S.tf = null; S.dir = null; S.dirLid = null; render(); }
   try{
@@ -4297,10 +4349,10 @@ async function loadAll(week, opts={}){
     if(quiet){ S.bp = null; S.fc = {}; S.wv = null; S.tf = null; S.dir = null; S.tx = null; }   // rebuild derived views from fresh data
     S.loadedAt = FAST ? new Date(store.get("savedAt", Date.now())) : new Date();
     S.fromCache = FAST;
-    if(!FAST) store.set("savedAt", Date.now());
+    if(!FAST){ store.set("savedAt", Date.now()); if(rec && BOOT.rec === rec && !S.raw.some(r => !r || r.error)) BOOT.save(rec); }
   }catch(e){ const m = e.message || String(e);   // voice guide: plain words when Sleeper itself is down
     if(!quiet && !FAST) S.error = /^Sleeper returned 5\d\d|Failed to fetch|NetworkError|Load failed/.test(m) ? "Sleeper is currently down. Please refresh and try again." : m; else if(FAST) S.cacheMiss = true; }
-  const wasFast = FAST; FAST = false;
+  const wasFast = FAST; FAST = false; if(BOOT.rec === rec) BOOT.rec = null; if(wasFast) BOOT.map = new Map();   // read once, then let go of the memory
   S.loading = false; S.refreshing = false; render();
   return wasFast && !S.cacheMiss;
 }
@@ -6370,7 +6422,7 @@ function render(){
   const changed = key !== S.lastKey;
   const ready = !!S.results.length && v !== "loading";
   // the hand-off from loading to the command center: hold the last loading frame while the new screen is built, then crossfade
-  if(changed && ready && S.lastView === "loading" && !S.vtGo && document.startViewTransition && !reduceMotion()){
+  if(changed && ready && S.lastView === "loading" && !HYPER.on /* it holds the screen as a still picture while the page is built: that froze the jump */ && !S.vtGo && document.startViewTransition && !reduceMotion()){
     S.vtGo = true; try{ vtQuiet(document.startViewTransition(() => { try{ render(); } finally{ S.vtGo = false; } })); }catch(e){ S.vtGo = false; render(); } return; }
   S.lastKey = key; S.lastView = v;
   $("top").hidden = !ready; $("dock").hidden = !ready;
@@ -8836,6 +8888,7 @@ function skyInit(){
   const reduce = reduceMotion(), t0 = performance.now(); let last = t0;
   const frame = now => { requestAnimationFrame(frame); if(document.hidden) return;
     if(scrollingNow() && drawn){ last = now; return; }   // the page is gliding under a finger: the sky waits (see scrollingNow)
+    if(drawn && now - drawnAt < 90 && INTRO.hid()){ last = now; return; }   // behind the jump's stars a few pictures a second are plenty
     const dt = Math.min(.05, (now - last)/1000); last = now; const t = reduce ? 0 : (now - t0)/1000;
     if(!reduce){ look.x += (look.tx - look.x)*Math.min(1, dt*1.5); look.y += (look.ty - look.y)*Math.min(1, dt*1.5); scroll += (Math.min(4000, scrollY) - scroll)*Math.min(1, dt*2); }
     for(let i = 0; i < 3; i++) tint[i] += (SKY.tintT[i] - tint[i])*Math.min(1, dt*(reduce ? 60 : .8));
@@ -10369,7 +10422,9 @@ function hbFeed(){
 }
 
 // scrolling down tucks away everything above the ask bar, however tall that row is at this width
-function hbTuck(){ const top = $("top"), row = top && top.querySelector(".toprow"); if(row) top.style.setProperty("--tuckY", (row.offsetHeight + 8) + "px"); }
+// measured in a quiet moment, once: asked for in the middle of a render it made the browser lay out the whole page an extra time (Jan 1)
+function hbTuck(){ if(hbTuck.w) return; hbTuck.w = true; const go = () => { hbTuck.w = false; const top = $("top"), row = top && top.querySelector(".toprow"); if(row) top.style.setProperty("--tuckY", (row.offsetHeight + 8) + "px"); };
+  if(!INTRO.later(go)) requestAnimationFrame(go); }
 window.addEventListener("resize", hbTuck, {passive: true});
 
 /* fly-bys: something random crosses the banner every 20 to 45 seconds */
@@ -13645,7 +13700,7 @@ function orb2Build(size){
   const LET = [], NL = 460;
   for(let i = 0; i < NL; i++){ fb(0, H6, 3, 1.04); LET.push(P[P.length - 1]); }
   const placeLetters = font => { try{
-    const W = 150, Hh = 50, cv = document.createElement("canvas"); cv.width = W; cv.height = Hh; const g = cv.getContext("2d");
+    const W = 150, Hh = 50, cv = document.createElement("canvas"); cv.width = W; cv.height = Hh; const g = cv.getContext("2d", {willReadFrequently: true});
     g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = font; g.fillText("FFU", W/2, Hh/2 + 2);
     const d = g.getImageData(0, 0, W, Hh).data, pts = [];
     for(let y = 0; y < Hh; y++) for(let x = 0; x < W; x++) if(d[(y*W + x)*4 + 3] > 150) pts.push([x, y]);
@@ -17118,6 +17173,8 @@ INTRO.soft = false;
         if(!HSEAT.wide()) HYPER.start(1); else { const at = HSEAT.get(); if(at) HYPER.start(1, at); else INTRO.jumpAt = 0; } }
       else INTRO.soft = true;
     }
+    // the streaks are on screen first, then the page starts its heavy work (two frames)
+    if(INTRO.quick && INTRO.pending && HYPER.el){ const a = arguments; let went = false; const go = () => { if(!went){ went = true; _st.apply(this, a); } }; requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 0))); setTimeout(go, 120); return; }
     return _st.apply(this, arguments); }; }
 { const _w2 = warpIn; warpIn = function(){ if(reduceMotion() && store.get("introFx", "on") !== "off") INTRO.soft = true; return _w2.apply(this, arguments); }; }
 { const _r2 = render; render = function(){ const r = _r2.apply(this, arguments);
@@ -17138,6 +17195,13 @@ viewLoading = function(){
   return `<section class="connect scan cine hyper" aria-label="Loading your leagues"><div class="cinefoot"><p class="cinecap in" id="cineCap" role="status">${CINE.caps[0]}</p><i class="cinetrace"><i id="cineP"></i></i></div></section>`;
 };
 { const _rs = renderStatus; renderStatus = function(){ const r = _rs.apply(this, arguments); const p = $("cineP"); if(p) p.style.transform = `scaleX(${(S.progress || 0).toFixed(3)})`; return r; }; }
+
+/* Behind the jump's stars (Jan 1, Elijah's iPhone: slow to load and not smooth): the football and the little marks are hidden there and the sky only just shows,
+   yet all of them were redrawn on every frame while the phone was trying to build Home. They tick over slowly now until the landing. Nothing looks different. */
+INTRO.hid = function(){ return document.body.classList.contains("ffuhyper") && !S.warping && (this.quick || S.results.length > 0); };
+{ const _f = ORB.frame; let at = 0; ORB.frame = function(now){ if(INTRO.hid()){ if(now - at < 140){ this.last = now; if(!ORB_CLASSIC) ORB2_NEB.warm(105); /* its gas still gets built: the landing waits for it */ return; } at = now; } return _f.apply(this, arguments); }; }
+{ const _l = MARKS.loop; let at = 0; MARKS.loop = function(now){ if(INTRO.hid()){ if(now - at < 140){ this.last = now; requestAnimationFrame(t => this.loop(t)); return; } at = now; } return _l.call(this, now); }; }
+{ const _d = SPACE.draw; let at = 0; SPACE.draw = function(){ if(INTRO.hid()){ const n = performance.now(); if(n - at < 70) return; at = n; } return _d.apply(this, arguments); }; }
 
 /* ---------- the cinematic open (Dec 23): out of black, with a low hum of deep space ----------
    Elijah: "fade in from black and give the intro a more cinematic feel, a subtle buzz/space sound just ominous in the background".
