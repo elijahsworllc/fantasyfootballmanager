@@ -91,3 +91,11 @@ body.ffuintro .hfly{visibility:hidden}body.ffuintro .top .mark::after,body.ffuin
 body.ffusoft #ccrail,body.ffusoft #ccside,body.ffusoft .top,body.ffusoft .dock,body.ffusoft #main > *{animation:ffuFade 1s ease .1s both!important}
 body.ffusoft .hh3 .ohorb canvas{animation:ffuFade 1.4s ease both}
 @media (prefers-reduced-motion:reduce){#ffuveil,.ffubloom{display:none}.cinecap.in,.ffulock{animation:none}.cinetrace > i{transition:none}body.ffuhyper *{opacity:1!important}}
+/* everything around the football arrives (Jan 1): the readouts glide out from it to their places, and on wide screens the star dust spreads out from it */
+body.ffuintro.ffuintro .hh3 .ohsat{animation:arOut 1.9s cubic-bezier(.12,.7,.2,1) 2.7s both}
+body.ffuquick.ffuquick .hh3 .ohsat{animation:arOut 1.3s cubic-bezier(.12,.7,.2,1) .35s both}
+@keyframes arOut{from{opacity:0;transform:translate3d(calc(var(--dx,-1) * -54px),calc(var(--dy,-1) * -40px),0)}60%{opacity:1}to{opacity:1;transform:none}}
+body.ffuintro.ffuintro .hgal{transform-origin:50% 47%;animation:arDisk 3.4s cubic-bezier(.1,.68,.16,1) .9s both}
+body.ffuquick.ffuquick .hgal{transform-origin:50% 47%;animation:arDisk 1.6s cubic-bezier(.1,.68,.16,1) .15s both}
+@keyframes arDisk{from{opacity:0;transform:scale(.12)}45%{opacity:.75}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){body.ffuintro.ffuintro :is(.ohsat,.hgal),body.ffuquick.ffuquick :is(.ohsat,.hgal){animation:none}}
