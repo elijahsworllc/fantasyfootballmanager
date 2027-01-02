@@ -14,9 +14,9 @@ const mvOn = () => T.px === "mine" && mvReady();
 function mvBoard(){   // rebuilt from the saved answers whenever the format, the market or the answers change
   if(!T.vals || !T.meta) return null;
   const key = JSON.stringify(T.vf) + T.vals.built + "|" + mvS.a.length; if(MV.board && MV.bkey === key) return MV.board;
-  if(MV.board && MV.bkey === MV.pre + "|" + (mvS.a.length - 1)){ /* one more answer on the same board */ const x = mvS.a[mvS.a.length - 1]; FFUCal.answer(MV.board, x.a, x.b, x.r, x.p); MV.bkey = key; return MV.board; }
+  if(MV.board && MV.bkey === MV.pre + "|" + (mvS.a.length - 1)){ /* one more answer on the same board */ const x = mvS.a[mvS.a.length - 1]; FFUCal.answer(MV.board, x.a, x.b, x.s ? x.r.toUpperCase() : x.r, x.p); MV.bkey = key; return MV.board; }
   const A = T.vals[vshape()].map(r => ({k: r[0], pos: catOf(r[0]), age: (T.meta.names[r[0]] || [])[3], v: vTr(r[0])})).filter(a => ["QB", "RB", "WR", "TE", "PK"].includes(a.pos) && a.v).sort((a, b) => b.v - a.v).slice(0, 220);
-  const B = FFUCal.board(A); for(const x of mvS.a) if(x.a.concat(x.b).every(k => B.ix.has(k))) FFUCal.answer(B, x.a, x.b, x.r, x.p); else B.asked.push({a: x.a, b: x.b, ans: "skip"});
+  const B = FFUCal.board(A); for(const x of mvS.a) if(x.a.concat(x.b).every(k => B.ix.has(k))) FFUCal.answer(B, x.a, x.b, x.s ? x.r.toUpperCase() : x.r, x.p); else B.asked.push({a: x.a, b: x.b, ans: "skip"});
   MV.pre = JSON.stringify(T.vf) + T.vals.built; MV.bkey = key; return MV.board = B;
 }
 function mvLean(k){ k = baseKey(k); if(mvS.n[k] != null) return mvS.n[k]; const B = mvReady() ? mvBoard() : null; return B ? FFUCal.lean(B, k) : 0; }
@@ -27,30 +27,11 @@ const mvGap = (a, b) => (a - b) / Math.max(a, b);
 
 /* ---------- the questions ---------- */
 function mvNext(){ const B = mvBoard(); if(!B) return null; return MV.q = FFUCal.next(B); }
-function mvPanel(L, w){
-  const one = k => { const n = T.meta.names[k], pk = k[0] === "K"; return `<span class="mvp"><b>${esc(nameOf(k))}</b><small>${tag(k)}${pk ? "Draft pick" : esc([n && n[2], n && n[3] ? "age " + n[3] : ""].filter(Boolean).join(", "))}</small></span>`; };
-  return `<button type="button" class="mvside${L.length > 1 ? " two" : ""}" data-mv="${w}" style="--p:var(--${catOf(L[0])})">${L.map(one).join(`<i class="mvplus" aria-hidden="true">+</i>`)}</button>`;
+function mvLaunch(){   // one line on what this is, one button
+  const n = mvAnswers(), ok = T.vals && T.meta;
+  return `<section class="card mvlaunch"><canvas id="mvring" aria-hidden="true"></canvas><div class="mvlt"><h2>${n ? "Your shape is forming" : "See where you stand against the market"}</h2><p class="mvlede">${n ? "Pick up where you left off." : "The ring is the market. Twelve quick matchups bend it into your shape. Then you'll know which trades to chase."}</p><button type="button" class="go big" data-mxopen="1"${ok ? "" : " disabled"}>${!ok ? "Loading players" : n ? `Continue at matchup ${Math.min(MV.set, n + 1)}` : "Start the first matchup"}</button></div></section>`;
 }
-function mvQuestion(){
-  if(!T.vals || !T.meta) return `<section class="card mvq"><div class="skel" style="height:24px;width:60%"></div><div class="skel" style="height:110px"></div><div class="skel" style="height:110px"></div></section>`;
-  const q = MV.q || mvNext(), done = mvAnswers(), start = MV.goal - MV.set, i = Math.max(0, done - start); if(!q) return "";
-  return `<section class="card mvq" aria-label="Value questions">
-    <div class="mvh"><h2>Which side would you take?</h2><span class="mvn">${Math.min(i + 1, MV.set)} of ${MV.set}</span></div>
-    <div class="mvprog" role="progressbar" aria-valuemin="0" aria-valuemax="${MV.set}" aria-valuenow="${i}">${Array.from({length: MV.set}, (_, j) => `<i class="${j < i ? "on" : j === i ? "now" : ""}"></i>`).join("")}</div>
-    <div class="mvpair" id="mvpair">${mvPanel(q.a, "a")}<span class="mvor" aria-hidden="true">or</span>${mvPanel(q.b, "b")}</div>
-    <div class="mvalt"><button type="button" data-mv="even">Too close to call</button><button type="button" data-mv="skip">Skip</button>${mvS.a.length ? `<button type="button" data-mv="undo">Undo</button>` : ""}${done >= 6 ? `<button type="button" data-mv="done" class="mvdone">See my values</button>` : ""}</div>
-    <p class="mvnote">${T.vf.qb === "1" ? "1QB" : "Superflex"} dynasty. Go with your gut. Market prices stay hidden so they can't sway you.</p></section>`;
-}
-function mvTake(r){
-  if(MV.busy) return;
-  if(r === "undo"){ const x = mvS.a.pop(); mvSave(); MV.board = null; MV.q = x ? {a: x.a, b: x.b} : null; if(MV.goal - MV.set > mvAnswers()) MV.goal = Math.max(MV.set, MV.goal - MV.set); return renderMine(); }
-  if(r === "done"){ MV.view = "out"; MV.goal = mvAnswers(); renderMine(); return mvTop(); }
-  const q = MV.q; if(!q) return; const p = {}; for(const k of q.a.concat(q.b)) p[k] = vTr(k);
-  mvS.a.push({a: q.a, b: q.b, r, p, t: Date.now()}); mvSave(); MV.busy = true; MV.q = null;
-  const box = $("mvpair"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if(box){ box.classList.add("gone"); const b = box.querySelector(`[data-mv="${r}"]`); if(b) b.classList.add("took"); }
-  setTimeout(() => { MV.busy = false; if(r !== "skip" && mvAnswers() >= MV.goal){ MV.view = "out"; T.px = "mine"; store.set("px", "mine"); renderMine(); mvTop(); } else { mvNext(); renderMine(); const n = $("mvpair"); if(n) n.classList.add("in"); } }, calm ? 60 : 260);
-}
+const mvCalls = () => { const c = mvS.a.filter(x => x.r === "a" || x.r === "b"), s = (L, x) => mvSide(L, k => x.p[k]); return {n: c.length, agree: c.filter(x => (s(x.a, x) >= s(x.b, x)) === (x.r === "a")).length}; };
 const mvTop = () => { const el = $("pane-mine"); if(el) window.scrollTo({top: Math.max(0, el.getBoundingClientRect().top + scrollY - 14), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); };
 
 /* ---------- the results ---------- */
@@ -60,29 +41,27 @@ function mvTakeaway(t){
     dn = {QB: "sell quarterbacks", RB: "fade running backs", WR: "fade receivers", TE: "fade tight ends", PK: "would rather have players than picks", young: "don't chase youth", vet: "fade veterans"};
   const r = Object.entries(t).filter(([k, v]) => up[k] && Math.abs(v) >= .025).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])); if(!r.length) return "You price players a lot like the market";
   const a = r[0], b = r.slice(1).find(([k]) => !(["young", "vet"].includes(a[0]) && ["young", "vet"].includes(k))), say = ([k, v]) => (v > 0 ? up : dn)[k];
-  return `You ${say(a)}${b ? ` and ${say(b)}` : ""}`;
+  const x = say(a), v = ["pay up for ", "fade "].find(v => x.startsWith(v)), y = b && say(b); return `You ${x}${y ? ` and ${v && y.startsWith(v) ? y.slice(v.length) : y}` : ""}`;
 }
 function mvRows(){ const B = mvBoard(); return B ? B.A.slice(0, 110).map(a => ({k: a.k, l: mvLean(a.k), v: a.v})) : []; }
 function mvDeals(){   // even at market, a win at yours: you send what you're low on and get what you're high on
   const R = mvRows().filter(x => x.v > 1200), buy = R.filter(x => x.l >= .03).sort((a, b) => b.l * b.v - a.l * a.v).slice(0, 16), sell = R.filter(x => x.l <= -.02).sort((a, b) => a.l * a.v - b.l * b.v).slice(0, 18), out = [];
   const tryIt = (give, g) => { const m = mvSide(give, vTr) / vTr(g.k); if(m < .97 || m > 1.06) return; const e = mvGap(mvOf(g.k), mvSide(give, mvOf)); if(e > .04) out.push({give, get: [g.k], e, m, s: Math.min(e, .3) * Math.log(vTr(g.k) / 500) * (give.length > 1 ? .9 : 1)}); };
   for(const g of buy){ for(let i = 0; i < sell.length; i++){ tryIt([sell[i].k], g); for(let j = i + 1; j < sell.length; j++) if(!(sell[i].k[0] === "K" && sell[j].k[0] === "K")) tryIt([sell[i].k, sell[j].k], g); } }
-  out.sort((a, b) => b.s - a.s); const used = new Set(), pick = []; for(const d of out){ const ks = d.give.concat(d.get); if(ks.some(k => used.has(k))) continue; ks.forEach(k => used.add(k)); pick.push(d); if(pick.length === 3) break; } return pick;
+  out.sort((a, b) => b.s - a.s); const used = new Set(), pick = []; for(const d of out){ const ks = d.give.concat(d.get); if(ks.some(k => used.has(k))) continue; ks.forEach(k => used.add(k)); pick.push(d); if(pick.length === 4) break; } return pick;
 }
 function mvList(title, sub, rows){
   return `<section class="card list mvl"><div class="lh"><h2>${title}</h2><span class="set">${sub}</span></div>${rows.length ? rows.map(x => `<button type="button" class="row mvr" data-mvsee="${esc(x.k)}"><span class="nm">${esc(nameOf(x.k))} ${tag(x.k)}<small>Market ${x.v.toLocaleString()}</small></span><span class="mvv"><b>${mvOf(x.k).toLocaleString()}</b><small class="${x.l > 0 ? "up" : "dn"}">${mvPct(Math.exp(x.l) - 1)}</small></span></button>`).join("") : `<div class="empty">Nobody stands out yet.</div>`}</section>`;
 }
 function mvResults(){
-  const B = mvBoard(); if(!B) return mvQuestion();
+  const B = mvBoard(); if(!B) return mvLaunch();
   const t = FFUCal.traits(B), R = mvRows().filter(x => x.v > 1500), hi = R.filter(x => x.l >= .02).sort((a, b) => b.l - a.l).slice(0, 5), lo = R.filter(x => x.l <= -.02).sort((a, b) => a.l - b.l).slice(0, 5);
-  const calls = mvS.a.filter(x => x.r === "a" || x.r === "b"), mk = L => x => mvSide(L, k => x.p[k]), agree = calls.filter(x => (mk(x.a)(x) >= mk(x.b)(x)) === (x.r === "a")).length, top = Math.max(.1, ...MV_TRAITS.map(([k]) => Math.abs(t[k])));
-  const deals = mvDeals(), names = L => L.map(nameOf).map(esc).join(" + ");
-  return `<section class="card mvo"><div class="mvh"><h2>${mvTakeaway(t)}</h2></div>
-      <p class="mvlede">You sided with the market on ${agree} of ${calls.length} trades. This is how far your prices sit from it.</p>
-      <div class="mvt" role="table" aria-label="Your lean against the market">${MV_TRAITS.map(([k, l]) => { const w = Math.abs(t[k]) / top * 50; return `<div role="row"><span role="rowheader">${l}</span><span class="mvtb" aria-hidden="true"><i class="${t[k] >= 0 ? "hi" : "lo"}" style="${t[k] >= 0 ? "left:50%" : "right:50%"};width:${w.toFixed(1)}%"></i></span><b role="cell" class="${t[k] >= .005 ? "up" : t[k] <= -.005 ? "dn" : "ev"}">${mvPct(Math.exp(t[k]) - 1)}</b></div>`; }).join("")}</div>
-      <div class="mvgo"><button type="button" class="go" data-mvgo="values">Use my values</button><button type="button" class="match" data-mvgo="more">Answer ${MV.set} more</button><button type="button" class="mvre" data-mvgo="reset">Start over</button></div>
-      <p class="mvnote">${calls.length < 20 ? "This is a first read. More answers sharpen it, and you can nudge any single player in Values." : "You can nudge any single player in Values."}</p></section>
-    ${deals.length ? `<section class="card list"><div class="lh"><h2>Trades made for you</h2><span class="set">Even at market. A win by your values.</span></div>${deals.map(d => `<div class="mvd"><div class="mvds"><span><small>You give</small>${names(d.give)}</span><span><small>You get</small>${names(d.get)}</span></div><div class="mvde"><b class="up">+${Math.round(d.e * 100)}%</b><small>to you</small></div><button type="button" class="tb" data-check="${esc(d.give.join(","))}|${esc(d.get.join(","))}">Check</button></div>`).join("")}</section>` : ""}
+  const c = mvCalls(), [best, ...deals] = mvDeals(), names = L => L.map(nameOf).map(esc).join(" + "), chk = d => `data-check="${esc(d.give.join(","))}|${esc(d.get.join(","))}"`;
+  return `<section class="card mvhero"><canvas id="mvring" role="img" aria-label="${esc(MV_TRAITS.map(([k, l]) => `${l} ${mvPct(Math.exp(t[k]) - 1)}`).join(", "))}"></canvas>
+      <div class="mvlt"><small class="mxk">Your style</small><h2 class="mxname">${esc(mxType(t))}</h2><p class="mvlede">${mvTakeaway(t)}. You went with the market on ${c.agree} of ${c.n} matchups.</p>
+      ${best ? `<div class="mvmove"><small class="mxk">Your next move</small><div class="mvds"><span><small>Send</small>${names(best.give)}</span><span><small>Get</small>${names(best.get)}</span></div><p>Even at market. <b class="fvup">${Math.round(best.e * 100)}% better</b> by your values.</p><button type="button" class="go big" ${chk(best)}>Check this trade</button></div>` : `<div class="mvmove"><p>Your prices sit close to the market. Sharpen them to find your edges.</p><button type="button" class="go big" data-mvgo="more">Play ${MV.set} more</button></div>`}
+      <div class="mvgo"><button type="button" class="mvre" data-mvgo="values">See all my values</button>${best ? `<button type="button" class="mvre" data-mvgo="more">Play ${MV.set} more</button>` : ""}<button type="button" class="mvre" data-mvgo="reset">Start over</button></div></div></section>
+    ${deals.length ? `<section class="card list"><div class="lh"><h2>More trades made for you</h2><span class="set">Even at market. A win by your values.</span></div>${deals.map(d => `<div class="mvd"><div class="mvds"><span><small>You give</small>${names(d.give)}</span><span><small>You get</small>${names(d.get)}</span></div><div class="mvde"><b class="up">+${Math.round(d.e * 100)}%</b><small>to you</small></div><button type="button" class="tb" ${chk(d)}>Check</button></div>`).join("")}</section>` : ""}
     <div class="mvtwo">${mvList("Buy at market price", "You value them more", hi)}${mvList("Sell at market price", "You value them less", lo)}</div>`;
 }
 
@@ -103,7 +82,8 @@ function mvPulse(){
 }
 function renderMine(){
   if(T.tab !== "mine") return; if(!MV.view) MV.view = mvReady() ? "out" : "ask";
-  $("mineMain").innerHTML = MV.view === "out" && mvReady() ? mvResults() : mvQuestion(); $("minePulse").innerHTML = MV.view === "out" && mvReady() ? mvPulse() : "";
+  $("mineMain").innerHTML = MV.view === "out" && mvReady() ? mvResults() : mvLaunch(); $("minePulse").innerHTML = MV.view === "out" && mvReady() ? mvPulse() : "";
+  mxPage();
 }
 
 /* ---------- the switch, and what it adds to Trades, Values and Trade check ---------- */
@@ -128,14 +108,11 @@ const mvNudge = (k, d) => { const now = mvLean(k); mvS.n[baseKey(k)] = Math.max(
 
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("button"); if(!b) return; const d = b.dataset;
-  if(d.mv) return mvTake(d.mv);
   if(d.px){ if(d.px === "mine" && !mvReady()){ setTab("mine"); return; } T.px = d.px; store.set("px", d.px); render(); renderValues(); renderCheck(); renderPx(); return; }
-  if(d.mvgo === "more"){ MV.view = "ask"; MV.goal = mvAnswers() + MV.set; MV.q = null; renderMine(); return mvTop(); }
+  if(d.mvgo === "more"){ MV.goal = mvAnswers() + MV.set; MV.q = null; return mxOpen(); }
   if(d.mvgo === "values"){ T.px = "mine"; store.set("px", "mine"); return setTab("values"); }
   if(d.mvgo === "reset"){ if(!d.sure){ d.sure = 1; b.textContent = "Tap again to clear"; return; } mvS = {a: [], n: {}}; mvSave(); MV.board = null; MV.q = null; MV.view = "ask"; MV.goal = MV.set; T.px = "market"; store.set("px", "market"); renderMine(); return mvTop(); }
   if(d.mvsee){ T.P = [d.mvsee]; T.F = []; T.shown = 25; T.sort = "mine"; loadAsset(d.mvsee); return setTab("trades"); }
   if(d.mvvote){ const i = d.mvvote.lastIndexOf(":"); MV.pv[d.mvvote.slice(0, i)] = d.mvvote.slice(i + 1); $("minePulse").innerHTML = mvPulse(); return; }
   if(d.nudge){ mvNudge(d.k, +d.nudge); return renderValues(); }
 });
-document.addEventListener("keydown", e => { if(T.tab !== "mine" || MV.view !== "ask" || e.metaKey || e.ctrlKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.target.closest('[role="tab"]')) return;
-  const r = {ArrowLeft: "a", ArrowRight: "b", ArrowDown: "even"}[e.key]; if(r){ e.preventDefault(); mvTake(r); } });

@@ -6,7 +6,7 @@
 (function(root){
 "use strict";
 const P = 1.45;                 // the same power mean the FFU values are fitted with
-const NOISE = .07, TIE = .035;  // how loosely people answer near even, and how wide "too close" is (log value)
+const NOISE = .07, TIE = .035, SURE = .12;  // how loosely people answer near even, and how wide "too close" is (log value)
 const SD = {pos: .15, age: .11, star: .09, far: .08, own: .15, pick: .05};
 const MID = {QB: 28.5, RB: 25.5, WR: 26, TE: 26.5};   // the age where a position's price turns from youth to production
 
@@ -46,9 +46,9 @@ function side(B, L, lean, at){
 function gap(B, a, b, at){ const x = side(B, a, true, at), y = side(B, b, true, at); return {d: x.s - y.s, h: x.h.concat(y.h.map(([i, z]) => [i, -z]))}; }
 function project(B, h){ const {n, S} = B, g = new Float64Array(n); for(const [i, z] of h){ const o = i * n; for(let j = 0; j < n; j++) g[j] += S[o + j] * z; } let v = 0; for(const [i, z] of h) v += g[i] * z; return {g, v}; }
 const sg = x => 1 / (1 + Math.exp(-x));
-const like = (d, ans) => { const a = sg((d - TIE) / NOISE), b = sg((-d - TIE) / NOISE); return .03 + .94 * (ans === "a" ? a : ans === "b" ? b : Math.max(1e-4, 1 - a - b)); };   // 3%: a slip of the thumb
+const like = (d, ans) => { const a = sg((d - TIE) / NOISE), b = sg((-d - TIE) / NOISE); return .03 + .94 * (ans === "a" ? a : ans === "b" ? b : ans === "A" ? sg((d - SURE) / NOISE) : ans === "B" ? sg((-d - SURE) / NOISE) : Math.max(1e-4, 1 - a - b)); };   // 3%: a slip of the thumb
 
-// ans: "a" | "b" | "even". `at` = prices on the day it was answered, so an old answer keeps its meaning when the market moves
+// ans: "a" | "b" | "even", or "A" | "B" when they were sure about it. `at` = prices on the day it was answered, so an old answer keeps its meaning when the market moves
 function answer(B, a, b, ans, at){
   B.asked.push({a, b, ans}); if(ans === "skip") return B;
   let t = 0; for(const R of B.Rs) t += R.p *= update(R, a, b, ans, at);
