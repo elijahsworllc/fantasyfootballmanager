@@ -3727,6 +3727,14 @@ body.ffuintro .hfly{visibility:hidden}body.ffuintro .top .mark::after,body.ffuin
 body.ffusoft #ccrail,body.ffusoft #ccside,body.ffusoft .top,body.ffusoft .dock,body.ffusoft #main > *{animation:ffuFade 1s ease .1s both!important}
 body.ffusoft .hh3 .ohorb canvas{animation:ffuFade 1.4s ease both}
 @media (prefers-reduced-motion:reduce){#ffuveil,.ffubloom{display:none}.cinecap.in,.ffulock{animation:none}.cinetrace > i{transition:none}body.ffuhyper *{opacity:1!important}}
+/* everything around the football arrives (Jan 1): the readouts glide out from it to their places, and on wide screens the star dust spreads out from it */
+body.ffuintro.ffuintro .hh3 .ohsat{animation:arOut 1.9s cubic-bezier(.12,.7,.2,1) 2.7s both}
+body.ffuquick.ffuquick .hh3 .ohsat{animation:arOut 1.3s cubic-bezier(.12,.7,.2,1) .35s both}
+@keyframes arOut{from{opacity:0;transform:translate3d(calc(var(--dx,-1) * -54px),calc(var(--dy,-1) * -40px),0)}60%{opacity:1}to{opacity:1;transform:none}}
+body.ffuintro.ffuintro .hgal{transform-origin:50% 47%;animation:arDisk 3.4s cubic-bezier(.1,.68,.16,1) .9s both}
+body.ffuquick.ffuquick .hgal{transform-origin:50% 47%;animation:arDisk 1.6s cubic-bezier(.1,.68,.16,1) .15s both}
+@keyframes arDisk{from{opacity:0;transform:scale(.12)}45%{opacity:.75}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){body.ffuintro.ffuintro :is(.ohsat,.hgal),body.ffuquick.ffuquick :is(.ohsat,.hgal){animation:none}}
 /* ---------- the cinematic open (Dec 23, src/cinema.js) ----------
    The curtain lies over the sky and under the streaks (#ffuhs), so the first stars move on black while the sky comes up behind them. */
 #ffublack{position:fixed;inset:0;z-index:-2;background:#03050f;pointer-events:none;opacity:1;will-change:opacity}
@@ -13569,7 +13577,7 @@ const GALAXY = {t:0, acc:0, P:null, mq: window.matchMedia("(min-width:1100px)"),
     const back = st.querySelector(".hgal.back"), front = st.querySelector(".hgal.front"), cv = $("orb"); if(!back || !front || !cv) return;
     this.acc += dt; const W = st.clientWidth, H = st.clientHeight, d = Math.min(ORB2_Q.q < .85 ? 1 : 1.5, window.devicePixelRatio || 1), pw = Math.round(W*d), hh = Math.round(H*d);
     const fresh = back.width !== pw || back.height !== hh;
-    if(!fresh && (still ? this.ph === ph : this.acc < (INTRO.busy() ? .064 : .03))) return;   // it moves slowly, so 30 frames a second is plenty (15 while the ball flies in and it is still fading up)
+    if(!fresh && (still ? this.ph === ph : this.acc < (INTRO.busy() && ARRIVE.t > 5 ? .064 : .03))) return;   // it moves slowly, so 30 frames a second is plenty (15 while the ball flies in and it is still fading up)
     if(!still) this.t += this.acc*(1 + 3*Math.min(1, boost)); this.acc = 0; this.ph = ph;
     if(fresh) for(const c of [back, front]){ c.width = pw; c.height = hh; }
     const P = this.P ||= this.build(), t = this.t, Q = ORB2_Q.q, ball = cv.clientWidth*.235, cx = W/2, cy = cv.parentNode.offsetTop + cv.clientHeight*.47, rx = W*.55, ry = 119, rot = -.13, cs = Math.cos(rot), sn = Math.sin(rot);
@@ -13586,7 +13594,8 @@ const GALAXY = {t:0, acc:0, P:null, mq: window.matchMedia("(min-width:1100px)"),
       const c = z > 0 ? F : B, s = p.s*(.8 + .35*z); c.globalAlpha = al > 1 ? 1 : al;
       if(s > .9){ c.beginPath(); c.arc(x, y, s, 0, 6.283); c.fill(); } else c.fillRect(x - s*.89, y - s*.89, s*1.78, s*1.78); }
     // the moons, each with a short fading wake
-    for(const [q, a0, w, s] of this.MOONS) for(let k = 26; k >= 0; k--){ const a = a0 + t*w - k*.012, z = Math.sin(a), x0 = Math.cos(a)*q*rx, y0 = z*q*ry, x = cx + x0*cs - y0*sn, y = cy + x0*sn + y0*cs, c = z > 0 ? F : B;
+    const AR = ARRIVE.t;
+    for(const [q0, a0, w, s] of this.MOONS) for(let k = 26; k >= 0; k--){ const V = AR < 5 ? orb6In(AR - k*.012, .35 + q0*.3, 2.9) : 1, q = q0*(.1 + .9*V), a = a0 + t*w - k*.012 - (1 - V)*1.1, z = Math.sin(a), x0 = Math.cos(a)*q*rx, y0 = z*q*ry, x = cx + x0*cs - y0*sn, y = cy + x0*sn + y0*cs, c = z > 0 ? F : B;
       if(k){ c.globalAlpha = .3*ph*Math.pow(1 - k/27, 2)*side(x); c.fillStyle = "#A9D8FF"; c.beginPath(); c.arc(x, y, s*.45, 0, 6.283); c.fill(); }
       else { const m = c.createRadialGradient(x, y, 0, x, y, s*5); m.addColorStop(0, "rgba(235,245,255,.95)"); m.addColorStop(.22, "rgba(165,205,255,.4)"); m.addColorStop(1, "rgba(150,170,255,0)"); c.globalAlpha = ph*side(x); c.fillStyle = m; c.fillRect(x - s*5, y - s*5, s*10, s*10); } }
   } };
@@ -14035,6 +14044,11 @@ const orb2Face = (p, phi, fr) => { if(p.kind) return p.kind === 3 ? fr*fr : p.ki
   let d = (phi - Math.PI*1.5) % ORB2_TAU; if(d > Math.PI) d -= ORB2_TAU; else if(d < -Math.PI) d += ORB2_TAU; const u = Math.abs(p.u);
   const nm = (1 - orb2Ss(u, .34, .47))*(1 - orb2Ss(Math.abs(d), .32, .46)), lc = (1 - orb2Ss(u, .33, .42))*(1 - orb2Ss(Math.abs(d + .84), .20, .30));
   return (.26 + .74*fr)*(1 - .93*nm*fr)*(1 - .70*lc*fr); };
+// one clock for the landing, in seconds: 0 as the football comes out of the stars, past 5 when all is in orbit. It counts drawn time, so a slow phone never skips the way in
+const ARRIVE = {t: 9, k: 1, go(quick){ this.t = quick ? -.1 : -.7; this.k = quick ? 1.7 : 1; }, step(dt){ if(this.t < 5) this.t += dt*this.k; return this.t; }};
+// arrivals: how far along its way out a piece is (0 in the burst, 1 in its orbit), always slowing and never turning back. Per kind: first start, spread, seconds, how far round it curves
+const orb6In = (t, d, n) => { const u = Math.max(0, Math.min(1, (t - d)/n)); return 1 - Math.pow(1 - u, 3); };
+const ORB6_IN = {0:[0, .45, 1.9, .5], 1:[0, .3, 1.5, 1.2], 2:[.1, 1.3, 2.2, 1.5], 3:[.2, 1.3, 2.2, 1.3], 4:[0, 0, 1, 0], 5:[.1, .7, 2.2, 0], 6:[0, 0, 1, 0], 8:[.3, .6, 2.7, 1.9]};
 let ORB2_GLOWC = null; const orb2Glow = () => { if(ORB2_GLOWC) return ORB2_GLOWC; const c = ORB2_GLOWC = document.createElement("canvas"); c.width = c.height = 32; const g = c.getContext("2d"), q = g.createRadialGradient(16, 16, 0, 16, 16, 16); q.addColorStop(0, "rgba(255,255,255,1)"); q.addColorStop(.18, "rgba(214,200,255,.55)"); q.addColorStop(.5, "rgba(140,110,255,.14)"); q.addColorStop(1, "rgba(110,80,255,0)"); g.fillStyle = q; g.fillRect(0, 0, 32, 32); return c; };
 function orb6Frame(now){
   const cv = $("orb"); this.cv = cv;
@@ -14068,6 +14082,8 @@ function orb6Frame(now){
   const th = this.think, cx = W/2, cy = H*.47, R = Math.min(W,H)*.235, sk = size < 200 ? .85 : 1;
   ctx.setTransform(1,0,0,1,0,0); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.clearRect(0,0,W,H);
   if(ph <= .001) return;
+  // coming out of hyperspeed (Jan 1): the football lands first, and everything that circles it flies out of the burst and curves into its own orbit
+  const AR = hero && !cv._login && !red ? ARRIVE.step(dt) : 9, arr = AR < 5, HV = arr ? orb6In(AR, .7, 2.1) : 1;
   let g = ctx.createRadialGradient(cx,cy,R*.1,cx,cy,R*2.1);
   g.addColorStop(0,`rgba(123,92,255,${(.34*ph*(1+th*.7)).toFixed(3)})`); g.addColorStop(.45, hero ? `rgba(90,70,200,${(.08*ph).toFixed(3)})` : `rgba(60,196,214,${(.09*ph).toFixed(3)})`); g.addColorStop(1,"rgba(11,17,24,0)");
   ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
@@ -14075,7 +14091,7 @@ function orb6Frame(now){
     g.addColorStop(.75, `rgba(95,72,220,${(.1*ph).toFixed(3)})`); g.addColorStop(1, "rgba(60,40,180,0)");
     ctx.fillStyle = g; ctx.fillRect(cx - R*1.1, cy - R*1.1, R*2.2, R*2.2); }
   // HUD rings draw themselves on as the ball forms (Dec 12: the Dyson lattice is gone, the hero keeps these quieter rings)
-  ctx.save(); ctx.translate(cx,cy); ctx.strokeStyle = "#3CC4D6"; ctx.lineWidth = dpr; const hq = hero ? .6 : 1;
+  ctx.save(); ctx.translate(cx,cy); ctx.strokeStyle = "#3CC4D6"; ctx.lineWidth = dpr; const hq = (hero ? .6 : 1)*HV, hs = .45 + .55*HV; if(arr) ctx.scale(hs, hs);
   ctx.globalAlpha = .5*ph*hq; ctx.setLineDash([2*dpr,6*dpr]); ctx.beginPath(); ctx.arc(0,0,R*1.8,t*.15,t*.15+Math.PI*1.3*ph); ctx.stroke();
   ctx.setLineDash([]); ctx.globalAlpha = .32*ph*hq; ctx.beginPath(); ctx.arc(0,0,R*1.92,-t*.22,-t*.22+.9*ph); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,R*1.92,-t*.22+Math.PI,-t*.22+Math.PI+.5*ph); ctx.stroke();
   ctx.beginPath(); for(let i = 0; i < 60*ph; i++){ if(i%5 === 0) continue; const a = i/60*TAU + t*.04; ctx.moveTo(Math.cos(a)*R*2.02, Math.sin(a)*R*2.02); ctx.lineTo(Math.cos(a)*(R*2.02+3*dpr), Math.sin(a)*(R*2.02+3*dpr)); }
@@ -14116,7 +14132,7 @@ function orb6Frame(now){
     if(hero ? p.k === 4 : p.k === 8) continue;
     let e = (ph*1.5 - p.d)/.5; if(e <= 0) continue; if(e > 1) e = 1; e = e*e*(3-2*e);
     let x, y, z, col = hero && p.k === 1 ? p.hc : p.c, a0 = thin;
-    const k = p.k;
+    const k = p.k, V = arr && k !== 6 ? orb6In(AR, ORB6_IN[k][0] + ORB6_IN[k][1]*p.q, ORB6_IN[k][2]) : 1, lag = (1 - V)*ORB6_IN[k][3]; if(V <= 0) continue;
     if(k === 6){
       const phi = p.phi + p.w*(t - 40), rr = .56*Math.pow(Math.max(0, 1 - p.u*p.u), .8)*p.l, cph = Math.cos(phi), sph = Math.sin(phi), bx6 = p.u*ORB2_A, by6 = cph*rr*ORB2_A, bz6 = sph*rr*ORB2_A;
       const qx = M6[0]*bx6 + M6[1]*by6 + M6[2]*bz6 + dxw, qy = M6[3]*bx6 + M6[4]*by6 + M6[5]*bz6 + bob, qz = M6[6]*bx6 + M6[7]*by6 + M6[8]*bz6 + dzw;
@@ -14125,12 +14141,13 @@ function orb6Frame(now){
       a0 = orb2Face(p, phi, fr); if(a0 < .01) continue;
     }
     else if(k === 0){ x = p.x*pr; y = p.y*pr; z = p.z*pr; if(hero) col = p.y > .35 ? "#C9BCFF" : p.y < -.35 ? "#8470FF" : "#B3A2FF"; }
-    else if(k === 1){ const a = p.a0 + t*p.w*(1+th*2.5)*(hero ? .5 : 1); x = Math.cos(a)*p.r0; z = Math.sin(a)*p.r0; y = hero ? p.y0 : p.y0 + Math.sin(t*.9+p.ph)*.06; }
-    else if(k === 2){ const a = p.a0 + orb2Kep(t*.35*(1+th)*(hero ? .5 : 1), .5), rx = Math.cos(a)*p.r0, rz = Math.sin(a)*p.r0; x = rx; y = rz*s1; z = rz*c1; }
-    else if(k === 3){ const a = p.a0 - orb2Kep(t*.2 + 1.3, .38), rx = Math.cos(a)*p.r0, rz = Math.sin(a)*p.r0; x = rx*c2; y = rx*s2; z = rz; }
+    else if(k === 1){ const a = p.a0 - lag + t*p.w*(1+th*2.5)*(hero ? .5 : 1); x = Math.cos(a)*p.r0; z = Math.sin(a)*p.r0; y = hero ? p.y0 : p.y0 + Math.sin(t*.9+p.ph)*.06; }
+    else if(k === 2){ const a = p.a0 - lag + orb2Kep(t*.35*(1+th)*(hero ? .5 : 1), .5), rx = Math.cos(a)*p.r0, rz = Math.sin(a)*p.r0; x = rx; y = rz*s1; z = rz*c1; }
+    else if(k === 3){ const a = p.a0 + lag - orb2Kep(t*.2 + 1.3, .38), rx = Math.cos(a)*p.r0, rz = Math.sin(a)*p.r0; x = rx*c2; y = rx*s2; z = rz; }
     else if(k === 4){ x = p.x; y = p.y; z = p.z; }
-    else if(k === 8){ const a = p.a0 + orb2Kep(t*p.w*(1 + th), p.ecc), ox = Math.cos(a)*p.r0, oz = Math.sin(a)*p.r0, yy = oz*Math.sin(p.inc), zz = oz*Math.cos(p.inc), nd = p.a0*.7, cn = Math.cos(nd), sn = Math.sin(nd); x = ox*cn + zz*sn; y = yy; z = -ox*sn + zz*cn; }
+    else if(k === 8){ const a = p.a0 - lag + orb2Kep(t*p.w*(1 + th), p.ecc), ox = Math.cos(a)*p.r0, oz = Math.sin(a)*p.r0, yy = oz*Math.sin(p.inc), zz = oz*Math.cos(p.inc), nd = p.a0*.7, cn = Math.cos(nd), sn = Math.sin(nd); x = ox*cn + zz*sn; y = yy; z = -ox*sn + zz*cn; }
     else { x = p.x; z = p.z; y = ((p.y0 + t*.05*p.tw) % 3.2) - 1.6; }
+    if(V < 1){ x *= V; y *= V; z *= V; if(k === 2 || k === 3) y += p.sy*V*(1 - V); }
     if(hero && k !== 6){ const x0 = x*coz - y*soz, y0 = x*soz + y*coz; x = x0; y = y0*cox - z*sox; z = y0*sox + z*cox; }
     if(e < 1){ const qq = (1-e)*2.2, cq = Math.cos(qq), sq = Math.sin(qq), scx = p.sx*cq - p.sz*sq, scz = p.sx*sq + p.sz*cq;
       x = scx + (x-scx)*e; y = p.sy + (y-p.sy)*e; z = scz + (z-scz)*e; }
@@ -14161,9 +14178,13 @@ function orb6Frame(now){
     if(z2 < 0 && k !== 0 && k !== 4 && k !== 6) a *= 1 - ga*.3;
     const spd = p.vx || p.vy ? Math.abs(p.vx) + Math.abs(p.vy) : 0;
     if(spd > 50) a = Math.min(1, a + spd/1200);
+    if(V < 1) a *= k === 2 || k === 3 ? V*V*V : Math.min(1, V*V*2.2);   // the rings gather slowly out of loose stars, so they never show as a line
     if(a < .01) continue;
     const sz = k === 6 ? p.s*R*f*(e < 1 ? 1 + (1-e)*.6 : 1) : p.s*dpr*f*(.7 + .5*depth)*(e < 1 ? 1 + (1-e)*.6 : 1)*sk;
     if(k === 6 && p.s > .0125 && p.kind !== 3){ const gs = sz*5.5; ctx.globalAlpha = Math.min(1, a*.45); ctx.drawImage(GLOW, sx - gs/2, sy - gs/2, gs, gs); }
+    if(V < 1 && k === 8){ // a short wake along the path it came by, gone once it has settled
+      const X = sx - cx, Y = sy - cy, go = 1 - V, n = 12, tz = sz*.42; if(col !== lastC){ ctx.fillStyle = col; lastC = col; }
+      for(let j = n; j > 0; j--){ const q = 1 - j*go*.035, w = -j*go*.03, c = Math.cos(w)*q, s = Math.sin(w)*q; ctx.globalAlpha = Math.min(1, a)*.45*(1 - j/(n + 1))*Math.min(1, go*3); ctx.fillRect(cx + X*c - Y*s - tz/2, cy + X*s + Y*c - tz/2, tz, tz); } }
     if(k === 8){ const gr = sz*2.6; a *= Math.max(0, Math.min(1, (Math.min(sx, sy, W - sx, H - sy) - gr)/(gr*2)));   // fades out before the canvas edge instead of being cut by it
       const hg = ctx.createRadialGradient(sx, sy, 0, sx, sy, gr); hg.addColorStop(0, `rgba(230,247,255,${(.9*Math.min(1, a)).toFixed(3)})`); hg.addColorStop(.25, `rgba(160,220,255,${(.35*Math.min(1, a)).toFixed(3)})`); hg.addColorStop(1, "rgba(160,220,255,0)");
       ctx.globalAlpha = 1; ctx.fillStyle = hg; ctx.fillRect(sx - gr, sy - gr, gr*2, gr*2); lastC = ""; continue; }
@@ -16926,7 +16947,7 @@ const INTRO = {
     uiIdle().then(() => { try{ fn(); }catch(e){ console.warn("later", e); } setTimeout(() => this.drain(), 90); }); },
   // Dec 11: hyperdrive, then the live ball glides in from the vanishing point and docks in its place; the deck assembles around it
   play(){
-    this.pending = false; const b = document.body; clearTimeout(this.t);
+    this.pending = false; const b = document.body; clearTimeout(this.t); ARRIVE.go(this.quick);   // what circles the football flies out to its orbits (signin-ball.js)
     const hero = document.querySelector(".hh3"), seat = hero && hero.querySelector(".ohorb");
     // the ball starts on the vanishing point (HYPER's fixed center), so it never has to jump or re-aim when it appears
     if(seat) HSEAT.save(HSEAT.measure());

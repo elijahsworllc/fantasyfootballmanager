@@ -26,7 +26,7 @@ const INTRO = {
     uiIdle().then(() => { try{ fn(); }catch(e){ console.warn("later", e); } setTimeout(() => this.drain(), 90); }); },
   // Dec 11: hyperdrive, then the live ball glides in from the vanishing point and docks in its place; the deck assembles around it
   play(){
-    this.pending = false; const b = document.body; clearTimeout(this.t);
+    this.pending = false; const b = document.body; clearTimeout(this.t); ARRIVE.go(this.quick);   // what circles the football flies out to its orbits (signin-ball.js)
     const hero = document.querySelector(".hh3"), seat = hero && hero.querySelector(".ohorb");
     // the ball starts on the vanishing point (HYPER's fixed center), so it never has to jump or re-aim when it appears
     if(seat) HSEAT.save(HSEAT.measure());
