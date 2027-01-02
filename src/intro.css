@@ -99,3 +99,6 @@ body.ffuintro.ffuintro .hgal{transform-origin:50% 47%;animation:arDisk 3.4s cubi
 body.ffuquick.ffuquick .hgal{transform-origin:50% 47%;animation:arDisk 1.6s cubic-bezier(.1,.68,.16,1) .15s both}
 @keyframes arDisk{from{opacity:0;transform:scale(.12)}45%{opacity:.75}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){body.ffuintro.ffuintro :is(.ohsat,.hgal),body.ffuquick.ffuquick :is(.ohsat,.hgal){animation:none}}
+/* league rows out of sight are not laid out or painted until they come near the screen; with 80 leagues that is most of Home */
+#main .lgbox > .lgrow{content-visibility:auto;contain-intrinsic-size:auto 58px}
+body:is(.ffuhyper,.ffuquick,.ffuintro) #main > :nth-child(n+3){content-visibility:auto;contain-intrinsic-size:auto 300px}

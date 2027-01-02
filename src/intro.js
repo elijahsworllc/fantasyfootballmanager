@@ -197,6 +197,8 @@ INTRO.soft = false;
         if(!HSEAT.wide()) HYPER.start(1); else { const at = HSEAT.get(); if(at) HYPER.start(1, at); else INTRO.jumpAt = 0; } }
       else INTRO.soft = true;
     }
+    // the streaks are on screen first, then the page starts its heavy work (two frames)
+    if(INTRO.quick && INTRO.pending && HYPER.el){ const a = arguments; let went = false; const go = () => { if(!went){ went = true; _st.apply(this, a); } }; requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 0))); setTimeout(go, 120); return; }
     return _st.apply(this, arguments); }; }
 { const _w2 = warpIn; warpIn = function(){ if(reduceMotion() && store.get("introFx", "on") !== "off") INTRO.soft = true; return _w2.apply(this, arguments); }; }
 { const _r2 = render; render = function(){ const r = _r2.apply(this, arguments);
@@ -217,3 +219,10 @@ viewLoading = function(){
   return `<section class="connect scan cine hyper" aria-label="Loading your leagues"><div class="cinefoot"><p class="cinecap in" id="cineCap" role="status">${CINE.caps[0]}</p><i class="cinetrace"><i id="cineP"></i></i></div></section>`;
 };
 { const _rs = renderStatus; renderStatus = function(){ const r = _rs.apply(this, arguments); const p = $("cineP"); if(p) p.style.transform = `scaleX(${(S.progress || 0).toFixed(3)})`; return r; }; }
+
+/* Behind the jump's stars (Jan 1, Elijah's iPhone: slow to load and not smooth): the football and the little marks are hidden there and the sky only just shows,
+   yet all of them were redrawn on every frame while the phone was trying to build Home. They tick over slowly now until the landing. Nothing looks different. */
+INTRO.hid = function(){ return document.body.classList.contains("ffuhyper") && !S.warping && (this.quick || S.results.length > 0); };
+{ const _f = ORB.frame; let at = 0; ORB.frame = function(now){ if(INTRO.hid()){ if(now - at < 140){ this.last = now; if(!ORB_CLASSIC) ORB2_NEB.warm(105); /* its gas still gets built: the landing waits for it */ return; } at = now; } return _f.apply(this, arguments); }; }
+{ const _l = MARKS.loop; let at = 0; MARKS.loop = function(now){ if(INTRO.hid()){ if(now - at < 140){ this.last = now; requestAnimationFrame(t => this.loop(t)); return; } at = now; } return _l.call(this, now); }; }
+{ const _d = SPACE.draw; let at = 0; SPACE.draw = function(){ if(INTRO.hid()){ const n = performance.now(); if(n - at < 70) return; at = n; } return _d.apply(this, arguments); }; }

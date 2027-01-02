@@ -376,10 +376,20 @@ const DATA_CACHE = "cc-data-v1";
 let FAST = false;               // true while rendering the first screen from cached data
 // Jan 1: closing the site in the middle of a save can leave the browser's storage not answering at all on the next open, and Home then never
 // came. After 2 s without an answer the saved copies are left alone for this visit and the files come from Sleeper instead
-let CACHE_STUCK = false;
+let CACHE_STUCK = false, CACHE_OK = false;   // once any copy has been read the storage works: a busy phone is then just slow, and its copies are not thrown away
 async function cacheGet(url){ if(CACHE_STUCK) return null;
-  try{ let t; const no = new Promise(r => { t = setTimeout(() => { CACHE_STUCK = true; r(null); }, 2000); });
-    const m = await Promise.race([caches.open(DATA_CACHE).then(c => c.match(url)), no]); clearTimeout(t); return m ? await m.json() : null; }catch(e){ return null; } }
+  try{ let t; const no = new Promise(r => { t = setTimeout(() => { if(CACHE_OK) return; CACHE_STUCK = true; r(null); }, 2000); });
+    const m = await Promise.race([caches.open(DATA_CACHE).then(c => c.match(url)), no]); clearTimeout(t); if(m) CACHE_OK = true; return m ? await m.json() : null; }catch(e){ return null; } }
+/* One file for opening Home (Jan 1, Elijah's iPhone: slow to load). Home used to read a saved file per league and week, over 160 of them for 80 leagues, before it could
+   show anything. Each full load now also leaves everything it used in one file, one line per address and one per answer, so an open reads once. Anything missing
+   from it still comes from the separate copies, as before. */
+const BOOT = {url: "/__boot-v1", map: null, p: null, rec: null,
+  read(){ return this.p ||= (async () => { const map = new Map(); try{ let t; const no = new Promise(r => { t = setTimeout(() => r(null), 2500); });
+      const m = await Promise.race([caches.open(DATA_CACHE).then(c => c.match(this.url)).then(r => r ? r.text() : null), no]); clearTimeout(t);
+      if(m){ CACHE_OK = true; const L = m.split("\n"); if(L[0] === S.username) for(let i = 1; i + 1 < L.length; i += 2) map.set(L[i], L[i + 1]); } }catch(e){ } return this.map = map; })(); },
+  async get(url){ const map = this.map || await this.read(), t = map.get(url); if(t == null) return null; map.delete(url); try{ return JSON.parse(t); }catch(e){ return null; } },
+  note(url, txt){ if(this.rec) this.rec.set(url, txt); },
+  save(rec){ const go = () => { if(typeof INTRO !== "undefined" && INTRO.later(go)) return; (typeof uiIdle === "function" ? uiIdle() : Promise.resolve()).then(() => { const L = [S.username]; for(const [u, t] of rec) if(!/\n/.test(t)) L.push(u, t); return caches.open(DATA_CACHE).then(c => c.put(this.url, new Response(L.join("\n")))); }).catch(() => {}); }; setTimeout(go, 1500); } };
 /* Dec 20 speed pass: saving a copy of each Sleeper file to the cache waits for a quiet moment (a few at a time), so the copies
    never land in the middle of a scroll or a screen change. Reading still works as before: the copy is only a fallback for the next open. */
 const CQ = {q: new Map(), run: false};
@@ -400,14 +410,15 @@ const jKeep = url => /\/league\/\d+\/(users|traded_picks)$/.test(url) ? 3e5 : /\
 async function getJSON(path, opts={}){
   const url = path.startsWith("http") ? path : API + path;
   const mode = opts.cache || (FAST ? "prefer" : "network");
+  if(mode === "prefer" && FAST){ const b = await BOOT.get(url); if(b != null) return b; }
   if(mode !== "network"){ const hit = await cacheGet(url); if(hit != null) return hit; if(mode === "only") throw new Error("not cached"); }
   const keep = opts.fresh ? 0 : jKeep(url), m = JMEM.get(url);
-  if(m && !opts.fresh && (m.busy || Date.now() - m.at < keep)) return JSON.parse(await m.p);
+  if(m && !opts.fresh && (m.busy || Date.now() - m.at < keep)){ const txt = await m.p; BOOT.note(url, txt); return JSON.parse(txt); }
   const e = {at: Date.now(), busy: true};
   e.p = fetch(url).then(r => { if(!r.ok) throw new Error("Sleeper returned " + r.status + " for " + url.replace(API,"").split("?")[0]); return r.text(); });
   JMEM.set(url, e);
   e.p.then(txt => { e.busy = false; e.at = Date.now(); if(!keep) JMEM.delete(url); cacheLater(url, txt); }, () => { if(JMEM.get(url) === e) JMEM.delete(url); });
-  return JSON.parse(await e.p);
+  const txt = await e.p; BOOT.note(url, txt); return JSON.parse(txt);
 }
 async function pool(items, n, fn){
   const out = new Array(items.length); let i = 0;
@@ -577,7 +588,7 @@ function analyze(league, roster, matchups){
 /* ---------- load ---------- */
 async function loadAll(week, opts={}){
   const quiet = !!opts.quiet;
-  FAST = !!opts.fast;
+  FAST = !!opts.fast; const rec = FAST ? null : BOOT.rec = new Map();
   if(quiet){ S.refreshing = true; renderStatus(); }
   else { S.loading = true; S.error = null; S.progress = 0; S.bp = null; S.fc = {}; S.wv = null; S.tf = null; S.dir = null; S.dirLid = null; render(); }
   try{
@@ -614,10 +625,10 @@ async function loadAll(week, opts={}){
     if(quiet){ S.bp = null; S.fc = {}; S.wv = null; S.tf = null; S.dir = null; S.tx = null; }   // rebuild derived views from fresh data
     S.loadedAt = FAST ? new Date(store.get("savedAt", Date.now())) : new Date();
     S.fromCache = FAST;
-    if(!FAST) store.set("savedAt", Date.now());
+    if(!FAST){ store.set("savedAt", Date.now()); if(rec && BOOT.rec === rec && !S.raw.some(r => !r || r.error)) BOOT.save(rec); }
   }catch(e){ const m = e.message || String(e);   // voice guide: plain words when Sleeper itself is down
     if(!quiet && !FAST) S.error = /^Sleeper returned 5\d\d|Failed to fetch|NetworkError|Load failed/.test(m) ? "Sleeper is currently down. Please refresh and try again." : m; else if(FAST) S.cacheMiss = true; }
-  const wasFast = FAST; FAST = false;
+  const wasFast = FAST; FAST = false; if(BOOT.rec === rec) BOOT.rec = null; if(wasFast) BOOT.map = new Map();   // read once, then let go of the memory
   S.loading = false; S.refreshing = false; render();
   return wasFast && !S.cacheMiss;
 }
