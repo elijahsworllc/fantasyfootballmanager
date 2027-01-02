@@ -37,6 +37,13 @@ body.ffuswift.ffuquick #main > :nth-child(-n+4):not(.hh3){animation-delay:calc(.
 body.ffuswift.ffuquick .top{animation-delay:.36s}body.ffuswift.ffuquick .dock,body.ffuswift.ffuquick #ccrail,body.ffuswift.ffuquick #ccside{animation-delay:.46s}
 body.ffuswift.ffuquick #main > .hh3{animation:none!important}
 body.ffuswift.ffuquick .hh3 :is(.ohk,.ohbrand,.ohsat,.ohring){animation:ffuFade .9s ease .5s both}
+/* the readouts glide out from the football to their places, and on wide screens the star dust spreads out from it */
+body.ffudrift.ffuintro .hh3 .ohsat{animation:jOut 2.4s cubic-bezier(.12,.7,.2,1) 1.7s both}
+body.ffuswift.ffuquick .hh3 .ohsat{animation:jOut 1.4s cubic-bezier(.12,.7,.2,1) .4s both}
+@keyframes jOut{from{opacity:0;transform:translate3d(calc(var(--dx,-1) * -54px),calc(var(--dy,-1) * -40px),0)}60%{opacity:1}to{opacity:1;transform:none}}
+body.ffudrift.ffuintro .hgal{transform-origin:50% 47%;animation:jDisk 3.4s cubic-bezier(.1,.68,.16,1) .15s both}
+body.ffuswift.ffuquick .hgal{transform-origin:50% 47%;animation:jDisk 1.8s cubic-bezier(.1,.68,.16,1) .1s both}
+@keyframes jDisk{from{opacity:0;transform:scale(.12)}45%{opacity:.75}to{opacity:1;transform:none}}
 html:has(body:is(.ffuqwait,.ffuswift)){scrollbar-color:transparent transparent}
 /* league rows out of sight are not laid out or painted until they come near the screen; with 80 leagues that is most of Home */
 #main .lgbox > .lgrow{content-visibility:auto;contain-intrinsic-size:auto 58px}
