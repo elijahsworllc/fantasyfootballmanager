@@ -4008,9 +4008,14 @@ main#main:has(.hero1){overflow:visible}
 @keyframes snapIn{from{opacity:0}to{opacity:1}}
 @keyframes snapBeat{0%,100%{transform:scale(.7);opacity:.65}14%{transform:scale(1.15);opacity:1}28%{transform:scale(.8)}40%{transform:scale(1.05);opacity:1}}
 #snapskip{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));padding:12px 18px!important;min-height:44px;border-radius:999px;font-size:15px!important;color:#E6E1FF!important;background:rgba(12,9,34,.45)!important;box-shadow:inset 0 0 0 1px rgba(185,166,255,.28);opacity:.45;transition:opacity .4s}
-#snap.wake #snapskip,#snapskip:hover,#snapskip:focus-visible{opacity:1}#snapskip:focus-visible,#snapre:focus-visible{outline:2px solid #B9A6FF;outline-offset:3px}
+#snap.wake #snapskip,#snapskip:hover,#snapskip:focus-visible{opacity:1}#snapskip:focus-visible{outline:2px solid #B9A6FF;outline-offset:3px}
 #snap.out #snapskip,#snap.need #snapskip{opacity:.7}#snap.out #snapskip{opacity:0;pointer-events:none}
-#snapre{position:fixed;left:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:8000;min-height:40px;padding:9px 15px;border:0;border-radius:999px;font:inherit;font-size:14px;color:#D9D2FF;background:rgba(12,9,34,.6);box-shadow:inset 0 0 0 1px rgba(185,166,255,.25);cursor:pointer;animation:snapIn 1.6s ease .6s both}
+/* Watch intro, under the links on the sign-in screen. It takes no room of its own: the film ends on this exact page, so nothing here may move */
+.quiet10{position:relative}.quiet10 .wintro{position:absolute;left:50%;top:100%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;white-space:nowrap;transition:opacity 1.2s ease}
+.wintro::before{content:"";border:solid transparent;border-width:4.5px 0 4.5px 7.5px;border-left-color:#B9A6FF}
+.quiet10 .wintro:hover{color:#fff}body.snapping .wintro{opacity:0;transition:none}
+/* watched from the menu: the page underneath rests until the film lifts */
+body.snapfilm > :not(#snap){visibility:hidden!important}
 body.snapping{overflow:hidden}
 body.snapping .orbwrap canvas{animation:none!important}
 body.snapping main.flow > *{animation:none!important}
@@ -4021,8 +4026,6 @@ html:has(body.snapping){overflow:hidden}
 @media(max-width:480px){.connect.hero1 .unamebox input{font-size:16px!important;min-width:0;letter-spacing:-.01em}.connect.hero1 .unamebox .cbtn{padding-inline:14px 8px!important}}
 
 #snapsound{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:#CFC5FF!important;opacity:.55;transition:opacity .4s;animation:snapIn 1.4s ease 1s backwards}#snapsound[hidden]{display:none}#snapsound:hover,#snapsound:focus-visible{opacity:1}#snapsound:focus-visible{outline:2px solid #B9A6FF;outline-offset:3px}#snap.out #snapsound{opacity:0;pointer-events:none}
-/* Replay belongs to the sign-in screen only */
-body:not(:has(.hero1)) #snapre,body:has(.connect.leaving) #snapre{display:none}
 </style>
 </head>
 <body>
@@ -4030,7 +4033,6 @@ body:not(:has(.hero1)) #snapre,body:has(.connect.leaving) #snapre{display:none}
 <div id="snap" role="region" aria-label="Intro film"><div id="snapm"><video id="snapv" preload="auto" playsinline disablepictureinpicture></video></div><script>if(SNAPON)document.getElementById("snapv").src="the-snap.mp4"</script>
 <p id="snapline"><span>There was once a time when fantasy football did not exist</span> <span>and the universe was a dark place</span></p><canvas id="snapdust" aria-hidden="true" hidden></canvas>
 <button id="snapgo" type="button" aria-label="Play the intro"><i aria-hidden="true"></i></button><button id="snapsound" type="button" aria-label="Turn on sound" title="Turn on sound" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></svg></button><button id="snapskip" type="button">Skip intro</button></div>
-<button id="snapre" type="button" hidden>Replay intro</button>
 <!--FFU-MARK--><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="fmLcF"><path d="M8 60 C 50.64 20.009999999999998, 69.36 20.009999999999998, 112 60 C 69.36 99.99000000000001, 50.64 99.99000000000001, 8 60 Z"/></clipPath><mask id="fmLmP" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160"><rect x="-20" y="-20" width="160" height="160" fill="#fff"/><path d="M8 60 A52 19 0 0 0 112 60 A52 11 0 0 1 8 60 Z" fill="#000" stroke="#000" stroke-width="6.4" stroke-linejoin="round"/><path d="M47 41.5 H73 M51 37.5 V45.5 M56.3 37 V45.8 M63.7 37 V45.8 M69 37.5 V45.5" stroke="#000" stroke-width="2.8"/></mask><mask id="fmLmW" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160"><rect x="-20" y="-20" width="160" height="160" fill="#fff"/><circle cx="60" cy="60" r="33.7" fill="#000"/></mask><clipPath id="fmLcP"><circle cx="60" cy="60" r="30.5"/></clipPath><mask id="fmLmG" maskUnits="userSpaceOnUse" x="-40" y="-40" width="200" height="200"><rect x="-40" y="-40" width="200" height="200" fill="#fff"/><path d="M8 60 C 50.64 20.009999999999998, 69.36 20.009999999999998, 112 60 C 69.36 99.99000000000001, 50.64 99.99000000000001, 8 60 Z" fill="#000"/></mask><radialGradient id="fmLpl" cx="36%" cy="26%" r="78%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.14" stop-color="#C9F7FF"/><stop offset="0.38" stop-color="#46E6F5"/><stop offset="0.7" stop-color="#6A54EE"/><stop offset="1" stop-color="#1A1450"/></radialGradient><linearGradient id="fmLsh" x1="0.2" y1="0.15" x2="0.9" y2="1"><stop offset="0.45" stop-color="#070A1A" stop-opacity="0"/><stop offset="1" stop-color="#070A1A" stop-opacity="0.7"/></linearGradient><linearGradient id="fmLrg" gradientUnits="userSpaceOnUse" x1="10" y1="60" x2="110" y2="60"><stop offset="0" stop-color="#9B7BFF"/><stop offset="0.5" stop-color="#E6FCFF"/><stop offset="1" stop-color="#7B61FF"/></linearGradient><filter id="fmLgl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter><linearGradient id="fmTg" gradientUnits="userSpaceOnUse" x1="20" y1="20" x2="100" y2="100"><stop offset="0" stop-color="#46E6F5"/><stop offset="1" stop-color="#9B7BFF"/></linearGradient><clipPath id="fmTcF"><path d="M8 60 C 50.64 20.009999999999998, 69.36 20.009999999999998, 112 60 C 69.36 99.99000000000001, 50.64 99.99000000000001, 8 60 Z"/></clipPath><mask id="fmTmP" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160"><rect x="-20" y="-20" width="160" height="160" fill="#fff"/><path d="M8 60 A52 21 0 0 0 112 60 A52 10 0 0 1 8 60 Z" fill="#000" stroke="#000" stroke-width="11.2" stroke-linejoin="round"/><path d="M46 41 H74 M51.5 36 V46 M60 35.5 V46.5 M68.5 36 V46" stroke="#000" stroke-width="4.6"/></mask><mask id="fmTmW" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160"><rect x="-20" y="-20" width="160" height="160" fill="#fff"/><circle cx="60" cy="60" r="36.1" fill="#000"/></mask><symbol id="ffu-lite" viewBox="0 0 120 120" overflow="visible"><g transform="rotate(-28 60 60)"><g mask="url(#fmLmG)"><path d="M8 60 C 50.64 20.009999999999998, 69.36 20.009999999999998, 112 60 C 69.36 99.99000000000001, 50.64 99.99000000000001, 8 60 Z" fill="#46E6F5" opacity="0.4" filter="url(#fmLgl)"/></g><g clip-path="url(#fmLcF)"><g mask="url(#fmLmP)"><circle cx="60" cy="60" r="30.5" fill="url(#fmLpl)"/><g fill="none" stroke="#FFFFFF" stroke-width="0.9"><path d="M24 46 A40 9 0 0 0 96 46" opacity="0.2"/><path d="M26 34 A38 7 0 0 0 94 34" opacity="0.13"/><path d="M30 56 A34 6 0 0 0 90 56" opacity="0.09"/></g><circle cx="60" cy="60" r="30.5" fill="url(#fmLsh)"/></g><g mask="url(#fmLmW)"><path d="M8 60 C 50.64 20.009999999999998, 69.36 20.009999999999998, 112 60 C 69.36 99.99000000000001, 50.64 99.99000000000001, 8 60 Z" fill="url(#fmLrg)"/><g fill="none" stroke="#070A1A" stroke-width="0.8" opacity="0.35"><path d="M8 60 A52 8 0 0 0 112 60"/><path d="M8 60 A52 24 0 0 0 112 60"/><path d="M8 60 A52 8 0 0 1 112 60"/><path d="M8 60 A52 24 0 0 1 112 60"/></g></g><path d="M8 60 A52 19 0 0 0 112 60 A52 11 0 0 1 8 60 Z" fill="url(#fmLrg)"/><path d="M8 60 A52 15 0 0 0 112 60 A52 13 0 0 1 8 60 Z" fill="#FFFFFF" opacity="0.55"/></g></g></symbol><symbol id="ffu-tiny" viewBox="10 10 100 100"><g transform="rotate(-28 60 60)"><g clip-path="url(#fmTcF)"><g mask="url(#fmTmP)"><circle cx="60" cy="60" r="30.5" fill="url(#fmTg)"/></g><g mask="url(#fmTmW)"><path d="M8 60 C 50.64 20.009999999999998, 69.36 20.009999999999998, 112 60 C 69.36 99.99000000000001, 50.64 99.99000000000001, 8 60 Z" fill="#9B7BFF"/></g><path d="M8 60 A52 21 0 0 0 112 60 A52 10 0 0 1 8 60 Z" fill="#C9BCFF"/></g></g></symbol></defs></svg><!--/FFU-MARK-->
 <canvas id="space" aria-hidden="true"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="lgO" cx="40%" cy="38%" r="65%"><stop offset="0" stop-color="#E9E3FF"/><stop offset=".35" stop-color="#A08CFF"/><stop offset=".75" stop-color="#4B3FA0"/><stop offset="1" stop-color="#15103A"/></radialGradient><linearGradient id="lgR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5FD6E6"/><stop offset="1" stop-color="#A08CFF"/></linearGradient></defs></svg>
@@ -6185,7 +6187,7 @@ function viewConnect(){
       <label for="uname" class="vh10">Sleeper username</label>
       <div class="unamebox"><span class="at" aria-hidden="true">@</span><input id="uname" value="${esc(S.username)}" placeholder="Sleeper username" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" required><button class="cbtn" id="connectBtn" type="submit"${S.username ? "" : " disabled"}>Connect<span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg></span></button></div>
       ${S.error ? `<div class="err">${esc(S.error)}</div>` : ""}
-    </form><div class="quiet10"><a href="/database">Trade database</a>${accountsOn() && !ACC.session ? `<button data-acopen="signin">Sign in</button>` : ""}</div></section>`;
+    </form><div class="quiet10"><a href="/database">Trade database</a>${accountsOn() && !ACC.session ? `<button data-acopen="signin">Sign in</button>` : ""}<button type="button" class="wintro" data-watchintro="1">Watch intro</button></div></section>`;
 }
 function viewLoading(){
   return `<section class="connect scan">${brandRow(true)}
@@ -7582,8 +7584,9 @@ async function accSignedIn(msg){
   try{ await pullState(); }catch(_){ render(); }
 }
 async function accSignOut(){
+  ACC.sheet = null; renderSheet(); toSignIn();   // first, so the cinematic starts inside the tap
   try{ await sb("/auth/v1/logout", {method:"POST"}); }catch(_){}
-  setSession(null); ACC.sheet = null; renderSheet(); render(); toast("Signed out. Everything stays on this device.");
+  setSession(null); const u = $("uname"); if(!u || (document.activeElement !== u && u.value === S.username)) render();   // the Sign in link comes back, without wiping a name being typed
 }
 async function accDelete(){
   if(!ACC.delArm){ ACC.delArm = true; renderSheet(); setTimeout(()=>{ ACC.delArm = false; renderSheet(); }, 5000); return; }
@@ -7863,6 +7866,8 @@ function renderMenu(){
     <div class="mfoot"><button class="ghost" id="mRefresh">${svgI("refresh",16)}Refresh</button><button class="ghost" id="mSwitch">${svgI("user",16)}Switch Sleeper user</button></div>`;
   if(keep != null){ const el = $("mq2"); el.focus({preventScroll:true}); try{ el.setSelectionRange(keep, keep); }catch(_){} }
 }
+// back to the sign-in screen, with the cinematic (snap.js)
+function toSignIn(){ S.userId = null; S.results = []; S.displayName = ""; S.error = null; S.bp = null; S.sim = {}; S.brief = {}; S.dir = null; S.lastKey = null; render(); window.scrollTo(0, 0); if(window.SNAPT) SNAPT.signedOut(); }
 function openMenu(){
   const m = $("menu"); if(!m || MENU.open) return;
   MENU.open = true; MENU.q = ""; renderMenu(); m.hidden = false; $("menuBtn").setAttribute("aria-expanded","true");
@@ -8257,7 +8262,7 @@ document.addEventListener("click", e=>{
   if(e.target.closest("#menuBtn")){ MENU.open ? closeMenu() : openMenu(); return; }
   if(e.target.classList && e.target.classList.contains("scrim")){ closeMenu(); return; }
   if(e.target.closest("#mRefresh")){ closeMenu(); $("refresh").click(); return; }
-  if(e.target.closest("#mSwitch")){ closeMenu(); S.userId = null; S.results = []; S.displayName = ""; S.error = null; S.bp = null; S.sim = {}; S.brief = {}; S.dir = null; S.lastKey = null; render(); return; }
+  if(e.target.closest("#mSwitch")){ closeMenu(); toSignIn(); return; }
   const it = e.target.closest("[data-intent]"); if(it){ const k = +it.dataset.intent, x = (S.dropIntents||[])[k]; const q = $("askq");
     if(x){ const t = q ? q.value.trim() : ""; if(t){ const rec = store.get("recentAsk", []).filter(z=>z !== t); rec.unshift(t); store.set("recentAsk", rec.slice(0,5)); }
       if(q){ q.value = ""; q.blur(); } hideDrop(); showToast(x.label); x.run(); } return; }
@@ -13074,6 +13079,7 @@ Object.assign(NI, {
   gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
   collapse:'<path d="M15 6l-6 6 6 6"/><path d="M20 4v16" opacity=".5"/>',
   expand:'<path d="M9 6l6 6-6 6"/><path d="M4 4v16" opacity=".5"/>',
+  film:'<circle cx="12" cy="12" r="8.5"/><path d="M10.2 8.6v6.8l5.4-3.4z"/>',
   clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   leagues:'<path d="M4 6.5h16M4 12h16M4 17.5h10"/><circle cx="19" cy="17.5" r="1.6"/>'
 });
@@ -13142,6 +13148,7 @@ ccRailHTML = function(){
   else h += `<button class="nvi" style="--h:#A08CFF" data-nvleagues="1" data-nvtip="Your leagues|${lgs.length ? lgs.length + " need a decision" : "All on track"}">${svgI("leagues", 18)}${lgs.length ? `<span class="nvb l-mid">${lgs.length}</span>` : ""}</button>`;
   h += `<div class="nvfill"></div>`;
   h += `<button class="nvi nvset" style="--h:#8C95B8" data-railsettings="1" data-nvtip="Settings|Look, home layout, values">${svgI("gear", 18)}<span class="cl">Settings</span></button>`;
+  h += `<button class="nvi" style="--h:#8C95B8" data-watchintro="1" data-nvtip="Watch intro|The story of the universe">${svgI("film", 18)}<span class="cl">Watch intro</span></button>`;
   return h + `<p class="cccred cl">Sky: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> (CC BY 4.0)</p>`;
 };
 
@@ -14357,7 +14364,7 @@ function jdTeamsHTML(where){
     }
     const acct = !(typeof accountsOn === "function" && accountsOn()) ? "" : ACC.session ? menuItem("user", "Account", accName(), `data-acopen="account"`) : menuItem("user", "Sign in", "Save your setup and use it on every device", `data-acopen="signin"`);
     if(acct && !q) h += `<div class="mgroup">${acct}</div>`;
-    h += `<div class="mfoot"><button class="ghost" id="mRefresh">${svgI("refresh",16)}Refresh</button><button class="ghost" id="mSwitch">${svgI("user",16)}Switch Sleeper user</button></div>`;
+    h += `<div class="mfoot"><button class="ghost" id="mRefresh">${svgI("refresh",16)}Refresh</button><button class="ghost" id="mSwitch">${svgI("user",16)}Switch Sleeper user</button><button class="ghost" data-watchintro="1">${svgI("film",16)}Watch intro</button></div>`;
     p.innerHTML = h; p.classList.add("jdpanel");
     if(keepId){ const el = keepId === "mq2" ? $("mq2") : p.querySelector("[data-jdfilter]"); if(el){ el.focus({preventScroll:true}); try{ el.setSelectionRange(keep, keep); }catch(_){} } }
   }; }
@@ -18550,10 +18557,10 @@ void main(){ float a = p.z, b = p.w, e = q.x, t = M.x, em = M.y; vec2 d = p.xy -
 
 /* The Snap: the film plays over the real sign-in page and hands over to it. The page underneath is live the whole time. */
 {
-  const $i = id => document.getElementById(id), box = $i("snap"), v = $i("snapv"), hold = $i("snapm"), skip = $i("snapskip"), re = $i("snapre"), snd = $i("snapsound");
+  const $i = id => document.getElementById(id), box = $i("snap"), v = $i("snapv"), hold = $i("snapm"), skip = $i("snapskip"), snd = $i("snapsound");
   // the film's own geometry, in its 1920x1080 picture: where its ball ends up, and how big it is there
   const FX = 960, FY = 408.75, FR = 157.5, PULSE = 27.70, clamp = x => Math.max(0, Math.min(1, x)), ease = (t, a, b) => { const x = clamp((t - a)/(b - a)); return x*x*x*(x*(6*x - 15) + 10); };
-  let run = 0, over = SNAPON;
+  let run = 0, over = SNAPON, film = false, from = null;   // film: watched from the menu, over whatever page is open, with no sign-in screen to hand over to
   // the ball sleeps under the film until it is needed, so the film never stutters
   const awake = (T = 22.0) => over ? v.currentTime > T : true, _f = ORB.frame, _s = SPACE.draw;
   ORB.frame = function(now){ if(!awake()){ this.last = now; return; } return _f.apply(this, arguments); };
@@ -18561,10 +18568,10 @@ void main(){ float a = p.z, b = p.w, e = q.x, t = M.x, em = M.y; vec2 d = p.xy -
   // get the ball ready while the opening screen waits: build its gas in the background, then draw the page once, unseen
   let warmed; const ready = new Promise(r => warmed = r);
   const warm = () => { let n = 0; const x = document.createElement("canvas").getContext("2d"), id = setInterval(() => { if(!over || v.currentTime > 9 || ++n > 400){ warmed(); return clearInterval(id); } const N = ORB2_NEB; N.paint(x, 8, 8, seat()?.R || 105, [1,0,0,0,1,0,0,0,1], [0,0,0], 40, 1, 1, null, .016);
-    if(N.ok === false || N.layer >= N.NZ){ clearInterval(id); if(v.currentTime < .1 || v.paused){ pose(23); try{ _f.call(ORB, performance.now()); _s.call(SPACE); _f.call(ORB, performance.now()); }catch(e){ } } requestAnimationFrame(() => requestAnimationFrame(warmed)); } }, 40); };
+    if(N.ok === false || N.layer >= N.NZ){ clearInterval(id); if(v.currentTime < .1 || v.paused){ pose(23); try{ _f.call(ORB, performance.now()); _s.call(SPACE, performance.now()); _f.call(ORB, performance.now()); }catch(e){ } } requestAnimationFrame(() => requestAnimationFrame(warmed)); } }, 40); };
   const seat = () => { const c = $i("orb"); if(!c) return null; const b = c.getBoundingClientRect(); return b.width ? {x: b.left + b.width/2, y: b.top + b.height*.47, R: Math.min(b.width, b.height)*.235} : null; };
   // the page's own entrance was covered by the film. Left on, it played again, a blink, the moment the page was let go
-  const live = on => { const m = document.getElementById("main"); if(m){ m.inert = !on; if(on){ S.flowUntil = 0; m.classList.remove("flow"); } } document.body.classList.toggle("snapping", !on); re.hidden = !on; };
+  const live = on => { const m = document.getElementById("main"); if(m){ m.inert = !on; if(on){ S.flowUntil = 0; m.classList.remove("flow"); } } document.body.classList.toggle("snapping", !on); };
   const pose = T => { T = T || v.currentTime; ORB.raw = 1; ORB.phase = 1; ORB.fy = 0; ORB.pulse = 0; ORB.t = 40 + (T - 28)*.6; ORB.rot = .92 + (T - 28)*.108; ORB.vel = .0018; ORB.tilt = -.28; ORB.tv = 0; };
   function place(t){
     const w = box.clientWidth || innerWidth, h = box.clientHeight || innerHeight, cover = Math.max(w/1920, h/1080), s = seat() || {x: w/2, y: h*.378, R: 105*h/720}, wide = snapFit();
@@ -18589,9 +18596,19 @@ void main(){ float a = p.z, b = p.w, e = q.x, t = M.x, em = M.y; vec2 d = p.xy -
     // phones: the words arrive with the live page, then the same pulse lights them
     for(const el of c.children) if(!el.classList.contains("orbwrap")) el.style.opacity = wide || t >= PULSE + .5 ? "" : (.55*ease(t, 26.0, 27.3) + .45*ease(t, PULSE, PULSE + .5)).toFixed(3);
   }
-  function finish(){ if(!over) return; over = false; setTimeout(() => { if(!over) ORB2_Q.hold = false; }, 1500); cancelAnimationFrame(run); box.classList.add("done"); v.pause(); const c = document.querySelector(".connect.hero1"); if(c) for(const el of c.children) el.style.opacity = ""; live(true); try{ localStorage.setItem("ffuSnapSeen", "1"); }catch(_){ } }
+  // from the menu: the film fills the window, then thins out over the page it was opened from, before its own sign-in words form
+  const OUT = 23.2, GONE = 25;
+  const show = () => { if(document.body.classList.contains("snapfilm")){ document.body.classList.remove("snapfilm"); live(true); } };
+  function filmFrame(t){
+    const w = box.clientWidth || innerWidth, h = box.clientHeight || innerHeight, k = Math.max(w/1920, h/1080); hold.className = ""; hold.style.transform = "none";
+    v.style.transform = `translate(${((w - 1920*k)/2).toFixed(3)}px,${((h - 1080*k)/2).toFixed(3)}px) scale(${k.toFixed(6)})`;
+    if(t > 22.2) show();   // still covered: the page gets a second to wake before it can be seen
+    if(t > OUT){ const o = 1 - ease(t, OUT, GONE); box.classList.add("clear", "out"); if(!skipping){ v.style.opacity = Math.min(.998, o).toFixed(3); try{ v.volume = o; }catch(_){ } } }
+    if(v.ended || t > GONE) finish();
+  }
+  function finish(){ if(!over) return; over = false; if(film){ show(); if(from && from.isConnected) from.focus({preventScroll:true}); else skip.blur(); } film = false; setTimeout(() => { if(!over) ORB2_Q.hold = false; }, 1500); cancelAnimationFrame(run); box.classList.add("done"); v.pause(); const c = document.querySelector(".connect.hero1"); if(c) for(const el of c.children) el.style.opacity = ""; live(true); try{ localStorage.setItem("ffuSnapSeen", "1"); }catch(_){ } }
   function frame(){
-    if(!over) return; run = requestAnimationFrame(frame); const t = v.currentTime, wide = place(t);
+    if(!over) return; run = requestAnimationFrame(frame); const t = v.currentTime; if(film){ filmFrame(t); return slow(t); } const wide = place(t);
     box.classList.toggle("clear", t > 22.3);
     if(t > 21.4 && t < PULSE + .06) pose();   // the live ball keeps the film's own clock until it takes over
     pageIn(t, wide); ORB2_Q.hold = t > PULSE - .5;   // the ball keeps its sharpness while the film fades off it
@@ -18600,11 +18617,13 @@ void main(){ float a = p.z, b = p.w, e = q.x, t = M.x, em = M.y; vec2 d = p.xy -
     if(t > PULSE + 1.2){ live(true); box.style.pointerEvents = "none"; }
     if(v.ended || t > 29.9) return finish();
     if(!document.querySelector(".connect.hero1")) return leave();   // the page moved on by itself (an account signed in)
-    // a connection too slow for the film: don't hold anyone in the dark, go to the page
-    const n = performance.now(); if(t !== lt || held || stuck || document.hidden){ lt = t; ln = n; } else if(n - ln > 7000) leave();
+    slow(t);
+  }
+  // a connection too slow for the film: don't hold anyone in the dark, go to the page
+  function slow(t){ const n = performance.now(); if(t !== lt || held || stuck || document.hidden){ lt = t; ln = n; } else if(n - ln > 7000) leave();
   }
   let skipping = false, lt = -1, ln = 0;
-  function leave(){ if(skipping || !over) return; skipping = true; SNAPLINE.stop(); box.classList.add("out", "clear"); pose(28);
+  function leave(){ if(skipping || !over) return; skipping = true; SNAPLINE.stop(); box.classList.add("out", "clear"); if(film) show(); else pose(28);
     const c = document.querySelector(".connect.hero1"); if(c) for(const el of c.children) el.style.opacity = "";
     const t0 = performance.now(), v0 = v.volume; box.style.transition = "opacity .7s ease"; box.style.opacity = "0"; over = true; cancelAnimationFrame(run);
     const _aw = () => { const k = clamp((performance.now() - t0)/650); try{ v.volume = v0*(1 - k); }catch(_){ } if(k < 1) requestAnimationFrame(_aw); else { finish(); } }; v.currentTime > 23 || (ORB.frame = _f, SPACE.draw = _s); _aw(); }
@@ -18623,17 +18642,27 @@ void main(){ float a = p.z, b = p.w, e = q.x, t = M.x, em = M.y; vec2 d = p.xy -
     if(!words){ loud = true; v.muted = false; snd.hidden = true; return roll(); }
     held = true; loud = false; v.muted = false; const p = v.play(); if(p && p.then) p.then(() => { loud = true; snd.hidden = true; if(held){ v.pause(); v.currentTime = 0; } }, x => { if(!loud && x.name !== "AbortError") quiet(); });
     // the first words wait, in the dark, until the page has finished its heavy lifting
-    Promise.race([ready, new Promise(r => setTimeout(r, 4000))]).then(() => { if(over && !skipping && held) SNAPLINE.go(() => { v.currentTime = 0; roll(); }); }); }
+    Promise.race([Promise.all([ready, face()]), new Promise(r => setTimeout(r, 4000))]).then(() => { if(over && !skipping && held) SNAPLINE.go(() => { v.currentTime = 0; roll(); }); }); }
+  // the opening words' typeface: the page only loads it up front when the intro is about to play by itself
+  let faced; const face = () => faced ||= document.querySelector('link[href*="Jost"]') ? Promise.resolve() : new Promise(r => { const l = document.createElement("link"); l.rel = "stylesheet"; l.onload = l.onerror = r; l.href = "https://fonts.googleapis.com/css2?family=Jost:wght@300&display=block"; document.head.append(l); });
   function reset(auto){ over = true; lt = -1; skipping = false; box.className = ""; SNAPLINE.reset(!auto); box.style.cssText = ""; v.style.opacity = "1"; try{ v.currentTime = 0; v.volume = 1; }catch(_){ }
     ORB.frame = function(now){ if(!awake()){ this.last = now; return; } return _f.apply(this, arguments); }; SPACE.draw = function(){ if(!awake(21.5)) return; return _s.apply(this, arguments); }; live(false); cancelAnimationFrame(run); frame(); begin(!auto); }
-  skip.addEventListener("click", leave); re.addEventListener("click", () => { if(!v.getAttribute("src")) v.src = "the-snap.mp4"; document.documentElement.classList.add("snapon"); reset(true); });
+  skip.addEventListener("click", leave);
+  // Watch intro (Jan 1): on the sign-in screen and in the menu. The whole thing, opening words included. Asked for, so it plays under Reduce Motion too, without the drifting words.
+  function watch(btn){ if(over) return; film = !document.querySelector(".connect.hero1"); from = btn; if(typeof closeMenu === "function") closeMenu();
+    if(!v.getAttribute("src")) v.src = "the-snap.mp4"; else if(v.error) v.load();
+    document.documentElement.classList.add("snapon"); if(film){ warmed(); document.body.classList.add("snapfilm"); } else setTimeout(warm, 60);
+    reset(matchMedia("(prefers-reduced-motion:reduce)").matches); skip.focus({preventScroll:true}); }
+  // signing out plays it too (Jan 1, Elijah). Called inside the tap itself, which is what lets the sound play. Not asked for by name, so Reduce Motion and data saver skip it
+  const signedOut = () => { if(document.querySelector(".connect.hero1") && !matchMedia("(prefers-reduced-motion:reduce)").matches && !(navigator.connection && navigator.connection.saveData)) watch(null); };
+  addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-watchintro]"); if(b){ e.preventDefault(); watch(b); } });
   v.addEventListener("error", () => { if(over) leave(); });
   addEventListener("keydown", e => { if(over && e.key === "Escape") leave(); });
   let wk = 0; addEventListener("pointermove", () => { if(!over) return; box.classList.add("wake"); clearTimeout(wk); wk = setTimeout(() => box.classList.remove("wake"), 1800); }, {passive: true});
   addEventListener("resize", () => { snapFit(); if(!document.querySelector(".hero1")) return; const c = $i("orb"); if(c){ const z = welcomeOrbSize(); c.style.width = c.style.height = z + "px"; } });
-  window.SNAPT = {place, pose, v, finish, frame, reset, leave, seat, set over(x){ over = x; }};
+  window.SNAPT = {place, pose, v, finish, frame, reset, leave, seat, signedOut, set over(x){ over = x; }};
   window.SNAPUP = true;
-  if(SNAPON && document.querySelector(".connect.hero1")){ reset(false); setTimeout(warm, 60); } else { over = false; box.classList.add("done"); re.hidden = matchMedia("(prefers-reduced-motion:reduce)").matches; }
+  if(SNAPON && document.querySelector(".connect.hero1")){ reset(false); setTimeout(warm, 60); } else { over = false; box.classList.add("done"); }
 }
 
 </script>

@@ -17,6 +17,7 @@ Object.assign(NI, {
   gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
   collapse:'<path d="M15 6l-6 6 6 6"/><path d="M20 4v16" opacity=".5"/>',
   expand:'<path d="M9 6l6 6-6 6"/><path d="M4 4v16" opacity=".5"/>',
+  film:'<circle cx="12" cy="12" r="8.5"/><path d="M10.2 8.6v6.8l5.4-3.4z"/>',
   clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   leagues:'<path d="M4 6.5h16M4 12h16M4 17.5h10"/><circle cx="19" cy="17.5" r="1.6"/>'
 });
@@ -85,6 +86,7 @@ ccRailHTML = function(){
   else h += `<button class="nvi" style="--h:#A08CFF" data-nvleagues="1" data-nvtip="Your leagues|${lgs.length ? lgs.length + " need a decision" : "All on track"}">${svgI("leagues", 18)}${lgs.length ? `<span class="nvb l-mid">${lgs.length}</span>` : ""}</button>`;
   h += `<div class="nvfill"></div>`;
   h += `<button class="nvi nvset" style="--h:#8C95B8" data-railsettings="1" data-nvtip="Settings|Look, home layout, values">${svgI("gear", 18)}<span class="cl">Settings</span></button>`;
+  h += `<button class="nvi" style="--h:#8C95B8" data-watchintro="1" data-nvtip="Watch intro|The story of the universe">${svgI("film", 18)}<span class="cl">Watch intro</span></button>`;
   return h + `<p class="cccred cl">Sky: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> (CC BY 4.0)</p>`;
 };
 
