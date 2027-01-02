@@ -63,3 +63,20 @@ body[data-tab=mine]{--acc:#FFD24D;--acc2:#FFE596;--acc-ink:#1E1500;--acc-soft:rg
   .mvd{grid-template-columns:minmax(0,1fr) auto;padding:14px 16px;gap:10px 12px}.mvd .tb{grid-column:2;min-height:40px}.mvds{grid-row:1/3;grid-template-columns:minmax(0,1fr);gap:8px}
   .mvpulse>.mvlede{padding:14px 16px 0}.mvsplit,.mvdots{padding:16px}.mvs button{padding:0 10px;font-size:13px}.mvdr{grid-template-columns:132px minmax(0,1fr) 44px;gap:8px;font-size:13px}
 }
+
+/* FFU's view (src/ffuview.js): solid to the market price, see-through green or red for the FFU difference */
+.fvc{position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:100%;width:100%}
+.fvc b{display:block;background:linear-gradient(180deg,#7C89E8,#39428F)}.fvc i{display:block}
+.fvc.g i{background:rgba(75,227,160,.38);box-shadow:inset 0 1.5px 0 #4BE3A0}.fvc.r i{background:rgba(255,92,120,.3);box-shadow:inset 0 1.5px 0 #FF5C78}
+.fvup{color:#4BE3A0}.fvdn{color:#FF7A92}
+.fvb{padding:16px 20px 14px;border-bottom:1px solid var(--line)}
+.fvkey{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:12.5px;color:var(--ink3);margin-bottom:14px}.fvkey span{display:flex;align-items:center;gap:6px}.fvkey i{width:10px;height:12px}.fvkey .s{background:#6673D2}.fvkey .g{background:rgba(75,227,160,.38);box-shadow:inset 0 1.5px 0 #4BE3A0}.fvkey .r{background:rgba(255,92,120,.3);box-shadow:inset 0 1.5px 0 #FF5C78}.fvkey em{margin-left:auto;font-style:normal}
+.fvbars{display:flex;height:180px;border-bottom:2px solid #4A5490;cursor:crosshair;touch-action:pan-y;outline:none;user-select:none;-webkit-user-select:none}.fvbars:focus-visible{box-shadow:0 0 0 2px var(--acc)}
+.fvs{flex:1;min-width:0;padding:0 1px;opacity:.78}.fvs.on{opacity:1}.fvs.on .fvc b{background:linear-gradient(180deg,#fff,#7C89E8 45%)}.fvbars:hover .fvs:not(.on){opacity:.6}
+.fvread{display:flex;justify-content:space-between;gap:16px;padding-top:12px;min-height:56px}.fvread b{display:block;font:700 17px/1.25 "Space Grotesk",Inter,sans-serif}.fvread small{font-size:12.5px;color:var(--ink3)}.fvread .n{text-align:right;flex:none}.fvread em,.mkv em{font-style:normal;font-weight:700}
+.fvt{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:end;cursor:pointer}
+.fvp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fvp .h{display:block;height:72px;border-bottom:2px solid #4A5490}.fvp small{display:block;text-align:center;font-size:11px;color:var(--ink4);margin-top:3px}
+.fvx{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--ink2);align-self:center}.fvx b{font-size:14.5px;color:var(--ink)}.fvx em{font-style:normal;color:var(--ink4)}
+.fvsh{padding:14px 20px;border-bottom:1px solid var(--rule)}.fvsh>b{font:700 15.5px "Space Grotesk",Inter,sans-serif}.bar3{display:flex;gap:2px;height:10px;margin:10px 0 6px}.bar3 .r{background:rgba(255,92,120,.75)}.bar3 .e{background:#39428F}.bar3 .g{background:rgba(75,227,160,.75)}.fvsh .l{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink3)}
+@media (max-width:860px){.fvb{padding:14px 16px}.fvbars{height:150px}.fvt{grid-template-columns:84px minmax(0,1fr);gap:12px}.fvp{gap:5px}.fvsh{padding:12px 14px}}
+@media (max-width:860px){.fvkey{gap:6px 12px;font-size:12px}.vt .mkv{font-size:11px}.vt .mkv em{display:block}.vt td,.vt th{padding-left:4px;padding-right:4px}.vt .rk{width:26px}.vt .addb{min-width:36px}}
