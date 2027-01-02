@@ -26,7 +26,6 @@
 - `snap.js` + `snapline.js` + `snap.css`: The Snap, the intro film (`/the-snap.mp4`) over the sign-in screen, and its opening words. Plays once for new visitors; the rules are in the small script in `head.html`. `?intro` plays it again when signed out
 - `signin-ball.js`: the star cluster football on the sign-in screen and the Home hero, the same stars the film ends on
 - `landing.js`: while the ball flies in, background screen updates wait, then run one at a time; the menu and side column refresh once per burst of updates
-- `jump.js`, `jump.css`: the jump from the sign-in screen to Home (Jan 1): the football collapses, the camera flies into it, hyperspeed, and the slow drift onto Home. Also its sound (`HUM.graph`) and the football’s seat on every screen size (`HSEAT`)
 - `cinema.js` + `cinema.css`: the open fades in from black behind the first stars, and the low hum under the jump (Web Audio, Settings → Intro sound)
 - `leagues.js`: Your leagues panel on Home (lanes, sorts, first move and trade capital for teams in the middle)
 - `spectrum.js` + `spectrum.css`: the contend-to-rebuild scale on Home and the FFU team score. Keeps the leagues as they last stood on the device (`spxSnap`), so a reopen draws the scale and the list in their real order from the first frame

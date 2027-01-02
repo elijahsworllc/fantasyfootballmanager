@@ -143,6 +143,8 @@ function renderMenu(){
     <div class="mfoot"><button class="ghost" id="mRefresh">${svgI("refresh",16)}Refresh</button><button class="ghost" id="mSwitch">${svgI("user",16)}Switch Sleeper user</button></div>`;
   if(keep != null){ const el = $("mq2"); el.focus({preventScroll:true}); try{ el.setSelectionRange(keep, keep); }catch(_){} }
 }
+// back to the sign-in screen, with the cinematic (snap.js)
+function toSignIn(){ S.userId = null; S.results = []; S.displayName = ""; S.error = null; S.bp = null; S.sim = {}; S.brief = {}; S.dir = null; S.lastKey = null; render(); window.scrollTo(0, 0); if(window.SNAPT) SNAPT.signedOut(); }
 function openMenu(){
   const m = $("menu"); if(!m || MENU.open) return;
   MENU.open = true; MENU.q = ""; renderMenu(); m.hidden = false; $("menuBtn").setAttribute("aria-expanded","true");
@@ -537,7 +539,7 @@ document.addEventListener("click", e=>{
   if(e.target.closest("#menuBtn")){ MENU.open ? closeMenu() : openMenu(); return; }
   if(e.target.classList && e.target.classList.contains("scrim")){ closeMenu(); return; }
   if(e.target.closest("#mRefresh")){ closeMenu(); $("refresh").click(); return; }
-  if(e.target.closest("#mSwitch")){ closeMenu(); S.userId = null; S.results = []; S.displayName = ""; S.error = null; S.bp = null; S.sim = {}; S.brief = {}; S.dir = null; S.lastKey = null; render(); return; }
+  if(e.target.closest("#mSwitch")){ closeMenu(); toSignIn(); return; }
   const it = e.target.closest("[data-intent]"); if(it){ const k = +it.dataset.intent, x = (S.dropIntents||[])[k]; const q = $("askq");
     if(x){ const t = q ? q.value.trim() : ""; if(t){ const rec = store.get("recentAsk", []).filter(z=>z !== t); rec.unshift(t); store.set("recentAsk", rec.slice(0,5)); }
       if(q){ q.value = ""; q.blur(); } hideDrop(); showToast(x.label); x.run(); } return; }

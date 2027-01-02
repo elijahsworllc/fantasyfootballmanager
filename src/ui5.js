@@ -127,8 +127,9 @@ async function accSignedIn(msg){
   try{ await pullState(); }catch(_){ render(); }
 }
 async function accSignOut(){
+  ACC.sheet = null; renderSheet(); toSignIn();   // first, so the cinematic starts inside the tap
   try{ await sb("/auth/v1/logout", {method:"POST"}); }catch(_){}
-  setSession(null); ACC.sheet = null; renderSheet(); render(); toast("Signed out. Everything stays on this device.");
+  setSession(null); const u = $("uname"); if(!u || (document.activeElement !== u && u.value === S.username)) render();   // the Sign in link comes back, without wiping a name being typed
 }
 async function accDelete(){
   if(!ACC.delArm){ ACC.delArm = true; renderSheet(); setTimeout(()=>{ ACC.delArm = false; renderSheet(); }, 5000); return; }

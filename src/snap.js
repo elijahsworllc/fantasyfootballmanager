@@ -94,14 +94,16 @@
   // Watch intro (Jan 1): on the sign-in screen and in the menu. The whole thing, opening words included. Asked for, so it plays under Reduce Motion too, without the drifting words.
   function watch(btn){ if(over) return; film = !document.querySelector(".connect.hero1"); from = btn; if(typeof closeMenu === "function") closeMenu();
     if(!v.getAttribute("src")) v.src = "the-snap.mp4"; else if(v.error) v.load();
-    warmed(); document.documentElement.classList.add("snapon"); if(film) document.body.classList.add("snapfilm");
+    document.documentElement.classList.add("snapon"); if(film){ warmed(); document.body.classList.add("snapfilm"); } else setTimeout(warm, 60);
     reset(matchMedia("(prefers-reduced-motion:reduce)").matches); skip.focus({preventScroll:true}); }
+  // signing out plays it too (Jan 1, Elijah). Called inside the tap itself, which is what lets the sound play. Not asked for by name, so Reduce Motion and data saver skip it
+  const signedOut = () => { if(document.querySelector(".connect.hero1") && !matchMedia("(prefers-reduced-motion:reduce)").matches && !(navigator.connection && navigator.connection.saveData)) watch(null); };
   addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-watchintro]"); if(b){ e.preventDefault(); watch(b); } });
   v.addEventListener("error", () => { if(over) leave(); });
   addEventListener("keydown", e => { if(over && e.key === "Escape") leave(); });
   let wk = 0; addEventListener("pointermove", () => { if(!over) return; box.classList.add("wake"); clearTimeout(wk); wk = setTimeout(() => box.classList.remove("wake"), 1800); }, {passive: true});
   addEventListener("resize", () => { snapFit(); if(!document.querySelector(".hero1")) return; const c = $i("orb"); if(c){ const z = welcomeOrbSize(); c.style.width = c.style.height = z + "px"; } });
-  window.SNAPT = {place, pose, v, finish, frame, reset, leave, seat, set over(x){ over = x; }};
+  window.SNAPT = {place, pose, v, finish, frame, reset, leave, seat, signedOut, set over(x){ over = x; }};
   window.SNAPUP = true;
   if(SNAPON && document.querySelector(".connect.hero1")){ reset(false); setTimeout(warm, 60); } else { over = false; box.classList.add("done"); }
 }
