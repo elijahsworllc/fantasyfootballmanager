@@ -116,6 +116,9 @@ const orb2Face = (p, phi, fr) => { if(p.kind) return p.kind === 3 ? fr*fr : p.ki
   let d = (phi - Math.PI*1.5) % ORB2_TAU; if(d > Math.PI) d -= ORB2_TAU; else if(d < -Math.PI) d += ORB2_TAU; const u = Math.abs(p.u);
   const nm = (1 - orb2Ss(u, .34, .47))*(1 - orb2Ss(Math.abs(d), .32, .46)), lc = (1 - orb2Ss(u, .33, .42))*(1 - orb2Ss(Math.abs(d + .84), .20, .30));
   return (.26 + .74*fr)*(1 - .93*nm*fr)*(1 - .70*lc*fr); };
+// arrivals: how far along its way out a piece is (0 in the burst, 1 in its orbit), always slowing and never turning back. Per kind: first start, spread, seconds, how far round it curves
+const orb6In = (t, d, n) => { const u = Math.max(0, Math.min(1, (t - d)/n)); return 1 - Math.pow(1 - u, 3); };
+const ORB6_IN = {0:[0, .45, 1.9, .5], 1:[0, .3, 1.5, 1.2], 2:[.1, 1.3, 2.2, 1.5], 3:[.2, 1.3, 2.2, 1.3], 4:[0, 0, 1, 0], 5:[.1, .7, 2.2, 0], 6:[0, 0, 1, 0], 8:[.3, .6, 2.7, 1.9]};
 let ORB2_GLOWC = null; const orb2Glow = () => { if(ORB2_GLOWC) return ORB2_GLOWC; const c = ORB2_GLOWC = document.createElement("canvas"); c.width = c.height = 32; const g = c.getContext("2d"), q = g.createRadialGradient(16, 16, 0, 16, 16, 16); q.addColorStop(0, "rgba(255,255,255,1)"); q.addColorStop(.18, "rgba(214,200,255,.55)"); q.addColorStop(.5, "rgba(140,110,255,.14)"); q.addColorStop(1, "rgba(110,80,255,0)"); g.fillStyle = q; g.fillRect(0, 0, 32, 32); return c; };
 function orb6Frame(now){
   const cv = $("orb"); this.cv = cv;
@@ -156,6 +159,8 @@ function orb6Frame(now){
   const gone = fa && JUMP.has, pick = fa && JUMP.want ? [] : null;
   if(!fa) this.fallSlow = 0; else if(dt > .024) this.fallSlow++;   // a slow phone draws the fall without the trails
   if(fa && !gone){ ctx.translate(cx, cy); ctx.scale(fs, fs); ctx.translate(-cx, -cy); }
+  // coming out of hyperspeed (Jan 1): the football lands first, and everything that circles it flies out of the burst and curves into its own orbit
+  const AR = hero && !cv._login && !red ? JUMP.arrive(dt) : 9, arr = AR < 5, HV = arr ? orb6In(AR, .7, 2.1) : 1;
   let g = ctx.createRadialGradient(cx,cy,R*.1,cx,cy,R*2.1);
   g.addColorStop(0,`rgba(123,92,255,${(.34*ph*(1+th*.7)).toFixed(3)})`); g.addColorStop(.45, hero ? `rgba(90,70,200,${(.08*ph).toFixed(3)})` : `rgba(60,196,214,${(.09*ph).toFixed(3)})`); g.addColorStop(1,"rgba(11,17,24,0)");
   ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
@@ -163,7 +168,7 @@ function orb6Frame(now){
     g.addColorStop(.75, `rgba(95,72,220,${(.1*ph).toFixed(3)})`); g.addColorStop(1, "rgba(60,40,180,0)");
     ctx.fillStyle = g; ctx.fillRect(cx - R*1.1, cy - R*1.1, R*2.2, R*2.2); }
   // HUD rings draw themselves on as the ball forms (Dec 12: the Dyson lattice is gone, the hero keeps these quieter rings)
-  ctx.save(); ctx.translate(cx,cy); ctx.strokeStyle = "#3CC4D6"; ctx.lineWidth = dpr; const hq = hero ? .6 : 1;
+  ctx.save(); ctx.translate(cx,cy); ctx.strokeStyle = "#3CC4D6"; ctx.lineWidth = dpr; const hq = (hero ? .6 : 1)*HV, hs = .45 + .55*HV; if(arr) ctx.scale(hs, hs);
   ctx.globalAlpha = .5*ph*hq; ctx.setLineDash([2*dpr,6*dpr]); ctx.beginPath(); ctx.arc(0,0,R*1.8,t*.15,t*.15+Math.PI*1.3*ph); ctx.stroke();
   ctx.setLineDash([]); ctx.globalAlpha = .32*ph*hq; ctx.beginPath(); ctx.arc(0,0,R*1.92,-t*.22,-t*.22+.9*ph); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,R*1.92,-t*.22+Math.PI,-t*.22+Math.PI+.5*ph); ctx.stroke();
   ctx.beginPath(); for(let i = 0; i < 60*ph; i++){ if(i%5 === 0) continue; const a = i/60*TAU + t*.04; ctx.moveTo(Math.cos(a)*R*2.02, Math.sin(a)*R*2.02); ctx.lineTo(Math.cos(a)*(R*2.02+3*dpr), Math.sin(a)*(R*2.02+3*dpr)); }
@@ -206,7 +211,7 @@ function orb6Frame(now){
     if(hero ? p.k === 4 : p.k === 8) continue;
     let e = (ph*1.5 - p.d)/.5; if(e <= 0) continue; if(e > 1) e = 1; e = e*e*(3-2*e);
     let x, y, z, col = hero && p.k === 1 ? p.hc : p.c, a0 = thin;
-    const k = p.k;
+    const k = p.k, V = arr && k !== 6 ? orb6In(AR, ORB6_IN[k][0] + ORB6_IN[k][1]*p.q, ORB6_IN[k][2]) : 1, lag = (1 - V)*ORB6_IN[k][3]; if(V <= 0) continue;
     if(k === 6){
       const phi = p.phi + p.w*(t - 40), rr = .56*Math.pow(Math.max(0, 1 - p.u*p.u), .8)*p.l, cph = Math.cos(phi), sph = Math.sin(phi), bx6 = p.u*ORB2_A, by6 = cph*rr*ORB2_A, bz6 = sph*rr*ORB2_A;
       const qx = M6[0]*bx6 + M6[1]*by6 + M6[2]*bz6 + dxw, qy = M6[3]*bx6 + M6[4]*by6 + M6[5]*bz6 + bob, qz = M6[6]*bx6 + M6[7]*by6 + M6[8]*bz6 + dzw;
@@ -215,12 +220,13 @@ function orb6Frame(now){
       a0 = orb2Face(p, phi, fr); if(a0 < .01) continue;
     }
     else if(k === 0){ x = p.x*pr; y = p.y*pr; z = p.z*pr; if(hero) col = p.y > .35 ? "#C9BCFF" : p.y < -.35 ? "#8470FF" : "#B3A2FF"; }
-    else if(k === 1){ const a = p.a0 + t*p.w*(1+th*2.5)*(hero ? .5 : 1); x = Math.cos(a)*p.r0; z = Math.sin(a)*p.r0; y = hero ? p.y0 : p.y0 + Math.sin(t*.9+p.ph)*.06; }
-    else if(k === 2){ const a = p.a0 + orb2Kep(t*.35*(1+th)*(hero ? .5 : 1), .5), rx = Math.cos(a)*p.r0, rz = Math.sin(a)*p.r0; x = rx; y = rz*s1; z = rz*c1; }
-    else if(k === 3){ const a = p.a0 - orb2Kep(t*.2 + 1.3, .38), rx = Math.cos(a)*p.r0, rz = Math.sin(a)*p.r0; x = rx*c2; y = rx*s2; z = rz; }
+    else if(k === 1){ const a = p.a0 - lag + t*p.w*(1+th*2.5)*(hero ? .5 : 1); x = Math.cos(a)*p.r0; z = Math.sin(a)*p.r0; y = hero ? p.y0 : p.y0 + Math.sin(t*.9+p.ph)*.06; }
+    else if(k === 2){ const a = p.a0 - lag + orb2Kep(t*.35*(1+th)*(hero ? .5 : 1), .5), rx = Math.cos(a)*p.r0, rz = Math.sin(a)*p.r0; x = rx; y = rz*s1; z = rz*c1; }
+    else if(k === 3){ const a = p.a0 + lag - orb2Kep(t*.2 + 1.3, .38), rx = Math.cos(a)*p.r0, rz = Math.sin(a)*p.r0; x = rx*c2; y = rx*s2; z = rz; }
     else if(k === 4){ x = p.x; y = p.y; z = p.z; }
-    else if(k === 8){ const a = p.a0 + orb2Kep(t*p.w*(1 + th), p.ecc), ox = Math.cos(a)*p.r0, oz = Math.sin(a)*p.r0, yy = oz*Math.sin(p.inc), zz = oz*Math.cos(p.inc), nd = p.a0*.7, cn = Math.cos(nd), sn = Math.sin(nd); x = ox*cn + zz*sn; y = yy; z = -ox*sn + zz*cn; }
+    else if(k === 8){ const a = p.a0 - lag + orb2Kep(t*p.w*(1 + th), p.ecc), ox = Math.cos(a)*p.r0, oz = Math.sin(a)*p.r0, yy = oz*Math.sin(p.inc), zz = oz*Math.cos(p.inc), nd = p.a0*.7, cn = Math.cos(nd), sn = Math.sin(nd); x = ox*cn + zz*sn; y = yy; z = -ox*sn + zz*cn; }
     else { x = p.x; z = p.z; y = ((p.y0 + t*.05*p.tw) % 3.2) - 1.6; }
+    if(V < 1){ x *= V; y *= V; z *= V; if(k === 2 || k === 3) y += p.sy*V*(1 - V); }
     if(hero && k !== 6){ const x0 = x*coz - y*soz, y0 = x*soz + y*coz; x = x0; y = y0*cox - z*sox; z = y0*sox + z*cox; }
     if(e < 1){ const qq = (1-e)*2.2, cq = Math.cos(qq), sq = Math.sin(qq), scx = p.sx*cq - p.sz*sq, scz = p.sx*sq + p.sz*cq;
       x = scx + (x-scx)*e; y = p.sy + (y-p.sy)*e; z = scz + (z-scz)*e; }
@@ -251,6 +257,7 @@ function orb6Frame(now){
     if(z2 < 0 && k !== 0 && k !== 4 && k !== 6) a *= 1 - ga*.3;
     const spd = p.vx || p.vy ? Math.abs(p.vx) + Math.abs(p.vy) : 0;
     if(spd > 50) a = Math.min(1, a + spd/1200);
+    if(V < 1) a *= k === 2 || k === 3 ? V*V*V : Math.min(1, V*V*2.2);   // the rings gather slowly out of loose stars, so they never show as a line
     if(a < .01) continue;
     const sz = k === 6 ? p.s*R*f*(e < 1 ? 1 + (1-e)*.6 : 1) : p.s*dpr*f*(.7 + .5*depth)*(e < 1 ? 1 + (1-e)*.6 : 1)*sk;
     if(pick) JUMP.pick(pick, p, sx - cx, sy - cy, sz, Math.min(1, a), col, k);
@@ -260,6 +267,9 @@ function orb6Frame(now){
       for(let j = u > .25 && this.fallSlow < 3 ? 3 : 0; j >= 0; j--){ const uj = Math.max(0, u - j*.022), q = pull(uj), w = .8*uj*uj, c = Math.cos(w)*q, s = Math.sin(w)*q; ctx.globalAlpha = a*(j ? .42/j : 1); ctx.fillRect(cx + X*c - Y*s - zz/2, cy + X*s + Y*c - zz/2, zz, zz); }
       continue; }
     if(k === 6 && p.s > .0125 && p.kind !== 3){ const gs = sz*5.5; ctx.globalAlpha = Math.min(1, a*.45); ctx.drawImage(GLOW, sx - gs/2, sy - gs/2, gs, gs); }
+    if(V < 1 && k === 8){ // a short wake along the path it came by, gone once it has settled
+      const X = sx - cx, Y = sy - cy, go = 1 - V, n = 12, tz = sz*.42; if(col !== lastC){ ctx.fillStyle = col; lastC = col; }
+      for(let j = n; j > 0; j--){ const q = 1 - j*go*.035, w = -j*go*.03, c = Math.cos(w)*q, s = Math.sin(w)*q; ctx.globalAlpha = Math.min(1, a)*.45*(1 - j/(n + 1))*Math.min(1, go*3); ctx.fillRect(cx + X*c - Y*s - tz/2, cy + X*s + Y*c - tz/2, tz, tz); } }
     if(k === 8){ const gr = sz*2.6; a *= Math.max(0, Math.min(1, (Math.min(sx, sy, W - sx, H - sy) - gr)/(gr*2)));   // fades out before the canvas edge instead of being cut by it
       const hg = ctx.createRadialGradient(sx, sy, 0, sx, sy, gr); hg.addColorStop(0, `rgba(230,247,255,${(.9*Math.min(1, a)).toFixed(3)})`); hg.addColorStop(.25, `rgba(160,220,255,${(.35*Math.min(1, a)).toFixed(3)})`); hg.addColorStop(1, "rgba(160,220,255,0)");
       ctx.globalAlpha = 1; ctx.fillStyle = hg; ctx.fillRect(sx - gr, sy - gr, gr*2, gr*2); lastC = ""; continue; }
